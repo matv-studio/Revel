@@ -1888,3 +1888,6 @@ textarea.loc-input { resize: vertical; min-height: 64px; }
 .import-actions { align-items: center; }
 .import-summary { flex: 1; min-width: 0; font-size: var(--text-xs); font-variant-numeric: tabular-nums;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Au-dessus des colonnes de panneaux, devenues flottantes quand la fenêtre est étroite (z-index 20),
+   et sous la fenêtre de choix des médias (60) et les menus (80). */
+.overlay.import-overlay { z-index: 50; }

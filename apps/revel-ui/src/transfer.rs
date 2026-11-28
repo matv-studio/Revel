@@ -469,7 +469,7 @@ fn ImportBox(mode: Mode) -> impl IntoView {
         Tab::Html => "import-from-html",
     };
     view! {
-        <div class="overlay" on:mousedown=move |e| if crate::dialog::backdrop_click(&e) { close() }>
+        <div class="overlay import-overlay" on:mousedown=move |e| if crate::dialog::backdrop_click(&e) { close() }>
             <div class="dialog import-box" role="dialog" aria-modal="true" aria-labelledby="import-box-title"
                 data-mode=if pages { "pages" } else { "components" }>
                 <h2 id="import-box-title" class="dialog-title">{ui.t(if pages { "import-pages-title" } else { "import-component-title" })}</h2>

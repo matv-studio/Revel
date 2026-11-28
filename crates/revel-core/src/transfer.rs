@@ -1054,6 +1054,12 @@ fn html_components(paths: &[String], lang: &str) -> Result<Source> {
     })
 }
 
+/// Dossier des médias d'un site (essais).
+#[cfg(test)]
+pub(crate) fn tests_media(p: &Project) -> (PathBuf, String) {
+    media_target(p)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1091,10 +1097,4 @@ mod tests {
         assert_eq!(rel_in(&s, "/media/a/b%20c.jpg?x"), "a/b c.jpg");
         assert_eq!(rel_in(&s, "/img/x.png"), "img/x.png");
     }
-}
-
-/// Dossier des médias d'un site (essais).
-#[cfg(test)]
-pub(crate) fn tests_media(p: &Project) -> (PathBuf, String) {
-    media_target(p)
 }

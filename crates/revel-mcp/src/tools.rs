@@ -1678,16 +1678,25 @@ impl Revel {
         let Some(first) = a.from.first() else {
             return fail("from is empty.");
         };
-        let source = if a.from.len() == 1 && first.to_ascii_lowercase().ends_with(".revel-component") {
-            revel_protocol::ImportSource::Component { path: first.clone() }
-        } else if a.from.len() == 1 && std::path::Path::new(first).join("site.revel.json").is_file() {
-            revel_protocol::ImportSource::Site { path: first.clone() }
-        } else {
-            revel_protocol::ImportSource::Html {
-                paths: a.from.clone(),
-                components: a.html_as_components,
-            }
-        };
+        let source =
+            if a.from.len() == 1 && first.to_ascii_lowercase().ends_with(".revel-component") {
+                revel_protocol::ImportSource::Component {
+                    path: first.clone(),
+                }
+            } else if a.from.len() == 1
+                && std::path::Path::new(first)
+                    .join("site.revel.json")
+                    .is_file()
+            {
+                revel_protocol::ImportSource::Site {
+                    path: first.clone(),
+                }
+            } else {
+                revel_protocol::ImportSource::Html {
+                    paths: a.from.clone(),
+                    components: a.html_as_components,
+                }
+            };
         let list: revel_protocol::ImportList = match self
             .call("import_list", &a.site, json!({ "source": source }))
             .await
@@ -1703,7 +1712,10 @@ impl Revel {
             }
             out.push_str(&format!("Components ({}):\n", list.components.len()));
             for c in &list.components {
-                out.push_str(&format!("- {} \"{}\" ({} properties)\n", c.id, c.name, c.props));
+                out.push_str(&format!(
+                    "- {} \"{}\" ({} properties)\n",
+                    c.id, c.name, c.props
+                ));
             }
             return ok(out);
         }
@@ -1720,7 +1732,13 @@ impl Revel {
             }
         }
         let bring = a.bring.unwrap_or(true);
-        let html_pages = matches!(source, revel_protocol::ImportSource::Html { components: false, .. });
+        let html_pages = matches!(
+            source,
+            revel_protocol::ImportSource::Html {
+                components: false,
+                ..
+            }
+        );
         let choice = revel_protocol::ImportChoice {
             pages,
             components: a.components.clone(),
@@ -1754,7 +1772,9 @@ impl Revel {
                     plan.reused, plan.styles, plan.vars, plan.media
                 ));
                 for (a, b) in &plan.renamed {
-                    out.push_str(&format!("Class .{a} renamed .{b} (its styles differ in the site).\n"));
+                    out.push_str(&format!(
+                        "Class .{a} renamed .{b} (its styles differ in the site).\n"
+                    ));
                 }
                 ok(out)
             }

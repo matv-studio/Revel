@@ -33,6 +33,9 @@ const SOURCE_MAX: u64 = 512 * 1024 * 1024;
 /// Pages HTML lues au plus.
 const HTML_MAX: usize = 400;
 
+/// Fusion préparée : bilan, fusion, fichiers à copier (source, arrivée).
+type Prepared = (ImportPlan, Merge, Vec<(PathBuf, PathBuf)>);
+
 /// Source lue, gardée pour la fenêtre d'import.
 pub(crate) struct Cached {
     key: ImportSource,
@@ -735,7 +738,7 @@ impl Core {
         site: &Path,
         src: &ImportSource,
         choice: &ImportChoice,
-    ) -> Result<(ImportPlan, Merge, Vec<(PathBuf, PathBuf)>)> {
+    ) -> Result<Prepared> {
         let source = self.import_source_of(src, &self.site_lang(site))?;
         let target = self.with_project(site, |p| {
             Ok(Project {

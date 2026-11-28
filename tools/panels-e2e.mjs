@@ -583,6 +583,7 @@ try {
     const items = () => page.$$eval('.import-item', (l) => l.map((e) => [e.querySelector('.import-item-name').textContent.trim(), e.querySelector('.import-item-detail').textContent.trim(), e.querySelector('input').checked]));
     const count = async () => (await site()).pages.length;
     const n0 = await count();
+    await page.locator('.view-tab', { hasText: /^Editor$/ }).first().click(); await w(1200);
     // Pages d'un autre site Revel : « Other folder… », pages avec leur adresse, bilan, import.
     await tab('pages');
     await page.click(`${P} .pages-import`); await w(500);

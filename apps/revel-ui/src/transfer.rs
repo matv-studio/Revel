@@ -74,7 +74,12 @@ fn file_name(p: &str) -> String {
 #[component]
 pub fn ImportDialog() -> impl IntoView {
     let ed = expect_context::<Ed>();
-    move || ed.import.get().map(|mode| view! { <ImportBox mode/> })
+    // Rendue dans le `<body>` : au-dessus des colonnes de panneaux, quel que soit leur empilement.
+    view! {
+        <leptos::portal::Portal>
+            {move || ed.import.get().map(|mode| view! { <ImportBox mode/> })}
+        </leptos::portal::Portal>
+    }
 }
 
 #[component]
@@ -414,6 +419,9 @@ fn ImportBox(mode: Mode) -> impl IntoView {
         )
     };
     let summary = move || {
+        if list.with(Option::is_none) {
+            return String::new();
+        }
         let p = plan.get();
         let n = count();
         let mut parts = Vec::new();
@@ -476,7 +484,7 @@ fn ImportBox(mode: Mode) -> impl IntoView {
                     Tab::Site => view! {
                         <label class="field is-inline import-site">
                             <span class="label">{ui.t("import-site")}</span>
-                            <select class="input" on:change=pick_site>
+                            <span class="select"><select class="input" on:change=pick_site>
                                 <option value="" disabled=true selected=move || site.get().is_none()>{ui.t("import-choose-site")}</option>
                                 {move || sites.get().into_iter().map(|(p, n)| {
                                     let p2 = p.clone();
@@ -487,7 +495,7 @@ fn ImportBox(mode: Mode) -> impl IntoView {
                                     view! { <option value=p.clone() title=p.clone() selected=move || site.get().as_deref() == Some(p2.as_str())>{file_name(&p)}</option> }
                                 })}
                                 <option value="__other">{ui.t("import-other-folder")}</option>
-                            </select>
+                            </select></span>
                         </label>
                     }.into_any(),
                     t => view! {

@@ -19,7 +19,31 @@ use crate::textstyles::specificity;
 use revel_model::{Decl, Node, Site, StyleItem, StyleRule, TextStyle};
 use std::collections::{BTreeMap, BTreeSet};
 
-/// Élément du site qui porte des classes.
+/// Englobant : balise et classes (`None` : classes dont la liste dépend d'un champ).
+type Up = Option<(String, Vec<String>)>;
+
+/// Place d'un arbre au rendu : englobants au-dessus de lui, du plus proche au plus lointain ;
+/// `open` : la suite au-dessus est inconnue (composant sans utilisation connue, boucle).
+#[derive(Debug, Clone, PartialEq)]
+struct Ctx {
+    chain: Vec<Up>,
+    open: bool,
+}
+
+/// Nature d'un élément pour la lecture des règles.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Kind {
+    /// Classes écrites telles quelles : converti s'il le faut.
+    Known,
+    /// Classes écrites avec un champ : jamais converti ; une règle à balise qui pourrait le
+    /// viser reste.
+    Unknown,
+    /// Contenu écrit en balisage ou produit au rendu (`{{ content | safe }}`, HTML brut) : ses
+    /// éléments ne sont pas dans l'arbre ; une règle à balise qui pourrait les viser reste.
+    Opaque,
+}
+
+/// Élément du site.
 #[derive(Debug, Clone)]
 struct El {
     at: Target,
@@ -31,6 +55,10 @@ struct El {
     /// Nom du calque, s'il en a un.
     name: Option<String>,
     text: bool,
+    /// Englobants à chaque place où l'élément est rendu (composant utilisé à plusieurs endroits,
+    /// page dans son gabarit).
+    places: Vec<Ctx>,
+    kind: Kind,
 }
 
 fn owner_of(kind: &revel_model::ids::OwnerKind, id: &str) -> Owner {
@@ -88,53 +116,360 @@ fn others(site: &Site) -> Vec<Vec<String>> {
 }
 
 fn elements(site: &Site) -> Vec<El> {
-    let mut out = Vec::new();
-    for (kind, id, body) in site.owners() {
-        let owner = owner_of(&kind, id);
-        revel_model::ids::walk(body, &mut |n| {
-            // Utilisation de composant : ses classes vont sur la racine du composant (laissées).
+    /// Classes écrites d'un élément (liste, classes selon un champ) ; `None` : écrites avec un
+    /// champ.
+    fn read(n: &Node) -> Option<(Vec<String>, Vec<String>, String)> {
+        let (raw, tag) = node_classes(n)?;
+        let (base, dynamic) = match crate::style::cond_classes(&raw) {
+            Some((b, conds)) if raw.contains("{%") => (
+                b,
+                conds
+                    .into_iter()
+                    .flat_map(|(_, c)| c.split_whitespace().map(str::to_string).collect::<Vec<_>>())
+                    .collect(),
+            ),
+            _ if raw.contains("{{") || raw.contains("{%") => return None,
+            _ => (raw.clone(), Vec::new()),
+        };
+        let classes = base
+            .split_whitespace()
+            .filter(|c| valid_name(c))
+            .map(str::to_string)
+            .collect();
+        Some((classes, dynamic, tag))
+    }
+    /// Balise d'un élément (celle de la racine d'un composant pour une utilisation : inconnue).
+    fn tag_of(n: &Node) -> Option<String> {
+        match n {
+            Node::Element { tag, .. } => Some(tag.to_ascii_lowercase()),
+            Node::Image(_) => Some("img".into()),
+            _ => None,
+        }
+    }
+    /// Englobant que l'élément `n` forme pour ses enfants.
+    fn up_of(n: &Node) -> Up {
+        let tag = tag_of(n)?;
+        match node_classes(n) {
+            None => Some((tag, Vec::new())),
+            Some(_) => match read(n) {
+                Some((c, d, _)) if d.is_empty() => Some((tag, c)),
+                _ => None,
+            },
+        }
+    }
+    /// Place du contenu de la page dans son gabarit (`Slot`, ou `{{ content | safe }}`).
+    fn is_slot(n: &Node) -> bool {
+        match n {
+            Node::Slot => true,
+            Node::Out { expr } => {
+                let e = expr.replace(' ', "");
+                e == "content" || e == "content|safe"
+            }
+            _ => false,
+        }
+    }
+    /// Contenu dont les éléments ne sont pas dans l'arbre.
+    fn opaque(n: &Node, parent: Option<&Up>) -> bool {
+        if is_slot(n) {
+            return false;
+        }
+        match n {
+            Node::Html { html } => {
+                html.contains('<') && !matches!(parent, Some(Some((t, _))) if t == "svg")
+            }
+            Node::Out { expr } => {
+                let e = expr.replace(' ', "");
+                e.contains("|safe") || e.contains("|markdown") || e.contains("|raw")
+            }
+            _ => false,
+        }
+    }
+    /// Premier parcours : englobants de chaque `Slot` d'un arbre, et de chaque utilisation de
+    /// composant (avec l'arbre où elle est).
+    fn scan(
+        nodes: &[Node],
+        owner: usize,
+        up: &mut Vec<Up>,
+        slots: &mut Vec<Vec<Up>>,
+        uses: &mut BTreeMap<String, Vec<(usize, Vec<Up>)>>,
+    ) {
+        for n in nodes {
+            match n {
+                _ if is_slot(n) => slots.push(up.iter().rev().cloned().collect()),
+                // Emplacement d'un composant (D-118) : le contenu passé va dans cet élément.
+                Node::Element { attrs, .. }
+                    if attrs.iter().any(|a| a.name == revel_model::SLOT_ATTR) =>
+                {
+                    let mut chain = vec![up_of(n)];
+                    chain.extend(up.iter().rev().cloned());
+                    slots.push(chain);
+                }
+                Node::Use { component, .. } => uses
+                    .entry(component.clone())
+                    .or_default()
+                    .push((owner, up.iter().rev().cloned().collect())),
+                _ => {}
+            }
+            // Enfants d'une utilisation : placés dans le composant (lus au second parcours).
             if matches!(n, Node::Use { .. }) {
-                return;
+                continue;
             }
-            let Some(node) = revel_model::ids::node_id(n) else {
-                return;
-            };
-            let Some((raw, tag)) = node_classes(n) else {
-                return;
-            };
-            let (base, dynamic) = match crate::style::cond_classes(&raw) {
-                Some((b, conds)) if raw.contains("{%") => (
-                    b,
-                    conds
-                        .into_iter()
-                        .flat_map(|(_, c)| {
-                            c.split_whitespace().map(str::to_string).collect::<Vec<_>>()
-                        })
-                        .collect(),
-                ),
-                _ if raw.contains("{{") || raw.contains("{%") => return,
-                _ => (raw.clone(), Vec::new()),
-            };
-            let classes: Vec<String> = base
-                .split_whitespace()
-                .filter(|c| valid_name(c))
-                .map(str::to_string)
-                .collect();
-            if classes.is_empty() {
-                return;
+            let element = matches!(n, Node::Element { .. });
+            if element {
+                up.push(up_of(n));
             }
-            out.push(El {
-                at: Target {
-                    owner: owner.clone(),
-                    node: node.to_string(),
-                },
-                text: TEXT_TAGS.contains(&tag.to_ascii_lowercase().as_str()),
-                tag,
-                classes,
-                dynamic,
-                name: revel_model::layer_name(n).map(str::to_string),
-            });
-        });
+            for list in revel_model::ids::child_lists(n) {
+                scan(list, owner, up, slots, uses);
+            }
+            if element {
+                up.pop();
+            }
+        }
+    }
+    /// Au-delà de ce nombre de places, la suite est tenue pour inconnue.
+    const MAX: usize = 32;
+    let owners = site.owners();
+    let index: BTreeMap<(u8, &str), usize> = owners
+        .iter()
+        .enumerate()
+        .map(|(i, (k, id, _))| {
+            let k = match k {
+                revel_model::ids::OwnerKind::Page => 0,
+                revel_model::ids::OwnerKind::Layout => 1,
+                revel_model::ids::OwnerKind::Component => 2,
+            };
+            ((k, *id), i)
+        })
+        .collect();
+    let mut slots: Vec<Vec<Vec<Up>>> = vec![Vec::new(); owners.len()];
+    let mut uses: BTreeMap<String, Vec<(usize, Vec<Up>)>> = BTreeMap::new();
+    for (i, (_, _, body)) in owners.iter().enumerate() {
+        scan(body, i, &mut Vec::new(), &mut slots[i], &mut uses);
+    }
+    /// Arbres du site lus au premier parcours.
+    struct Trees<'a> {
+        site: &'a Site,
+        owners: &'a [(revel_model::ids::OwnerKind, &'a str, &'a Vec<Node>)],
+        index: &'a BTreeMap<(u8, &'a str), usize>,
+        slots: &'a [Vec<Vec<Up>>],
+        uses: &'a BTreeMap<String, Vec<(usize, Vec<Up>)>>,
+    }
+    // Places de chaque arbre, de proche en proche (composant dans un composant).
+    fn places_of(
+        i: usize,
+        t: &Trees,
+        seen: &mut Vec<usize>,
+        memo: &mut BTreeMap<usize, Vec<Ctx>>,
+    ) -> Vec<Ctx> {
+        let Trees {
+            site,
+            owners,
+            index,
+            slots,
+            uses,
+        } = t;
+        if let Some(v) = memo.get(&i) {
+            return v.clone();
+        }
+        let unknown = vec![Ctx {
+            chain: Vec::new(),
+            open: true,
+        }];
+        if seen.contains(&i) {
+            return unknown;
+        }
+        seen.push(i);
+        let (kind, id, _) = &owners[i];
+        let mut v: Vec<Ctx> = match kind {
+            revel_model::ids::OwnerKind::Layout => vec![Ctx {
+                chain: Vec::new(),
+                open: false,
+            }],
+            revel_model::ids::OwnerKind::Page => {
+                match site
+                    .pages
+                    .iter()
+                    .find(|p| p.id == *id)
+                    .and_then(|p| p.layout.clone())
+                {
+                    None => vec![Ctx {
+                        chain: Vec::new(),
+                        open: false,
+                    }],
+                    Some(l) => match index.get(&(1, l.as_str())) {
+                        Some(&li) if !slots[li].is_empty() => {
+                            let outer = places_of(li, t, seen, memo);
+                            let mut v = Vec::new();
+                            for sc in &slots[li] {
+                                for o in &outer {
+                                    let mut chain = sc.clone();
+                                    chain.extend(o.chain.iter().cloned());
+                                    v.push(Ctx {
+                                        chain,
+                                        open: o.open,
+                                    });
+                                }
+                            }
+                            v
+                        }
+                        _ => unknown.clone(),
+                    },
+                }
+            }
+            revel_model::ids::OwnerKind::Component => match uses.get(*id) {
+                Some(list) if !list.is_empty() => {
+                    let mut v = Vec::new();
+                    for (o, chain) in list {
+                        for ctx in places_of(*o, t, seen, memo) {
+                            let mut c = chain.clone();
+                            c.extend(ctx.chain.iter().cloned());
+                            v.push(Ctx {
+                                chain: c,
+                                open: ctx.open,
+                            });
+                        }
+                    }
+                    v
+                }
+                _ => unknown.clone(),
+            },
+        };
+        v.dedup();
+        if v.len() > MAX {
+            v = unknown;
+        }
+        seen.pop();
+        memo.insert(i, v.clone());
+        v
+    }
+    let mut memo: BTreeMap<usize, Vec<Ctx>> = BTreeMap::new();
+    let mut out = Vec::new();
+    #[allow(clippy::too_many_arguments)]
+    fn walk(
+        nodes: &[Node],
+        owner: &Owner,
+        bases: &[Ctx],
+        comp_slots: &dyn Fn(&str) -> Option<Vec<Vec<Up>>>,
+        up: &mut Vec<Up>,
+        out: &mut Vec<El>,
+    ) {
+        let here = |up: &Vec<Up>| -> Vec<Ctx> {
+            bases
+                .iter()
+                .map(|b| {
+                    let mut chain: Vec<Up> = up.iter().rev().cloned().collect();
+                    chain.extend(b.chain.iter().cloned());
+                    Ctx {
+                        chain,
+                        open: b.open,
+                    }
+                })
+                .collect()
+        };
+        for n in nodes {
+            if opaque(n, up.last()) {
+                out.push(El {
+                    at: Target {
+                        owner: owner.clone(),
+                        node: String::new(),
+                    },
+                    tag: "*".into(),
+                    classes: Vec::new(),
+                    dynamic: Vec::new(),
+                    name: None,
+                    text: false,
+                    places: here(up),
+                    kind: Kind::Opaque,
+                });
+                continue;
+            }
+            if let Node::Use {
+                component,
+                children,
+                ..
+            } = n
+            {
+                // Contenu passé au composant : rendu à la place de son `Slot`.
+                if !children.is_empty() {
+                    let inner: Vec<Ctx> = match comp_slots(component) {
+                        Some(list) if !list.is_empty() => {
+                            let at = here(up);
+                            let mut v = Vec::new();
+                            for sc in &list {
+                                for b in &at {
+                                    let mut chain = sc.clone();
+                                    chain.extend(b.chain.iter().cloned());
+                                    v.push(Ctx {
+                                        chain,
+                                        open: b.open,
+                                    });
+                                }
+                            }
+                            v
+                        }
+                        _ => vec![Ctx {
+                            chain: Vec::new(),
+                            open: true,
+                        }],
+                    };
+                    walk(children, owner, &inner, comp_slots, &mut Vec::new(), out);
+                }
+                continue;
+            }
+            let mine = match n {
+                Node::Element { .. } if node_classes(n).is_none() => {
+                    tag_of(n).map(|t| (Vec::new(), Vec::new(), t))
+                }
+                Node::Image(img) if img.class.is_none() => {
+                    Some((Vec::new(), Vec::new(), "img".into()))
+                }
+                _ => read(n),
+            };
+            if let Some(node) = revel_model::ids::node_id(n)
+                && let Some(tag) = tag_of(n)
+            {
+                let (classes, dynamic, kind) = match &mine {
+                    Some((c, d, _)) => (c.clone(), d.clone(), Kind::Known),
+                    None => (Vec::new(), Vec::new(), Kind::Unknown),
+                };
+                out.push(El {
+                    at: Target {
+                        owner: owner.clone(),
+                        node: node.to_string(),
+                    },
+                    text: TEXT_TAGS.contains(&tag.as_str()),
+                    tag,
+                    classes,
+                    dynamic,
+                    name: revel_model::layer_name(n).map(str::to_string),
+                    places: here(up),
+                    kind,
+                });
+            }
+            let element = matches!(n, Node::Element { .. });
+            if element {
+                up.push(up_of(n));
+            }
+            for list in revel_model::ids::child_lists(n) {
+                walk(list, owner, bases, comp_slots, up, out);
+            }
+            if element {
+                up.pop();
+            }
+        }
+    }
+    let comp_slots = |c: &str| index.get(&(2, c)).map(|i| slots[*i].clone());
+    let trees = Trees {
+        site,
+        owners: &owners,
+        index: &index,
+        slots: &slots,
+        uses: &uses,
+    };
+    for (i, (kind, id, body)) in owners.iter().enumerate() {
+        let owner = owner_of(kind, id);
+        let bases = places_of(i, &trees, &mut Vec::new(), &mut memo);
+        walk(body, &owner, &bases, &comp_slots, &mut Vec::new(), &mut out);
     }
     out
 }
@@ -161,6 +496,186 @@ fn parts(sel: &str) -> Vec<String> {
         v.push(cur.trim().to_string());
     }
     v
+}
+
+/// Partie lisible d'après l'arbre : éléments englobants (classes, `>` pour un parent direct),
+/// puis l'élément (classes, état final : `.a .b:hover`, `.a > .b::before`).
+#[derive(Debug, Clone, PartialEq)]
+struct Pattern {
+    /// Du plus proche au plus lointain : (balise, classes, parent direct).
+    up: Vec<(Option<String>, Vec<String>, bool)>,
+    /// Balise du sujet (`.faq details`), sinon `None`.
+    tag: Option<String>,
+    classes: Vec<String>,
+    state: String,
+}
+
+impl Pattern {
+    fn all_classes(&self) -> Vec<String> {
+        let mut v = self.classes.clone();
+        for (_, c, _) in &self.up {
+            v.extend(c.iter().cloned());
+        }
+        v
+    }
+
+    /// L'élément `e` est visé (englobants lus du plus proche au plus lointain).
+    fn matches(&self, e: &El) -> bool {
+        self.test(e) == Some(true)
+    }
+
+    /// `Some` : visé ou non ; `None` : peut-être (englobant hors de l'arbre connu, classes
+    /// écrites avec un champ, contenu en balisage, ou visé à une place et pas à une autre).
+    fn test(&self, e: &El) -> Option<bool> {
+        if e.kind != Kind::Known {
+            // Ses classes (ou ses éléments) sont inconnues : seule une règle à balise sans classe
+            // propre peut le viser ; les autres sont lues par `others`.
+            if !self.classes.is_empty() || self.tag.is_none() {
+                return Some(false);
+            }
+            if e.kind == Kind::Unknown
+                && let Some(t) = &self.tag
+                && !e.tag.eq_ignore_ascii_case(t)
+            {
+                return Some(false);
+            }
+        } else {
+            if !self.classes.iter().all(|c| e.classes.contains(c)) {
+                return Some(false);
+            }
+            if let Some(t) = &self.tag
+                && !e.tag.eq_ignore_ascii_case(t)
+            {
+                return Some(false);
+            }
+        }
+        let mut res: Option<Option<bool>> = None;
+        for ctx in &e.places {
+            let r = self.up_test(ctx, e.kind == Kind::Opaque);
+            res = Some(match res {
+                None => r,
+                Some(prev) if prev == r => r,
+                Some(_) => None,
+            });
+            if res == Some(None) {
+                return None;
+            }
+        }
+        let r = res.unwrap_or(Some(false));
+        if e.kind != Kind::Known && r == Some(true) {
+            return None;
+        }
+        r
+    }
+
+    /// Englobants d'une place : visé, non, peut-être. Contenu en balisage : ses propres
+    /// englobants (dans le balisage) sont inconnus, `>` y est lu comme un espace.
+    fn up_test(&self, ctx: &Ctx, loose: bool) -> Option<bool> {
+        let ancestors = &ctx.chain;
+        let mut i = 0;
+        let mut unsure = false;
+        for (tag, cs, direct) in &self.up {
+            let fits = |a: &Up| {
+                a.as_ref().map(|(t, a)| {
+                    cs.iter().all(|c| a.contains(c))
+                        && tag.as_ref().is_none_or(|x| t.eq_ignore_ascii_case(x))
+                })
+            };
+            if *direct && !loose {
+                match ancestors.get(i).map(fits) {
+                    Some(Some(true)) => i += 1,
+                    Some(None) => {
+                        unsure = true;
+                        i += 1;
+                    }
+                    Some(Some(false)) => return Some(false),
+                    None if ctx.open => return None,
+                    None => return Some(false),
+                }
+            } else {
+                let mut found = false;
+                while i < ancestors.len() {
+                    match fits(&ancestors[i]) {
+                        Some(true) => {
+                            found = true;
+                            i += 1;
+                            break;
+                        }
+                        None => unsure = true,
+                        Some(false) => {}
+                    }
+                    i += 1;
+                }
+                if !found {
+                    return if ctx.open || unsure {
+                        None
+                    } else {
+                        Some(false)
+                    };
+                }
+            }
+        }
+        if unsure { None } else { Some(true) }
+    }
+}
+
+/// Partie faite de classes (balise permise), d'englobants (espace ou `>`) et d'un état final ;
+/// une classe au moins.
+fn pattern(part: &str) -> Option<Pattern> {
+    let s = part.trim().replace('>', " > ");
+    let toks: Vec<&str> = s.split_whitespace().collect();
+    let (last, rest) = toks.split_last()?;
+    let (tag, classes, state) = tagged(last)?;
+    let mut up = Vec::new();
+    let mut direct = false;
+    for t in rest.iter().rev() {
+        if *t == ">" {
+            direct = true;
+            continue;
+        }
+        let (tg, cs, st) = tagged(t)?;
+        if !st.is_empty() {
+            return None;
+        }
+        up.push((tg, cs, direct));
+        direct = false;
+    }
+    let p = Pattern {
+        up,
+        tag,
+        classes,
+        state,
+    };
+    (!p.all_classes().is_empty()).then_some(p)
+}
+
+/// Partie simple avec une balise facultative (`details`, `p.note`, `.a:hover`) : (balise,
+/// classes, état).
+fn tagged(part: &str) -> Option<(Option<String>, Vec<String>, String)> {
+    let s = part.trim();
+    let cut = s.find(['.', ':']).unwrap_or(s.len());
+    let (head, rest) = s.split_at(cut);
+    if head.is_empty() {
+        let (cs, st) = simple(rest)?;
+        return Some((None, cs, st));
+    }
+    if !head.chars().all(|c| c.is_ascii_alphanumeric())
+        || !head.starts_with(|c: char| c.is_ascii_alphabetic())
+    {
+        return None;
+    }
+    let tag = Some(head.to_ascii_lowercase());
+    if rest.is_empty() {
+        return Some((tag, Vec::new(), String::new()));
+    }
+    if rest.starts_with(':') {
+        if rest.contains(['(', ' ', '>', '+', '~', '[', '#', '*', '&', '.']) {
+            return None;
+        }
+        return Some((tag, Vec::new(), rest.to_string()));
+    }
+    let (cs, st) = simple(rest)?;
+    Some((tag, cs, st))
 }
 
 /// Partie faite de classes puis d'un état (`.a.b:hover`, `.a::before`) : (classes, état).
@@ -245,12 +760,12 @@ type Copy = (String, Option<String>, Vec<Decl>);
 /// Suite des réglages de texte d'un élément : (média, propriétés).
 type Seq = Vec<(Option<String>, Vec<(String, String)>)>;
 
-/// Partie simple d'une règle (classes puis état).
+/// Partie simple d'une règle (englobants, classes, état).
 struct Simple {
     index: usize,
     rule: String,
     part: String,
-    classes: Vec<String>,
+    pattern: Pattern,
     state: String,
     media: Option<String>,
     decls: Vec<Decl>,
@@ -270,7 +785,7 @@ struct Analysis {
     rules_copied: usize,
 }
 
-fn analyse(site: &Site) -> Analysis {
+fn analyse(site: &Site, scope: Option<&BTreeSet<String>>) -> Analysis {
     let els = elements(site);
     let statics: BTreeSet<String> = els.iter().flat_map(|e| e.classes.iter().cloned()).collect();
     let dynamics: BTreeSet<String> = els.iter().flat_map(|e| e.dynamic.iter().cloned()).collect();
@@ -313,18 +828,20 @@ fn analyse(site: &Site) -> Analysis {
                     if cls.is_empty() || cls.iter().any(|c| styles.contains(c)) {
                         continue;
                     }
-                    match simple(&p) {
-                        Some((cs, state))
-                            if cs
+                    match pattern(&p) {
+                        Some(pat)
+                            if pat
+                                .all_classes()
                                 .iter()
                                 .all(|c| statics.contains(c) && !dynamics.contains(c)) =>
                         {
                             let spec = specificity(&p);
+                            let state = pat.state.clone();
                             simples.push(Simple {
                                 index: i,
                                 rule: id.clone(),
                                 part: p.clone(),
-                                classes: cs,
+                                pattern: pat,
                                 state,
                                 media: r.media.clone(),
                                 decls: r.decls.clone(),
@@ -385,20 +902,44 @@ fn analyse(site: &Site) -> Analysis {
             *users.entry(c.as_str()).or_default() += 1;
         }
     }
-    let shared = |cs: &[String]| {
+    let shared_classes = |cs: &[String]| {
         cs.iter()
             .any(|c| users.get(c.as_str()).copied().unwrap_or(0) > 1)
+    };
+    // Règle à balise (`.faq details`) : l'élément n'a pas de classe à lui, reportée dès qu'elle
+    // vise un élément.
+    let hits: BTreeMap<(String, String), usize> = simples
+        .iter()
+        .filter(|s| s.pattern.tag.is_some())
+        .map(|s| {
+            (
+                (s.rule.clone(), s.part.clone()),
+                els.iter().filter(|e| s.pattern.matches(e)).count(),
+            )
+        })
+        .collect();
+    let shared = |s: &Simple| {
+        shared_classes(&s.pattern.all_classes())
+            || hits
+                .get(&(s.rule.clone(), s.part.clone()))
+                .is_some_and(|n| *n > 0)
     };
     // Copies de chaque élément qui suit au moins une règle partagée, dans l'ordre de la cascade
     // (ses règles propres comprises : leur place dans la cascade est gardée).
     let mut copies = Vec::new();
     let mut matched: BTreeMap<(String, String), (usize, usize)> = BTreeMap::new();
     for (ei, e) in els.iter().enumerate() {
-        let mine: Vec<&_> = simples
-            .iter()
-            .filter(|s| s.classes.iter().all(|c| e.classes.contains(c)))
-            .collect();
-        if !mine.iter().any(|s| shared(&s.classes)) {
+        // Règle qui le vise peut-être (englobant hors de son arbre) : élément laissé tel quel.
+        if e.kind != Kind::Known || simples.iter().any(|s| s.pattern.test(e).is_none()) {
+            continue;
+        }
+        let mine: Vec<&_> = simples.iter().filter(|s| s.pattern.matches(e)).collect();
+        // Portée donnée (bloc posé) : ses éléments seuls, toute règle comprise.
+        let wanted = match scope {
+            Some(sc) => sc.contains(&e.at.node) && !mine.is_empty(),
+            None => mine.iter().any(|s| shared(s)),
+        };
+        if !wanted {
             continue;
         }
         for s in &mine {
@@ -415,27 +956,50 @@ fn analyse(site: &Site) -> Analysis {
             .collect();
         copies.push((ei, list));
     }
-    // Partie qui touche aussi un élément laissé : gardée (recopiée quand même sur les autres).
+    // Partie qui touche aussi un élément laissé (non converti, ou hors de la portée) : gardée
+    // (recopiée quand même sur les autres).
     let left = others(site);
+    let converted: BTreeSet<usize> = copies.iter().map(|(e, _)| *e).collect();
     let removed: BTreeSet<(String, String)> = matched
         .keys()
         .filter(|(id, p)| {
-            let cs = simples
-                .iter()
-                .find(|s| s.rule == *id && s.part == *p)
-                .map(|s| s.classes.clone())
-                .unwrap_or_default();
-            !left.iter().any(|o| cs.iter().all(|c| o.contains(c)))
+            let Some(sp) = simples.iter().find(|s| s.rule == *id && s.part == *p) else {
+                return false;
+            };
+            // Classes d'un élément laissé : la règle peut le viser (à balise : par un englobant).
+            let subject = if sp.pattern.classes.is_empty() {
+                sp.pattern
+                    .up
+                    .first()
+                    .map(|u| u.1.clone())
+                    .unwrap_or_default()
+            } else {
+                sp.pattern.classes.clone()
+            };
+            !left.iter().any(|o| subject.iter().all(|c| o.contains(c)))
+                && !els
+                    .iter()
+                    .enumerate()
+                    .any(|(i, e)| !converted.contains(&i) && sp.pattern.test(e) != Some(false))
         })
         .cloned()
         .collect();
+    // Règle gardée qui lit un englobant (`.a .b`) : ses classes d'englobants restent sur les
+    // éléments, sinon elle ne viserait plus ce qu'elle vise encore.
+    for sp in &simples {
+        if !removed.contains(&(sp.rule.clone(), sp.part.clone())) {
+            for (_, cs, _) in &sp.pattern.up {
+                anchors.extend(cs.iter().cloned());
+            }
+        }
+    }
     let rules_copied = removed
         .iter()
         .filter(|(id, p)| {
             simples
                 .iter()
                 .find(|s| s.rule == *id && s.part == *p)
-                .is_some_and(|s| shared(&s.classes))
+                .is_some_and(shared)
         })
         .count();
     Analysis {
@@ -522,7 +1086,9 @@ fn base_size(seq: &Seq) -> f64 {
 type Group = (Seq, Vec<usize>, String, Vec<String>);
 type Groups = Vec<Group>;
 
-fn text_groups(a: &Analysis) -> Groups {
+/// `roles` : bloc posé, noms d'après le rôle seul (pas d'après ses classes) et taille du texte
+/// courant du site.
+fn text_groups(a: &Analysis, min: usize, roles: Option<f64>) -> Groups {
     let mut groups: Groups = Vec::new();
     for (ei, list) in &a.copies {
         let e = &a.els[*ei];
@@ -541,7 +1107,7 @@ fn text_groups(a: &Analysis) -> Groups {
             None => groups.push((seq, vec![*ei], String::new(), Vec::new())),
         }
     }
-    groups.retain(|g| g.1.len() >= 2);
+    groups.retain(|g| g.1.len() >= min);
     // Noms : titres par niveau, textes par taille (le plus courant « Body »).
     let tag_of = |g: &Group| {
         let mut tags: Vec<String> =
@@ -590,7 +1156,31 @@ fn text_groups(a: &Analysis) -> Groups {
             .iter()
             .find(|c| groups[i].1.iter().all(|e| a.els[*e].classes.contains(c)))
             .cloned();
-        let base = if let Some(c) = common.filter(|_| heading.is_none()) {
+        let quote = groups[i].1.iter().all(|e| {
+            let el = &a.els[*e];
+            matches!(el.tag.to_ascii_lowercase().as_str(), "blockquote" | "q")
+                || el
+                    .places
+                    .iter()
+                    .all(|p| p.chain.iter().flatten().any(|(t, _)| t == "blockquote"))
+        });
+        let base = if let Some(r) = roles {
+            if let Some(h) = heading {
+                format!("Heading {}", &h[1..])
+            } else if caps {
+                "Eyebrow".to_string()
+            } else if quote {
+                "Quote".to_string()
+            } else if tags.iter().all(|t| t == "label") {
+                "Label".to_string()
+            } else if size > r + 1.0 {
+                "Body large".to_string()
+            } else if size < r - 1.0 {
+                "Small".to_string()
+            } else {
+                "Body".to_string()
+            }
+        } else if let Some(c) = common.filter(|_| heading.is_none()) {
             let words = c.replace("__", " ").replace(['-', '_'], " ");
             let mut ch = words.trim().chars();
             ch.next()
@@ -618,6 +1208,39 @@ fn text_groups(a: &Analysis) -> Groups {
         groups[i].3 = if common.is_empty() { tags } else { common };
     }
     groups
+}
+
+/// Taille du texte courant du site : style « Body », sinon règle `body` / `html`, sinon 16 px.
+fn site_body_size(site: &Site) -> f64 {
+    if let Some(t) = site.settings.text_styles.iter().find(|t| t.name == "Body") {
+        let seq = style_seq(site, &t.class);
+        let b = base_size(&seq);
+        if b > 0.0 {
+            return b;
+        }
+    }
+    for tag in ["body", "html"] {
+        if let Some(px) = tag_font_size(site, tag) {
+            return px;
+        }
+    }
+    16.0
+}
+
+/// Taille de texte réglée par une règle de balise du site (`h2 { font-size }`, `h1, h2`), à
+/// l'ordinateur, en pixels.
+fn tag_font_size(site: &Site, tag: &str) -> Option<f64> {
+    site.style_rules()
+        .filter(|r| r.media.is_none() && parts(&r.selector).iter().any(|p| p.trim() == tag))
+        .filter_map(|r| r.decls.iter().rev().find(|d| d.prop == "font-size"))
+        .map(|d| {
+            base_size(&vec![(
+                None,
+                vec![("font-size".to_string(), d.value.clone())],
+            )])
+        })
+        .filter(|x| *x > 0.0)
+        .last()
 }
 
 /// Largeurs du site pour la vérification : une par point de rupture (au milieu de sa plage).
@@ -676,8 +1299,8 @@ fn resolve(list: &[Copy], w: u32) -> BTreeMap<String, String> {
 
 /// Bilan du passage aux calques (rien n'est changé).
 pub fn plan_layers(site: &Site) -> LayersPlan {
-    let a = analyse(site);
-    let groups = text_groups(&a);
+    let a = analyse(site, None);
+    let groups = text_groups(&a, 2, None);
     let (checked, ws, differences) = check(site, &a, &groups);
     LayersPlan {
         rules: a.rules_copied,
@@ -786,11 +1409,54 @@ fn free(base: &str, taken: &mut BTreeSet<String>) -> String {
 /// Commandes du passage aux calques ; `names` : nom de chaque style de texte proposé (`None` :
 /// non créé, ses éléments gardent leurs réglages de texte).
 pub fn to_layers(site: &Site, names: &[Option<String>]) -> Vec<Command> {
-    let a = analyse(site);
+    convert_layers(site, names, None)
+}
+
+/// Passage aux calques des seuls éléments `scope` (identifiants) : bloc posé dans un site par
+/// calque. Leurs textes suivent les styles du site de mêmes valeurs, sinon des styles créés.
+pub fn to_layers_in(site: &Site, scope: &BTreeSet<String>) -> Vec<Command> {
+    convert_layers(site, &[], Some(scope))
+}
+
+/// Suite des réglages de texte d'un style du site.
+fn style_seq(site: &Site, class: &str) -> Seq {
+    crate::textstyles::rules_of(site, class)
+        .into_iter()
+        .map(|r| {
+            (
+                r.media.clone(),
+                r.decls
+                    .iter()
+                    .filter(|d| text_prop(&d.prop) && !d.important)
+                    .map(|d| (d.prop.clone(), d.value.clone()))
+                    .collect::<Vec<_>>(),
+            )
+        })
+        .filter(|(_, d)| !d.is_empty())
+        .collect()
+}
+
+fn convert_layers(
+    site: &Site,
+    names: &[Option<String>],
+    scope: Option<&BTreeSet<String>>,
+) -> Vec<Command> {
+    let a = analyse(site, scope);
     if a.copies.is_empty() {
         return Vec::new();
     }
-    let groups = text_groups(&a);
+    let groups = text_groups(
+        &a,
+        if scope.is_some() { 1 } else { 2 },
+        scope.map(|_| site_body_size(site)),
+    );
+    // Styles du site de mêmes valeurs : suivis plutôt que doublés.
+    let existing: Vec<(Seq, String)> = site
+        .settings
+        .text_styles
+        .iter()
+        .map(|t| (style_seq(site, &t.class), t.class.clone()))
+        .collect();
     let chosen: Vec<bool> = (0..groups.len())
         .map(|i| names.get(i).is_none_or(Option::is_some))
         .collect();
@@ -845,12 +1511,39 @@ pub fn to_layers(site: &Site, names: &[Option<String>]) -> Vec<Command> {
         if !chosen[gi] {
             continue;
         }
+        if let Some((_, c)) = existing.iter().find(|(seq, _)| *seq == g.0) {
+            style_class[gi] = Some(c.clone());
+            continue;
+        }
+        // Bloc posé : ses textes prennent ceux du site. Style du site de même rôle (« Heading 2 »,
+        // « Body »), sinon, pour un titre, la règle de sa balise (`h2 { … }`) : les réglages de
+        // texte du bloc sont laissés.
+        if scope.is_some() {
+            if let Some(t) = site.settings.text_styles.iter().find(|t| t.name == g.2) {
+                style_class[gi] = Some(t.class.clone());
+                continue;
+            }
+            let heading = g.2.strip_prefix("Heading ").map(|n| format!("h{n}"));
+            if let Some(h) = heading
+                && tag_font_size(site, &h).is_some()
+            {
+                continue;
+            }
+        }
         let name = names
             .get(gi)
             .cloned()
             .flatten()
             .filter(|n| !n.trim().is_empty())
             .unwrap_or_else(|| g.2.clone());
+        // Nom déjà pris par un style du site : numéroté.
+        let mut name = name.trim().to_string();
+        let base_name = name.clone();
+        let mut k = 2;
+        while styles.iter().any(|t| t.name == name) {
+            name = format!("{base_name} {k}");
+            k += 1;
+        }
         let class = free(&format!("ts-{name}"), &mut taken);
         styles.push(TextStyle {
             class: class.clone(),
@@ -866,10 +1559,24 @@ pub fn to_layers(site: &Site, names: &[Option<String>]) -> Vec<Command> {
     }
     for (ei, own, g) in after(&a, &groups, &chosen) {
         let e = &a.els[ei];
+        // Élément sans classe : d'après la classe de son plus proche englobant (`faq-details`).
+        let near = || {
+            e.places
+                .first()
+                .and_then(|p| {
+                    p.chain.iter().flatten().find_map(|(_, c)| {
+                        c.iter()
+                            .find(|c| !crate::textstyles::is_style(site, c))
+                            .cloned()
+                    })
+                })
+                .map(|c| format!("{c}-{}", e.tag))
+                .unwrap_or_else(|| e.tag.clone())
+        };
         let base = e
             .name
             .clone()
-            .unwrap_or_else(|| e.classes.first().cloned().unwrap_or_else(|| e.tag.clone()));
+            .unwrap_or_else(|| e.classes.first().cloned().unwrap_or_else(near));
         let own_class = (!own.is_empty()).then(|| free(&base, &mut taken));
         if let Some(c) = &own_class {
             for (st, m, d) in own {
@@ -901,6 +1608,74 @@ pub fn to_layers(site: &Site, names: &[Option<String>]) -> Vec<Command> {
                 v
             }
             _ => list.join(" "),
+        };
+        if let Some(c) = crate::textstyles::class_command(
+            &e.at,
+            node,
+            (!value.trim().is_empty()).then_some(value),
+        ) {
+            cmds.push(c);
+        }
+    }
+    // Éléments laissés (sans copie) : classes que seules des parties retirées lisaient
+    // (`.carte` de `.carte h3`), retirées, pour que l'élément soit à lui seul.
+    let mut cited_before: BTreeSet<String> = BTreeSet::new();
+    let mut cited_after: BTreeSet<String> = BTreeSet::new();
+    for item in &items {
+        match item {
+            StyleItem::Rule(r) => {
+                for p in parts(&r.selector) {
+                    let cs = cited(&p);
+                    let gone =
+                        r.id.as_ref()
+                            .is_some_and(|id| a.removed.contains(&(id.clone(), p.clone())));
+                    if gone {
+                        cited_before.extend(cs);
+                    } else {
+                        cited_after.extend(cs);
+                    }
+                }
+            }
+            StyleItem::Raw { css } => cited_after.extend(cited(css)),
+            StyleItem::Comment { .. } => {}
+        }
+    }
+    let converted: BTreeSet<usize> = a.copies.iter().map(|(e, _)| *e).collect();
+    for (ei, e) in a.els.iter().enumerate() {
+        if e.kind != Kind::Known
+            || converted.contains(&ei)
+            || scope.is_some_and(|sc| !sc.contains(&e.at.node))
+        {
+            continue;
+        }
+        let keep: Vec<String> = e
+            .classes
+            .iter()
+            .filter(|c| {
+                // Bloc posé : ses classes que rien ne lit (repères sans réglage) retirées aussi.
+                let read = cited_after.contains(*c)
+                    || a.anchors.contains(*c)
+                    || crate::textstyles::is_style(site, c);
+                read || (scope.is_none() && !cited_before.contains(*c))
+            })
+            .cloned()
+            .collect();
+        if keep.len() == e.classes.len() {
+            continue;
+        }
+        let Ok(node) = crate::address::node(site, &e.at) else {
+            continue;
+        };
+        let raw = node_classes(node).map(|(v, _)| v).unwrap_or_default();
+        let value = match crate::style::cond_classes(&raw) {
+            Some((_, conds)) if raw.contains("{%") => {
+                let mut v = keep.join(" ");
+                for (cond, cls) in conds {
+                    v.push_str(&format!("{{% if {cond} %}} {cls}{{% endif %}}"));
+                }
+                v
+            }
+            _ => keep.join(" "),
         };
         if let Some(c) = crate::textstyles::class_command(
             &e.at,
@@ -1437,6 +2212,61 @@ mod tests {
         crate::textstyles::node_classes(crate::address::node(s, &at).unwrap())
     }
 
+    /// Règles à balise lues à chaque place de rendu : page dans son gabarit, contenu passé à
+    /// l'emplacement d'un composant ; contenu en balisage : règle gardée.
+    #[test]
+    fn places_de_rendu() {
+        let mut s = Site::new("a", "fr");
+        let json = serde_json::json!({
+            "pages": [{"id": "index", "path": "/", "layout": "base", "body": [
+                {"node": "element", "id": "sec", "tag": "section", "attrs": [{"name": "class", "value": "faq"}], "children": [
+                    {"node": "element", "id": "d1", "tag": "details", "children": []},
+                    {"node": "element", "id": "d2", "tag": "details", "children": []},
+                    {"node": "use", "id": "u1", "component": "box", "children": [
+                        {"node": "element", "id": "q1", "tag": "p", "children": []}
+                    ]}
+                ]},
+                {"node": "element", "id": "art", "tag": "article", "attrs": [{"name": "class", "value": "prose"}], "children": [
+                    {"node": "element", "id": "a1", "tag": "p", "children": []},
+                    {"node": "out", "expr": "body | safe"}
+                ]}
+            ]}],
+            "layouts": [{"id": "base", "body": [
+                {"node": "element", "id": "m", "tag": "main", "attrs": [{"name": "class", "value": "site"}], "children": [{"node": "slot"}]}
+            ]}],
+            "components": [{"id": "box", "body": [
+                {"node": "element", "id": "b0", "tag": "div", "attrs": [{"name": "class", "value": "box"}], "children": [
+                    {"node": "element", "id": "b1", "tag": "div", "attrs": [{"name": "data-revel-slot"}], "children": []}
+                ]}
+            ]}]
+        });
+        s.pages = serde_json::from_value(json["pages"].clone()).unwrap();
+        s.layouts = serde_json::from_value(json["layouts"].clone()).unwrap();
+        s.components = serde_json::from_value(json["components"].clone()).unwrap();
+        s.stylesheet = Some(Stylesheet {
+            url: "/s.css".into(),
+            source: None,
+            items: vec![
+                rule("r1", ".site .faq details", None, &[("padding", "8px")]),
+                rule("r2", ".faq .box p", None, &[("margin", "0")]),
+                rule("r3", ".prose p", None, &[("margin", "0 0 1em")]),
+            ],
+        });
+        let plan = plan_layers(&s);
+        assert_eq!(plan.differences, 0, "{plan:?}");
+        let cmds = to_layers(&s, &[]);
+        run(&mut s, cmds);
+        let sels: Vec<String> = s.style_rules().map(|r| r.selector.clone()).collect();
+        // Gabarit (`.site`) et emplacement du composant (`.box`) lus : règles reportées.
+        assert!(!sels.iter().any(|x| x == ".site .faq details"), "{sels:?}");
+        assert!(!sels.iter().any(|x| x == ".faq .box p"), "{sels:?}");
+        assert!(!classes(&s, "d1").is_empty() && classes(&s, "d1") != classes(&s, "d2"));
+        assert!(!classes(&s, "q1").is_empty());
+        // `.prose p` peut viser le contenu écrit en balisage : gardée, `.prose` aussi.
+        assert!(sels.iter().any(|x| x == ".prose p"), "{sels:?}");
+        assert!(classes(&s, "art").contains(&"prose".to_string()));
+    }
+
     #[test]
     fn vers_les_calques() {
         let mut s = site();
@@ -1490,7 +2320,7 @@ mod tests {
     #[test]
     fn cascade_et_largeurs() {
         let s = site();
-        let a = analyse(&s);
+        let a = analyse(&s, None);
         let (_, list) = a
             .copies
             .iter()
@@ -1568,5 +2398,165 @@ mod tests {
         }
         let sels: Vec<&str> = s.style_rules().map(|r| r.selector.as_str()).collect();
         assert_eq!(sels, vec![".button", ".button:hover", ".box-1"]);
+    }
+
+    /// Bloc posé dans un site par calque : aucune classe partagée, textes suivant les styles du
+    /// site ; le second bloc reprend les styles créés par le premier.
+    #[test]
+    fn tous_les_blocs_par_calque() {
+        use crate::make::Preset;
+        let page = || -> revel_model::Page {
+            serde_json::from_value(serde_json::json!({"id": "index", "path": "/", "body": []}))
+                .unwrap()
+        };
+        let put = |s: &mut Site, preset: Preset| {
+            let cmd = Command::InsertPreset {
+                parent: crate::address::Parent::root(Owner::Page("index".into())),
+                index: 0,
+                preset,
+                text: String::new(),
+                per_layer: true,
+            };
+            crate::apply(s, &cmd).unwrap();
+        };
+        for preset in Preset::ALL.into_iter().filter(|p| p.block().is_some()) {
+            let mut s = Site::new("a", "fr");
+            s.pages.push(page());
+            s.stylesheet = Some(Stylesheet {
+                url: "/s.css".into(),
+                source: None,
+                items: vec![],
+            });
+            put(&mut s, preset);
+            put(&mut s, preset);
+            let inv = crate::classes::inventory(&s);
+            let shared: Vec<&str> = inv
+                .iter()
+                .filter(|c| !crate::textstyles::is_style(&s, &c.name) && c.uses.len() > 1)
+                .map(|c| c.name.as_str())
+                .collect();
+            assert!(
+                shared.is_empty(),
+                "{preset:?} : classes partagées {shared:?}"
+            );
+            assert!(
+                !s.settings.text_styles.is_empty(),
+                "{preset:?} : styles de texte"
+            );
+            // Noms d'après le rôle, jamais d'après les classes du bloc.
+            for t in &s.settings.text_styles {
+                assert!(
+                    t.name.starts_with("Heading ")
+                        || ["Eyebrow", "Quote", "Label", "Body", "Body large", "Small"]
+                            .contains(&t.name.as_str()),
+                    "{preset:?} : {}",
+                    t.name
+                );
+            }
+        }
+        // Site qui a déjà ses styles : « Heading 2 » repris tel quel ; règle `h3` : le titre
+        // du bloc la suit (pas de style, pas de taille propre).
+        let mut s = Site::new("a", "fr");
+        s.pages.push(page());
+        let rule = |id: &str, sel: &str, decls: &[(&str, &str)]| {
+            StyleItem::Rule(StyleRule {
+                id: Some(id.into()),
+                selector: sel.into(),
+                media: None,
+                decls: decls
+                    .iter()
+                    .map(|(p, v)| Decl {
+                        prop: (*p).into(),
+                        value: (*v).into(),
+                        important: false,
+                    })
+                    .collect(),
+            })
+        };
+        s.stylesheet = Some(Stylesheet {
+            url: "/s.css".into(),
+            source: None,
+            items: vec![
+                rule("r1", "h3", &[("font-size", "22px")]),
+                rule(
+                    "r2",
+                    ".ts-h2",
+                    &[("font-size", "30px"), ("line-height", "1.2")],
+                ),
+            ],
+        });
+        s.settings.text_styles.push(TextStyle {
+            class: "ts-h2".into(),
+            name: "Heading 2".into(),
+        });
+        put(&mut s, Preset::BlockFeatures);
+        assert_eq!(
+            s.settings.text_styles.len(),
+            1,
+            "{:?}",
+            s.settings.text_styles
+        );
+        let html = serde_json::to_string(&s.pages[0].body).unwrap();
+        assert!(html.contains("ts-h2"), "titre du bloc sur le style du site");
+        let sheet: Vec<String> = s
+            .style_rules()
+            .filter(|r| r.id.as_deref() != Some("r1") && r.id.as_deref() != Some("r2"))
+            .flat_map(|r| r.decls.iter().map(|d| d.prop.clone()))
+            .collect();
+        assert!(
+            !sheet.iter().any(|p| p == "font-size"),
+            "aucune taille de texte propre au bloc : {sheet:?}"
+        );
+    }
+
+    #[test]
+    fn bloc_par_calque() {
+        let mut s = Site::new("a", "fr");
+        let p: revel_model::Page =
+            serde_json::from_value(serde_json::json!({"id": "index", "path": "/", "body": []}))
+                .unwrap();
+        s.pages.push(p);
+        s.stylesheet = Some(Stylesheet {
+            url: "/s.css".into(),
+            source: None,
+            items: vec![],
+        });
+        let put = |s: &mut Site| {
+            let cmd = Command::InsertPreset {
+                parent: crate::address::Parent::root(Owner::Page("index".into())),
+                index: 0,
+                preset: crate::make::Preset::BlockHero,
+                text: String::new(),
+                per_layer: true,
+            };
+            crate::apply(s, &cmd).unwrap();
+        };
+        put(&mut s);
+        let inv = crate::classes::inventory(&s);
+        let shared: Vec<&str> = inv
+            .iter()
+            .filter(|c| c.uses.len() > 1 && !crate::textstyles::is_style(&s, &c.name))
+            .map(|c| c.name.as_str())
+            .collect();
+        assert!(shared.is_empty(), "{shared:?}");
+        let styles = s.settings.text_styles.len();
+        assert!(styles > 0, "textes du bloc avec des styles");
+        put(&mut s);
+        assert_eq!(s.settings.text_styles.len(), styles, "styles repris");
+        let inv = crate::classes::inventory(&s);
+        let shared: Vec<(String, Vec<String>)> = inv
+            .iter()
+            .filter(|c| !crate::textstyles::is_style(&s, &c.name) && c.uses.len() > 1)
+            .map(|c| {
+                (
+                    c.name.clone(),
+                    s.style_rules()
+                        .filter(|r| r.id.as_ref().is_some_and(|i| c.rules.contains(i)))
+                        .map(|r| r.selector.clone())
+                        .collect(),
+                )
+            })
+            .collect();
+        assert!(shared.is_empty(), "classes partagées : {shared:?}");
     }
 }

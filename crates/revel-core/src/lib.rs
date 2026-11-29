@@ -643,6 +643,11 @@ impl Core {
         // tel qu'écrit (comparaison du rendu dans les essais).
         if std::env::var_os("REVEL_NO_FLATTEN").is_none() {
             let _ = flatten::flatten_project(&mut p);
+            // Classes désactivées (mode par défaut, D-207) : le modèle passe aux styles par
+            // calque à la création (une seule source par modèle, convertie selon le mode).
+            if !self.settings().classes {
+                let _ = per_layer(&mut p);
+            }
         }
         let _ = std::fs::create_dir_all(path.join("media"));
         if !fonts.is_empty() && !cfg!(test) && self.edit_open(path).is_ok() {
@@ -1616,3 +1621,16 @@ fn rebuild_markup(p: &mut revel_project::Project) -> Option<String> {
 
 #[cfg(test)]
 mod tests;
+
+/// Site passé aux styles par calque (D-207) : règles des classes recopiées sur les calques,
+/// styles de texte tirés des classes de texte partagées ; enregistré.
+fn per_layer(p: &mut revel_project::Project) -> std::result::Result<(), String> {
+    p.site.ensure_ids();
+    let commands = revel_edit::convert::to_layers(&p.site, &[]);
+    if commands.is_empty() {
+        return Ok(());
+    }
+    revel_edit::apply(&mut p.site, &revel_edit::Command::Batch { commands })
+        .map_err(|e| e.to_string())?;
+    p.save().map_err(|e| e.to_string())
+}

@@ -94,6 +94,7 @@ fn outils_ecrits() {
                 index: 0,
                 preset: p,
                 text: String::new(),
+                per_layer: false,
             },
         );
         let Node::Element { children, .. } = &s.pages[0].body[0] else {
@@ -132,4 +133,35 @@ fn dossier_sans_modele_refuse() {
         "les modèles déjà chargés restent en place"
     );
     let _ = std::fs::remove_dir_all(&d);
+}
+
+/// Passage aux styles par calque de chaque modèle (D-207) : cascade rejouée sans écart à chaque
+/// largeur, plus rien à convertir ensuite, document toujours dans la forme de l'interface.
+#[test]
+fn modeles_par_calque() {
+    let mut problems = Vec::new();
+    for id in &ids() {
+        let Ok(b) = build(id, "Essai", "fr", Scheme::Auto) else {
+            continue;
+        };
+        let mut site = b.site;
+        site.ensure_ids();
+        let plan = revel_edit::convert::plan_layers(&site);
+        if plan.differences > 0 {
+            problems.push(format!("{id} : {} écarts", plan.differences));
+        }
+        let commands = revel_edit::convert::to_layers(&site, &[]);
+        if let Err(e) = revel_edit::apply(&mut site, &revel_edit::Command::Batch { commands }) {
+            problems.push(format!("{id} : {e}"));
+            continue;
+        }
+        let again = revel_edit::convert::plan_layers(&site);
+        if !again.is_empty() {
+            problems.push(format!("{id} : encore {} règles à convertir", again.rules));
+        }
+        for i in revel_edit::editable::audit(&site) {
+            problems.push(format!("{id} : relevé : {i:?}"));
+        }
+    }
+    assert!(problems.is_empty(), "{}", problems.join("\n"));
 }

@@ -109,12 +109,17 @@ pub enum Command {
     /// Enveloppe un nœud dans un nouvel élément.
     Wrap { at: Target, tag: String },
     /// Insère un élément du panneau « Ajouter » ; `text` : texte par défaut (traduit).
+    /// `per_layer` (styles par calque, D-207) : un bloc prêt à l'emploi arrive sans classes
+    /// partagées, ses boîtes avec leurs propres réglages, ses textes avec les styles de texte du
+    /// site (créés s'il n'en a pas d'égaux).
     InsertPreset {
         parent: Parent,
         index: usize,
         preset: crate::make::Preset,
         #[serde(default)]
         text: String,
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        per_layer: bool,
     },
     /// Change la fonction d'un outil (D-172) : l'élément est remplacé par une autre forme du même
     /// outil (vidéo, lecteur vidéo, média des éléments survolés ; carrousel ou diaporama ; image ou
@@ -558,6 +563,7 @@ pub fn expand(site: &Site, cmd: &Command) -> Result<Command, EditError> {
             index,
             preset,
             text,
+            per_layer,
         } => {
             let insert = Command::Insert {
                 parent: parent.clone(),
@@ -584,11 +590,15 @@ pub fn expand(site: &Site, cmd: &Command) -> Result<Command, EditError> {
                             .map(move |(s, d)| (s, d, Some(m.clone())))
                     })
                     .collect::<Vec<_>>();
+                // Styles par calque : toutes les règles du bloc, ses classes renommées plus bas
+                // si le site les a déjà.
+                let fresh = *per_layer && preset.block().is_some();
                 base.chain(small)
                     .filter(|(sel, _, media)| {
-                        !site
-                            .style_rules()
-                            .any(|r| r.selector == *sel && r.media == *media)
+                        fresh
+                            || !site
+                                .style_rules()
+                                .any(|r| r.selector == *sel && r.media == *media)
                     })
                     .map(|(sel, decls, media)| Command::AddRule {
                         selector: sel.to_string(),
@@ -638,11 +648,130 @@ pub fn expand(site: &Site, cmd: &Command) -> Result<Command, EditError> {
                         .collect(),
                 });
             }
-            if rules.is_empty() {
-                insert
+            let mut commands = vec![insert];
+            commands.extend(rules);
+            // Styles par calque : le bloc posé passe aux réglages propres (sur une copie du site,
+            // ses nouveaux éléments seuls).
+            if *per_layer && preset.block().is_some() {
+                // Classes du bloc que le site a déjà (bloc posé deux fois, ou site à classes) :
+                // renommées, pour que ce bloc ne partage rien avec les autres.
+                let mut taken: std::collections::BTreeSet<String> = crate::classes::inventory(site)
+                    .into_iter()
+                    .map(|c| c.name)
+                    .collect();
+                for r in site.style_rules() {
+                    taken.extend(crate::classes::selector_classes(&r.selector));
+                }
+                taken.extend(site.settings.text_styles.iter().map(|t| t.class.clone()));
+                let mut mine: std::collections::BTreeSet<String> =
+                    std::collections::BTreeSet::new();
+                if let Some(Command::Insert { node, .. }) = commands.first() {
+                    revel_model::ids::walk(std::slice::from_ref(node), &mut |n| {
+                        if let Some((v, _)) = crate::classes::node_classes(n) {
+                            mine.extend(v.split_whitespace().map(str::to_string));
+                        }
+                    });
+                }
+                for c in commands.iter().skip(1) {
+                    if let Command::AddRule { selector, .. } = c {
+                        mine.extend(crate::classes::selector_classes(selector));
+                    }
+                }
+                // Règles communes aux blocs qui ne visent rien dans celui-ci : laissées.
+                let used: std::collections::BTreeSet<String> = match commands.first() {
+                    Some(Command::Insert { node, .. }) => {
+                        let mut u = std::collections::BTreeSet::new();
+                        revel_model::ids::walk(std::slice::from_ref(node), &mut |n| {
+                            if let Some((v, _)) = crate::classes::node_classes(n) {
+                                u.extend(v.split_whitespace().map(str::to_string));
+                            }
+                        });
+                        u
+                    }
+                    _ => Default::default(),
+                };
+                commands.retain(|c| match c {
+                    Command::AddRule { selector, .. } => crate::classes::selector_classes(selector)
+                        .iter()
+                        .all(|x| used.contains(x) || crate::classes::is_state(x)),
+                    _ => true,
+                });
+                mine.retain(|c| used.contains(c));
+                let mut map: Vec<(String, String)> = Vec::new();
+                for c in &mine {
+                    if !taken.contains(c) || crate::classes::is_state(c) || c.starts_with('{') {
+                        continue;
+                    }
+                    let mut k = 2;
+                    let new = loop {
+                        let n = format!("{c}-{k}");
+                        if !taken.contains(&n) && !mine.contains(&n) {
+                            break n;
+                        }
+                        k += 1;
+                    };
+                    taken.insert(new.clone());
+                    map.push((c.clone(), new));
+                }
+                if !map.is_empty() {
+                    if let Some(Command::Insert { node, .. }) = commands.first_mut() {
+                        crate::classes::rename_in(std::slice::from_mut(node), &map);
+                    }
+                    for c in commands.iter_mut().skip(1) {
+                        if let Command::AddRule { selector, .. } = c {
+                            for (f, t) in &map {
+                                *selector = crate::classes::replace_token(selector, f, t, true);
+                            }
+                        }
+                    }
+                }
+                // Règles ajoutées avec leurs identifiants (sinon tirés à l'application, différents
+                // de ceux de la copie sur laquelle la conversion est calculée).
+                let mut ids = site.node_ids();
+                if let Some(Command::Insert { node, .. }) = commands.first() {
+                    revel_model::ids::walk(std::slice::from_ref(node), &mut |n| {
+                        if let Some(id) = revel_model::ids::node_id(n) {
+                            ids.insert(id.to_string());
+                        }
+                    });
+                }
+                let mut at = site.stylesheet.as_ref().map(|s| s.items.len()).unwrap_or(0);
+                for c in commands.iter_mut().skip(1) {
+                    if let Command::AddRule {
+                        selector,
+                        media,
+                        decls,
+                    } = c
+                    {
+                        let id = revel_model::ids::fresh(&ids);
+                        ids.insert(id.clone());
+                        *c = Command::InsertStyle {
+                            index: at,
+                            item: revel_model::StyleItem::Rule(revel_model::StyleRule {
+                                id: Some(id),
+                                selector: selector.clone(),
+                                media: media.clone(),
+                                decls: decls.clone(),
+                            }),
+                        };
+                        at += 1;
+                    }
+                }
+                let mut tmp = site.clone();
+                let before = site.node_ids();
+                apply(
+                    &mut tmp,
+                    &Command::Batch {
+                        commands: commands.clone(),
+                    },
+                )?;
+                let added: std::collections::BTreeSet<String> =
+                    tmp.node_ids().difference(&before).cloned().collect();
+                commands.extend(crate::convert::to_layers_in(&tmp, &added));
+            }
+            if commands.len() == 1 {
+                commands.remove(0)
             } else {
-                let mut commands = vec![insert];
-                commands.extend(rules);
                 expand(site, &Command::Batch { commands })?
             }
         }
@@ -664,6 +793,7 @@ pub fn expand(site: &Site, cmd: &Command) -> Result<Command, EditError> {
                     index: *index,
                     preset: *preset,
                     text: text.clone(),
+                    per_layer: false,
                 },
             )?;
             fn patch(c: &mut Command, media: &crate::make::Media) {

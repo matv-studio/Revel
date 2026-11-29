@@ -248,6 +248,7 @@ fn page_of(
                 index: i,
                 preset: *p,
                 text: text.to_string(),
+                per_layer: false,
             },
         );
     }

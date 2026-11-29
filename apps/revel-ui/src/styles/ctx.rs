@@ -3,6 +3,7 @@
 
 use crate::Ui;
 use crate::editor::Ed;
+use revel_edit::Command;
 use leptos::prelude::*;
 use revel_model::{Breakpoint, Decl, StyleItem, StyleRule};
 use revel_style::values;
@@ -643,6 +644,36 @@ impl Sx {
                 self.ed.set_props(self.ui, at, node, list);
                 return;
             }
+        }
+        // Variante d'un composant dont la racine partage sa classe avec des éléments hors du
+        // composant (audit P4) : la racine reçoit d'abord une classe à elle, la règle la vise.
+        if self.scope.get_untracked().is_some()
+            && let Some(comp) = self.ed.comp.get_untracked()
+            && let Some((name, mut cmds)) = self.ed.doc.with_untracked(|d| {
+                revel_edit::classes::component_own_root(d.as_ref()?, &comp)
+            })
+        {
+            let old = self
+                .scope
+                .get_untracked()
+                .map(|(root, _, _, _)| root)
+                .unwrap_or_default();
+            let sel = self.full_selector_now();
+            let sel = match sel.strip_prefix(&old) {
+                Some(rest) => format!(".{name}{rest}"),
+                None => sel,
+            };
+            let media = self.media.get_untracked();
+            let rule = self.ed.doc.with_untracked(|d| {
+                let mut tmp = d.clone()?;
+                revel_edit::apply(&mut tmp, &Command::Batch { commands: cmds.clone() }).ok()?;
+                find_rule(&tmp, &sel, &media)
+            });
+            if let Some(c) = style_command(rule, sel, media, list) {
+                cmds.push(c);
+            }
+            self.ed.apply(self.ui, Command::Batch { commands: cmds }, false);
+            return;
         }
         let cmd = style_command(
             self.rule.get_untracked(),

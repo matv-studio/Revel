@@ -69,6 +69,9 @@ enum Command {
         /// Couleurs : `light`, `dark` ou `auto` (selon l'appareil du visiteur).
         #[arg(long, default_value = "auto")]
         scheme: String,
+        /// Garde les classes du modèle (mode avancé) ; sans : styles par calque (D-207).
+        #[arg(long)]
+        classes: bool,
     },
     /// Liste les modèles de site (identifiant, catégorie, nom).
     Templates,
@@ -395,6 +398,7 @@ fn main() -> Result<()> {
             name,
             template,
             scheme,
+            classes,
         } => {
             match template.as_deref() {
                 None => {
@@ -414,6 +418,11 @@ fn main() -> Result<()> {
                     );
                     if template != "blank" {
                         core.templates_sync();
+                    }
+                    if classes {
+                        let mut st = core.settings();
+                        st.classes = true;
+                        core.set_settings(st);
                     }
                     core.new_site_template(&dir, &name, &cli.lang, template, &scheme)
                         .map_err(|e| anyhow::anyhow!("{e}"))?;

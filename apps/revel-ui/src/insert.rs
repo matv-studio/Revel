@@ -1108,6 +1108,7 @@ fn insert_at(ui: Ui, ed: Ed, preset: Preset, text_key: &str, parent: Parent, ind
                         index,
                         preset,
                         text,
+                        per_layer: !ui.settings.with_untracked(|s| s.classes),
                     },
                     false,
                 );
@@ -1152,6 +1153,7 @@ fn insert_at(ui: Ui, ed: Ed, preset: Preset, text_key: &str, parent: Parent, ind
                         index: 0,
                         preset,
                         text,
+                        per_layer: !ui.settings.with_untracked(|s| s.classes),
                     },
                 ],
             },
@@ -1166,6 +1168,7 @@ fn insert_at(ui: Ui, ed: Ed, preset: Preset, text_key: &str, parent: Parent, ind
             index,
             preset,
             text,
+            per_layer: !ui.settings.with_untracked(|s| s.classes),
         },
         false,
     );

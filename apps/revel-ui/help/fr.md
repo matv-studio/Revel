@@ -33,7 +33,7 @@ Les panneaux se déplacent : glissez un onglet vers une autre colonne ou sur le 
 
 1. Sélectionnez l'endroit où ajouter (une section, un bloc).
 2. Dans **Ajouter**, double-cliquez sur un élément, ou glissez-le sur la page.
-3. Les **blocs prêts à l'emploi** (en-tête de page, avantages, questions fréquentes, formulaire…) ajoutent une section complète.
+3. Les **blocs prêts à l'emploi** (en-tête de page, avantages, questions fréquentes, formulaire…) ajoutent une section complète. Chaque calque du bloc a ses propres réglages, et ses textes prennent les styles de texte du site (Heading 2, Body…).
 
 Pour déplacer un élément, glissez-le sur la page ou dans les **Calques**. Alt+glisser en fait une copie.
 
@@ -41,21 +41,23 @@ Les éléments d'un **Défilement**, d'un **Carrousel**, d'**Onglets** ou d'un m
 
 ## Régler l'apparence
 
-L'apparence se règle dans **Styles**, par **classe** : tous les éléments qui portent la même classe changent ensemble, comme dans Webflow.
+L'apparence se règle dans **Styles**, par **calque** : régler un élément ne change que lui.
 
-1. Sélectionnez l'élément, puis tapez un nom de classe dans le champ en haut de **Styles** (par exemple `carte`).
+1. Sélectionnez l'élément.
 2. Réglez la disposition, l'espacement, la taille, le texte, le fond, la bordure, les effets.
-3. Un libellé **bleu** est réglé ici ; un libellé **orange** est hérité (d'un écran plus large ou de l'état normal). Cliquez sur un libellé pour voir d'où vient la valeur ou la retirer.
+3. Un libellé **bleu** est réglé sur ce calque ; un libellé **orange** est hérité (d'un écran plus large ou de l'état normal) ; un libellé **violet** vient du **style de texte** du calque. Cliquez sur un libellé pour voir d'où vient la valeur ou la retirer.
 
 **Écrans** : choisissez la tablette ou le téléphone en haut ; ce que vous réglez alors ne vaut que pour cet écran et les plus petits.
 
-**États** : le menu à côté de la classe règle le survol, l'appui ou le focus. « Ouvert (accordéon) » règle un accordéon ouvert : le canevas l'ouvre le temps du réglage.
+**États** : le menu à côté du nom du calque règle le survol, l'appui, le focus, ou « Page actuelle » sur un lien ; il propose aussi les états des deux calques qui l'entourent (« Survol de Carte »). Le canevas montre l'état le temps du réglage. Les modèles de **Interactions › Survol** et **Appui** s'écrivent dans ces états.
+
+**Styles de texte** : réglages de texte partagés (police, taille par écran, interligne…). La rangée **Style de texte** en tête de **Texte** en applique un, en détache le calque (son apparence est gardée), met le style à jour avec les valeurs du calque, ou en crée un d'après le calque. Une valeur réglée sur le calque ne change que lui. **Paramètres › Styles › Styles de texte** les liste, les règle, les renomme, les duplique et les supprime.
+
+**Couleurs et thèmes** : dans un sélecteur de couleur, **+** ajoute la couleur aux couleurs du site. **Paramètres › Styles › Couleurs** liste les thèmes (clair, sombre, et ceux que vous ajoutez, un thème rose par exemple) avec leur luminance et leur contraste, puis chaque couleur avec une colonne par thème. **Nouveau thème** construit une palette d'après une teinte et une couleur principale ; cliquez sur une couleur pour l'ajuster. **Les visiteurs voient** choisit le thème de la première visite. L'outil **Sélecteur de thème** laisse les visiteurs choisir (bouton, menu ou icônes), et le bouton lune de la barre d'outils montre le site dans chaque thème. Les polices se gèrent dans **Paramètres › Styles › Polices**.
 
 **Maçonnerie** : le bouton de la disposition en grille range les éléments de hauteurs différentes en colonnes, sans trous ; « Colonnes à tour de rôle » les place dans l'ordre, une colonne après l'autre.
 
-**Classes** : le panneau **Classes** liste les classes du site et les éléments qui les portent. **Renommer** change le nom partout (styles, éléments, actions) ; le filtre montre les classes inutilisées, que la corbeille retire. Double-cliquez sur une classe dans **Styles** pour la renommer.
-
-**Couleurs et polices du site** : dans un sélecteur de couleur, **+** ajoute la couleur aux couleurs du site. **Paramètres › Général › Couleurs** les liste toutes ; **Mode sombre** donne à chacune une valeur pour les visiteurs dont l'appareil est en thème sombre, et le bouton lune de la barre d'outils montre le site ainsi. Les polices se gèrent dans **Paramètres › Général › Polices**.
+**Classes (avancé)** : **Réglages › Éditeur › Classes** ramène les styles par classe, comme dans Webflow : tous les éléments de la même classe changent ensemble, et le panneau **Classes** les liste. À l'ouverture d'un site construit avec des classes, **Passer aux styles par calque** est proposé (le site publié reste le même ; une étape d'annulation) ; **Paramètres › Styles › Classes** le propose de nouveau, et **Regrouper les calques en classes** fait le chemin inverse.
 
 ## Textes
 

@@ -1448,6 +1448,7 @@ impl Revel {
                     index,
                     preset,
                     text,
+                    per_layer: false,
                 },
                 &format!("Inserted {preset:?} (see its ids with get_page)"),
             )

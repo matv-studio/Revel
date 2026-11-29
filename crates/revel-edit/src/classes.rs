@@ -320,7 +320,7 @@ pub fn suggest(site: &Site, at: &Target) -> Vec<(String, Why)> {
 
 /// `text` avec la classe `from` remplacée par `to`, mot entier (`.carte` mais pas `.carte-titre`) :
 /// `dot`, dans du CSS ou une cible (`.carte`) ; sinon dans une liste de classes (`carte grande`).
-fn replace_token(text: &str, from: &str, to: &str, dot: bool) -> String {
+pub(crate) fn replace_token(text: &str, from: &str, to: &str, dot: bool) -> String {
     if dot {
         let mut out = String::new();
         let mut last = 0;
@@ -350,6 +350,43 @@ fn replace_token(text: &str, from: &str, to: &str, dot: bool) -> String {
         }
         flush(&mut word, &mut out);
         out
+    }
+}
+
+/// Classes d'un arbre renommées (`from` → `to`) : listes de classes, cibles des interactions,
+/// images.
+pub(crate) fn rename_in(nodes: &mut [Node], map: &[(String, String)]) {
+    for n in nodes {
+        match n {
+            Node::Element { attrs, .. } | Node::Use { attrs, .. } => {
+                for a in attrs.iter_mut() {
+                    let Some(v) = &a.value else { continue };
+                    let dot = match a.name.as_str() {
+                        "class" => false,
+                        "data-revel-on" => true,
+                        _ => continue,
+                    };
+                    let mut v = v.clone();
+                    for (f, t) in map {
+                        v = replace_token(&v, f, t, dot);
+                    }
+                    a.value = Some(v);
+                }
+            }
+            Node::Image(img) => {
+                if let Some(v) = img.class.as_deref().and_then(crate::canvas::literal) {
+                    let mut v = v;
+                    for (f, t) in map {
+                        v = replace_token(&v, f, t, false);
+                    }
+                    img.class = Some(quoted(&v));
+                }
+            }
+            _ => {}
+        }
+        for list in revel_model::ids::child_lists_mut(n) {
+            rename_in(list, map);
+        }
     }
 }
 
@@ -736,6 +773,87 @@ impl RuleOrder {
     }
 }
 
+/// Classe propre de la racine d'un composant (audit P4, D-207) : quand sa classe principale est
+/// aussi portée hors du composant, ses variantes (`.carte:hover`, `.carte.is-sombre`) viseraient
+/// aussi ces éléments. Une classe à lui est placée en tête de sa racine et les règles de ses
+/// variantes passent sur elle. `None` : classe déjà à lui (ou composant sans racine à classe).
+pub fn component_own_root(site: &Site, comp: &str) -> Option<(String, Vec<Command>)> {
+    let c = site.component(comp)?;
+    let root = c.root_class()?;
+    let Node::Element {
+        id: Some(root_id),
+        attrs,
+        ..
+    } = c.root()?
+    else {
+        return None;
+    };
+    let info = inventory(site).into_iter().find(|x| x.name == root)?;
+    let outside = info
+        .uses
+        .iter()
+        .any(|u| u.at.owner != Owner::Component(comp.to_string()));
+    if !outside {
+        return None;
+    }
+    let taken: Vec<String> = inventory(site).into_iter().map(|x| x.name).collect();
+    let mut name = format!("{root}-{}", revel_model::slugify(comp));
+    let mut n = 2;
+    while taken.contains(&name) || !valid_name(&name) {
+        name = format!("{root}-c{n}");
+        n += 1;
+    }
+    let value = attrs
+        .iter()
+        .find(|a| a.name == "class" && a.when.is_none())
+        .and_then(|a| a.value.clone())
+        .unwrap_or_default();
+    let mut cmds = vec![Command::SetAttr {
+        at: Target {
+            owner: Owner::Component(comp.to_string()),
+            node: root_id.clone(),
+        },
+        name: "class".into(),
+        value: Some(format!("{name} {value}")),
+    }];
+    // Règles des variantes : `.racine<suffixe>` devient `.nouvelle<suffixe>`.
+    for v in &c.variants {
+        let from = format!(".{root}{}", v.suffix());
+        let to = format!(".{name}{}", v.suffix());
+        for r in site.style_rules() {
+            let Some(id) = &r.id else { continue };
+            let hit = r.selector.split(',').any(|p| {
+                let p = p.trim();
+                p == from
+                    || p.starts_with(&format!("{from} "))
+                    || p.starts_with(&format!("{from}."))
+                    || p.starts_with(&format!("{from}:"))
+            });
+            if hit {
+                let sel = r
+                    .selector
+                    .split(',')
+                    .map(|p| {
+                        let t = p.trim();
+                        match t.strip_prefix(&from) {
+                            Some(rest) if rest.is_empty() || rest.starts_with([' ', '.', ':']) => {
+                                format!("{to}{rest}")
+                            }
+                            _ => t.to_string(),
+                        }
+                    })
+                    .collect::<Vec<_>>()
+                    .join(", ");
+                cmds.push(Command::SetSelector {
+                    rule: id.clone(),
+                    selector: sel,
+                });
+            }
+        }
+    }
+    Some((name, cmds))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1070,5 +1188,41 @@ mod tests {
                 .unwrap()
                 .contains("carte-image")
         );
+    }
+
+    /// Audit P4 : la variante de survol d'un composant ne vise plus les éléments hors du composant
+    /// qui portent la même classe.
+    #[test]
+    fn racine_de_composant_a_elle() {
+        let mut s = site();
+        let mut c = revel_model::Component::new("avantage", vec![el("root", "carte", None)]);
+        c.variants.push(revel_model::Variant {
+            id: "survol".into(),
+            name: None,
+            kind: revel_model::VariantKind::Hover,
+        });
+        s.components.push(c);
+        if let Some(sh) = s.stylesheet.as_mut() {
+            sh.items.push(StyleItem::Rule(StyleRule {
+                id: Some("v1".into()),
+                selector: ".carte:hover, .carte:hover .titre".into(),
+                ..Default::default()
+            }));
+        }
+        let (name, cmds) =
+            component_own_root(&s, "avantage").expect("classe partagée hors du composant");
+        crate::apply(&mut s, &Command::Batch { commands: cmds }).unwrap();
+        assert_eq!(
+            s.component("avantage").unwrap().root_class().as_deref(),
+            Some(name.as_str())
+        );
+        let v = s
+            .style_rules()
+            .find(|r| r.id.as_deref() == Some("v1"))
+            .unwrap();
+        assert_eq!(v.selector, format!(".{name}:hover, .{name}:hover .titre"));
+        // `.carte` seule (règles de base) reste partagée ; plus rien à faire ensuite.
+        assert!(s.style_rules().any(|r| r.selector == ".carte, .vieille"));
+        assert!(component_own_root(&s, "avantage").is_none());
     }
 }

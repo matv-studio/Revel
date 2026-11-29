@@ -6,8 +6,41 @@ solutions, méthodes et pièges. Les emplacements propres à l'ordinateur de l'u
 `<dossier Revel du PC>` ; l'adresse du chat en cours est donnée par le rappel système de chaque nouveau chat.
 Produite par `tools/etat-public.py`, mise à jour en même temps que la note (règle de la section « Reprise »).
 
-Mis à jour le 28/11/2026 (audit 1.0 : imports de pages et de composants, D-206). Section « Reprise » ajoutée le 21/10/2026 pour continuer
+Mis à jour le 29/11/2026 (audit 1.0 : styles par calque, D-207). Section « Reprise » ajoutée le 21/10/2026 pour continuer
 dans un nouveau chat du projet « Sites Webs » sans perdre la façon de travailler.
+
+## 29/11/2026 : styles par calque (D-207)
+
+- **Audit, styles par calque faits (D-207)**, maquettes validées dans `docs/maquettes/2026-11-29/` :
+  états du calque montrés dans le canevas (Interactions › Survol/Appui écrits dans les états,
+  `revel_edit::statefx`) ; styles de texte (`revel_edit::textstyles`, Styles › Texte, Settings › Styles ›
+  Text styles) ; Settings › Styles (Text styles, Colors, Fonts, Classes ; Sizes retiré) ; thèmes
+  (`revel_edit::themes` : luminance et contraste OKLCH sans dérive, thème ajouté
+  `:root[data-revel-theme]`, nouveau thème réglable couleur par couleur, « Visitors see ») ; sélecteur de
+  thème (bouton, menu, icônes ; script `crates/revel-render/src/theme.js`) ; passage aux styles par calque
+  et retour aux classes (`revel_edit::convert`, proposé à l'ouverture d'un site à classes quand les classes
+  sont désactivées, fait à la création d'un site d'après un modèle ; `revel new --classes` garde les
+  classes) ; blocs posés sans classes partagées (`InsertPreset.per_layer`).
+- **Méthode de vérification du passage aux calques** : site publié avant/après comparé dans Chromium
+  (styles calculés de chaque élément, 3 largeurs) ; script d'essai : construire avec `revel build`, servir
+  les deux dossiers, comparer élément par élément. Vitrine : 1389 éléments × largeurs, aucun écart, aussi
+  après le retour aux classes (valeurs exactes).
+- **Pièges** : une règle `.a .b` d'un bloc gardée telle quelle garde ses classes sur les éléments ; un
+  second bloc les partagerait → les sélecteurs lisibles d'après l'arbre sont recopiés eux aussi, les
+  classes d'englobants des règles gardées restent ancrées ; élément de composant ou de page dans un gabarit
+  : chaque élément est lu à toutes ses places de rendu (utilisations du composant, contenu passé à son
+  emplacement `data-revel-slot`, page à la place du `Slot` ou de `{{ content | safe }}` de son gabarit) ;
+  règles à balise (`.faq details`) reportées aussi, sauf si elles peuvent viser un contenu en balisage.
+  Bloc posé deux fois : ses classes déjà dans le site renommées avant la conversion, sinon le second
+  bloc relit les règles du premier. Les règles ajoutées par un bloc portent leurs identifiants avant le
+  calcul (sinon tirés à l'application, différents de la copie). Textes d'un bloc : style du site de même
+  rôle repris, sinon la règle de balise du site pour un titre.
+- **Essais du dépôt sur un site par calque** (les sites d'essai de la CI sont maintenant créés par
+  calque) : `panels-e2e` 46/46, `templates-e2e` 24/24 ; lancer `panels-e2e` depuis le dossier qui contient
+  `import-essai` et `modele-essai` (ou `REVEL_IMPORT_FIXTURES` / `REVEL_IMPORT_SITE`).
+  `Enter` dans un champ de la fenêtre « New theme » enverrait le formulaire : retenu.
+- **Prochaine étape de l'audit** : passe de vocabulaire ; puis CI Windows et installateur d'essai quand
+  l'utilisateur le demande.
 
 ## 28/11/2026 (soir) : imports de pages et de composants (D-206), CI Windows seule
 

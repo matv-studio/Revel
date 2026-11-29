@@ -3162,3 +3162,95 @@ section.**
 - **En suspens** : collections du CMS et pages de collection non importées (pages fixes seulement) ;
   pages HTML d'un autre outil (Webflow, Framer) importées sans leurs traitements propres (CMS, moteur
   retiré), qui passent par l'import de site complet.
+
+## D-207 — Styles par calque : états, styles de texte, thèmes, passage aux calques et aux classes (29/11/2026, maquettes validées le 29/11)
+
+- **Maquettes** : `docs/maquettes/2026-11-29/` (`calques-1` à `calques-8`, `styles-9`, `styles-12` à
+  `styles-14`, décisions de l'utilisateur dans `LISEZMOI.md`). Audit 1.0 § 3, § 10.1, P4.
+- **États du calque** (sans les classes) : menu à droite du nom dans Styles (Default, Hover, Pressed,
+  Keyboard focus, Disabled ; « Current page » sur un lien ; états des deux calques englobants, nommés comme
+  dans les calques). L'état réglé est montré dans le canevas sur la sélection seule (feuille adoptée qui
+  recopie `:hover`, `:active`, `:focus` vers des classes de prévisualisation). Interactions › Survol et Appui
+  : les modèles sont des raccourcis écrits dans l'état du calque (`:hover`, `:active`) et la transition dans
+  son état normal (`revel_edit::statefx`), relus pour afficher le modèle en cours ; « Suivre le curseur »
+  reste un attribut. Classe partagée : classe propre ajoutée (combinaison, D-178), règles vidées retirées.
+- **Styles de texte** (`revel_edit::textstyles`, `Settings.text_styles`) : un style est une classe `ts-…`
+  (règle de base, une par largeur, à son rang dans la cascade). Suivre un style retire les valeurs de texte
+  propres au calque et place ses règles propres d'une seule classe après celles du style : un réglage
+  ultérieur du calque l'emporte (décision 2 de l'utilisateur), une classe partagée écrite avant le style
+  perd contre lui. Styles › Texte : rangée « Text style » (menu des styles avec leurs tailles par largeur,
+  « New text style from this layer… » — valeurs de la feuille par largeur, interligne en pixels ramené à un
+  rapport, couleur prise seulement si le calque la règle —, « Update <style> with these values », détacher en
+  gardant l'apparence, « Manage text styles… », « Used by N layers »). Valeur venue du style en **violet**
+  (charte § 3 : élément réutilisable) ; une valeur d'une classe que le style emporte dans la cascade n'est
+  plus montrée comme réglée (précision et place comparées). Les classes de style restent hors des
+  combinaisons, du gestionnaire de classes et du regroupement de classes (D-178).
+- **Settings › Styles** (rubrique sous General, décision 1) : Text styles (tableau : nom, police et graisse,
+  aperçu dans les polices du site servies par le canevas, taille à chaque largeur — héritée en gris —,
+  calques ; ligne dépliée : taille et interligne par largeur, police, graisse, espacement, casse, couleur ;
+  renommer, dupliquer, supprimer), Colors, Fonts, Classes. **Sizes retiré** (aucun site n'en avait).
+- **Thèmes** (`revel_edit::themes`, `Settings.themes`) : clair = `:root`, sombre = `:root` du mode sombre
+  (D-115), thème ajouté = `:root[data-revel-theme="id"]` avec `color-scheme` de son départ. Luminance et
+  contraste par thème (OKLCH, `revel_style::values::color::Rgba::to_oklch/from_oklch`) appliqués à ses couleurs
+  écrites, sans dérive : les couleurs d'avant réglage sont gardées (`Theme.base`) ; une couleur saisie
+  pendant un réglage est gardée d'avant réglage. Colors : sous-partie « Themes » (bande fond, surface, texte,
+  atténué, principale ; nom, départ ; luminance, contraste ; quand les visiteurs le voient ; menu renommer,
+  dupliquer, proposer dans le sélecteur, supprimer / retirer le sombre ; « Add a dark theme » d'après le
+  clair), « New theme », « Visitors see » (appareil, ou un thème : `default_scheme`, thème ajouté admis),
+  puis le tableau des couleurs avec une colonne par thème (valeur reprise d'ailleurs en indication orange).
+  Explication en info-bulle, pas de phrase visible (écart voulu avec la maquette `styles-12`).
+- **Nouveau thème** : nom, départ clair ou sombre, teinte, intensité, couleur principale, luminance ;
+  palette calculée (rôles des couleurs lus d'après leur nom, sinon leur valeur ; neutres teintés, plus aux
+  clartés moyennes ; texte sur la principale blanc ou presque noir, le plus lisible), **chaque couleur se
+  règle une à une** (condition de validation de `styles-13` : réglée à la main, marquée d'un point, elle ne
+  suit plus les réglages ; retour à la couleur calculée), aperçu, contrastes WCAG (texte, atténué, bouton).
+- **Sélecteur de thème** (outil, `styles-14`) : bouton (thème suivant), menu ou icônes ; thèmes proposés
+  (appareil compris) ; noms écrits ou masqués ; choix gardé ou non. Élément fermé refait à chaque réglage
+  (une étape d'annulation). Script publié (`revel_render::theme`, source `theme.js`) : thèmes ajoutés connus
+  (`T`), thème par défaut (`D`), `data-revel-theme` posé sur `<html>`, liste gardée dans la fenêtre. Canevas :
+  le bouton lune devient un menu des thèmes quand le site en a ajouté.
+- **Passage aux styles par calque** (`revel_edit::convert`, décision 4) : proposé une fois à l'ouverture
+  d'un site à classes quand les classes sont désactivées dans Revel, et dans Settings › Styles › Classes ;
+  un site créé d'après un modèle y passe à la création (une source par modèle, audit § 10.1 ; `revel new
+  --classes` garde les classes). Chaque élément qui suit une règle partagée reçoit sa classe, portant les
+  copies de ses règles **dans l'ordre de la cascade** (précision puis place) : la valeur gagnante reste la
+  même à chaque largeur et dans chaque état. Sélecteurs lisibles d'après l'arbre (`.a .b`, `.a > .b`,
+  balise visée par un englobant `.faq details`, état final) recopiés, sur les éléments sans classe aussi ;
+  chaque élément est lu à toutes les places où il est rendu (composant à chacune de ses utilisations,
+  contenu passé à son `Slot`, page à la place du `Slot` de son gabarit) : visé partout, nulle part, ou
+  laissé ; une règle à balise qui pourrait viser un contenu en balisage (`{{ content | safe }}`, HTML
+  brut) ou un élément aux classes écrites avec un champ reste ; règles gardées listées avec leur raison (survol d'un parent, voisins, classe posée
+  par un script ou selon un champ, condition) et leurs classes laissées sur les éléments ; élément visé
+  peut-être par un englobant hors de son arbre (composant, page dans son gabarit) laissé tel quel. Réglages
+  de texte égaux sur plusieurs éléments → styles de texte (nommés d'après le titre, la classe commune ou la
+  taille ; un style du site de mêmes valeurs est suivi plutôt que doublé). Vérification : cascade rejouée
+  avant et après pour chaque élément à chaque largeur du site.
+- **Retour aux classes** : calques à réglages propres égaux (ou proches : ± 2 px · ± 3 %, ± 4 px · ± 6 %)
+  réunis sous une classe nommée d'après le calque ; valeurs ramenées à la plus courante, écarts listés.
+- **Variantes d'un composant (audit P4)** : quand la classe principale de sa racine est aussi portée hors
+  du composant, une classe à lui est placée en tête de sa racine au premier réglage d'une variante, et les
+  règles de ses variantes passent sur elle (`classes::component_own_root`) : le survol ne touche plus les
+  éléments voisins de même classe.
+- **Blocs posés** (`InsertPreset.per_layer`) : sans les classes, un bloc prêt à l'emploi arrive sans classe
+  partagée, ses boîtes avec leurs réglages, ses textes avec les styles du site. Classes du bloc que le
+  site a déjà (bloc posé deux fois) renommées avant la conversion ; règles communes qui ne visent rien
+  dans ce bloc non ajoutées ; repères sans réglage retirés. Textes : style du site de même rôle repris
+  tel quel (« Heading 2 », « Body »…, ses valeurs l'emportent sur celles du bloc), sinon, pour un titre,
+  la règle de sa balise du site (`h2 { … }`) ; à défaut, style créé et nommé d'après le rôle (Heading N,
+  Eyebrow, Quote, Label, Body, Body large, Small ; jamais d'après les classes du bloc), repris au bloc
+  suivant. Les outils n'en portaient déjà pas (D-159).
+- **Essais** : `textstyles` (4), `themes` (5 : rôles, contrastes, thème ajouté, luminance sans dérive,
+  sombre, sélecteur), `convert` (6 : calques, cascade et largeurs, classes, bloc, chacun des 9 blocs posé deux fois
+  sans classe partagée, styles du site repris), `modeles_par_calque`
+  (chaque modèle : aucun écart, plus rien à convertir, forme de l'interface), OKLCH aller-retour, script du
+  thème ; de bout en bout : styles de texte (30 vérifications), thèmes (24), site publié (sélecteur de
+  thème en mode clair et sombre de l'appareil, 26), passage aux calques puis aux classes (site publié
+  comparé : 1389 éléments × largeurs, aucun écart dans les deux sens). Les 27 modèles, publiés avec
+  (`revel new --classes`) et sans classes, comparés dans Chromium (styles calculés, 3 largeurs, jusqu'à 6
+  pages) : 25 identiques (Vitrine et Musique comprises : leur seul écart, une marge en cours
+  d'animation, varie d'une mesure à l'autre et paraît aussi entre deux mesures du même site) ; CV :
+  largeur de liens de l'en-tête différente d'1/64 px sans aucune propriété calculée différente (le même
+  écart suit le balisage de la page, pas sa feuille de style) ; Galerie 3D : éléments ajoutés par la
+  visionneuse 3D au chargement.
+- **En suspens** : glisser pour réordonner les styles de texte ; règles de site nommées en `@supports`
+  gardées telles quelles ; regroupement en classes limité aux calques dont toutes les règles sont simples.

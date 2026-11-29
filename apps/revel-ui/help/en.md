@@ -33,7 +33,7 @@ Panels can move: drag a tab to another column, or onto the canvas to make it a w
 
 1. Select where to add (a section, a block).
 2. In **Add**, double-click an element or drag it onto the page.
-3. **Ready-made blocks** (page header, features, FAQ, form…) add a whole section.
+3. **Ready-made blocks** (page header, features, FAQ, form…) add a whole section. Each layer of the block gets its own settings, and its texts take the site's text styles (Heading 2, Body…).
 
 To move an element, drag it on the page or in **Layers**. Alt+drag makes a copy.
 
@@ -41,21 +41,23 @@ The items of a **Ticker**, a **Carousel**, **Tabs** or a menu are set in **Style
 
 ## Set the look
 
-The look is set in **Styles**, per **class**: every element with the same class changes together, as in Webflow.
+The look is set in **Styles**, per **layer**: setting an element only changes it.
 
-1. Select the element, then type a class name in the field at the top of **Styles** (for example `card`).
+1. Select the element.
 2. Set layout, spacing, size, text, background, border, effects.
-3. A **blue** label is set here; an **orange** label is inherited (from a wider screen or from the normal state). Click a label to see where the value comes from, or to remove it.
+3. A **blue** label is set on this layer; an **orange** label is inherited (from a wider screen or from the normal state); a **violet** label comes from the layer's **text style**. Click a label to see where the value comes from, or to remove it.
 
 **Screens**: pick tablet or phone at the top; what you set then only applies to that screen and smaller ones.
 
-**States**: the menu next to the class sets hover, pressed or focus. “Open (accordion)” styles an open accordion: the canvas opens it while you set it.
+**States**: the menu next to the layer's name sets hover, pressed, focus, or “Current page” on a link; it also offers the states of the two layers around it (“Hover on Card”). The canvas shows the state while you set it. **Interactions › Hover** and **Press** presets write into these states.
+
+**Text styles**: shared text settings (font, size per screen, line height…). The **Text style** row at the top of **Text** applies one, detaches the layer from it (its look is kept), updates the style with the layer's values, or creates one from the layer. A value set on the layer changes this layer only. **Settings › Styles › Text styles** lists, edits, renames, duplicates and deletes them.
+
+**Colors and themes**: in a color picker, **+** adds the color to the site colors. **Settings › Styles › Colors** lists the themes (light, dark, and themes you add, such as a pink one) with their luminance and contrast, then every color with one column per theme. **New theme** builds a palette from a tint and a main color; click a color to adjust it. **Visitors see** chooses the theme of the first visit. The **Theme switch** tool lets visitors choose (button, menu or icons), and the moon button of the toolbar shows the site in any theme. Fonts are managed in **Settings › Styles › Fonts**.
 
 **Masonry**: the grid layout button stacks items of different heights in columns, without gaps; “Columns in turn” places them in order, one column after the other.
 
-**Classes**: the **Classes** panel lists the site's classes and the elements that carry them. **Rename** changes the name everywhere (styles, elements, actions); the filter shows unused classes, which the trash button removes. Double-click a class in **Styles** to rename it.
-
-**Site colors and fonts**: in a color picker, **+** adds the color to the site colors. **Settings › General › Colors** lists them all; **Dark mode** gives each one a value for visitors whose device uses a dark theme, and the moon button of the toolbar shows the site that way. Fonts are managed in **Settings › General › Fonts**.
+**Classes (advanced)**: **Settings › Editor › Classes** brings back styles per class, as in Webflow: every element with the same class changes together, and the **Classes** panel lists them. A site built with classes is offered **Switch to per-layer styles** when it opens (the published site stays the same; one undo step); **Settings › Styles › Classes** offers it again, and **Group layers into classes** goes the other way.
 
 ## Text
 

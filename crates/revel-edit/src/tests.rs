@@ -418,6 +418,7 @@ fn intentions_developpees_et_retablies_a_l_identique() {
             index: 0,
             preset: make::Preset::Heading,
             text: "Titre".into(),
+            per_layer: false,
         },
         false,
     )
@@ -1434,6 +1435,7 @@ fn couleurs_des_blocs_dans_les_couleurs_du_site() {
             index: 0,
             preset: make::Preset::BlockCta,
             text: String::new(),
+            per_layer: false,
         },
     )
     .unwrap();
@@ -1463,6 +1465,7 @@ fn elements_avec_leurs_styles() {
             index: 0,
             preset: make::Preset::Grid,
             text: String::new(),
+            per_layer: false,
         },
     )
     .unwrap();
@@ -1525,6 +1528,7 @@ fn boutons_du_modele_3d() {
             index: 0,
             preset: make::Preset::Model,
             text: "Recadrer|Plein écran".into(),
+            per_layer: false,
         },
     )
     .unwrap();
@@ -1600,6 +1604,7 @@ fn format_du_modele_3d() {
             index: 0,
             preset: make::Preset::Model,
             text: "Recadrer|Plein écran".into(),
+            per_layer: false,
         },
     )
     .unwrap();
@@ -1721,6 +1726,7 @@ fn blocs_prets_a_l_emploi() {
                 index: 0,
                 preset: p,
                 text: String::new(),
+                per_layer: false,
             },
         )
         .unwrap_or_else(|e| panic!("{p:?} : {e}"));
@@ -2111,6 +2117,7 @@ fn selecteur_de_langue() {
             index: 0,
             preset: crate::make::Preset::LocaleSwitch,
             text: "Langues".into(),
+            per_layer: false,
         },
     )
     .unwrap();
@@ -2366,6 +2373,7 @@ fn elements_complexes() {
                     index: 0,
                     preset: p,
                     text: text.into(),
+                    per_layer: false,
                 },
             )
             .unwrap_or_else(|e| panic!("{p:?} : {e}")),
@@ -3020,6 +3028,7 @@ fn fonction_d_un_outil_garde_le_media() {
             index: 0,
             preset: make::Preset::Video,
             text: String::new(),
+            per_layer: false,
         },
     )
     .unwrap();

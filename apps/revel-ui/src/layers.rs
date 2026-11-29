@@ -1850,6 +1850,85 @@ pub fn Layers() -> impl IntoView {
     }
 }
 
+/// Calque de la page visable par son nom (actions, sommaire ; D-207) : adresse, nom (comme dans
+/// les calques), identifiant HTML s'il en a un, profondeur.
+pub type NamedTarget = (revel_edit::Target, String, Option<String>, usize);
+
+/// Calques de la page ouverte, nommés comme dans les calques (`blocks` : sections et zones
+/// seulement).
+pub fn named_targets(ui: Ui, ed: Ed, blocks: bool) -> Vec<NamedTarget> {
+    let url = ed.page.get();
+    ed.doc.with(|d| {
+        let Some(d) = d.as_ref() else {
+            return Vec::new();
+        };
+        let Some(page) = ed.page_ref(&url) else {
+            return Vec::new();
+        };
+        rows(d, &page)
+            .into_iter()
+            .filter(|r| matches!(r.kind, Kind::Element { .. } | Kind::Image(_)))
+            .filter_map(|r| {
+                let id = r.id.clone()?;
+                let at = revel_edit::Target {
+                    owner: r.owner.clone(),
+                    node: id,
+                };
+                let html_id = match revel_edit::address::node(d, &at).ok()? {
+                    Node::Element { attrs, tag, .. } => {
+                        let t = tag.to_ascii_lowercase();
+                        if matches!(t.as_str(), "html" | "head" | "body")
+                            || (blocks
+                                && !matches!(
+                                    t.as_str(),
+                                    "section" | "main" | "article" | "aside" | "header" | "footer"
+                                ))
+                        {
+                            return None;
+                        }
+                        attrs
+                            .iter()
+                            .find(|a| a.name == "id")
+                            .and_then(|a| a.value.clone())
+                    }
+                    _ if blocks => return None,
+                    _ => None,
+                };
+                let name = r.name.clone().unwrap_or_else(|| label(ui, &r.kind));
+                Some((at, name, html_id, r.depth))
+            })
+            .collect()
+    })
+}
+
+/// Identifiant HTML du calque `k` de `list` : le sien, sinon un nouveau tiré de son nom (et la
+/// commande qui le pose).
+pub fn target_id(list: &[NamedTarget], k: usize) -> Option<(String, Option<Command>)> {
+    let (at, name, html_id, _) = list.get(k)?;
+    if let Some(h) = html_id {
+        return Some((h.clone(), None));
+    }
+    let base = match revel_model::slugify(name) {
+        s if s.is_empty() => "element".to_string(),
+        s => s,
+    };
+    let taken: Vec<&String> = list.iter().filter_map(|x| x.2.as_ref()).collect();
+    let mut id = base.clone();
+    let mut n = 2;
+    while taken.contains(&&id) {
+        id = format!("{base}-{n}");
+        n += 1;
+    }
+    Some((
+        id.clone(),
+        Some(Command::SetAttr {
+            at: at.clone(),
+            name: "id".into(),
+            value: Some(id),
+        }),
+    ))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

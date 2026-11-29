@@ -486,6 +486,14 @@ fn toc_settings(ui: Ui, ed: Ed, at: Target, value: String) -> AnyView {
             })
             .unwrap_or_default()
     });
+    // Sans les classes (D-207) : sections de la page par leur nom, plus de classes.
+    let simple = !ui.settings.with_untracked(|s| s.classes);
+    let blocks_list = StoredValue::new(if simple {
+        untrack(|| crate::layers::named_targets(ui, ed, true))
+    } else {
+        Vec::new()
+    });
+    let classes = if simple { Vec::new() } else { classes };
     view! {
         <div class="insp-group toc-settings">
             <p class="panel-title">{ui.t("insert-toc")}</p>
@@ -516,8 +524,27 @@ fn toc_settings(ui: Ui, ed: Ed, at: Target, value: String) -> AnyView {
                 <span class="style-label" title=ui.t("toc-zone-help")><span class="style-label-text">{ui.t("toc-zone")}</span></span>
                 <div class="style-control">
                     <div class="select">
-                        <select class="input" on:change=move |e| write(levels(), event_target_value(&e))>
+                        <select class="input" on:change=move |e| {
+                            let v = event_target_value(&e);
+                            // Sans les classes (D-207) : zone choisie parmi les sections, par leur nom.
+                            if let Some(k) = v.strip_prefix("layer:").and_then(|k| k.parse::<usize>().ok()) {
+                                let Some((hid, set_id)) = crate::layers::target_id(&blocks_list.get_value(), k) else { return };
+                                let mut parts = levels();
+                                parts.push(format!("in:#{hid}"));
+                                let joined = parts.join(" ");
+                                value.set(joined.clone());
+                                let mut cmds: Vec<Command> = set_id.into_iter().collect();
+                                cmds.push(Command::SetAttr { at: at.get_value(), name: "data-revel-toc".into(), value: Some(joined) });
+                                ed.apply(ui, Command::Batch { commands: cmds }, false);
+                                return;
+                            }
+                            write(levels(), v)
+                        }>
                             <option value="" selected=move || zone().is_empty()>{ui.t("toc-zone-page")}</option>
+                            {blocks_list.get_value().into_iter().enumerate().map(|(k, (_, name, hid, _))| {
+                                let sel = move || hid.as_ref().is_some_and(|h| zone() == format!("#{h}"));
+                                view! { <option value=format!("layer:{k}") selected=sel>{name}</option> }
+                            }).collect_view()}
                             {classes.into_iter().map(|c| {
                                 let v = format!(".{c}");
                                 let sel = { let v = v.clone(); move || zone() == v };

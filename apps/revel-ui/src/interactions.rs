@@ -583,6 +583,13 @@ fn ActionsSection(at: StoredValue<Target>) -> impl IntoView {
         ed.doc
             .with(|d| d.as_ref().map(site_targets).unwrap_or_default())
     });
+    // Sans les classes (D-207) : calques de la page visés par leur nom (identifiant posé au choix).
+    let layers = Memo::new(move |_| {
+        if ui.settings.with(|s| s.classes) {
+            return Vec::new();
+        }
+        crate::layers::named_targets(ui, ed, false)
+    });
     // Classes des éléments qui contiennent celui-ci (cible « … qui le contient »).
     let enclosing = Memo::new(move |_| {
         let at = at.get_value();
@@ -757,6 +764,16 @@ fn ActionsSection(at: StoredValue<Target>) -> impl IntoView {
                                 <div class="select">
                                     <select class="input" on:change=move |e| {
                                         let v = event_target_value(&e);
+                                        // Calque choisi : visé par son identifiant, posé s'il n'en a pas.
+                                        if let Some(k) = v.strip_prefix("layer:").and_then(|k| k.parse::<usize>().ok()) {
+                                            let Some((hid, set_id)) = layers.with_untracked(|l| crate::layers::target_id(l, k)) else { return };
+                                            let mut cmds: Vec<Command> = set_id.into_iter().collect();
+                                            let mut l = rules.get_untracked().flatten().unwrap_or_default();
+                                            if let Some(r) = l.get_mut(i) { r.target = format!("#{hid}"); }
+                                            cmds.push(Command::SetAttr { at: at.get_value(), name: "data-revel-on".into(), value: Some(revel_edit::actions::write(&l)) });
+                                            ed.apply(ui, Command::Batch { commands: cmds }, false);
+                                            return;
+                                        }
                                         edit(i, Box::new(move |r| r.target = v.clone()));
                                     }>
                                         {[("self", "act-target-self"), ("parent", "act-target-parent"), ("next", "act-target-next"), ("body", "act-target-body")]
@@ -769,6 +786,23 @@ fn ActionsSection(at: StoredValue<Target>) -> impl IntoView {
                                                 || classes.iter().any(|c| format!(".{c}") == cur)
                                                 || around.iter().any(|c| format!("closest:.{c}") == cur)
                                                 || ids.iter().any(|x| format!("#{x}") == cur);
+                                            // Sans les classes (D-207) : calques de la page, par leur nom.
+                                            let simple = !ui.settings.with(|s| s.classes);
+                                            if simple {
+                                                let list = layers.get();
+                                                let named = list.iter().any(|(_, _, h, _)| h.as_ref().is_some_and(|h| format!("#{h}") == cur));
+                                                let extra = (!known && !named).then(|| view! { <option value=cur.clone() selected=true>{cur.clone()}</option> });
+                                                return view! {
+                                                    {extra}
+                                                    <optgroup label=ui.t("layers-title")>
+                                                        {list.into_iter().enumerate().map(|(k, (_, name, hid, depth))| {
+                                                            let on = hid.as_ref().is_some_and(|h| format!("#{h}") == cur);
+                                                            let pad = "\u{2003}".repeat(depth.saturating_sub(2).min(6));
+                                                            view! { <option value=format!("layer:{k}") selected=on>{format!("{pad}{name}")}</option> }
+                                                        }).collect_view()}
+                                                    </optgroup>
+                                                }.into_any();
+                                            }
                                             let extra = (!known).then(|| view! { <option value=cur.clone() selected=true>{cur.clone()}</option> });
                                             view! {
                                                 {extra}
@@ -787,7 +821,7 @@ fn ActionsSection(at: StoredValue<Target>) -> impl IntoView {
                                                     let on = v == cur;
                                                     view! { <option value=v.clone() selected=on>{ui.tx("act-target-class", &[("class", c.clone())])}</option> }
                                                 }).collect_view()}
-                                            }
+                                            }.into_any()
                                         }}
                                     </select>
                                 </div>

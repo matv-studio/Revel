@@ -208,10 +208,13 @@ pub fn PageSettings(id: String, on_close: Callback<()>) -> impl IntoView {
                             let theme = p.props.get("theme").and_then(|v| v.as_str()).unwrap_or_default().to_string();
                             let (q1, q2) = (pid.clone(), pid.clone());
                             view! {
+                                // Sans les classes (D-207) : montré seulement si la page en a déjà une.
+                                {(ui.settings.with_untracked(|s| s.classes) || !body_class.is_empty()).then(|| view! {
                                 <BodyClasses ed value=Signal::derive(move || body_class.clone())
                                     on_commit=Callback::new(move |v: String| {
                                         ed.apply(ui, Command::SetPageProp { page: q1.clone(), key: "bodyClass".into(), value: (!v.is_empty()).then(|| json!(v)) }, false)
                                     })/>
+                                })}
                                 <label class="field">
                                     <span class="label" title=ui.t("pages-theme-help")>{ui.t("pages-theme")}</span>
                                     <div class="select">
@@ -466,8 +469,10 @@ pub fn TemplateSettings(layout: String, on_close: Callback<()>) -> impl IntoView
             <div class="page-settings-body">
                 {icons::note_tip(ui.tx("template-settings-help", &[]))}
                 <h3 class="page-settings-section">{ui.t("pages-look")}</h3>
-                <BodyClasses ed value=Signal::derive(move || text("bodyClass"))
-                    on_commit=Callback::new(move |v: String| set("bodyClass", v))/>
+                <Show when=move || ui.settings.with(|s| s.classes) || !text("bodyClass").is_empty()>
+                    <BodyClasses ed value=Signal::derive(move || text("bodyClass"))
+                        on_commit=Callback::new(move |v: String| set("bodyClass", v))/>
+                </Show>
                 <label class="field">
                     <span class="label" title=ui.t("pages-theme-help")>{ui.t("pages-theme")}</span>
                     <div class="select">

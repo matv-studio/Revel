@@ -1240,7 +1240,8 @@ pub fn Styles() -> impl IntoView {
                     <BackgroundSection sx/>
                     <BorderSection sx/>
                     <EffectsSection sx/>
-                    <CodeSection sx/>
+                    // Sans les classes (D-207, audit § 3) : pas de code CSS écrit à la main.
+                    <Show when=move || ui.settings.with(|s| s.classes)><CodeSection sx/></Show>
                     <crate::inspector::AdvancedSettings/>
                 }.into_any(),
             }}

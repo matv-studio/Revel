@@ -4200,3 +4200,123 @@ textstyle-letter-spacing = Letterafstand
 textstyle-text-transform = Hoofdletters
 textstyle-color = Kleur
 styles-origin-style = Van de tekststijl { $name }
+
+# Thèmes (D-207)
+themes-title = Thema's
+themes-help = Licht en donker volgen het apparaat van de bezoeker; andere thema's biedt de themakiezer aan, of iedere bezoeker ziet ze wanneer ze bij ‘Bezoekers zien’ gekozen zijn.
+theme-base = Basisthema
+theme-from = Vanuit { $name }
+theme-when-default = Iedere bezoeker
+theme-when-light = Apparaat in lichte modus
+theme-when-dark = Apparaat in donkere modus
+theme-when-switch = Themakiezer
+theme-when-hidden = Niet aangeboden
+theme-rename = Thema hernoemen
+theme-name = Naam
+theme-copy-name = { $name } kopie
+theme-delete-title = Thema ‘{ $name }’ verwijderen?
+theme-luminance = Luminantie
+theme-contrast = Contrast
+theme-duplicate = Dupliceren
+theme-offer = Aanbieden in de themakiezer
+theme-remove-dark = Donker thema verwijderen
+theme-delete = Thema verwijderen
+theme-add-dark = Donker thema toevoegen
+theme-new = Nieuw thema
+theme-visitors = Bezoekers zien
+theme-device = Hun apparaat
+theme-default-name = Thema { $n }
+theme-contrast-help = Contrastverhouding (WCAG): 4,5 : 1 voor tekst, 3 : 1 voor een knop
+theme-start = Uitgaan van
+theme-start-help = Thema waarvan contrast en rollen behouden blijven
+theme-start-no-dark = De site heeft geen donker thema
+theme-tint = Tint
+theme-tint-help = Tint voor achtergronden, vlakken, tekst en lijnen
+theme-strength = Sterkte
+theme-strength-help = Hoe sterk achtergronden en tekst de tint aannemen
+theme-main = Hoofdkleur
+theme-main-help = Knoppen, links, accenten
+theme-colors = Kleuren
+theme-color-edit = Deze kleur bewerken
+theme-color-manual = Met de hand ingesteld: volgt de instellingen hierboven niet meer
+theme-color-reset = Terug naar de berekende kleur
+theme-color-done = Klaar
+theme-preview = Voorbeeld
+theme-sample-nav = Diensten · Contact
+theme-sample-eyebrow = Studio
+theme-sample-title = Een heldere kop
+theme-sample-text = Lopende tekst op de paginaachtergrond, gedempt waar het telt.
+theme-sample-primary = Hoofdactie
+theme-sample-secondary = Secundair
+theme-sample-card = Kaart op een vlak
+theme-contrast-text = Tekst { $ratio } : 1
+theme-contrast-muted = Gedempt { $ratio } : 1
+theme-contrast-button = Knop { $ratio } : 1
+theme-create = Thema maken
+colors-uses = Gebruik
+colors-uses-help = Stijlen en lagen die deze kleur gebruiken
+colors-rename = Overal hernoemen
+theme-device-short = Apparaat
+theme-switch-title = Themakiezer
+theme-switch-help = Laat bezoekers het thema van de site kiezen
+theme-look = Uiterlijk
+theme-look-button = Knop
+theme-look-menu = Menu
+theme-look-icons = Pictogrammen
+theme-offered = Thema's
+theme-names = Namen
+theme-names-help = Themanamen tonen, of alleen stalen en pictogrammen (namen in de tooltip)
+theme-names-shown = Themanamen
+theme-names-hidden = Verborgen
+theme-remember = Onthouden
+theme-remember-help = De browser van de bezoeker onthoudt de keuze
+
+# Passage aux calques et aux classes (D-207)
+convert-layers-title = Overstappen op stijlen per laag
+convert-layers-help = Elke laag krijgt eigen instellingen; gedeelde tekstinstellingen worden tekststijlen; regels die een laag niet kan dragen blijven in de CSS van de site
+convert-classes-title = Lagen tot klassen groeperen
+convert-classes-help = Lagen met gelijke (of nabije) instellingen delen een klasse
+convert-stat-rules = klasseregels naar { $layers } lagen verplaatst
+convert-stat-rules-help = Regels van gedeelde klassen in cascadevolgorde naar elke laag gekopieerd
+convert-stat-styles = tekststijlen uit gedeelde tekstklassen
+convert-stat-kept = regels blijven in de CSS van de site
+convert-kept = Behouden in de CSS van de site
+convert-kept-help = Regels die een laag niet kan dragen: ze blijven in het stijlblad met de klassen die ze lezen
+convert-why-parent = hover van een ouder
+convert-why-neighbour = buurregel
+convert-why-state = klasse gezet door een script
+convert-why-condition = voorwaarde
+convert-check-ok = Zelfde uiterlijk: { $layers } lagen vergeleken op { $widths } breedtes
+convert-check-diff = { $count ->
+    [one] 1 verschil gevonden
+   *[other] { $count } verschillen gevonden
+}
+convert-check-help = De cascade wordt voor en na herhaald voor elke laag op elke breedte van de site
+convert-undo = Eén stap ongedaan maken
+convert-undo-help = Instellingen › Stijlen › Klassen om terug te gaan
+convert-not-now = Niet nu
+convert-switch = Overstappen
+convert-tol = Nabije waarden
+convert-tol-help = Zo nabije waarden worden naar de meest voorkomende gebracht
+convert-tol-exact = Exact
+convert-tol-close = ± 2 px · ± 3 %
+convert-tol-loose = ± 4 px · ± 6 %
+convert-adjusted = { $count ->
+    [one] 1 aangepast: { $detail }
+   *[other] { $count } aangepast: { $detail }
+}
+convert-class-name = Klassenaam
+convert-no-group = Geen lagen met dezelfde instellingen
+convert-alone = { $count ->
+    [one] 1 laag houdt eigen instellingen
+   *[other] { $count } lagen houden eigen instellingen
+}
+convert-alone-help = Lagen die in geen groep passen
+convert-summary = { $classes } klassen · { $layers } lagen · één stap ongedaan maken
+convert-create = { $count ->
+    [one] 1 klasse maken
+   *[other] { $count } klassen maken
+}
+convert-open = Openen…
+convert-part-title = Klassen
+convert-part-help = Wisselen tussen stijlen per laag en gedeelde klassen

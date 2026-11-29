@@ -4203,3 +4203,123 @@ textstyle-letter-spacing = Espacement
 textstyle-text-transform = Casse
 textstyle-color = Couleur
 styles-origin-style = Du style de texte { $name }
+
+# Thèmes (D-207)
+themes-title = Thèmes
+themes-help = Clair et sombre suivent l'appareil du visiteur ; les autres thèmes sont proposés par le sélecteur de thème, ou montrés à chaque visiteur quand ils sont choisis dans « Les visiteurs voient ».
+theme-base = Thème de base
+theme-from = D'après { $name }
+theme-when-default = Chaque visiteur
+theme-when-light = Appareil en mode clair
+theme-when-dark = Appareil en mode sombre
+theme-when-switch = Sélecteur de thème
+theme-when-hidden = Non proposé
+theme-rename = Renommer le thème
+theme-name = Nom
+theme-copy-name = { $name } (copie)
+theme-delete-title = Supprimer le thème « { $name } » ?
+theme-luminance = Luminance
+theme-contrast = Contraste
+theme-duplicate = Dupliquer
+theme-offer = Proposer dans le sélecteur de thème
+theme-remove-dark = Retirer le thème sombre
+theme-delete = Supprimer le thème
+theme-add-dark = Ajouter un thème sombre
+theme-new = Nouveau thème
+theme-visitors = Les visiteurs voient
+theme-device = Leur appareil
+theme-default-name = Thème { $n }
+theme-contrast-help = Rapport de contraste (WCAG) : 4,5 : 1 pour un texte, 3 : 1 pour un bouton
+theme-start = Partir de
+theme-start-help = Thème dont le contraste et les rôles sont gardés
+theme-start-no-dark = Le site n'a pas de thème sombre
+theme-tint = Teinte
+theme-tint-help = Teinte donnée aux fonds, surfaces, textes et filets
+theme-strength = Intensité
+theme-strength-help = Force avec laquelle fonds et textes prennent la teinte
+theme-main = Couleur principale
+theme-main-help = Boutons, liens, mises en avant
+theme-colors = Couleurs
+theme-color-edit = Régler cette couleur
+theme-color-manual = Réglée à la main : elle ne suit plus les réglages au-dessus
+theme-color-reset = Revenir à la couleur calculée
+theme-color-done = Terminé
+theme-preview = Aperçu
+theme-sample-nav = Services · Contact
+theme-sample-eyebrow = Studio
+theme-sample-title = Un titre clair
+theme-sample-text = Texte courant sur le fond de la page, atténué là où il le faut.
+theme-sample-primary = Action principale
+theme-sample-secondary = Secondaire
+theme-sample-card = Carte sur une surface
+theme-contrast-text = Texte { $ratio } : 1
+theme-contrast-muted = Atténué { $ratio } : 1
+theme-contrast-button = Bouton { $ratio } : 1
+theme-create = Créer le thème
+colors-uses = Utilisations
+colors-uses-help = Styles et calques qui utilisent cette couleur
+colors-rename = Renommer partout
+theme-device-short = Appareil
+theme-switch-title = Sélecteur de thème
+theme-switch-help = Laisse les visiteurs choisir le thème du site
+theme-look = Allure
+theme-look-button = Bouton
+theme-look-menu = Menu
+theme-look-icons = Icônes
+theme-offered = Thèmes
+theme-names = Noms
+theme-names-help = Noms des thèmes écrits, ou seulement pastilles et icônes (noms en info-bulle)
+theme-names-shown = Noms des thèmes
+theme-names-hidden = Masqués
+theme-remember = Garder le choix
+theme-remember-help = Le choix du visiteur est gardé par son navigateur
+
+# Passage aux calques et aux classes (D-207)
+convert-layers-title = Passer aux styles par calque
+convert-layers-help = Chaque calque reçoit ses propres réglages ; les réglages de texte partagés deviennent des styles de texte ; les règles qu'un calque ne peut pas porter restent dans le CSS du site
+convert-classes-title = Regrouper les calques en classes
+convert-classes-help = Les calques aux réglages égaux (ou proches) partagent une classe
+convert-stat-rules = règles de classes recopiées sur { $layers } calques
+convert-stat-rules-help = Règles des classes partagées recopiées sur chaque calque, dans l'ordre de la cascade
+convert-stat-styles = styles de texte tirés des classes de texte partagées
+convert-stat-kept = règles gardées dans le CSS du site
+convert-kept = Gardées dans le CSS du site
+convert-kept-help = Règles qu'un calque ne peut pas porter : elles restent dans la feuille du site avec les classes qu'elles lisent
+convert-why-parent = survol d'un parent
+convert-why-neighbour = règle de voisinage
+convert-why-state = classe posée par un script
+convert-why-condition = condition
+convert-check-ok = Même apparence : { $layers } calques comparés à { $widths } largeurs
+convert-check-diff = { $count ->
+    [one] 1 écart trouvé
+   *[other] { $count } écarts trouvés
+}
+convert-check-help = La cascade est rejouée avant et après pour chaque calque à chaque largeur du site
+convert-undo = Une étape d'annulation
+convert-undo-help = Settings › Styles › Classes pour revenir aux classes
+convert-not-now = Pas maintenant
+convert-switch = Passer aux calques
+convert-tol = Valeurs proches
+convert-tol-help = Les valeurs aussi proches sont ramenées à la plus courante
+convert-tol-exact = Exactes
+convert-tol-close = ± 2 px · ± 3 %
+convert-tol-loose = ± 4 px · ± 6 %
+convert-adjusted = { $count ->
+    [one] 1 ajusté : { $detail }
+   *[other] { $count } ajustés : { $detail }
+}
+convert-class-name = Nom de la classe
+convert-no-group = Aucun calque aux mêmes réglages
+convert-alone = { $count ->
+    [one] 1 calque garde ses propres réglages
+   *[other] { $count } calques gardent leurs propres réglages
+}
+convert-alone-help = Calques qui ne rejoignent aucun groupe
+convert-summary = { $classes } classes · { $layers } calques · une étape d'annulation
+convert-create = { $count ->
+    [one] Créer 1 classe
+   *[other] Créer { $count } classes
+}
+convert-open = Ouvrir…
+convert-part-title = Classes
+convert-part-help = Passer des styles par calque aux classes partagées, et inversement

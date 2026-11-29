@@ -135,6 +135,27 @@ border-radius:999px;background:none;color:inherit;font:inherit;cursor:pointer}\
 B [data-revel-part=state]{min-width:48px;padding:2px 10px;border-radius:999px;text-align:center;\
 background-color:color-mix(in srgb,currentColor 18%,transparent)}B[aria-pressed=false] [data-revel-part=state]{opacity:.55}",
     ),
+    // Sélecteur de thème (D-207) : liste ouverte par son bouton, ou un bouton par thème.
+    (
+        "theme-menu",
+        "B{position:relative;display:inline-block}B>[data-revel-part=button]{display:inline-flex;align-items:center;gap:8px;\
+padding:7px 12px;border:1px solid color-mix(in srgb,currentColor 25%,transparent);border-radius:999px;background:none;color:inherit;\
+font:inherit;cursor:pointer}B>[data-revel-part=list]{position:absolute;top:calc(100% + 8px);left:0;z-index:50;display:none;\
+flex-direction:column;gap:2px;min-width:170px;padding:6px;background:Canvas;color:CanvasText;\
+border:1px solid color-mix(in srgb,currentColor 15%,transparent);border-radius:12px;box-shadow:0 12px 30px rgb(0 0 0/.16)}\
+B.is-open>[data-revel-part=list]{display:flex}B [data-revel-part=item]{display:flex;align-items:center;gap:10px;padding:8px 10px;\
+border:0;border-radius:8px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}\
+B [data-revel-part=item]:hover,B [data-revel-part=item].is-active{background:color-mix(in srgb,currentColor 10%,transparent)}\
+B [data-revel-part=dot]{flex:none;width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 30%,transparent)}",
+    ),
+    (
+        "theme-icons",
+        "B{display:inline-flex;align-items:center;gap:2px;padding:3px;border:1px solid color-mix(in srgb,currentColor 20%,transparent);\
+border-radius:999px}B [data-revel-part=icon]{display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;\
+border-radius:999px;background:none;color:inherit;cursor:pointer;opacity:.6}B [data-revel-part=icon].is-active{opacity:1;\
+background:color-mix(in srgb,currentColor 12%,transparent)}B [data-revel-part=dot]{display:block;width:14px;height:14px;\
+border-radius:50%;box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 30%,transparent)}",
+    ),
     (
         "consent",
         "B{position:fixed;right:16px;bottom:16px;left:16px;z-index:60;max-width:480px;margin-left:auto;padding:20px;\

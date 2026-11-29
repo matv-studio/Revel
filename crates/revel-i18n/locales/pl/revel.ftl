@@ -4325,3 +4325,126 @@ textstyle-letter-spacing = Odstęp liter
 textstyle-text-transform = Wielkość liter
 textstyle-color = Kolor
 styles-origin-style = Ze stylu tekstu { $name }
+
+# Thèmes (D-207)
+themes-title = Motywy
+themes-help = Jasny i ciemny działają według urządzenia odwiedzającego; inne motywy oferuje przełącznik motywu albo widzi je każdy odwiedzający, gdy wybrano je w „Odwiedzający widzą”.
+theme-base = Motyw bazowy
+theme-from = Z { $name }
+theme-when-default = Każdy odwiedzający
+theme-when-light = Urządzenie w trybie jasnym
+theme-when-dark = Urządzenie w trybie ciemnym
+theme-when-switch = Przełącznik motywu
+theme-when-hidden = Nieoferowany
+theme-rename = Zmień nazwę motywu
+theme-name = Nazwa
+theme-copy-name = { $name } kopia
+theme-delete-title = Usunąć motyw „{ $name }”?
+theme-luminance = Luminancja
+theme-contrast = Kontrast
+theme-duplicate = Duplikuj
+theme-offer = Oferuj w przełączniku motywu
+theme-remove-dark = Usuń ciemny motyw
+theme-delete = Usuń motyw
+theme-add-dark = Dodaj ciemny motyw
+theme-new = Nowy motyw
+theme-visitors = Odwiedzający widzą
+theme-device = Ich urządzenie
+theme-default-name = Motyw { $n }
+theme-contrast-help = Współczynnik kontrastu (WCAG): 4,5 : 1 dla tekstu, 3 : 1 dla przycisku
+theme-start = Zacznij od
+theme-start-help = Motyw, którego kontrast i role są zachowane
+theme-start-no-dark = Witryna nie ma ciemnego motywu
+theme-tint = Odcień
+theme-tint-help = Odcień nadany tłom, powierzchniom, tekstom i liniom
+theme-strength = Intensywność
+theme-strength-help = Jak mocno tła i teksty przyjmują odcień
+theme-main = Kolor główny
+theme-main-help = Przyciski, linki, wyróżnienia
+theme-colors = Kolory
+theme-color-edit = Edytuj ten kolor
+theme-color-manual = Ustawiony ręcznie: nie podąża już za ustawieniami powyżej
+theme-color-reset = Wróć do obliczonego koloru
+theme-color-done = Gotowe
+theme-preview = Podgląd
+theme-sample-nav = Usługi · Kontakt
+theme-sample-eyebrow = Studio
+theme-sample-title = Wyraźny nagłówek
+theme-sample-text = Tekst na tle strony, przygaszony tam, gdzie trzeba.
+theme-sample-primary = Główna akcja
+theme-sample-secondary = Drugorzędny
+theme-sample-card = Karta na powierzchni
+theme-contrast-text = Tekst { $ratio } : 1
+theme-contrast-muted = Przygaszony { $ratio } : 1
+theme-contrast-button = Przycisk { $ratio } : 1
+theme-create = Utwórz motyw
+colors-uses = Użycia
+colors-uses-help = Style i warstwy używające tego koloru
+colors-rename = Zmień nazwę wszędzie
+theme-device-short = Urządzenie
+theme-switch-title = Przełącznik motywu
+theme-switch-help = Pozwala odwiedzającym wybrać motyw witryny
+theme-look = Wygląd
+theme-look-button = Przycisk
+theme-look-menu = Menu
+theme-look-icons = Ikony
+theme-offered = Motywy
+theme-names = Nazwy
+theme-names-help = Nazwy motywów widoczne albo tylko próbki i ikony (nazwy w podpowiedzi)
+theme-names-shown = Nazwy motywów
+theme-names-hidden = Ukryte
+theme-remember = Zapamiętaj
+theme-remember-help = Wybór odwiedzającego zapamiętuje jego przeglądarka
+
+# Passage aux calques et aux classes (D-207)
+convert-layers-title = Przejdź na style warstw
+convert-layers-help = Każda warstwa dostaje własne ustawienia; wspólne ustawienia tekstu stają się stylami tekstu; reguły, których warstwa nie może mieć, zostają w CSS witryny
+convert-classes-title = Grupuj warstwy w klasy
+convert-classes-help = Warstwy o równych (lub bliskich) ustawieniach dzielą klasę
+convert-stat-rules = reguł klas przeniesionych na { $layers } warstw
+convert-stat-rules-help = Reguły wspólnych klas skopiowane na każdą warstwę w kolejności kaskady
+convert-stat-styles = stylów tekstu ze wspólnych klas tekstu
+convert-stat-kept = reguł zostaje w CSS witryny
+convert-kept = Zostają w CSS witryny
+convert-kept-help = Reguły, których warstwa nie może mieć: zostają w arkuszu witryny z klasami, które czytają
+convert-why-parent = hover rodzica
+convert-why-neighbour = reguła sąsiedztwa
+convert-why-state = klasa ustawiana przez skrypt
+convert-why-condition = warunek
+convert-check-ok = Ten sam wygląd: { $layers } warstw porównanych przy { $widths } szerokościach
+convert-check-diff = { $count ->
+    [one] Znaleziono 1 różnicę
+    [few] Znaleziono { $count } różnice
+   *[other] Znaleziono { $count } różnic
+}
+convert-check-help = Kaskada jest odtwarzana przed i po dla każdej warstwy przy każdej szerokości witryny
+convert-undo = Jeden krok cofania
+convert-undo-help = Ustawienia › Style › Klasy, aby wrócić
+convert-not-now = Nie teraz
+convert-switch = Przejdź
+convert-tol = Bliskie wartości
+convert-tol-help = Tak bliskie wartości są sprowadzane do najczęstszej
+convert-tol-exact = Dokładne
+convert-tol-close = ± 2 px · ± 3 %
+convert-tol-loose = ± 4 px · ± 6 %
+convert-adjusted = { $count ->
+    [one] 1 dopasowana: { $detail }
+   *[other] { $count } dopasowanych: { $detail }
+}
+convert-class-name = Nazwa klasy
+convert-no-group = Brak warstw o tych samych ustawieniach
+convert-alone = { $count ->
+    [one] 1 warstwa zachowuje własne ustawienia
+    [few] { $count } warstwy zachowują własne ustawienia
+   *[other] { $count } warstw zachowuje własne ustawienia
+}
+convert-alone-help = Warstwy, które nie pasują do żadnej grupy
+convert-summary = { $classes } klas · { $layers } warstw · jeden krok cofania
+convert-create = { $count ->
+    [one] Utwórz 1 klasę
+    [few] Utwórz { $count } klasy
+   *[other] Utwórz { $count } klas
+}
+convert-open = Otwórz…
+convert-part-title = Klasy
+convert-part-help = Przełączanie między stylami warstw a wspólnymi klasami

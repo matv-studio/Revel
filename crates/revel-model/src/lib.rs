@@ -470,6 +470,10 @@ pub struct Theme {
     /// Proposé par le sélecteur de thème (thèmes ajoutés).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub offered: bool,
+    /// Couleurs du thème avant luminance et contraste (variable -> valeur), gardées tant que l'un
+    /// des deux est réglé : les changer repart d'elles (aucune dérive).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub base: BTreeMap<String, String>,
 }
 
 fn is_zero(n: &i32) -> bool {

@@ -346,3 +346,20 @@ fn valeurs_negatives_ramenees_a_zero() {
         "calc(100% - 4px)"
     );
 }
+
+#[test]
+fn oklch_aller_retour() {
+    use crate::values::color::Rgba;
+    for hex in [
+        "#f6f4ef", "#14130f", "#3048d4", "#e11d74", "#ffffff", "#000000", "#7b8cff",
+    ] {
+        let c = Rgba::parse(hex).unwrap();
+        let (l, ch, h) = c.to_oklch();
+        assert_eq!(Rgba::from_oklch(l, ch, h, 1.0).hex6(), hex, "{hex}");
+    }
+    let (l, _, _) = Rgba::parse("#ffffff").unwrap().to_oklch();
+    assert!((l - 1.0).abs() < 1e-3);
+    // Hors de l'espace sRGB : chroma réduite, couleur valide.
+    let c = Rgba::from_oklch(0.9, 0.4, 20.0, 1.0);
+    assert!(c.r <= 255.0 && c.g >= 0.0);
+}

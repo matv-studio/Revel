@@ -4200,3 +4200,123 @@ textstyle-letter-spacing = Letter spacing
 textstyle-text-transform = Case
 textstyle-color = Color
 styles-origin-style = From the text style { $name }
+
+# Thèmes (D-207)
+themes-title = Themes
+themes-help = Light and dark follow the visitor's device; other themes are offered by the theme switcher, or shown to every visitor when chosen in “Visitors see”.
+theme-base = Base theme
+theme-from = From { $name }
+theme-when-default = Every visitor
+theme-when-light = Device in light mode
+theme-when-dark = Device in dark mode
+theme-when-switch = Theme switcher
+theme-when-hidden = Not offered
+theme-rename = Rename theme
+theme-name = Name
+theme-copy-name = { $name } copy
+theme-delete-title = Delete the theme “{ $name }”?
+theme-luminance = Luminance
+theme-contrast = Contrast
+theme-duplicate = Duplicate
+theme-offer = Offer in the theme switcher
+theme-remove-dark = Remove the dark theme
+theme-delete = Delete theme
+theme-add-dark = Add a dark theme
+theme-new = New theme
+theme-visitors = Visitors see
+theme-device = Their device
+theme-default-name = Theme { $n }
+theme-contrast-help = Contrast ratio (WCAG): 4.5 : 1 for text, 3 : 1 for a button
+theme-start = Start from
+theme-start-help = Theme whose contrast and roles are kept
+theme-start-no-dark = The site has no dark theme
+theme-tint = Tint
+theme-tint-help = Hue given to backgrounds, surfaces, text and lines
+theme-strength = Strength
+theme-strength-help = How strongly backgrounds and text take the tint
+theme-main = Main color
+theme-main-help = Buttons, links, highlights
+theme-colors = Colors
+theme-color-edit = Edit this color
+theme-color-manual = Set by hand: it no longer follows the settings above
+theme-color-reset = Back to the computed color
+theme-color-done = Done
+theme-preview = Preview
+theme-sample-nav = Services · Contact
+theme-sample-eyebrow = Studio
+theme-sample-title = A clear headline
+theme-sample-text = Body text on the page background, muted where it matters.
+theme-sample-primary = Main action
+theme-sample-secondary = Secondary
+theme-sample-card = Card on a surface
+theme-contrast-text = Text { $ratio } : 1
+theme-contrast-muted = Muted { $ratio } : 1
+theme-contrast-button = Button { $ratio } : 1
+theme-create = Create theme
+colors-uses = Uses
+colors-uses-help = Styles and layers that use this color
+colors-rename = Rename everywhere
+theme-device-short = Device
+theme-switch-title = Theme switch
+theme-switch-help = Lets visitors choose the site's theme
+theme-look = Look
+theme-look-button = Button
+theme-look-menu = Menu
+theme-look-icons = Icons
+theme-offered = Themes
+theme-names = Names
+theme-names-help = Theme names written, or only swatches and icons (names in tooltips)
+theme-names-shown = Theme names
+theme-names-hidden = Hidden
+theme-remember = Remember
+theme-remember-help = The visitor's choice is kept by their browser
+
+# Passage aux calques et aux classes (D-207)
+convert-layers-title = Switch to per-layer styles
+convert-layers-help = Each layer gets its own settings; shared text settings become text styles; rules a layer can't carry stay as site CSS
+convert-classes-title = Group layers into classes
+convert-classes-help = Layers with the same (or close) settings share a class
+convert-stat-rules = class rules moved onto { $layers } layers
+convert-stat-rules-help = Rules of shared classes copied onto each layer, in cascade order
+convert-stat-styles = text styles from shared text classes
+convert-stat-kept = rules kept as site CSS
+convert-kept = Kept as site CSS
+convert-kept-help = Rules a layer can't carry: they stay in the site's stylesheet with the classes they read
+convert-why-parent = hover of a parent
+convert-why-neighbour = neighbour rule
+convert-why-state = class set by a script
+convert-why-condition = condition
+convert-check-ok = Same look: { $layers } layers compared at { $widths } widths
+convert-check-diff = { $count ->
+    [one] 1 difference found
+   *[other] { $count } differences found
+}
+convert-check-help = The cascade is replayed before and after for each layer at each width of the site
+convert-undo = One undo step
+convert-undo-help = Settings › Styles › Classes to switch back
+convert-not-now = Not now
+convert-switch = Switch
+convert-tol = Close values
+convert-tol-help = Values this close are brought to the most common one
+convert-tol-exact = Exact
+convert-tol-close = ± 2 px · ± 3 %
+convert-tol-loose = ± 4 px · ± 6 %
+convert-adjusted = { $count ->
+    [one] 1 adjusted: { $detail }
+   *[other] { $count } adjusted: { $detail }
+}
+convert-class-name = Class name
+convert-no-group = No layers with the same settings
+convert-alone = { $count ->
+    [one] 1 layer keeps its own settings
+   *[other] { $count } layers keep their own settings
+}
+convert-alone-help = Layers that match no group
+convert-summary = { $classes } classes · { $layers } layers · one undo step
+convert-create = { $count ->
+    [one] Create 1 class
+   *[other] Create { $count } classes
+}
+convert-open = Open…
+convert-part-title = Classes
+convert-part-help = Switch between per-layer styles and shared classes

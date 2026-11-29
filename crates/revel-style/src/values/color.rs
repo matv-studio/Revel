@@ -270,6 +270,76 @@ impl Rgba {
         0.2126 * lin(self.r) + 0.7152 * lin(self.g) + 0.0722 * lin(self.b)
     }
 
+    /// Coordonnées OKLCH (clarté 0-1, chroma, teinte en degrés), alpha à part (D-207 : thèmes).
+    pub fn to_oklch(&self) -> (f64, f64, f64) {
+        let lin = |c: f64| {
+            let c = c / 255.0;
+            if c <= 0.04045 {
+                c / 12.92
+            } else {
+                ((c + 0.055) / 1.055).powf(2.4)
+            }
+        };
+        let (r, g, b) = (lin(self.r), lin(self.g), lin(self.b));
+        let l = (0.412_221_470_8 * r + 0.536_332_536_3 * g + 0.051_445_992_9 * b).cbrt();
+        let m = (0.211_903_498_2 * r + 0.680_699_545_1 * g + 0.107_396_956_6 * b).cbrt();
+        let s = (0.088_302_461_9 * r + 0.281_718_837_6 * g + 0.629_978_700_5 * b).cbrt();
+        let ll = 0.210_454_255_3 * l + 0.793_617_785 * m - 0.004_072_046_8 * s;
+        let a = 1.977_998_495_1 * l - 2.428_592_205 * m + 0.450_593_709_9 * s;
+        let bb = 0.025_904_037_1 * l + 0.782_771_766_2 * m - 0.808_675_766 * s;
+        let c = (a * a + bb * bb).sqrt();
+        let h = bb.atan2(a).to_degrees().rem_euclid(360.0);
+        (ll, c, h)
+    }
+
+    /// Couleur d'après ses coordonnées OKLCH ; hors de l'espace sRGB, la chroma est réduite (la
+    /// clarté et la teinte sont gardées).
+    pub fn from_oklch(l: f64, c: f64, h: f64, alpha: f64) -> Self {
+        let l = clamp01(l);
+        let raw = |c: f64| -> (f64, f64, f64) {
+            let (a, b) = (c * h.to_radians().cos(), c * h.to_radians().sin());
+            let l_ = l + 0.396_337_777_4 * a + 0.215_803_757_3 * b;
+            let m_ = l - 0.105_561_345_8 * a - 0.063_854_172_8 * b;
+            let s_ = l - 0.089_484_177_5 * a - 1.291_485_548 * b;
+            let (l3, m3, s3) = (l_ * l_ * l_, m_ * m_ * m_, s_ * s_ * s_);
+            (
+                4.076_741_662_1 * l3 - 3.307_711_591_3 * m3 + 0.230_969_929_2 * s3,
+                -1.268_438_004_6 * l3 + 2.609_757_401_1 * m3 - 0.341_319_396_5 * s3,
+                -0.004_196_086_3 * l3 - 0.703_418_614_7 * m3 + 1.707_614_701 * s3,
+            )
+        };
+        let inside =
+            |(r, g, b): (f64, f64, f64)| [r, g, b].iter().all(|x| (-1e-4..=1.0 + 1e-4).contains(x));
+        let mut rgb = raw(c);
+        if !inside(rgb) {
+            let (mut lo, mut hi) = (0.0, c);
+            for _ in 0..24 {
+                let mid = (lo + hi) / 2.0;
+                if inside(raw(mid)) {
+                    lo = mid;
+                } else {
+                    hi = mid;
+                }
+            }
+            rgb = raw(lo);
+        }
+        let enc = |x: f64| {
+            let x = clamp01(x);
+            let v = if x <= 0.003_130_8 {
+                12.92 * x
+            } else {
+                1.055 * x.powf(1.0 / 2.4) - 0.055
+            };
+            (v * 255.0).clamp(0.0, 255.0)
+        };
+        Rgba {
+            r: enc(rgb.0),
+            g: enc(rgb.1),
+            b: enc(rgb.2),
+            a: clamp01(alpha),
+        }
+    }
+
     /// Couleur posée sur un fond opaque.
     pub fn over(&self, bg: Rgba) -> Rgba {
         let a = self.a;

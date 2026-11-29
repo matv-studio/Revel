@@ -1134,3 +1134,14 @@
   background: var(--comp-bg); color: var(--comp); font-size: var(--text-xs); cursor: default;
 }
 .ts-used:hover { filter: brightness(1.15); }
+
+/* Sélecteur de thème (D-207) : allure, thèmes proposés, noms, choix gardé. */
+.ts-set-row { display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: center; gap: var(--s-2); min-height: var(--control-sm); }
+.ts-set-row--top { align-items: start; }
+.ts-set-row--top > .label { padding-top: 4px; }
+.ts-set-row > .label { font-size: var(--text-xs); color: var(--text-muted); }
+.ts-set-row > .label[title] { cursor: help; }
+.ts-set-row > .switch { justify-self: start; }
+.ts-set-checks { display: flex; flex-direction: column; gap: 2px; }
+.ts-set-checks .check { display: flex; align-items: center; gap: var(--s-2); min-height: 24px; font-size: var(--text-sm); color: var(--text); }
+.ts-set-checks .check input { margin: 0; accent-color: var(--accent, var(--text)); }

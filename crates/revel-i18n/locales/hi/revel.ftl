@@ -4197,3 +4197,123 @@ textstyle-letter-spacing = अक्षर अंतराल
 textstyle-text-transform = केस
 textstyle-color = रंग
 styles-origin-style = टेक्स्ट स्टाइल { $name } से
+
+# Thèmes (D-207)
+themes-title = थीम
+themes-help = लाइट और डार्क विज़िटर के डिवाइस का पालन करती हैं; अन्य थीम थीम स्विचर में मिलती हैं, या “विज़िटर देखते हैं” में चुनने पर हर विज़िटर को दिखती हैं।
+theme-base = आधार थीम
+theme-from = { $name } से
+theme-when-default = हर विज़िटर
+theme-when-light = डिवाइस लाइट मोड में
+theme-when-dark = डिवाइस डार्क मोड में
+theme-when-switch = थीम स्विचर
+theme-when-hidden = पेश नहीं
+theme-rename = थीम का नाम बदलें
+theme-name = नाम
+theme-copy-name = { $name } कॉपी
+theme-delete-title = थीम “{ $name }” हटाएँ?
+theme-luminance = ल्यूमिनेंस
+theme-contrast = कंट्रास्ट
+theme-duplicate = डुप्लिकेट
+theme-offer = थीम स्विचर में पेश करें
+theme-remove-dark = डार्क थीम हटाएँ
+theme-delete = थीम हटाएँ
+theme-add-dark = डार्क थीम जोड़ें
+theme-new = नई थीम
+theme-visitors = विज़िटर देखते हैं
+theme-device = उनका डिवाइस
+theme-default-name = थीम { $n }
+theme-contrast-help = कंट्रास्ट अनुपात (WCAG): टेक्स्ट के लिए 4.5 : 1, बटन के लिए 3 : 1
+theme-start = शुरुआत
+theme-start-help = थीम जिसका कंट्रास्ट और भूमिकाएँ रखी जाती हैं
+theme-start-no-dark = साइट में डार्क थीम नहीं है
+theme-tint = टिंट
+theme-tint-help = बैकग्राउंड, सतहों, टेक्स्ट और रेखाओं को दिया गया रंग
+theme-strength = तीव्रता
+theme-strength-help = बैकग्राउंड और टेक्स्ट टिंट को कितना लेते हैं
+theme-main = मुख्य रंग
+theme-main-help = बटन, लिंक, हाइलाइट
+theme-colors = रंग
+theme-color-edit = यह रंग संपादित करें
+theme-color-manual = हाथ से सेट: अब ऊपर की सेटिंग्स का पालन नहीं करता
+theme-color-reset = गणना किए गए रंग पर लौटें
+theme-color-done = हो गया
+theme-preview = पूर्वावलोकन
+theme-sample-nav = सेवाएँ · संपर्क
+theme-sample-eyebrow = स्टूडियो
+theme-sample-title = एक स्पष्ट शीर्षक
+theme-sample-text = पेज के बैकग्राउंड पर मुख्य टेक्स्ट, जहाँ ज़रूरी हो हल्का।
+theme-sample-primary = मुख्य कार्रवाई
+theme-sample-secondary = द्वितीयक
+theme-sample-card = सतह पर कार्ड
+theme-contrast-text = टेक्स्ट { $ratio } : 1
+theme-contrast-muted = हल्का { $ratio } : 1
+theme-contrast-button = बटन { $ratio } : 1
+theme-create = थीम बनाएँ
+colors-uses = उपयोग
+colors-uses-help = इस रंग का उपयोग करने वाली स्टाइल और लेयरें
+colors-rename = हर जगह नाम बदलें
+theme-device-short = डिवाइस
+theme-switch-title = थीम स्विचर
+theme-switch-help = विज़िटर को साइट की थीम चुनने देता है
+theme-look = रूप
+theme-look-button = बटन
+theme-look-menu = मेनू
+theme-look-icons = आइकन
+theme-offered = थीम
+theme-names = नाम
+theme-names-help = थीम के नाम लिखे हुए, या केवल नमूने और आइकन (नाम टूलटिप में)
+theme-names-shown = थीम के नाम
+theme-names-hidden = छिपे
+theme-remember = चुनाव याद रखें
+theme-remember-help = विज़िटर का चुनाव उसका ब्राउज़र याद रखता है
+
+# Passage aux calques et aux classes (D-207)
+convert-layers-title = प्रति-लेयर स्टाइल पर जाएँ
+convert-layers-help = हर लेयर को अपनी सेटिंग्स मिलती हैं; साझा टेक्स्ट सेटिंग्स टेक्स्ट स्टाइल बनती हैं; जो नियम लेयर नहीं रख सकती वे साइट के CSS में रहते हैं
+convert-classes-title = लेयरों को क्लास में समूहित करें
+convert-classes-help = समान (या निकट) सेटिंग्स वाली लेयरें एक क्लास साझा करती हैं
+convert-stat-rules = क्लास नियम { $layers } लेयरों पर ले जाए गए
+convert-stat-rules-help = साझा क्लास के नियम कैस्केड क्रम में हर लेयर पर कॉपी होते हैं
+convert-stat-styles = साझा टेक्स्ट क्लास से टेक्स्ट स्टाइल
+convert-stat-kept = नियम साइट के CSS में रखे गए
+convert-kept = साइट के CSS में रखे गए
+convert-kept-help = जो नियम लेयर नहीं रख सकती: वे पढ़ी जाने वाली क्लास के साथ स्टाइलशीट में रहते हैं
+convert-why-parent = पैरेंट का होवर
+convert-why-neighbour = पड़ोसी नियम
+convert-why-state = स्क्रिप्ट द्वारा लगाई क्लास
+convert-why-condition = शर्त
+convert-check-ok = वही रूप: { $layers } लेयरें { $widths } चौड़ाइयों पर तुलना की गईं
+convert-check-diff = { $count ->
+    [one] 1 अंतर मिला
+   *[other] { $count } अंतर मिले
+}
+convert-check-help = साइट की हर चौड़ाई पर हर लेयर के लिए पहले और बाद का कैस्केड दोहराया जाता है
+convert-undo = एक पूर्ववत चरण
+convert-undo-help = वापस जाने के लिए सेटिंग्स › स्टाइल › क्लास
+convert-not-now = अभी नहीं
+convert-switch = बदलें
+convert-tol = निकट मान
+convert-tol-help = इतने निकट मान सबसे आम मान पर लाए जाते हैं
+convert-tol-exact = सटीक
+convert-tol-close = ± 2 px · ± 3 %
+convert-tol-loose = ± 4 px · ± 6 %
+convert-adjusted = { $count ->
+    [one] 1 समायोजित: { $detail }
+   *[other] { $count } समायोजित: { $detail }
+}
+convert-class-name = क्लास का नाम
+convert-no-group = समान सेटिंग्स वाली कोई लेयर नहीं
+convert-alone = { $count ->
+    [one] 1 लेयर अपनी सेटिंग्स रखती है
+   *[other] { $count } लेयरें अपनी सेटिंग्स रखती हैं
+}
+convert-alone-help = किसी समूह में न आने वाली लेयरें
+convert-summary = { $classes } क्लास · { $layers } लेयरें · एक पूर्ववत चरण
+convert-create = { $count ->
+    [one] 1 क्लास बनाएँ
+   *[other] { $count } क्लास बनाएँ
+}
+convert-open = खोलें…
+convert-part-title = क्लास
+convert-part-help = प्रति-लेयर स्टाइल और साझा क्लास के बीच बदलें

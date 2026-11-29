@@ -573,6 +573,8 @@ pub struct Ed {
     /// Canevas montré en mode sombre (couleurs `prefers-color-scheme: dark` du site, D-115) ;
     /// au départ, le thème de l'appareil.
     pub dark: RwSignal<bool>,
+    /// Thème ajouté montré dans le canevas (D-207) ; `None` : clair ou sombre selon `dark`.
+    pub theme: RwSignal<Option<String>>,
     /// Prochaine modification appliquée sans sélectionner ce qu'elle ajoute (éléments d'un outil
     /// ajoutés depuis Styles : l'outil reste choisi, D-123).
     pub keep_selection: StoredValue<bool>,
@@ -835,12 +837,31 @@ impl Ed {
     /// inchangées), retirée sinon.
     /// Thème montré dans les canevas (le site a des couleurs du mode sombre).
     pub fn post_scheme(self) {
-        let v = if self.dark.get_untracked() {
-            "dark"
-        } else {
-            "light"
+        self.post(self.scheme_message());
+    }
+
+    /// Message du thème montré : mode clair ou sombre, thème ajouté (D-207).
+    pub fn scheme_message(self) -> serde_json::Value {
+        let theme = self.theme.get_untracked().filter(|id| {
+            self.doc.with_untracked(|d| {
+                d.as_ref()
+                    .is_some_and(|d| revel_edit::themes::setting(d, id).is_some())
+            })
+        });
+        let from = theme.as_ref().and_then(|id| {
+            self.doc.with_untracked(|d| {
+                d.as_ref()
+                    .and_then(|d| revel_edit::themes::setting(d, id))
+                    .map(|t| t.from.clone())
+            })
+        });
+        let v = match from.as_deref() {
+            Some("dark") => "dark",
+            Some(_) => "light",
+            None if self.dark.get_untracked() => "dark",
+            None => "light",
         };
-        self.post(serde_json::json!({ "type": "scheme", "value": v }));
+        serde_json::json!({ "type": "scheme", "value": v, "theme": theme })
     }
 
     /// Le site règle des styles selon le thème de l'appareil.
@@ -3182,6 +3203,7 @@ pub fn Editor(site: SiteSummary) -> impl IntoView {
         branches: RwSignal::new(Vec::new()),
         rulers: RwSignal::new(crate::pref_get("rulers").as_deref() == Some("1")),
         keep_selection: StoredValue::new(false),
+        theme: RwSignal::new(None),
         dark: RwSignal::new(
             web_sys::window()
                 .and_then(|w| w.match_media("(prefers-color-scheme: dark)").ok().flatten())
@@ -3532,10 +3554,7 @@ pub fn Editor(site: SiteSummary) -> impl IntoView {
                 }
                 ed.post_isolation();
                 ed.post_viewport();
-                post_to(
-                    &from_frame,
-                    serde_json::json!({ "type": "scheme", "value": if ed.dark.get_untracked() { "dark" } else { "light" } }),
-                );
+                post_to(&from_frame, ed.scheme_message());
                 // Couleur des composants réglée dans Revel (D-125).
                 post_to(
                     &from_frame,
@@ -3946,6 +3965,7 @@ pub fn Editor(site: SiteSummary) -> impl IntoView {
             <crate::palette::Palette/>
             <crate::crop::CropDialog/>
             <crate::transfer::ImportDialog/>
+            <crate::convert::Offer/>
             <Toolbar/>
             <crate::dock::Workspace panel=panel_view>
                 <crate::canvas::CanvasArea failed=failed/>
@@ -4138,9 +4158,7 @@ fn Toolbar() -> impl IntoView {
             <LocaleSwitch/>
             // Mode sombre du site, à droite de la langue : deux façons de voir le même contenu.
             <Show when=move || ed.has_schemes()>
-                <button class="tool-toggle scheme-toggle" class:is-on=move || ed.dark.get() aria-pressed=move || ed.dark.get().to_string()
-                    title=ui.t("editor-dark-help") aria-label=ui.t("editor-dark")
-                    on:click=move |_| { ed.dark.update(|d| *d = !*d); ed.post_scheme(); }>{icons::moon()}</button>
+                <SchemeSwitch/>
             </Show>
             </div>
             // Écrans, canevas libre, tous les écrans, gestion des écrans : au milieu de la barre.
@@ -4581,4 +4599,100 @@ fn install_test_hook(ed: Ed, ui: Ui) {
     apply.forget();
     lang.forget();
     let _ = js_sys::Reflect::set(&win, &JsValue::from_str("__revelTest"), &hook);
+}
+
+/// Thème montré dans le canevas : bascule clair / sombre ; menu des thèmes quand le site en a
+/// ajouté (D-207).
+#[component]
+fn SchemeSwitch() -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    let ed = expect_context::<Ed>();
+    let open = RwSignal::new(false);
+    let themes = Memo::new(move |_| {
+        ed.doc.with(|d| d.as_ref().map(revel_edit::themes::list).unwrap_or_default())
+    });
+    let custom = move || themes.with(|l| l.iter().any(|t| !t.base));
+    let current = move || {
+        ed.theme
+            .get()
+            .filter(|id| themes.with(|l| l.iter().any(|t| t.id == *id)))
+            .unwrap_or_else(|| if ed.dark.get() { "dark".into() } else { "light".into() })
+    };
+    let name = move |t: &revel_edit::themes::Info| -> String {
+        if !t.name.is_empty() {
+            return t.name.clone();
+        }
+        match t.id.as_str() {
+            "dark" => ui.tx("inspector-scheme-dark", &[]),
+            "light" => ui.tx("inspector-scheme-light", &[]),
+            x => x.to_string(),
+        }
+    };
+    let choose = move |id: String| {
+        match id.as_str() {
+            "light" | "dark" => {
+                ed.theme.set(None);
+                ed.dark.set(id == "dark");
+            }
+            _ => ed.theme.set(Some(id)),
+        }
+        open.set(false);
+        ed.post_scheme();
+    };
+    let on_down = window_event_listener(ev::pointerdown, move |e: web_sys::PointerEvent| {
+        use wasm_bindgen::JsCast;
+        if !open.get_untracked() {
+            return;
+        }
+        let inside = e
+            .target()
+            .and_then(|t| t.dyn_into::<web_sys::Element>().ok())
+            .and_then(|el| el.closest(".scheme-switch").ok().flatten())
+            .is_some();
+        if !inside {
+            open.set(false);
+        }
+    });
+    on_cleanup(move || on_down.remove());
+    view! {
+        <div class="scheme-switch">
+            <button class="tool-toggle scheme-toggle" class:is-on=move || current() != "light"
+                aria-pressed=move || (current() != "light").to_string()
+                aria-haspopup=move || custom().then_some("menu")
+                aria-expanded=move || custom().then(|| open.get().to_string())
+                title=ui.t("editor-dark-help") aria-label=ui.t("editor-dark")
+                on:click=move |_| {
+                    if custom() {
+                        open.update(|o| *o = !*o);
+                    } else {
+                        ed.theme.set(None);
+                        ed.dark.update(|d| *d = !*d);
+                        ed.post_scheme();
+                    }
+                }>{icons::moon()}</button>
+            <Show when=move || open.get()>
+                <div class="menu scheme-menu" role="menu" aria-label=ui.t("editor-dark")>
+                    {move || themes.get().into_iter().map(|t| {
+                        let id = t.id.clone();
+                        let id2 = t.id.clone();
+                        let swatch = ed.doc.with_untracked(|d| d.as_ref().map(|d| {
+                            let vals = revel_edit::themes::values(d, &t.id);
+                            let r = revel_edit::themes::roles(&vals, t.from == "dark");
+                            let get = |k: &Option<String>| k.as_deref().and_then(|k| vals.iter().find(|(x, _)| x == k)).map(|(_, v)| v.clone()).unwrap_or_else(|| "transparent".into());
+                            format!("--a:{};--b:{}", get(&r.bg), get(&r.accent))
+                        })).unwrap_or_default();
+                        view! {
+                            <button class="menu-item" role="menuitemradio" data-theme=id.clone()
+                                aria-checked=move || (current() == id).to_string()
+                                class:is-on=move || current() == id2
+                                on:click=move |_| choose(t.id.clone())>
+                                <span class="scheme-dot" style=swatch></span>
+                                <span class="menu-label">{name(&t)}</span>
+                            </button>
+                        }
+                    }).collect_view()}
+                </div>
+            </Show>
+        </div>
+    }
 }

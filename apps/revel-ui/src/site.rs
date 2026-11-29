@@ -244,6 +244,7 @@ fn parts_of(group: Section) -> &'static [(&'static str, &'static str, &'static s
             ("text-styles", "textstyles-title", "textstyles-help"),
             ("colors", "colors-title", "colors-help"),
             ("fonts", "settings-fonts", "fonts-help"),
+            ("classes", "convert-part-title", "convert-part-help"),
         ],
         Section::Publish => &[
             ("publish", "settings-publish", "settings-publish-lead"),
@@ -435,6 +436,7 @@ fn SiteSettings(site: SiteSummary, section: Section) -> impl IntoView {
                 {part("text-styles", view! { <crate::textstyles::TextStyles s/> }.into_any())}
                 {part("colors", view! { <crate::sitecolors::SiteColors s/> }.into_any())}
                 {part("fonts", view! { <crate::sitesettings::Fonts site=site.clone()/> }.into_any())}
+                {part("classes", view! { <crate::convert::ClassesPart s/> }.into_any())}
             }
             .into_any()
         }

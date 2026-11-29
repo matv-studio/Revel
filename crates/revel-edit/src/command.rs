@@ -301,7 +301,8 @@ pub enum Command {
     },
     /// Défilement doux du site (D-110).
     SetSmoothScroll { on: bool },
-    /// Thème à la première visite (D-168) : `dark`, `light`, ou `None` (appareil du visiteur).
+    /// Thème à la première visite (D-168) : `dark`, `light`, un thème ajouté (D-207), ou `None`
+    /// (appareil du visiteur).
     SetDefaultScheme {
         #[serde(default)]
         scheme: Option<String>,
@@ -1393,7 +1394,11 @@ pub fn apply(site: &mut Site, cmd: &Command) -> Result<Command, EditError> {
             })
         }
         Command::SetDefaultScheme { scheme } => {
-            if !matches!(scheme.as_deref(), None | Some("dark") | Some("light")) {
+            // Thème ajouté (D-207) : un des thèmes du site.
+            let custom = scheme
+                .as_deref()
+                .is_some_and(|s| site.settings.themes.iter().any(|t| t.id == s));
+            if !custom && !matches!(scheme.as_deref(), None | Some("dark") | Some("light")) {
                 return Err(EditError::WrongKind(scheme.clone().unwrap_or_default()));
             }
             Ok(Command::SetDefaultScheme {

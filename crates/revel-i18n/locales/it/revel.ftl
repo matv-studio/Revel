@@ -4200,3 +4200,123 @@ textstyle-letter-spacing = Spaziatura
 textstyle-text-transform = Maiuscole
 textstyle-color = Colore
 styles-origin-style = Dallo stile di testo { $name }
+
+# Thèmes (D-207)
+themes-title = Temi
+themes-help = Chiaro e scuro seguono il dispositivo del visitatore; gli altri temi sono proposti dal selettore di tema, o mostrati a ogni visitatore quando scelti in «I visitatori vedono».
+theme-base = Tema di base
+theme-from = Da { $name }
+theme-when-default = Ogni visitatore
+theme-when-light = Dispositivo in modalità chiara
+theme-when-dark = Dispositivo in modalità scura
+theme-when-switch = Selettore di tema
+theme-when-hidden = Non proposto
+theme-rename = Rinomina tema
+theme-name = Nome
+theme-copy-name = { $name } copia
+theme-delete-title = Eliminare il tema «{ $name }»?
+theme-luminance = Luminanza
+theme-contrast = Contrasto
+theme-duplicate = Duplica
+theme-offer = Proponi nel selettore di tema
+theme-remove-dark = Rimuovi il tema scuro
+theme-delete = Elimina tema
+theme-add-dark = Aggiungi un tema scuro
+theme-new = Nuovo tema
+theme-visitors = I visitatori vedono
+theme-device = Il loro dispositivo
+theme-default-name = Tema { $n }
+theme-contrast-help = Rapporto di contrasto (WCAG): 4,5 : 1 per il testo, 3 : 1 per un pulsante
+theme-start = Parti da
+theme-start-help = Tema di cui si mantengono contrasto e ruoli
+theme-start-no-dark = Il sito non ha un tema scuro
+theme-tint = Tinta
+theme-tint-help = Tonalità data a sfondi, superfici, testi e linee
+theme-strength = Intensità
+theme-strength-help = Quanto sfondi e testi prendono la tinta
+theme-main = Colore principale
+theme-main-help = Pulsanti, link, evidenziazioni
+theme-colors = Colori
+theme-color-edit = Modifica questo colore
+theme-color-manual = Impostato a mano: non segue più le impostazioni sopra
+theme-color-reset = Torna al colore calcolato
+theme-color-done = Fatto
+theme-preview = Anteprima
+theme-sample-nav = Servizi · Contatti
+theme-sample-eyebrow = Studio
+theme-sample-title = Un titolo chiaro
+theme-sample-text = Testo sullo sfondo della pagina, attenuato dove serve.
+theme-sample-primary = Azione principale
+theme-sample-secondary = Secondario
+theme-sample-card = Scheda su una superficie
+theme-contrast-text = Testo { $ratio } : 1
+theme-contrast-muted = Attenuato { $ratio } : 1
+theme-contrast-button = Pulsante { $ratio } : 1
+theme-create = Crea tema
+colors-uses = Utilizzi
+colors-uses-help = Stili e livelli che usano questo colore
+colors-rename = Rinomina ovunque
+theme-device-short = Dispositivo
+theme-switch-title = Selettore di tema
+theme-switch-help = Permette ai visitatori di scegliere il tema del sito
+theme-look = Aspetto
+theme-look-button = Pulsante
+theme-look-menu = Menu
+theme-look-icons = Icone
+theme-offered = Temi
+theme-names = Nomi
+theme-names-help = Nomi dei temi scritti, o solo campioni e icone (nomi nel suggerimento)
+theme-names-shown = Nomi dei temi
+theme-names-hidden = Nascosti
+theme-remember = Ricorda
+theme-remember-help = La scelta del visitatore è conservata dal suo browser
+
+# Passage aux calques et aux classes (D-207)
+convert-layers-title = Passa agli stili per livello
+convert-layers-help = Ogni livello riceve le proprie impostazioni; le impostazioni di testo condivise diventano stili di testo; le regole che un livello non può portare restano nel CSS del sito
+convert-classes-title = Raggruppa i livelli in classi
+convert-classes-help = I livelli con impostazioni uguali (o vicine) condividono una classe
+convert-stat-rules = regole di classe spostate su { $layers } livelli
+convert-stat-rules-help = Regole delle classi condivise copiate su ogni livello, nell'ordine della cascata
+convert-stat-styles = stili di testo dalle classi di testo condivise
+convert-stat-kept = regole mantenute nel CSS del sito
+convert-kept = Mantenute nel CSS del sito
+convert-kept-help = Regole che un livello non può portare: restano nel foglio del sito con le classi che leggono
+convert-why-parent = hover di un genitore
+convert-why-neighbour = regola di vicinato
+convert-why-state = classe impostata da uno script
+convert-why-condition = condizione
+convert-check-ok = Stesso aspetto: { $layers } livelli confrontati a { $widths } larghezze
+convert-check-diff = { $count ->
+    [one] 1 differenza trovata
+   *[other] { $count } differenze trovate
+}
+convert-check-help = La cascata viene rigiocata prima e dopo per ogni livello a ogni larghezza del sito
+convert-undo = Un passaggio di annullamento
+convert-undo-help = Impostazioni › Stili › Classi per tornare indietro
+convert-not-now = Non ora
+convert-switch = Passa
+convert-tol = Valori vicini
+convert-tol-help = I valori così vicini vengono portati al più comune
+convert-tol-exact = Esatti
+convert-tol-close = ± 2 px · ± 3 %
+convert-tol-loose = ± 4 px · ± 6 %
+convert-adjusted = { $count ->
+    [one] 1 regolato: { $detail }
+   *[other] { $count } regolati: { $detail }
+}
+convert-class-name = Nome della classe
+convert-no-group = Nessun livello con le stesse impostazioni
+convert-alone = { $count ->
+    [one] 1 livello mantiene le proprie impostazioni
+   *[other] { $count } livelli mantengono le proprie impostazioni
+}
+convert-alone-help = Livelli che non rientrano in alcun gruppo
+convert-summary = { $classes } classi · { $layers } livelli · un passaggio di annullamento
+convert-create = { $count ->
+    [one] Crea 1 classe
+   *[other] Crea { $count } classi
+}
+convert-open = Apri…
+convert-part-title = Classi
+convert-part-help = Passa dagli stili per livello alle classi condivise e viceversa

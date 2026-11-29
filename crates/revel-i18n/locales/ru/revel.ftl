@@ -4321,3 +4321,126 @@ textstyle-letter-spacing = Межбуквенный
 textstyle-text-transform = Регистр
 textstyle-color = Цвет
 styles-origin-style = Из стиля текста { $name }
+
+# Thèmes (D-207)
+themes-title = Темы
+themes-help = Светлая и тёмная следуют устройству посетителя; другие темы предлагает переключатель тем, или их видит каждый посетитель, если они выбраны в «Посетители видят».
+theme-base = Базовая тема
+theme-from = На основе { $name }
+theme-when-default = Каждый посетитель
+theme-when-light = Устройство в светлом режиме
+theme-when-dark = Устройство в тёмном режиме
+theme-when-switch = Переключатель тем
+theme-when-hidden = Не предлагается
+theme-rename = Переименовать тему
+theme-name = Название
+theme-copy-name = { $name } (копия)
+theme-delete-title = Удалить тему «{ $name }»?
+theme-luminance = Яркость
+theme-contrast = Контраст
+theme-duplicate = Дублировать
+theme-offer = Предлагать в переключателе тем
+theme-remove-dark = Убрать тёмную тему
+theme-delete = Удалить тему
+theme-add-dark = Добавить тёмную тему
+theme-new = Новая тема
+theme-visitors = Посетители видят
+theme-device = Их устройство
+theme-default-name = Тема { $n }
+theme-contrast-help = Коэффициент контраста (WCAG): 4,5 : 1 для текста, 3 : 1 для кнопки
+theme-start = На основе
+theme-start-help = Тема, контраст и роли которой сохраняются
+theme-start-no-dark = У сайта нет тёмной темы
+theme-tint = Оттенок
+theme-tint-help = Оттенок фонов, поверхностей, текста и линий
+theme-strength = Сила
+theme-strength-help = Насколько фоны и текст принимают оттенок
+theme-main = Основной цвет
+theme-main-help = Кнопки, ссылки, акценты
+theme-colors = Цвета
+theme-color-edit = Изменить этот цвет
+theme-color-manual = Задан вручную: больше не следует настройкам выше
+theme-color-reset = Вернуть рассчитанный цвет
+theme-color-done = Готово
+theme-preview = Предпросмотр
+theme-sample-nav = Услуги · Контакты
+theme-sample-eyebrow = Студия
+theme-sample-title = Ясный заголовок
+theme-sample-text = Основной текст на фоне страницы, приглушённый там, где нужно.
+theme-sample-primary = Главное действие
+theme-sample-secondary = Второстепенное
+theme-sample-card = Карточка на поверхности
+theme-contrast-text = Текст { $ratio } : 1
+theme-contrast-muted = Приглушённый { $ratio } : 1
+theme-contrast-button = Кнопка { $ratio } : 1
+theme-create = Создать тему
+colors-uses = Использования
+colors-uses-help = Стили и слои, использующие этот цвет
+colors-rename = Переименовать везде
+theme-device-short = Устройство
+theme-switch-title = Переключатель тем
+theme-switch-help = Позволяет посетителям выбрать тему сайта
+theme-look = Вид
+theme-look-button = Кнопка
+theme-look-menu = Меню
+theme-look-icons = Значки
+theme-offered = Темы
+theme-names = Названия
+theme-names-help = Названия тем видны, или только образцы и значки (названия в подсказке)
+theme-names-shown = Названия тем
+theme-names-hidden = Скрыты
+theme-remember = Запоминать
+theme-remember-help = Выбор посетителя сохраняет его браузер
+
+# Passage aux calques et aux classes (D-207)
+convert-layers-title = Перейти на стили слоёв
+convert-layers-help = Каждый слой получает свои настройки; общие настройки текста становятся стилями текста; правила, которые слой не может нести, остаются в CSS сайта
+convert-classes-title = Сгруппировать слои в классы
+convert-classes-help = Слои с одинаковыми (или близкими) настройками делят класс
+convert-stat-rules = правил классов перенесено на слои: { $layers }
+convert-stat-rules-help = Правила общих классов скопированы на каждый слой в порядке каскада
+convert-stat-styles = стилей текста из общих классов текста
+convert-stat-kept = правил остаётся в CSS сайта
+convert-kept = Остаются в CSS сайта
+convert-kept-help = Правила, которые слой не может нести: они остаются в таблице стилей вместе с классами, которые читают
+convert-why-parent = наведение на родителя
+convert-why-neighbour = правило соседей
+convert-why-state = класс от скрипта
+convert-why-condition = условие
+convert-check-ok = Тот же вид: слоёв сравнено { $layers }, ширин { $widths }
+convert-check-diff = { $count ->
+    [one] Найдено { $count } различие
+    [few] Найдено { $count } различия
+   *[other] Найдено { $count } различий
+}
+convert-check-help = Каскад воспроизводится до и после для каждого слоя на каждой ширине сайта
+convert-undo = Одно действие отмены
+convert-undo-help = Настройки › Стили › Классы, чтобы вернуться
+convert-not-now = Не сейчас
+convert-switch = Перейти
+convert-tol = Близкие значения
+convert-tol-help = Настолько близкие значения приводятся к самому частому
+convert-tol-exact = Точно
+convert-tol-close = ± 2 px · ± 3 %
+convert-tol-loose = ± 4 px · ± 6 %
+convert-adjusted = { $count ->
+    [one] { $count } подогнан: { $detail }
+   *[other] Подогнано { $count }: { $detail }
+}
+convert-class-name = Имя класса
+convert-no-group = Нет слоёв с одинаковыми настройками
+convert-alone = { $count ->
+    [one] { $count } слой сохраняет свои настройки
+    [few] { $count } слоя сохраняют свои настройки
+   *[other] { $count } слоёв сохраняют свои настройки
+}
+convert-alone-help = Слои, не попавшие ни в одну группу
+convert-summary = Классов: { $classes } · слоёв: { $layers } · одно действие отмены
+convert-create = { $count ->
+    [one] Создать { $count } класс
+    [few] Создать { $count } класса
+   *[other] Создать { $count } классов
+}
+convert-open = Открыть…
+convert-part-title = Классы
+convert-part-help = Переход между стилями слоёв и общими классами

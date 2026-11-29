@@ -2463,6 +2463,9 @@
         break;
       case "scheme":
         scheme = m.value === "dark" || m.value === "light" ? m.value : null;
+        // Thème ajouté montré (D-207) : ses valeurs portées par `:root[data-revel-theme]`.
+        if (m.theme) document.documentElement.setAttribute("data-revel-theme", String(m.theme));
+        else document.documentElement.removeAttribute("data-revel-theme");
         applyScheme();
         sendComputed();
         break;

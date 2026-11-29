@@ -4200,3 +4200,123 @@ textstyle-letter-spacing = Zeichenabstand
 textstyle-text-transform = Schreibweise
 textstyle-color = Farbe
 styles-origin-style = Vom Textstil { $name }
+
+# Thèmes (D-207)
+themes-title = Themes
+themes-help = Hell und Dunkel folgen dem Gerät der Besucher; andere Themes bietet der Theme-Wähler an, oder alle Besucher sehen sie, wenn sie unter „Besucher sehen“ gewählt sind.
+theme-base = Basis-Theme
+theme-from = Aus { $name }
+theme-when-default = Alle Besucher
+theme-when-light = Gerät im hellen Modus
+theme-when-dark = Gerät im dunklen Modus
+theme-when-switch = Theme-Wähler
+theme-when-hidden = Nicht angeboten
+theme-rename = Theme umbenennen
+theme-name = Name
+theme-copy-name = { $name } Kopie
+theme-delete-title = Theme „{ $name }“ löschen?
+theme-luminance = Luminanz
+theme-contrast = Kontrast
+theme-duplicate = Duplizieren
+theme-offer = Im Theme-Wähler anbieten
+theme-remove-dark = Dunkles Theme entfernen
+theme-delete = Theme löschen
+theme-add-dark = Dunkles Theme hinzufügen
+theme-new = Neues Theme
+theme-visitors = Besucher sehen
+theme-device = Ihr Gerät
+theme-default-name = Theme { $n }
+theme-contrast-help = Kontrastverhältnis (WCAG): 4,5 : 1 für Text, 3 : 1 für Schaltflächen
+theme-start = Ausgehend von
+theme-start-help = Theme, dessen Kontrast und Rollen erhalten bleiben
+theme-start-no-dark = Die Website hat kein dunkles Theme
+theme-tint = Tönung
+theme-tint-help = Farbton für Hintergründe, Flächen, Text und Linien
+theme-strength = Stärke
+theme-strength-help = Wie stark Hintergründe und Text die Tönung annehmen
+theme-main = Hauptfarbe
+theme-main-help = Schaltflächen, Links, Hervorhebungen
+theme-colors = Farben
+theme-color-edit = Diese Farbe bearbeiten
+theme-color-manual = Von Hand gesetzt: folgt nicht mehr den Einstellungen oben
+theme-color-reset = Zur berechneten Farbe zurück
+theme-color-done = Fertig
+theme-preview = Vorschau
+theme-sample-nav = Leistungen · Kontakt
+theme-sample-eyebrow = Studio
+theme-sample-title = Eine klare Überschrift
+theme-sample-text = Fließtext auf dem Seitenhintergrund, gedämpft wo nötig.
+theme-sample-primary = Hauptaktion
+theme-sample-secondary = Sekundär
+theme-sample-card = Karte auf einer Fläche
+theme-contrast-text = Text { $ratio } : 1
+theme-contrast-muted = Gedämpft { $ratio } : 1
+theme-contrast-button = Schaltfläche { $ratio } : 1
+theme-create = Theme erstellen
+colors-uses = Verwendungen
+colors-uses-help = Stile und Ebenen, die diese Farbe verwenden
+colors-rename = Überall umbenennen
+theme-device-short = Gerät
+theme-switch-title = Theme-Wähler
+theme-switch-help = Lässt Besucher das Theme der Website wählen
+theme-look = Aussehen
+theme-look-button = Schaltfläche
+theme-look-menu = Menü
+theme-look-icons = Symbole
+theme-offered = Themes
+theme-names = Namen
+theme-names-help = Theme-Namen anzeigen oder nur Farbpunkte und Symbole (Namen als Tooltip)
+theme-names-shown = Theme-Namen
+theme-names-hidden = Ausgeblendet
+theme-remember = Merken
+theme-remember-help = Die Wahl der Besucher speichert ihr Browser
+
+# Passage aux calques et aux classes (D-207)
+convert-layers-title = Zu Stilen je Ebene wechseln
+convert-layers-help = Jede Ebene erhält eigene Einstellungen; geteilte Texteinstellungen werden Textstile; Regeln, die eine Ebene nicht tragen kann, bleiben im CSS der Website
+convert-classes-title = Ebenen zu Klassen zusammenfassen
+convert-classes-help = Ebenen mit gleichen (oder ähnlichen) Einstellungen teilen eine Klasse
+convert-stat-rules = Klassenregeln auf { $layers } Ebenen verschoben
+convert-stat-rules-help = Regeln geteilter Klassen in Kaskadenreihenfolge auf jede Ebene kopiert
+convert-stat-styles = Textstile aus geteilten Textklassen
+convert-stat-kept = Regeln bleiben im CSS der Website
+convert-kept = Im CSS der Website behalten
+convert-kept-help = Regeln, die eine Ebene nicht tragen kann: Sie bleiben mit den gelesenen Klassen im Stylesheet
+convert-why-parent = Hover eines Elternelements
+convert-why-neighbour = Nachbarregel
+convert-why-state = von einem Skript gesetzte Klasse
+convert-why-condition = Bedingung
+convert-check-ok = Gleiches Aussehen: { $layers } Ebenen bei { $widths } Breiten verglichen
+convert-check-diff = { $count ->
+    [one] 1 Abweichung gefunden
+   *[other] { $count } Abweichungen gefunden
+}
+convert-check-help = Die Kaskade wird für jede Ebene bei jeder Breite vorher und nachher durchgespielt
+convert-undo = Ein Rückgängig-Schritt
+convert-undo-help = Einstellungen › Stile › Klassen zum Zurückwechseln
+convert-not-now = Nicht jetzt
+convert-switch = Wechseln
+convert-tol = Ähnliche Werte
+convert-tol-help = So nahe Werte werden auf den häufigsten gebracht
+convert-tol-exact = Exakt
+convert-tol-close = ± 2 px · ± 3 %
+convert-tol-loose = ± 4 px · ± 6 %
+convert-adjusted = { $count ->
+    [one] 1 angepasst: { $detail }
+   *[other] { $count } angepasst: { $detail }
+}
+convert-class-name = Klassenname
+convert-no-group = Keine Ebenen mit gleichen Einstellungen
+convert-alone = { $count ->
+    [one] 1 Ebene behält ihre eigenen Einstellungen
+   *[other] { $count } Ebenen behalten ihre eigenen Einstellungen
+}
+convert-alone-help = Ebenen, die zu keiner Gruppe passen
+convert-summary = { $classes } Klassen · { $layers } Ebenen · ein Rückgängig-Schritt
+convert-create = { $count ->
+    [one] 1 Klasse erstellen
+   *[other] { $count } Klassen erstellen
+}
+convert-open = Öffnen…
+convert-part-title = Klassen
+convert-part-help = Zwischen Stilen je Ebene und geteilten Klassen wechseln

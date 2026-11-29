@@ -618,7 +618,12 @@ fn build_pages(
             );
             let html = scroll::wire(html, input.site.settings.smooth_scroll, scripts);
             let html = more::wire(html, scripts);
-            let html = theme::wire(html, scripts, input.site.settings.default_scheme.as_deref());
+            let html = theme::wire(
+                html,
+                scripts,
+                input.site.settings.default_scheme.as_deref(),
+                &theme::customs(input.site),
+            );
             let html = fit::wire(html, fit::site_uses(input.site));
             let html = clock::wire(html);
             let html = pixels::wire(html);
@@ -1767,6 +1772,7 @@ fn editor_page(
         html,
         opts.scripts,
         input.site.settings.default_scheme.as_deref(),
+        &theme::customs(input.site),
     );
     let html = fit::wire_editor(html, fit::site_uses(input.site));
     let html = clock::wire(html);

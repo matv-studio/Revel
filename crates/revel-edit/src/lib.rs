@@ -15,6 +15,7 @@ pub mod canvas;
 pub mod classes;
 pub mod collection;
 pub mod command;
+pub mod convert;
 pub mod dates;
 pub mod editable;
 pub mod entryprops;
@@ -39,6 +40,7 @@ pub mod styleaudit;
 pub mod tabs;
 pub mod textfile;
 pub mod textstyles;
+pub mod themes;
 pub mod variables;
 pub mod visibility;
 

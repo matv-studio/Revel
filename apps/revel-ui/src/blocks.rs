@@ -249,7 +249,8 @@ pub fn extra_settings(ui: Ui, ed: Ed, at: Target, node: Node) -> Option<AnyView>
         // Rôle dans un élément interactif (filtres, consentement, interrupteur, onglets,
         // carrousel, lecteur, formulaire) : un seul choix « Rôle » tant que l'élément n'en a
         // pas ; ensuite, les réglages de son rôle.
-        let has_role = attrs.iter().any(|a| ROLE_ATTRS.contains(&a.name.as_str()));
+        let has_role = attrs.iter().any(|a| ROLE_ATTRS.contains(&a.name.as_str()))
+            || revel_edit::themes::read_switch(&node).is_some();
         if !has_role {
             // (Rôle à donner : réglage avancé, voir `role_settings`.)
             // Texte d'état d'un interrupteur (élément dans un interrupteur).
@@ -275,7 +276,10 @@ pub fn extra_settings(ui: Ui, ed: Ed, at: Target, node: Node) -> Option<AnyView>
             }
             // Interrupteur des sons ou de la musique, et texte de son état ; fermé (D-159) :
             // ce qu'il commande et les textes de son état, en un seul groupe.
-            if widget {
+            // Sélecteur de thème (D-207) : allure, thèmes proposés, noms, choix gardé.
+            if let Some(v) = crate::themes::switch_settings(ui, ed, &at, &node) {
+                parts.push(v);
+            } else if widget {
                 if let Some(v) = crate::widgets::switch_settings(ui, ed, &at, &node) {
                     parts.push(v);
                 }

@@ -13,9 +13,14 @@ const SOURCE: &str = include_str!("actions.js");
 
 /// Script sans commentaires ni indentation (le site publié).
 pub fn script() -> String {
-    let mut out = String::with_capacity(SOURCE.len());
+    strip(SOURCE)
+}
+
+/// Source d'un script sans commentaires ni indentation.
+pub(crate) fn strip(source: &str) -> String {
+    let mut out = String::with_capacity(source.len());
     let mut in_block = false;
-    for line in SOURCE.lines() {
+    for line in source.lines() {
         let t = line.trim();
         if in_block {
             if t.ends_with("*/") {

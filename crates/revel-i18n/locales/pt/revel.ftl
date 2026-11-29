@@ -4200,3 +4200,123 @@ textstyle-letter-spacing = Espaçamento
 textstyle-text-transform = Caixa
 textstyle-color = Cor
 styles-origin-style = Do estilo de texto { $name }
+
+# Thèmes (D-207)
+themes-title = Temas
+themes-help = Claro e escuro seguem o dispositivo do visitante; os outros temas são oferecidos pelo seletor de tema, ou mostrados a cada visitante quando escolhidos em “Os visitantes veem”.
+theme-base = Tema base
+theme-from = A partir de { $name }
+theme-when-default = Cada visitante
+theme-when-light = Dispositivo no modo claro
+theme-when-dark = Dispositivo no modo escuro
+theme-when-switch = Seletor de tema
+theme-when-hidden = Não oferecido
+theme-rename = Renomear tema
+theme-name = Nome
+theme-copy-name = { $name } cópia
+theme-delete-title = Excluir o tema “{ $name }”?
+theme-luminance = Luminância
+theme-contrast = Contraste
+theme-duplicate = Duplicar
+theme-offer = Oferecer no seletor de tema
+theme-remove-dark = Remover o tema escuro
+theme-delete = Excluir tema
+theme-add-dark = Adicionar um tema escuro
+theme-new = Novo tema
+theme-visitors = Os visitantes veem
+theme-device = O dispositivo deles
+theme-default-name = Tema { $n }
+theme-contrast-help = Taxa de contraste (WCAG): 4,5 : 1 para texto, 3 : 1 para um botão
+theme-start = Partir de
+theme-start-help = Tema cujo contraste e papéis são mantidos
+theme-start-no-dark = O site não tem tema escuro
+theme-tint = Tonalidade
+theme-tint-help = Matiz dado a fundos, superfícies, textos e linhas
+theme-strength = Intensidade
+theme-strength-help = Quanto fundos e textos assumem a tonalidade
+theme-main = Cor principal
+theme-main-help = Botões, links, destaques
+theme-colors = Cores
+theme-color-edit = Editar esta cor
+theme-color-manual = Definida à mão: não segue mais os ajustes acima
+theme-color-reset = Voltar à cor calculada
+theme-color-done = Concluído
+theme-preview = Pré-visualização
+theme-sample-nav = Serviços · Contato
+theme-sample-eyebrow = Estúdio
+theme-sample-title = Um título claro
+theme-sample-text = Texto sobre o fundo da página, atenuado onde importa.
+theme-sample-primary = Ação principal
+theme-sample-secondary = Secundário
+theme-sample-card = Cartão sobre uma superfície
+theme-contrast-text = Texto { $ratio } : 1
+theme-contrast-muted = Atenuado { $ratio } : 1
+theme-contrast-button = Botão { $ratio } : 1
+theme-create = Criar tema
+colors-uses = Usos
+colors-uses-help = Estilos e camadas que usam esta cor
+colors-rename = Renomear em todo lugar
+theme-device-short = Dispositivo
+theme-switch-title = Seletor de tema
+theme-switch-help = Permite que os visitantes escolham o tema do site
+theme-look = Aparência
+theme-look-button = Botão
+theme-look-menu = Menu
+theme-look-icons = Ícones
+theme-offered = Temas
+theme-names = Nomes
+theme-names-help = Nomes dos temas escritos, ou só amostras e ícones (nomes na dica)
+theme-names-shown = Nomes dos temas
+theme-names-hidden = Ocultos
+theme-remember = Lembrar
+theme-remember-help = A escolha do visitante é guardada pelo navegador
+
+# Passage aux calques et aux classes (D-207)
+convert-layers-title = Mudar para estilos por camada
+convert-layers-help = Cada camada recebe seus próprios ajustes; ajustes de texto compartilhados viram estilos de texto; regras que uma camada não pode ter ficam no CSS do site
+convert-classes-title = Agrupar camadas em classes
+convert-classes-help = Camadas com ajustes iguais (ou próximos) compartilham uma classe
+convert-stat-rules = regras de classe movidas para { $layers } camadas
+convert-stat-rules-help = Regras das classes compartilhadas copiadas em cada camada, na ordem da cascata
+convert-stat-styles = estilos de texto de classes de texto compartilhadas
+convert-stat-kept = regras mantidas no CSS do site
+convert-kept = Mantidas no CSS do site
+convert-kept-help = Regras que uma camada não pode ter: ficam na folha do site com as classes que leem
+convert-why-parent = hover de um pai
+convert-why-neighbour = regra de vizinhança
+convert-why-state = classe definida por um script
+convert-why-condition = condição
+convert-check-ok = Mesma aparência: { $layers } camadas comparadas em { $widths } larguras
+convert-check-diff = { $count ->
+    [one] 1 diferença encontrada
+   *[other] { $count } diferenças encontradas
+}
+convert-check-help = A cascata é refeita antes e depois para cada camada em cada largura do site
+convert-undo = Uma etapa de desfazer
+convert-undo-help = Configurações › Estilos › Classes para voltar
+convert-not-now = Agora não
+convert-switch = Mudar
+convert-tol = Valores próximos
+convert-tol-help = Valores tão próximos são levados ao mais comum
+convert-tol-exact = Exatos
+convert-tol-close = ± 2 px · ± 3 %
+convert-tol-loose = ± 4 px · ± 6 %
+convert-adjusted = { $count ->
+    [one] 1 ajustada: { $detail }
+   *[other] { $count } ajustadas: { $detail }
+}
+convert-class-name = Nome da classe
+convert-no-group = Nenhuma camada com os mesmos ajustes
+convert-alone = { $count ->
+    [one] 1 camada mantém seus próprios ajustes
+   *[other] { $count } camadas mantêm seus próprios ajustes
+}
+convert-alone-help = Camadas que não entram em nenhum grupo
+convert-summary = { $classes } classes · { $layers } camadas · uma etapa de desfazer
+convert-create = { $count ->
+    [one] Criar 1 classe
+   *[other] Criar { $count } classes
+}
+convert-open = Abrir…
+convert-part-title = Classes
+convert-part-help = Alternar entre estilos por camada e classes compartilhadas

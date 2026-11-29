@@ -39,6 +39,10 @@ dans un nouveau chat du projet « Sites Webs » sans perdre la façon de travail
   calque) : `panels-e2e` 46/46, `templates-e2e` 24/24 ; lancer `panels-e2e` depuis le dossier qui contient
   `import-essai` et `modele-essai` (ou `REVEL_IMPORT_FIXTURES` / `REVEL_IMPORT_SITE`).
   `Enter` dans un champ de la fenêtre « New theme » enverrait le formulaire : retenu.
+- **Notes de version** (anglais) : `docs/RELEASE-NOTES.md`, section « Unreleased (since v0.8.1) », à
+  recopier dans la description du prochain brouillon (le flux `release.yml` écrit un texte fixe).
+- **Vu, non traité** : fenêtre de 960 px de large (150 % sur un écran de 1440) : le rouage de Settings
+  touche le coin incurvé de l'onglet actif « Settings ».
 - **Prochaine étape de l'audit** : passe de vocabulaire ; puis CI Windows et installateur d'essai quand
   l'utilisateur le demande.
 

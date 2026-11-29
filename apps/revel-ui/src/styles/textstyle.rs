@@ -185,10 +185,16 @@ pub fn TextStyleRow(sx: Sx) -> impl IntoView {
             Vec::new()
         };
         let n = list.with_untracked(Vec::len) + 1;
+        let initial = ui.now("textstyle-default-name", &[("n", n.to_string())]);
+        let initial = ed
+            .doc
+            .with_untracked(|d| d.as_ref().map(|d| ts::free_name(d, &initial)))
+            .unwrap_or(initial);
+        let taken = ui.now("textstyle-name-taken", &[]);
         ui.ask.set(Some(crate::dialog::Ask::input(
             ui.now("textstyle-new", &[]),
             ui.now("textstyle-name", &[]),
-            ui.now("textstyle-default-name", &[("n", n.to_string())]),
+            initial,
             ui.now("textstyle-create", &[]),
             move |name: String| {
                 let Some(t) = ed.selected_target() else {
@@ -202,7 +208,12 @@ pub fn TextStyleRow(sx: Sx) -> impl IntoView {
                     ed.apply(ui, Command::Batch { commands: cmds }, false);
                 }
             },
-        )));
+        )
+        .with_check(move |v| {
+            ed.doc
+                .with_untracked(|d| d.as_ref().is_some_and(|d| ts::name_taken(d, v, None)))
+                .then(|| taken.clone())
+        })));
     };
     let label = move || match cur.get() {
         Some((_, name)) => name,

@@ -4164,6 +4164,7 @@ textstyle-layers = { $count } レイヤー
 textstyle-new = 新しいテキストスタイル
 textstyle-name = 名前
 textstyle-default-name = テキストスタイル { $n }
+textstyle-name-taken = この名前のテキストスタイルはすでにあります。
 textstyle-create = 作成
 textstyle-caps = 大文字
 textstyle-preview = プレビュー

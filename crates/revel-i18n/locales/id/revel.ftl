@@ -4164,6 +4164,7 @@ textstyle-layers = { $count } layer
 textstyle-new = Gaya teks baru
 textstyle-name = Nama
 textstyle-default-name = Gaya teks { $n }
+textstyle-name-taken = Gaya teks dengan nama ini sudah ada.
 textstyle-create = Buat
 textstyle-caps = Kapital
 textstyle-preview = Pratinjau

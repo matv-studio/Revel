@@ -4296,6 +4296,7 @@ textstyle-layers = { $count ->
 textstyle-new = Новый стиль текста
 textstyle-name = Название
 textstyle-default-name = Стиль текста { $n }
+textstyle-name-taken = Стиль текста с таким именем уже есть.
 textstyle-create = Создать
 textstyle-caps = Прописные
 textstyle-preview = Предпросмотр

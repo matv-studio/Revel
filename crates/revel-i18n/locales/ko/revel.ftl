@@ -4164,6 +4164,7 @@ textstyle-layers = 레이어 { $count }개
 textstyle-new = 새 텍스트 스타일
 textstyle-name = 이름
 textstyle-default-name = 텍스트 스타일 { $n }
+textstyle-name-taken = 이 이름의 텍스트 스타일이 이미 있습니다.
 textstyle-create = 만들기
 textstyle-caps = 대문자
 textstyle-preview = 미리 보기

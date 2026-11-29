@@ -13,6 +13,9 @@ use std::sync::Arc;
 /// Option d'un choix : valeur, libellé, valeur proposée pour le champ.
 pub type ChoiceOpt = (String, String, String);
 
+/// Contrôle d'une valeur saisie : message de refus, `None` si elle est acceptée.
+pub type Check = Arc<dyn Fn(&str) -> Option<String> + Send + Sync>;
+
 /// Demande affichée à l'utilisateur. Les textes sont déjà traduits.
 #[derive(Clone)]
 pub struct Ask {
@@ -31,6 +34,8 @@ pub struct Ask {
     /// simple (pas un `Callback` réactif) : la vue qui a ouvert la boîte peut avoir été
     /// redessinée entre-temps sans que l'action soit perdue.
     pub on_confirm: Arc<dyn Fn(String) + Send + Sync>,
+    /// Valeur refusée (nom déjà pris) : message montré sous le champ, bouton grisé.
+    pub check: Option<Check>,
 }
 
 impl Ask {
@@ -48,7 +53,14 @@ impl Ask {
             danger: false,
             choice: None,
             on_confirm: Arc::new(move |_: String| on_confirm()),
+            check: None,
         }
+    }
+
+    /// Refuse une valeur (message traduit, `None` : acceptée).
+    pub fn with_check(mut self, check: impl Fn(&str) -> Option<String> + Send + Sync + 'static) -> Self {
+        self.check = Some(Arc::new(check));
+        self
     }
 
     /// Ajoute un choix au-dessus du champ ; choisir une option propose sa valeur dans le champ.
@@ -82,6 +94,7 @@ impl Ask {
             danger: false,
             choice: None,
             on_confirm: Arc::new(on_confirm),
+            check: None,
         }
     }
 }
@@ -120,6 +133,9 @@ pub fn Dialog() -> impl IntoView {
         if a.input.is_some() && v.is_empty() {
             return;
         }
+        if a.check.as_ref().is_some_and(|c| c(&v).is_some()) {
+            return;
+        }
         ui.ask.set(None);
         (a.on_confirm)(v);
     };
@@ -134,6 +150,10 @@ pub fn Dialog() -> impl IntoView {
         ui.ask.get().map(|a| {
             let has_input = a.input.is_some();
             let label = a.input.as_ref().map(|(l, _)| l.clone()).unwrap_or_default();
+            let check = a.check.clone();
+            let refused = Memo::new(move |_| {
+                check.as_ref().and_then(|c| value.with(|v| c(v.trim())))
+            });
             view! {
                 <div class="overlay" on:input=move |e| mark_dirty(&e) on:mousedown=move |e| {
                     // Clic sur le fond (hors de la boîte) : fermeture, sauf après une saisie.
@@ -171,18 +191,20 @@ pub fn Dialog() -> impl IntoView {
                             }
                         })}
                         <Show when=move || has_input>
-                            <label class="field">
+                            <label class="field" class:is-invalid=move || refused.with(Option::is_some)>
                                 <span class="label">{label.clone()}</span>
                                 <input class="input" type="text" node_ref=input_ref spellcheck="false" autocomplete="off"
+                                    aria-invalid=move || refused.with(Option::is_some).then_some("true")
                                     prop:value=move || value.get()
                                     on:input=move |e| value.set(event_target_value(&e))/>
+                                {move || refused.get().map(|m| view! { <span class="field-error" role="alert">{m}</span> })}
                             </label>
                         </Show>
                         <div class="dialog-actions">
                             <button type="button" class="btn" node_ref=cancel_ref on:click=move |_| close()>{ui.t("action-cancel")}</button>
                             <button type="submit" node_ref=confirm_ref class="btn"
                                 class:btn--primary=!a.danger class:btn--danger=a.danger
-                                disabled=move || has_input && value.with(|v| v.trim().is_empty())>{a.confirm.clone()}</button>
+                                disabled=move || has_input && (value.with(|v| v.trim().is_empty()) || refused.with(Option::is_some))>{a.confirm.clone()}</button>
                         </div>
                     </form>
                 </div>

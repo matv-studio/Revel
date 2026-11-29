@@ -192,10 +192,16 @@ pub fn TextStyles(s: DocSession) -> impl IntoView {
     };
     let add = move |_| {
         let n = rows.with_untracked(Vec::len) + 1;
+        let initial = ui.now("textstyle-default-name", &[("n", n.to_string())]);
+        let initial = s
+            .doc
+            .with_untracked(|d| d.as_ref().map(|d| ts::free_name(d, &initial)))
+            .unwrap_or(initial);
+        let taken = ui.now("textstyle-name-taken", &[]);
         ui.ask.set(Some(crate::dialog::Ask::input(
             ui.now("textstyle-new", &[]),
             ui.now("textstyle-name", &[]),
-            ui.now("textstyle-default-name", &[("n", n.to_string())]),
+            initial,
             ui.now("textstyle-create", &[]),
             move |name: String| {
                 let made = s.doc.with_untracked(|d| {
@@ -218,10 +224,17 @@ pub fn TextStyles(s: DocSession) -> impl IntoView {
                     open.set(Some(class));
                 }
             },
-        )));
+        )
+        .with_check(move |v| {
+            s.doc
+                .with_untracked(|d| d.as_ref().is_some_and(|d| ts::name_taken(d, v, None)))
+                .then(|| taken.clone())
+        })));
     };
     let rename = move |class: String, name: String| {
         menu.set(None);
+        let taken = ui.now("textstyle-name-taken", &[]);
+        let own = class.clone();
         ui.ask.set(Some(crate::dialog::Ask::input(
             ui.now("textstyle-rename", &[]),
             ui.now("textstyle-name", &[]),
@@ -232,7 +245,12 @@ pub fn TextStyles(s: DocSession) -> impl IntoView {
                     s.apply.run(c);
                 }
             },
-        )));
+        )
+        .with_check(move |v| {
+            s.doc
+                .with_untracked(|d| d.as_ref().is_some_and(|d| ts::name_taken(d, v, Some(&own))))
+                .then(|| taken.clone())
+        })));
     };
     let duplicate = move |class: String, name: String| {
         menu.set(None);

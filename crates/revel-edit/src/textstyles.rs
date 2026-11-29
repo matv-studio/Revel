@@ -246,11 +246,12 @@ fn index_of(site: &Site, rule: &StyleRule) -> Option<usize> {
 
 /// Création d'un style : registre, règles à la fin de la feuille (normal puis chaque largeur).
 pub fn create(site: &Site, name: &str, values: &ByMedia) -> (String, Vec<Command>) {
-    let class = free_class(site, name);
+    let name = free_name(site, name);
+    let class = free_class(site, &name);
     let mut styles = site.settings.text_styles.clone();
     styles.push(TextStyle {
         class: class.clone(),
-        name: name.trim().to_string(),
+        name,
     });
     let mut cmds = vec![Command::SetTextStyles { styles }];
     let mut n = site.stylesheet.as_ref().map(|s| s.items.len()).unwrap_or(0);
@@ -359,7 +360,32 @@ pub fn set(
 }
 
 /// Style renommé (la classe ne change pas).
+/// Nom déjà porté par un autre style que `except` (casse et espaces de bord ignorés).
+pub fn name_taken(site: &Site, name: &str, except: Option<&str>) -> bool {
+    let n = name.trim().to_lowercase();
+    site.settings
+        .text_styles
+        .iter()
+        .any(|t| Some(t.class.as_str()) != except && t.name.trim().to_lowercase() == n)
+}
+
+/// `name`, numéroté s'il est déjà pris (« Body 2 »).
+pub fn free_name(site: &Site, name: &str) -> String {
+    let base = name.trim().to_string();
+    let mut n = base.clone();
+    let mut k = 2;
+    while name_taken(site, &n, None) {
+        n = format!("{base} {k}");
+        k += 1;
+    }
+    n
+}
+
+/// Nom changé ; refusé (`None`) s'il est vide ou porté par un autre style.
 pub fn rename(site: &Site, class: &str, name: &str) -> Option<Command> {
+    if name.trim().is_empty() || name_taken(site, name, Some(class)) {
+        return None;
+    }
     let mut styles = site.settings.text_styles.clone();
     let t = styles.iter_mut().find(|t| t.class == class)?;
     t.name = name.trim().to_string();
@@ -903,6 +929,17 @@ mod tests {
         let c = rename(&s, &class, "Grand titre").unwrap();
         crate::apply(&mut s, &c).unwrap();
         assert_eq!(s.settings.text_styles[0].name, "Grand titre");
+        // Noms uniques : un nom pris (casse ignorée) refusé au renommage, numéroté à la création.
+        assert!(name_taken(&s, " grand TITRE ", None));
+        assert!(!name_taken(&s, "Grand titre", Some(&class)));
+        assert!(rename(&s, &class, "").is_none());
+        let (c2, cmds) = create(&s, "Grand titre", &vec![]);
+        run(&mut s, cmds);
+        assert_eq!(s.settings.text_styles[1].name, "Grand titre 2");
+        assert!(rename(&s, &c2, "grand titre").is_none());
+        assert_eq!(free_name(&s, "Grand titre"), "Grand titre 3");
+        let commands = delete(&s, &c2);
+        run(&mut s, commands);
         // Largeur ajoutée : entre la base et le mobile.
         let tab = "(max-width: 991px)";
         let c = set(

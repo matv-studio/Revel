@@ -4164,6 +4164,7 @@ textstyle-layers = { $count } 个图层
 textstyle-new = 新建文本样式
 textstyle-name = 名称
 textstyle-default-name = 文本样式 { $n }
+textstyle-name-taken = 已有同名的文本样式。
 textstyle-create = 创建
 textstyle-caps = 大写
 textstyle-preview = 预览

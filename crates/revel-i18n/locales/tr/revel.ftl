@@ -4171,6 +4171,7 @@ textstyle-layers = { $count } katman
 textstyle-new = Yeni metin stili
 textstyle-name = Ad
 textstyle-default-name = Metin stili { $n }
+textstyle-name-taken = Bu adda bir metin stili zaten var.
 textstyle-create = Oluştur
 textstyle-caps = Büyük harf
 textstyle-preview = Önizleme

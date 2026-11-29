@@ -4174,6 +4174,7 @@ textstyle-layers = { $count ->
 textstyle-new = नया टेक्स्ट स्टाइल
 textstyle-name = नाम
 textstyle-default-name = टेक्स्ट स्टाइल { $n }
+textstyle-name-taken = इस नाम की टेक्स्ट शैली पहले से है।
 textstyle-create = बनाएँ
 textstyle-caps = कैपिटल
 textstyle-preview = पूर्वावलोकन

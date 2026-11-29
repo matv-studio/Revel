@@ -3225,6 +3225,10 @@ section.**
   de texte égaux sur plusieurs éléments → styles de texte (nommés d'après le titre, la classe commune ou la
   taille ; un style du site de mêmes valeurs est suivi plutôt que doublé). Vérification : cascade rejouée
   avant et après pour chaque élément à chaque largeur du site.
+- **Nom d'un style de texte unique** (casse ignorée) : refusé dans la fenêtre de création ou de
+  renommage (bordure et message rouges, bouton grisé, `Ask::with_check`), numéroté par le cœur s'il
+  arrive par un autre chemin (« Body 2 », `textstyles::free_name`). Fenêtres (`.overlay`) au-dessus des
+  colonnes de panneaux flottantes d'une fenêtre étroite (le bouton « Switch » était couvert à 150 %).
 - **Retour aux classes** : calques à réglages propres égaux (ou proches : ± 2 px · ± 3 %, ± 4 px · ± 6 %)
   réunis sous une classe nommée d'après le calque ; valeurs ramenées à la plus courante, écarts listés.
 - **Variantes d'un composant (audit P4)** : quand la classe principale de sa racine est aussi portée hors

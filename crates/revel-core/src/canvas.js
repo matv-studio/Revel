@@ -1864,6 +1864,50 @@
   window.addEventListener("resize", () => { redraw(); clearTimeout(resizeTimer); resizeTimer = setTimeout(sendComputed, 120); });
   new ResizeObserver(redraw).observe(document.documentElement);
 
+  // ---------------------------------------------------------------- état montré (D-207)
+  // Survol, appui ou focus choisi dans Styles : montré sur la sélection (ou sur l'élément englobant
+  // de l'état « au survol de … ») sans le pointeur. Règles de l'état recopiées sur une classe
+  // `rv-state-…` posée le temps du réglage.
+  let stateSheet = null;
+  let stateEl = null;
+  let stateCls = "";
+  const showState = (st) => {
+    if (stateEl) { stateEl.classList.remove(stateCls); stateEl = null; }
+    if (stateSheet) { document.adoptedStyleSheets = document.adoptedStyleSheets.filter((x) => x !== stateSheet); stateSheet = null; }
+    const m = /^(\^\.([\w-]+))?(:hover|:active|:focus-visible|:focus)$/.exec(st);
+    if (!m || !selected || !("adoptedStyleSheets" in document) || typeof CSSStyleSheet !== "function") return;
+    const pseudo = m[3];
+    const el = m[2] ? selected.closest("." + CSS.escape(m[2])) : styled(selected);
+    if (!el) return;
+    stateCls = "rv-state-" + pseudo.slice(1);
+    const re = new RegExp(pseudo.replace(/[-]/g, "\\-") + "(?![\\w-])", "g");
+    const out = [];
+    const walk = (rules, media) => {
+      for (const r of rules) {
+        if (r.selectorText !== undefined && r.style) {
+          if (re.test(r.selectorText)) {
+            re.lastIndex = 0;
+            const css = r.selectorText.replace(re, "." + stateCls) + "{" + r.style.cssText + "}";
+            out.push(media ? "@media " + media + "{" + css + "}" : css);
+          }
+          re.lastIndex = 0;
+        } else if (r.cssRules) {
+          walk(r.cssRules, r.media ? r.media.mediaText : media);
+        }
+      }
+    };
+    for (const sh of document.styleSheets) {
+      let rules = null;
+      try { rules = sh.cssRules; } catch (_) { rules = null; }
+      if (rules) walk(rules, null);
+    }
+    stateSheet = new CSSStyleSheet();
+    try { stateSheet.replaceSync(out.join("\n")); } catch (_) { return; }
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, stateSheet];
+    el.classList.add(stateCls);
+    stateEl = el;
+  };
+
   // ---------------------------------------------------------------- aperçu des styles
   let previewSheet = null;
   let previewEl = null;
@@ -2117,7 +2161,7 @@
       u.searchParams.set("rv", String(Date.now()));
       const next = l.cloneNode();
       next.href = u.pathname + u.search;
-      next.addEventListener("load", () => { l.remove(); setPreview(""); release_held(); if (scheme) applyScheme(); buildForced(); markEmpty(); redraw(); sendComputed(); }, { once: true });
+      next.addEventListener("load", () => { l.remove(); setPreview(""); release_held(); if (scheme) applyScheme(); buildForced(); showState(stateNow); markEmpty(); redraw(); sendComputed(); }, { once: true });
       l.after(next);
     }
   };
@@ -2405,6 +2449,7 @@
         stateNow = st;
         const d = (st === "[open]" || st === "^[open]") && selected ? selected.closest("details") : null;
         if (d) { d.__rvWasOpen = d.open; d.open = true; stateOpened = d; }
+        showState(st);
         redraw();
         sendComputed();
         break;
@@ -2426,8 +2471,8 @@
         reloadSheet(m.url);
         break;
       case "refresh":
-        // Page modifiée : mise à jour sur place.
-        refreshPage();
+        // Page modifiée : mise à jour sur place (état montré reposé sur l'élément mis à jour).
+        refreshPage().then(() => showState(stateNow), () => {});
         break;
       case "scale":
         // Zoom de l'éditeur : traits, poignées et étiquettes à taille constante à l'écran.

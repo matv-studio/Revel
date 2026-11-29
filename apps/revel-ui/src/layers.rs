@@ -20,6 +20,8 @@ pub enum Kind {
     Element {
         tag: String,
         class: String,
+        /// Section : texte de son premier titre (son nom sans les classes, D-207).
+        title: Option<String>,
     },
     Text(String),
     Expr(String),
@@ -231,9 +233,18 @@ impl<'a> Builder<'a> {
             let depth = ancestors.len();
             let id = revel_model::ids::node_id(n).map(str::to_string);
             let kind = match n {
-                Node::Element { tag, attrs, .. } => Kind::Element {
+                Node::Element {
+                    tag,
+                    attrs,
+                    children,
+                    ..
+                } => Kind::Element {
                     tag: tag.clone(),
                     class: crate::names::with_base(class_of(attrs), attrs),
+                    title: tag
+                        .eq_ignore_ascii_case("section")
+                        .then(|| first_heading(children))
+                        .flatten(),
                 },
                 Node::Text { text } => Kind::Text(short(text, 40)),
                 Node::Out { expr } => Kind::Expr(short(expr, 40)),
@@ -839,6 +850,32 @@ fn list_name(expr: &str) -> String {
     crate::names::humanize(last)
 }
 
+/// Texte du premier titre (`h1` à `h6`) d'un contenu, raccourci ; `None` sans titre écrit.
+fn first_heading(nodes: &[Node]) -> Option<String> {
+    let mut found = None;
+    revel_model::ids::walk(nodes, &mut |n| {
+        if found.is_some() {
+            return;
+        }
+        if let Node::Element { tag, children, .. } = n {
+            let t = tag.to_ascii_lowercase();
+            if t.len() == 2 && t.starts_with('h') && t.as_bytes()[1].is_ascii_digit() {
+                let mut text = String::new();
+                revel_model::ids::walk(children, &mut |c| {
+                    if let Node::Text { text: x } = c {
+                        text.push_str(x);
+                    }
+                });
+                let text = text.split_whitespace().collect::<Vec<_>>().join(" ");
+                if !text.is_empty() {
+                    found = Some(short(&text, 28));
+                }
+            }
+        }
+    });
+    found
+}
+
 /// Nom d'une liste de collection : libellé de la collection (« Actualités »), sinon le nom
 /// tiré de l'expression.
 fn list_label(expr: &str) -> String {
@@ -860,7 +897,11 @@ fn list_label(expr: &str) -> String {
 
 pub fn label(ui: Ui, k: &Kind) -> String {
     match k {
-        Kind::Element { tag, class } => crate::names::element_name(ui, tag, class),
+        Kind::Element { tag, class, title } => match title {
+            // Sans les classes (D-207) : une section porte le texte de son titre.
+            Some(t) if !ui.settings.with(|s| s.classes) && !class.starts_with('@') => t.clone(),
+            _ => crate::names::element_name(ui, tag, class),
+        },
         Kind::Text(t) => format!("« {t} »"),
         // Valeur lue (champ, propriété) : nommée, jamais montrée en expression (D-182).
         Kind::Expr(e) => revel_edit::overrides::field_label(e),
@@ -890,7 +931,7 @@ fn use_of(rows: &[Row], r: &Row) -> Option<String> {
 /// Info-bulle d'une ligne : nature et nom technique d'un élément.
 fn tooltip(ui: Ui, k: &Kind) -> String {
     match k {
-        Kind::Element { tag, class } => crate::names::tooltip(ui, tag, class),
+        Kind::Element { tag, class, .. } => crate::names::tooltip(ui, tag, class),
         Kind::Each { item, expr } => ui.tx(
             "layers-each-help",
             &[("item", item.clone()), ("list", expr.clone())],
@@ -1091,6 +1132,23 @@ pub fn Layers() -> impl IntoView {
                     Some((r.id.clone()?, serde_json::Value::from(name.clone())))
                 })
                 .collect();
+            // Sans les classes (D-207) : chaque élément nommé dans le canevas comme dans les calques
+            // (nom donné, sinon rôle ; une section, son titre), jamais d'après une classe.
+            if !ui.settings.with(|s| s.classes) {
+                for r in rows
+                    .iter()
+                    .filter(|r| matches!(r.kind, Kind::Element { .. } | Kind::Image(_)))
+                {
+                    let Some(id) = r.id.clone() else { continue };
+                    let base = r.name.clone().unwrap_or_else(|| label(ui, &r.kind));
+                    let full = match map.get(&id).and_then(|v| v.as_str()) {
+                        Some(b) if !b.starts_with('=') => format!("={base} · {b}"),
+                        Some(b) => b.to_string(),
+                        None => format!("={base}"),
+                    };
+                    map.insert(id, full.into());
+                }
+            }
             // Zones du site : nom entier (« En-tête · tout le site »).
             ed.doc.with(|d| {
                 let Some(d) = d.as_ref() else { return };
@@ -1561,7 +1619,7 @@ pub fn Layers() -> impl IntoView {
                         };
                         // Nom technique (`section.hero`) : info-bulle, recherche, essais.
                         let tech = r.with_value(|r| match &r.kind {
-                            Kind::Element { tag, class } => crate::names::technical(tag, class),
+                            Kind::Element { tag, class, .. } => crate::names::technical(tag, class),
                             k => label(ui, k),
                         });
                         let title = r.with_value(|r| match &r.kind {
@@ -1848,7 +1906,7 @@ mod tests {
             .iter()
             .map(|r| {
                 let t = match &r.kind {
-                    Kind::Element { tag, class } => crate::names::technical(tag, class),
+                    Kind::Element { tag, class, .. } => crate::names::technical(tag, class),
                     k => format!("{k:?}"),
                 };
                 (r.depth, t, r.preview.clone())

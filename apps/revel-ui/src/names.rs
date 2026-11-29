@@ -196,6 +196,23 @@ pub fn element_name(ui: Ui, tag: &str, classes: &str) -> String {
     if let Some((_, key)) = main.and_then(|m| PRESET_NAMES.iter().find(|(c, _)| *c == m)) {
         return ui.tx(key, &[]);
     }
+    // Sans les classes (D-207) : nom d'après le rôle, jamais d'après une classe.
+    if !ui.settings.with(|s| s.classes) {
+        let tag = tag.to_ascii_lowercase();
+        let buttonish = classes.split_whitespace().any(|c| {
+            ["btn", "button", "bouton", "cta"].iter().any(|w| {
+                c == *w
+                    || c.starts_with(&format!("{w}-"))
+                    || c.starts_with(&format!("{w}_"))
+                    || c.ends_with(&format!("-{w}"))
+                    || c.ends_with(&format!("__{w}"))
+            })
+        });
+        if matches!(tag.as_str(), "a" | "button") && buttonish {
+            return ui.tx("el-button", &[]);
+        }
+        return type_name(ui, &tag);
+    }
     main.map(humanize)
         .filter(|s| !s.is_empty())
         .unwrap_or_else(|| type_name(ui, tag))

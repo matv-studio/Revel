@@ -8,7 +8,7 @@
 use crate::editor::Ed;
 use crate::{Ui, icons};
 use leptos::prelude::*;
-use revel_edit::{Command, Target};
+use revel_edit::{Command, Target, statefx};
 use revel_model::Node;
 
 /// Moment d'animation.
@@ -313,6 +313,58 @@ impl Anim {
         }
         a
     }
+}
+
+/// Valeur d'une propriété à l'état normal venue des classes partagées de l'élément (toutes sauf
+/// sa combinaison, ou sa classe propre).
+fn inherited_value(ed: Ed, node: &Node, prop: &str) -> Option<String> {
+    let classes = crate::styles::classes_of(node);
+    let cands = crate::styles::candidates(&classes);
+    let shared = &cands[..cands.len().saturating_sub(1)];
+    ed.doc.with_untracked(|d| {
+        let d = d.as_ref()?;
+        shared.iter().rev().find_map(|sel| {
+            crate::styles::find_rule(d, sel, &None).and_then(|r| {
+                r.decls
+                    .iter()
+                    .rev()
+                    .find(|x| x.prop == prop)
+                    .map(|x| x.value.clone())
+            })
+        })
+    })
+}
+
+/// Effet écrit en CSS vu comme une animation d'Interactions (réglages par défaut omis).
+fn anim_of(f: Family, fx: &statefx::Fx) -> Anim {
+    let mut a = Anim {
+        preset: fx.preset.clone(),
+        opts: Vec::new(),
+    };
+    let num = |v: f64| {
+        let r = (v * 1000.0).round() / 1000.0;
+        format!("{r}")
+    };
+    a.set(f, "dur", Some(num(fx.dur)));
+    a.set(f, "ease", Some(fx.ease.clone()));
+    a.set(f, "amount", Some(num(fx.amount)));
+    a
+}
+
+/// Animation d'Interactions écrite en CSS.
+fn fx_of(f: Family, a: &Anim) -> statefx::Fx {
+    let mut fx = statefx::Fx::new(f.id(), &a.preset);
+    let n = |k: &str| a.get(k).and_then(|v| v.parse::<f64>().ok());
+    if let Some(v) = n("amount") {
+        fx.amount = v;
+    }
+    if let Some(v) = n("dur") {
+        fx.dur = v;
+    }
+    if let Some(e) = a.get("ease").filter(|e| !e.is_empty()) {
+        fx.ease = e.to_string();
+    }
+    fx
 }
 
 fn setting_key(s: Setting) -> &'static str {
@@ -1001,11 +1053,48 @@ fn FamilySection(f: Family, at: StoredValue<Target>) -> impl IntoView {
             },
         )
     });
-    let anim = Memo::new(move |_| value.get().map(|v| Anim::parse(&v)));
+    // Survol et appui (D-207) : effet écrit dans l'état du calque, relu dans ses règles.
+    let state = statefx::state_of(f.id());
+    let css_fx = Memo::new(move |_| {
+        let state = state?;
+        let at = at.get_value();
+        ed.style_sel.track();
+        let node = ed
+            .doc
+            .with(|d| revel_edit::address::node(d.as_ref()?, &at).ok().cloned())?;
+        let classes = crate::styles::classes_of(&node);
+        let cands = crate::styles::candidates(&classes);
+        let cur = ed.style_sel.get_untracked();
+        let sel = if cands.contains(&cur) {
+            cur
+        } else {
+            cands.last()?.clone()
+        };
+        let decls = ed.doc.with(|d| {
+            crate::styles::find_rule(d.as_ref()?, &crate::styles::with_state(&sel, state), &None)
+                .map(|r| r.decls.clone())
+        })?;
+        let transition = ed.base_value(&node, "transition");
+        statefx::read(f.id(), &decls, transition.as_deref())
+    });
+    let anim = Memo::new(move |_| match value.get() {
+        Some(v) => Some(Anim::parse(&v)),
+        None => css_fx.get().map(|fx| anim_of(f, &fx)),
+    });
     // Appelé en différé : le panneau peut avoir disparu entre-temps (élément désélectionné), d'où
     // les lectures qui tolèrent un signal déjà détruit.
     let preview = move || {
-        let (Some(Some(v)), Some(at)) = (value.try_get_untracked(), at.try_get_value()) else {
+        let Some(at) = at.try_get_value() else { return };
+        // Effet écrit en CSS : état montré un instant dans le canevas.
+        if let (Some(state), Some(Some(_))) = (state, css_fx.try_get_untracked()) {
+            ed.post(serde_json::json!({ "type": "state-preview", "state": state }));
+            set_timeout(
+                move || ed.post(serde_json::json!({ "type": "state-preview", "state": "" })),
+                std::time::Duration::from_millis(900),
+            );
+            return;
+        }
+        let Some(Some(v)) = value.try_get_untracked() else {
             return;
         };
         ed.post(
@@ -1014,6 +1103,88 @@ fn FamilySection(f: Family, at: StoredValue<Target>) -> impl IntoView {
     };
     let write = move |a: Option<Anim>| {
         let at = at.get_value();
+        let attr_set = value.get_untracked().is_some();
+        let old = css_fx.get_untracked();
+        let css_new = a
+            .as_ref()
+            .filter(|a| statefx::css_preset(f.id(), &a.preset))
+            .map(|a| fx_of(f, a));
+        if let Some(state) = state
+            && (css_new.is_some() || old.is_some())
+            && let Some(node) = ed
+                .doc
+                .with_untracked(|d| revel_edit::address::node(d.as_ref()?, &at).ok().cloned())
+        {
+            // Ancien attribut (animation du script) : retiré, ou remplacé (« Suivre le curseur »).
+            let mut extra = Vec::new();
+            match (&a, &css_new) {
+                (Some(a), None) => extra.push(Command::SetAttr {
+                    at: at.clone(),
+                    name: name.clone(),
+                    value: Some(a.write()),
+                }),
+                _ if attr_set => extra.push(Command::RemoveAttr {
+                    at: at.clone(),
+                    name: name.clone(),
+                }),
+                _ => {}
+            }
+            let new_props = css_new.as_ref().map(statefx::props_of).unwrap_or_default();
+            let old_props = old.as_ref().map(statefx::props_of).unwrap_or_default();
+            let mut state_list: Vec<(String, Option<String>)> = css_new
+                .as_ref()
+                .map(|fx| {
+                    statefx::state_decls(fx)
+                        .into_iter()
+                        .map(|d| (d.prop, Some(d.value)))
+                        .collect()
+                })
+                .unwrap_or_default();
+            for p in &old_props {
+                if !new_props.contains(p) {
+                    state_list.push((p.clone(), None));
+                }
+            }
+            let existing = ed.base_value(&node, "transition");
+            let cleared = statefx::merge_transition(existing.as_deref(), &old_props, None);
+            let transition = match &css_new {
+                Some(fx) => statefx::merge_transition(cleared.as_deref(), &new_props, Some(fx)),
+                // Effet retiré : ce qui reste est la transition héritée des classes partagées (copiée
+                // à la pose) → retirée, la transition d'origine reprend.
+                None => {
+                    let inherited = inherited_value(ed, &node, "transition");
+                    let parts = |v: &str| {
+                        v.split(',')
+                            .map(|p| p.split_whitespace().collect::<Vec<_>>().join(" "))
+                            .collect::<Vec<_>>()
+                    };
+                    match (&cleared, &inherited) {
+                        (Some(c), Some(i)) if parts(c).iter().all(|p| parts(i).contains(p)) => None,
+                        _ => cleared,
+                    }
+                }
+            };
+            let mut base_list = vec![("transition".to_string(), transition)];
+            let new_base: Vec<_> = css_new
+                .as_ref()
+                .map(statefx::base_decls)
+                .unwrap_or_default();
+            for d in old.as_ref().map(statefx::base_decls).unwrap_or_default() {
+                if !new_base.iter().any(|x| x.prop == d.prop) {
+                    base_list.push((d.prop, None));
+                }
+            }
+            base_list.extend(new_base.into_iter().map(|d| (d.prop, Some(d.value))));
+            ed.set_state_rules(
+                ui,
+                at,
+                node,
+                vec![(String::new(), base_list), (state.to_string(), state_list)],
+                extra,
+            );
+            set_timeout(preview, std::time::Duration::from_millis(350));
+            return;
+        }
         let cmd = match a {
             Some(a) => Command::SetAttr {
                 at,

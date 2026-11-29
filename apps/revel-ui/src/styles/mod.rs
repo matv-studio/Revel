@@ -85,6 +85,38 @@ pub(crate) fn ancestor_state(st: &str) -> Option<(String, &'static str)> {
     (!cls.is_empty() && !cls.contains([' ', ':', '.', '['])).then(|| (format!(".{cls}"), key))
 }
 
+/// Nom de l'élément englobant l'élément sélectionné qui porte la classe `cls` (nom de calque,
+/// sinon nom d'après son rôle).
+fn ancestor_name(ui: Ui, ed: Ed, cls: &str) -> Option<String> {
+    let at = ed.selected_target()?;
+    ed.doc.with_untracked(|d| {
+        let d = d.as_ref()?;
+        let mut cur = at.clone();
+        for _ in 0..64 {
+            let (parent, _) = revel_edit::address::locate(d, &cur).ok()?;
+            cur = revel_edit::Target {
+                owner: cur.owner.clone(),
+                node: parent.node?,
+            };
+            let n = revel_edit::address::node(d, &cur).ok()?;
+            if classes_of(n).iter().any(|c| c == cls) {
+                if let Some(name) = revel_model::layer_name(n) {
+                    return Some(name.to_string());
+                }
+                if let Node::Element { tag, attrs, .. } = n {
+                    return Some(crate::names::element_name(
+                        ui,
+                        tag,
+                        &crate::names::with_base(classes_of(n).join(" "), attrs),
+                    ));
+                }
+                return None;
+            }
+        }
+        None
+    })
+}
+
 /// Texte d'une partie « avant » ou « après » (`content`) : montré dans ces deux états seulement.
 /// Un texte est écrit entre guillemets ; `counter(…)`, `attr(…)`, `url(…)` et les mots-clés sont
 /// gardés tels quels (D-169).
@@ -397,6 +429,23 @@ fn StateMenu(sx: Sx) -> impl IntoView {
             .filter(|l| ancestor_state(l).is_some())
             .map(str::to_string)
             .collect();
+        // Sans les classes (D-207) : les deux éléments englobants les plus proches seulement (le
+        // parent et le suivant), nommés comme dans les calques.
+        if !ui.settings.with(|s| s.classes) {
+            let mut seen: Vec<String> = Vec::new();
+            list.retain(|st| {
+                let Some((cls, _)) = ancestor_state(st) else {
+                    return true;
+                };
+                if seen.len() >= 2 && !seen.contains(&cls) {
+                    return false;
+                }
+                if !seen.contains(&cls) {
+                    seen.push(cls);
+                }
+                true
+            });
+        }
         if ancestor_state(&cur).is_some() && !list.contains(&cur) {
             list.push(cur);
         }
@@ -416,10 +465,17 @@ fn StateMenu(sx: Sx) -> impl IntoView {
                 .collect::<Vec<_>>()
         })
     });
+    // Sans les classes (D-207) : l'élément englobant est nommé comme dans les calques.
+    let named = move |cls: String| -> String {
+        if ui.settings.with_untracked(|s| s.classes) {
+            return cls;
+        }
+        ancestor_name(ui, ed, cls.trim_start_matches('.')).unwrap_or(cls)
+    };
     let label = move || {
         let cur = state.get();
         if let Some((name, key)) = ancestor_state(&cur) {
-            return ui.tx(key, &[("name", name)]);
+            return ui.tx(key, &[("name", named(name))]);
         }
         STATES
             .iter()
@@ -429,6 +485,7 @@ fn StateMenu(sx: Sx) -> impl IntoView {
     };
     let around_item = move |st: String, set: bool| {
         let (name, key) = ancestor_state(&st).unwrap_or_default();
+        let name = named(name);
         let help = format!("{key}-help");
         let (s1, s2, s3, s4) = (st.clone(), st.clone(), st.clone(), st.clone());
         let n2 = name.clone();
@@ -1022,6 +1079,11 @@ pub fn Styles() -> impl IntoView {
         Some(view! {
             <div class="style-layerbar" class:is-hidden=hidden>
                 <span class="style-layerbar-name" title=name.clone()>{name.clone()}</span>
+                // Sans classes (D-207) : état du calque (survol, appui, page actuelle…) à droite de
+                // son nom ; avec les classes, il reste à côté de la classe réglée.
+                {(!is_use_node).then(|| view! {
+                    <Show when=move || !ui.settings.with(|s| s.classes)><StateMenu sx/></Show>
+                })}
                 // Utilisation d'un composant (D-181) : composant, « Modifier » et « Détacher » à
                 // droite du nom.
                 {is_use_node.then(|| view! {

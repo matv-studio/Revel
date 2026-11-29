@@ -33,6 +33,7 @@ pub mod overrides;
 pub mod readable;
 pub mod ready;
 pub mod siteinfo;
+pub mod statefx;
 pub mod style;
 pub mod styleaudit;
 pub mod tabs;

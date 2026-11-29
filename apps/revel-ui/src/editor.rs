@@ -1722,6 +1722,140 @@ impl Ed {
         }
     }
 
+    /// Sélecteur où écrire les styles de l'élément `at` (sans état) : classe réglée dans Styles
+    /// ou combinaison de ses classes ; `None` : une classe propre doit lui être créée (élément sans
+    /// classe, ou, sans les classes, combinaison partagée avec un autre élément, D-178).
+    pub fn style_target(
+        self,
+        ui: Ui,
+        at: &revel_edit::Target,
+        node: &revel_model::Node,
+    ) -> Option<String> {
+        let classes = crate::styles::classes_of(node);
+        let cands = crate::styles::candidates(&classes);
+        let shared = !ui.settings.with_untracked(|s| s.classes)
+            && self.doc.with_untracked(|d| {
+                d.as_ref()
+                    .is_some_and(|d| crate::styles::combination_shared(d, at, &classes))
+            });
+        if shared {
+            return None;
+        }
+        let cur = self.style_sel.get_untracked();
+        if cands.contains(&cur) {
+            return Some(cur);
+        }
+        cands.last().cloned()
+    }
+
+    /// Valeur d'une propriété pour l'élément `at` à l'état normal, toutes largeurs : celle de la
+    /// règle la plus précise parmi ses classes et leur combinaison.
+    pub fn base_value(self, node: &revel_model::Node, prop: &str) -> Option<String> {
+        let classes = crate::styles::classes_of(node);
+        self.doc.with_untracked(|d| {
+            let d = d.as_ref()?;
+            crate::styles::candidates(&classes)
+                .iter()
+                .rev()
+                .find_map(|sel| {
+                    crate::styles::find_rule(d, sel, &None).and_then(|r| {
+                        r.decls
+                            .iter()
+                            .rev()
+                            .find(|x| x.prop == prop)
+                            .map(|x| x.value.clone())
+                    })
+                })
+        })
+    }
+
+    /// Règle des propriétés de l'élément `at` pour plusieurs états à la fois (`""` : normal,
+    /// `:hover`…), toutes largeurs, en une étape d'annulation (effets d'Interactions écrits dans les
+    /// états, D-207). `extra` : commandes ajoutées au lot (attribut retiré…).
+    pub fn set_state_rules(
+        self,
+        ui: Ui,
+        at: revel_edit::Target,
+        node: revel_model::Node,
+        groups: Vec<StateProps>,
+        extra: Vec<Command>,
+    ) {
+        let groups: Vec<_> = groups.into_iter().filter(|(_, l)| !l.is_empty()).collect();
+        let mut commands = extra;
+        match self.style_target(ui, &at, &node) {
+            Some(sel) => {
+                for (state, list) in groups {
+                    let full = crate::styles::with_state(&sel, &state);
+                    let rule = self
+                        .doc
+                        .with_untracked(|d| crate::styles::find_rule(d.as_ref()?, &full, &None));
+                    // Règle vidée : retirée (pas de règle vide laissée dans la feuille).
+                    if let Some(r) = &rule
+                        && let Some(id) = &r.id
+                        && list.iter().all(|(_, v)| v.is_none())
+                        && r.decls
+                            .iter()
+                            .all(|d| list.iter().any(|(p, _)| *p == d.prop))
+                    {
+                        commands.push(Command::RemoveRule { rule: id.clone() });
+                        continue;
+                    }
+                    if let Some(c) = crate::styles::style_command(rule, full, None, list) {
+                        commands.push(c);
+                    }
+                }
+            }
+            None => {
+                // Classe propre ajoutée à celles de l'élément : les règles portent leur combinaison.
+                if groups
+                    .iter()
+                    .all(|(_, l)| l.iter().all(|(_, v)| v.is_none()))
+                {
+                    if !commands.is_empty() {
+                        self.apply(ui, Command::Batch { commands }, false);
+                    }
+                    return;
+                }
+                let Some(name) = self
+                    .doc
+                    .with_untracked(|d| d.as_ref().map(|d| crate::styles::new_class(d, &node)))
+                else {
+                    return;
+                };
+                let mut all = crate::styles::classes_of(&node);
+                all.push(name);
+                let Some(set_class) = crate::styles::class_command(at, &node, &all) else {
+                    return;
+                };
+                commands.push(set_class);
+                let sel: String = all.iter().map(|c| format!(".{c}")).collect();
+                self.style_sel.set(sel.clone());
+                for (state, list) in groups {
+                    let decls: Vec<revel_model::Decl> = list
+                        .into_iter()
+                        .filter_map(|(prop, value)| {
+                            Some(revel_model::Decl {
+                                prop,
+                                value: value?,
+                                important: false,
+                            })
+                        })
+                        .collect();
+                    if !decls.is_empty() {
+                        commands.push(Command::AddRule {
+                            selector: crate::styles::with_state(&sel, &state),
+                            media: None,
+                            decls,
+                        });
+                    }
+                }
+            }
+        }
+        if !commands.is_empty() {
+            self.apply(ui, Command::Batch { commands }, false);
+        }
+    }
+
     /// Retire l'enveloppe de l'élément sélectionné : ses enfants prennent sa place.
     pub fn unwrap(self, ui: Ui) -> bool {
         let Some((at, node)) = self.selected_node() else {
@@ -2827,6 +2961,9 @@ fn first_insert_parent(c: &Command) -> Option<&revel_edit::Parent> {
 }
 
 /// Déclarations en couples (propriété, valeur) pour `style_command`.
+/// Propriétés d'un état (`""` : normal, `:hover`…) : nom, valeur (`None` : retirée).
+pub type StateProps = (String, Vec<(String, Option<String>)>);
+
 fn decls_list(decls: &[revel_model::Decl]) -> Vec<(String, Option<String>)> {
     decls
         .iter()

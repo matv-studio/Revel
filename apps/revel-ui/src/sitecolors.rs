@@ -61,6 +61,15 @@ fn uses(d: &Site, var: &str) -> usize {
     rules + defaults + trees.matches(&needle).count() + trees.matches(&arg).count()
 }
 
+/// Commande qui renomme une variable du site partout (`None` : nom vide ou inchangé).
+pub fn rename_command(from: &str, to: &str) -> Option<Command> {
+    let to = revel_model::slugify(to);
+    (!to.is_empty() && to != from).then(|| Command::RenameVariable {
+        from: from.to_string(),
+        to,
+    })
+}
+
 /// Nom lisible d'une variable (`--texte-doux` → « texte doux »).
 fn label(var: &str) -> String {
     var.trim_start_matches("--").replace(['-', '_'], " ")
@@ -293,7 +302,7 @@ pub fn SiteColors(s: DocSession) -> impl IntoView {
                         <input class="input input--mono colors-label" prop:value=var.trim_start_matches("--").to_string()
                             spellcheck="false" title=ui.t("sizes-rename") aria-label=label(&var)
                             on:change={let from = var.trim_start_matches("--").to_string(); move |e| {
-                                if let Some(c) = crate::sitesizes::rename_command(&from, &event_target_value(&e)) { s.apply.run(c) }
+                                if let Some(c) = rename_command(&from, &event_target_value(&e)) { s.apply.run(c) }
                             }}/>
                         {swatch(var.clone(), None, light.clone(), None)}
                         {dark_on.then(|| swatch(var.clone(), Some(DARK.into()), dark.clone().unwrap_or_default(), Some(light.clone())))}

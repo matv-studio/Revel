@@ -4160,3 +4160,46 @@ error-import-drop-component = Déposer un fichier .revel-component
 error-import-drop-html = Déposer des fichiers .html ou un dossier
 error-import-source = Rien à importer depuis cette source ({ $detail })
 error-component-file = Fichier de composant illisible ({ $detail })
+
+# Styles de texte (D-207)
+settings-styles = Styles
+textstyles-title = Styles de texte
+textstyles-help = Réglages de texte nommés (police, taille pour chaque largeur d'écran, interligne…) partagés par les calques. Changer un style change tous les calques qui le suivent.
+textstyle-label = Style de texte
+textstyle-help = Style de texte suivi par ce calque. Une valeur réglée sur le calque ne change que lui.
+textstyle-none = Aucun
+textstyle-update = Mettre « { $name } » à jour avec ces valeurs
+textstyle-new-from-layer = Nouveau style de texte d'après ce calque…
+textstyle-manage = Gérer les styles de texte…
+textstyle-detach = Détacher du style (le calque garde son apparence)
+textstyle-used-by = Utilisé par
+textstyle-layers = { $count ->
+    [one] 1 calque
+   *[other] { $count } calques
+}
+textstyle-new = Nouveau style de texte
+textstyle-name = Nom
+textstyle-default-name = Style de texte { $n }
+textstyle-create = Créer
+textstyle-caps = Capitales
+textstyle-preview = Aperçu
+textstyle-layers-col = Calques
+textstyle-more = Plus
+textstyle-rename = Renommer le style de texte
+textstyle-duplicate = Dupliquer
+textstyle-delete = Supprimer
+textstyle-copy-name = { $name } (copie)
+textstyle-delete-title = Supprimer le style de texte « { $name } » ?
+textstyle-delete-used = { $count ->
+    [one] 1 calque le suit et perdra ses valeurs.
+   *[other] { $count } calques le suivent et perdront ses valeurs.
+}
+textstyle-none-yet = Aucun style de texte
+textstyle-font-size = Taille
+textstyle-line-height = Interligne
+textstyle-font-family = Police
+textstyle-font-weight = Graisse
+textstyle-letter-spacing = Espacement
+textstyle-text-transform = Casse
+textstyle-color = Couleur
+styles-origin-style = Du style de texte { $name }

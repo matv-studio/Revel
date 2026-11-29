@@ -434,6 +434,46 @@ pub struct Settings {
     /// Paramètres › Informations du site.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub site_labels: BTreeMap<String, String>,
+    /// Styles de texte nommés (D-207) : chacun est une classe `ts-…` de la feuille du site (une
+    /// règle, plus une par point de rupture) que portent les calques qui le suivent.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub text_styles: Vec<TextStyle>,
+    /// Thèmes de couleurs (D-207) : réglages des thèmes clair et sombre (luminance, contraste) et
+    /// thèmes ajoutés (`[data-theme="…"]`).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub themes: Vec<Theme>,
+}
+
+/// Style de texte nommé (D-207).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TextStyle {
+    /// Classe des règles du style (`ts-titre-1`).
+    pub class: String,
+    /// Nom affiché (« Titre 1 »).
+    pub name: String,
+}
+
+/// Thème de couleurs (D-207). `light` et `dark` : thèmes de base (valeurs de `:root` et du mode
+/// sombre) ; les autres sont ajoutés, leurs valeurs dans une règle `[data-theme="<id>"]`.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Theme {
+    pub id: String,
+    pub name: String,
+    /// Thème de départ d'un thème ajouté (`light` ou `dark`) : son mode (`color-scheme`).
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub from: String,
+    /// Luminance et contraste appliqués à toutes ses couleurs (en %, -50 à 50).
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub luminance: i32,
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub contrast: i32,
+    /// Proposé par le sélecteur de thème (thèmes ajoutés).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub offered: bool,
+}
+
+fn is_zero(n: &i32) -> bool {
+    *n == 0
 }
 
 /// Flux RSS d'une collection : derniers contenus publiés (titre, adresse, date, résumé).

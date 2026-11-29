@@ -213,6 +213,7 @@ fn PreviewPane(site: SiteSummary) -> impl IntoView {
 /// Cinq rubriques : les réglages proches sur une même page (polices dans Général).
 pub(crate) const SECTIONS: &[(Section, &str, Option<u8>)] = &[
     (Section::General, "settings-general", None),
+    (Section::Styles, "settings-styles", None),
     (Section::Publish, "settings-publish", None),
     (Section::Menus, "settings-navigation", None),
     (Section::Versions, "settings-versions", None),
@@ -235,11 +236,14 @@ fn parts_of(group: Section) -> &'static [(&'static str, &'static str, &'static s
         Section::General => &[
             ("general", "settings-general", "settings-general-lead"),
             ("site-info", "siteinfo-title", "siteinfo-help"),
-            ("fonts", "settings-fonts", "fonts-help"),
-            ("colors", "colors-title", "colors-help"),
-            ("sizes", "sizes-title", "sizes-help"),
             ("seo", "settings-seo", "settings-seo-lead"),
             ("forms", "settings-forms", "forms-help"),
+        ],
+        // Tailles retirées (D-207) : les styles de texte en tiennent lieu.
+        Section::Styles => &[
+            ("text-styles", "textstyles-title", "textstyles-help"),
+            ("colors", "colors-title", "colors-help"),
+            ("fonts", "settings-fonts", "fonts-help"),
         ],
         Section::Publish => &[
             ("publish", "settings-publish", "settings-publish-lead"),
@@ -421,13 +425,19 @@ fn SiteSettings(site: SiteSummary, section: Section) -> impl IntoView {
         Section::General => view! {
             {part("general", view! { <crate::sitesettings::General site=site.clone()/> }.into_any())}
             {part("site-info", view! { <crate::siteinfo::SiteInfo s=doc_session(ui, site.path.clone()) path=site.path.clone()/> }.into_any())}
-            {part("fonts", view! { <crate::sitesettings::Fonts site=site.clone()/> }.into_any())}
-            {part("colors", view! { <crate::sitecolors::SiteColors s=doc_session(ui, site.path.clone())/> }.into_any())}
-            {part("sizes", view! { <crate::sitesizes::SiteSizes s=doc_session(ui, site.path.clone())/> }.into_any())}
             {part("seo", view! { <Seo site=site.clone()/> }.into_any())}
             {part("forms", view! { <Forms site=site.clone()/> }.into_any())}
         }
         .into_any(),
+        Section::Styles => {
+            let s = doc_session(ui, site.path.clone());
+            view! {
+                {part("text-styles", view! { <crate::textstyles::TextStyles s/> }.into_any())}
+                {part("colors", view! { <crate::sitecolors::SiteColors s/> }.into_any())}
+                {part("fonts", view! { <crate::sitesettings::Fonts site=site.clone()/> }.into_any())}
+            }
+            .into_any()
+        }
         Section::Versions => part("versions", view! { <crate::versions::Versions site=site.clone()/> }.into_any()),
         Section::Publish => view! {
             {part("publish", view! { <crate::publish::Publish site=site.clone()/> }.into_any())}

@@ -4274,3 +4274,50 @@ error-import-drop-component = Перетащите файл .revel-component
 error-import-drop-html = Перетащите файлы .html или папку
 error-import-source = Из этого источника нечего импортировать ({ $detail })
 error-component-file = Файл компонента не читается ({ $detail })
+
+# Styles de texte (D-207)
+settings-styles = Стили
+textstyles-title = Стили текста
+textstyles-help = Именованные настройки текста (шрифт, размер для каждой ширины экрана, межстрочный интервал…), общие для слоёв. Изменение стиля меняет все слои, которые ему следуют.
+textstyle-label = Стиль текста
+textstyle-help = Стиль текста этого слоя. Значение, заданное на слое, меняет только этот слой.
+textstyle-none = Нет
+textstyle-update = Обновить «{ $name }» этими значениями
+textstyle-new-from-layer = Новый стиль текста из этого слоя…
+textstyle-manage = Управлять стилями текста…
+textstyle-detach = Отвязать от стиля (слой сохранит вид)
+textstyle-used-by = Используется
+textstyle-layers = { $count ->
+    [one] { $count } слоем
+    [few] { $count } слоями
+    [many] { $count } слоями
+   *[other] { $count } слоями
+}
+textstyle-new = Новый стиль текста
+textstyle-name = Название
+textstyle-default-name = Стиль текста { $n }
+textstyle-create = Создать
+textstyle-caps = Прописные
+textstyle-preview = Предпросмотр
+textstyle-layers-col = Слои
+textstyle-more = Ещё
+textstyle-rename = Переименовать стиль текста
+textstyle-duplicate = Дублировать
+textstyle-delete = Удалить
+textstyle-copy-name = { $name } (копия)
+textstyle-delete-title = Удалить стиль текста «{ $name }»?
+textstyle-delete-used = { $count ->
+    [one] { $count } слой следует ему и потеряет его значения.
+    [few] { $count } слоя следуют ему и потеряют его значения.
+    [many] { $count } слоёв следуют ему и потеряют его значения.
+   *[other] { $count } слоя следуют ему и потеряют его значения.
+}
+textstyle-none-yet = Нет стилей текста
+textstyle-font-size = Размер
+textstyle-line-height = Межстрочный
+textstyle-font-family = Шрифт
+textstyle-font-weight = Насыщенность
+textstyle-letter-spacing = Межбуквенный
+textstyle-text-transform = Регистр
+textstyle-color = Цвет
+styles-origin-style = Из стиля текста { $name }

@@ -4154,3 +4154,46 @@ error-import-drop-component = .revel-component फ़ाइल छोड़े�
 error-import-drop-html = .html फ़ाइलें या फ़ोल्डर छोड़ें
 error-import-source = इस स्रोत से इम्पोर्ट करने को कुछ नहीं ({ $detail })
 error-component-file = कंपोनेंट फ़ाइल पढ़ी नहीं जा सकी ({ $detail })
+
+# Styles de texte (D-207)
+settings-styles = स्टाइल
+textstyles-title = टेक्स्ट स्टाइल
+textstyles-help = लेयरों द्वारा साझा की गई नामित टेक्स्ट सेटिंग्स (फ़ॉन्ट, हर स्क्रीन चौड़ाई के लिए आकार, लाइन ऊँचाई…)। स्टाइल बदलने से उसका पालन करने वाली सभी लेयरें बदल जाती हैं।
+textstyle-label = टेक्स्ट स्टाइल
+textstyle-help = इस लेयर का टेक्स्ट स्टाइल। लेयर पर सेट मान केवल इसी लेयर को बदलता है।
+textstyle-none = कोई नहीं
+textstyle-update = “{ $name }” को इन मानों से अपडेट करें
+textstyle-new-from-layer = इस लेयर से नया टेक्स्ट स्टाइल…
+textstyle-manage = टेक्स्ट स्टाइल प्रबंधित करें…
+textstyle-detach = स्टाइल से अलग करें (लेयर का रूप बना रहेगा)
+textstyle-used-by = उपयोग में
+textstyle-layers = { $count ->
+    [one] 1 लेयर
+   *[other] { $count } लेयरें
+}
+textstyle-new = नया टेक्स्ट स्टाइल
+textstyle-name = नाम
+textstyle-default-name = टेक्स्ट स्टाइल { $n }
+textstyle-create = बनाएँ
+textstyle-caps = कैपिटल
+textstyle-preview = पूर्वावलोकन
+textstyle-layers-col = लेयरें
+textstyle-more = और
+textstyle-rename = टेक्स्ट स्टाइल का नाम बदलें
+textstyle-duplicate = डुप्लिकेट
+textstyle-delete = हटाएँ
+textstyle-copy-name = { $name } कॉपी
+textstyle-delete-title = टेक्स्ट स्टाइल “{ $name }” हटाएँ?
+textstyle-delete-used = { $count ->
+    [one] 1 लेयर इसका पालन करती है और इसके मान खो देगी।
+   *[other] { $count } लेयरें इसका पालन करती हैं और इसके मान खो देंगी।
+}
+textstyle-none-yet = कोई टेक्स्ट स्टाइल नहीं
+textstyle-font-size = आकार
+textstyle-line-height = लाइन ऊँचाई
+textstyle-font-family = फ़ॉन्ट
+textstyle-font-weight = मोटाई
+textstyle-letter-spacing = अक्षर अंतराल
+textstyle-text-transform = केस
+textstyle-color = रंग
+styles-origin-style = टेक्स्ट स्टाइल { $name } से

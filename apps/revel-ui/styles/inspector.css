@@ -1101,3 +1101,36 @@
 .filter-chips { display: flex; flex-wrap: wrap; gap: var(--s-1); padding: 0 0 var(--s-2); }
 .filter-chip { height: 24px; padding: 0 var(--s-2); border: var(--border) solid var(--line-strong); background: none; color: var(--text-muted); }
 .filter-chip.is-on { background: var(--surface-active); color: var(--text); }
+
+/* --- Style de texte du calque (D-207) -------------------------------------------------------- */
+/* Valeur venue du style de texte suivi : violet (élément réutilisable, charte § 3). */
+.style-label.is-style { color: var(--comp); background: var(--comp-bg); }
+.style-row.is-style .nbox-input::placeholder,
+.style-row.is-style .select.is-unset select.input,
+.style-row.is-style .seg button.is-implied { color: var(--comp); }
+.ts-control { flex-direction: row; align-items: center; gap: 4px; }
+.ts-menu { position: relative; flex: 1; min-width: 0; }
+.ts-pick {
+  display: flex; align-items: center; gap: 8px; width: 100%; height: var(--control-sm); padding: 0 8px;
+  border: var(--border) solid var(--line-strong); border-radius: var(--radius-md); background: var(--bg);
+  color: var(--text-muted); font-size: var(--text-sm); text-align: left; cursor: default;
+}
+.ts-pick:hover { border-color: var(--text-faint); color: var(--text); }
+.ts-pick:focus-visible { outline: 2px solid var(--focus); outline-offset: -1px; border-color: transparent; }
+.ts-pick.is-set { color: var(--comp); }
+.ts-aa { flex: none; font-weight: var(--weight-strong); color: var(--text); }
+.ts-pick-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ts-pick svg.icon { flex: none; width: 12px; height: 12px; color: var(--text-muted); }
+.ts-menu .pop { width: 252px; padding: 4px; gap: 0; }
+.ts-pop .menu-item { gap: 8px; font-size: var(--text-xs); }
+.ts-item-icon { flex: none; display: grid; place-items: center; width: 14px; color: var(--text-muted); }
+.ts-item-icon svg.icon { width: 14px; height: 14px; }
+.ts-item-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ts-item-sizes { flex: none; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+.ts-pop .ts-item.is-on .ts-item-icon { color: var(--comp); }
+.ts-detach:disabled { opacity: .35; }
+.ts-used {
+  align-self: flex-start; height: 20px; padding: 0 8px; border: 0; border-radius: 999px;
+  background: var(--comp-bg); color: var(--comp); font-size: var(--text-xs); cursor: default;
+}
+.ts-used:hover { filter: brightness(1.15); }

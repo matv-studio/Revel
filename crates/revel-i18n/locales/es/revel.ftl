@@ -4157,3 +4157,46 @@ error-import-drop-component = Suelta un archivo .revel-component
 error-import-drop-html = Suelta archivos .html o una carpeta
 error-import-source = No hay nada que importar desde esta fuente ({ $detail })
 error-component-file = Archivo de componente ilegible ({ $detail })
+
+# Styles de texte (D-207)
+settings-styles = Estilos
+textstyles-title = Estilos de texto
+textstyles-help = Ajustes de texto con nombre (fuente, tamaño para cada ancho de pantalla, interlineado…) compartidos por las capas. Cambiar un estilo cambia todas las capas que lo siguen.
+textstyle-label = Estilo de texto
+textstyle-help = Estilo de texto que sigue esta capa. Un valor ajustado en la capa solo cambia esta capa.
+textstyle-none = Ninguno
+textstyle-update = Actualizar «{ $name }» con estos valores
+textstyle-new-from-layer = Nuevo estilo de texto a partir de esta capa…
+textstyle-manage = Gestionar estilos de texto…
+textstyle-detach = Desvincular del estilo (la capa conserva su aspecto)
+textstyle-used-by = Usado por
+textstyle-layers = { $count ->
+    [one] 1 capa
+   *[other] { $count } capas
+}
+textstyle-new = Nuevo estilo de texto
+textstyle-name = Nombre
+textstyle-default-name = Estilo de texto { $n }
+textstyle-create = Crear
+textstyle-caps = Mayúsculas
+textstyle-preview = Vista previa
+textstyle-layers-col = Capas
+textstyle-more = Más
+textstyle-rename = Renombrar estilo de texto
+textstyle-duplicate = Duplicar
+textstyle-delete = Eliminar
+textstyle-copy-name = { $name } copia
+textstyle-delete-title = ¿Eliminar el estilo de texto «{ $name }»?
+textstyle-delete-used = { $count ->
+    [one] 1 capa lo sigue y perderá sus valores.
+   *[other] { $count } capas lo siguen y perderán sus valores.
+}
+textstyle-none-yet = No hay estilos de texto
+textstyle-font-size = Tamaño
+textstyle-line-height = Interlineado
+textstyle-font-family = Fuente
+textstyle-font-weight = Grosor
+textstyle-letter-spacing = Espaciado
+textstyle-text-transform = Mayúsculas y minúsculas
+textstyle-color = Color
+styles-origin-style = Del estilo de texto { $name }

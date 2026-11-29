@@ -115,6 +115,8 @@ pub enum Origin {
     Here,
     /// Héritée d'un écran plus large ou de l'état de base (libellé de la source).
     Inherited(String),
+    /// Style de texte suivi par le calque (D-207) : nom du style.
+    Style(String),
     /// Autre source (autre classe, parent, navigateur) : valeur effective seulement.
     None,
 }
@@ -189,6 +191,9 @@ fn wider<'a>(bps: &'a [Breakpoint], cur: &Breakpoint) -> Vec<&'a Breakpoint> {
 
 pub(crate) use revel_edit::style::{find_rule, style_command};
 
+/// Source héritée : déclarations, libellé, sélecteur, place de sa dernière règle dans la feuille.
+pub type Source = (Vec<Decl>, String, String, usize);
+
 /// Contexte partagé par les contrôles du panneau.
 #[derive(Clone, Copy)]
 pub struct Sx {
@@ -201,8 +206,9 @@ pub struct Sx {
     pub media: Memo<Option<String>>,
     /// Règle modifiée (dernière règle du sélecteur et du point de rupture).
     pub rule: Memo<Option<StyleRule>>,
-    /// Sources héritées, de la plus proche à la plus lointaine.
-    pub sources: Memo<Vec<(Vec<Decl>, String)>>,
+    /// Sources héritées, de la plus proche à la plus lointaine : déclarations, libellé, sélecteur
+    /// et place de la dernière règle dans la feuille.
+    pub sources: Memo<Vec<Source>>,
     /// Menu ou panneau flottant ouvert (identifiant).
     pub menu: RwSignal<Option<u32>>,
     /// Balise de l'élément sélectionné.
@@ -213,6 +219,8 @@ pub struct Sx {
     /// Valeurs montrées pendant un geste (glisser un nombre, choisir une couleur) : les champs
     /// les affichent avant qu'elles ne soient écrites.
     pub live: RwSignal<Vec<(String, String)>>,
+    /// Style de texte suivi par l'élément sélectionné : (classe, nom) (D-207).
+    pub text_style: Memo<Option<(String, String)>>,
 }
 
 /// Sélecteur complet : classe et état ; dans une variante, préfixé par la racine du composant
@@ -313,20 +321,23 @@ impl Sx {
                             .into_iter()
                             .filter_map(|(s, b)| {
                                 let media = b.media();
+                                let mut last = 0;
                                 let decls: Vec<Decl> = items
                                     .iter()
-                                    .filter_map(|i| match i {
+                                    .enumerate()
+                                    .filter_map(|(n, i)| match i {
                                         StyleItem::Rule(r)
                                             if r.selector == s && r.media == media =>
                                         {
+                                            last = n;
                                             Some(r.decls.clone())
                                         }
                                         _ => None,
                                     })
                                     .flatten()
                                     .collect();
-                                (!decls.is_empty())
-                                    .then(|| (decls, format!("{s} · {}", bp_name(ui, b))))
+                                let label = format!("{s} · {}", bp_name(ui, b));
+                                (!decls.is_empty()).then(|| (decls, label, s.clone(), last))
                             })
                             .collect(),
                     )
@@ -334,6 +345,15 @@ impl Sx {
                 .unwrap_or_default()
         });
         let tag = Memo::new(move |_| ed.selected.get().map(|s| s.tag).unwrap_or_default());
+        let text_style = Memo::new(move |_| {
+            let t = ed.selected_target()?;
+            ed.doc.with(|d| {
+                let d = d.as_ref()?;
+                let n = revel_edit::address::node(d, &t).ok()?;
+                let cs = revel_edit::textstyles::node_classes(n);
+                revel_edit::textstyles::style_of(d, &cs).map(|s| (s.class.clone(), s.name.clone()))
+            })
+        });
         Self {
             ui,
             ed,
@@ -346,6 +366,7 @@ impl Sx {
             tag,
             scope,
             live: RwSignal::new(Vec::new()),
+            text_style,
         }
     }
 
@@ -387,9 +408,44 @@ impl Sx {
         let live = self
             .live
             .with(|l| l.iter().find(|(p, _)| p == prop).map(|(_, v)| v.clone()));
+        // Style de texte suivi (D-207) : sa valeur et la place de sa règle. Une valeur du calque
+        // qu'il emporte dans la cascade (classe partagée écrite avant lui) n'est pas montrée.
+        use revel_edit::textstyles as ts;
+        let style = ts::PROPS
+            .contains(&prop)
+            .then(|| self.text_style.get())
+            .flatten()
+            .and_then(|(class, name)| {
+                let media = self.media.get();
+                self.ed.doc.with(|d| {
+                    ts::effective_at(d.as_ref()?, &class, media.as_deref(), prop)
+                        .map(|(v, i)| (v, name, i))
+                })
+            });
+        let beaten = |sel: &str, idx: usize| {
+            style
+                .as_ref()
+                .is_some_and(|(_, _, si)| ((0, 1, 0), *si) > (ts::specificity(sel), idx))
+        };
+        let here_beaten = style.is_some()
+            && self.rule.with(|r| {
+                r.as_ref().is_some_and(|r| {
+                    let idx = r
+                        .id
+                        .as_deref()
+                        .and_then(|id| {
+                            self.ed
+                                .doc
+                                .with(|d| revel_edit::style::rule_index(d.as_ref()?, id).ok())
+                        })
+                        .unwrap_or(0);
+                    beaten(&r.selector, idx)
+                })
+            });
         let here = self
             .rule
-            .with(|r| r.as_ref().and_then(|r| values::read(&r.decls, prop)));
+            .with(|r| r.as_ref().and_then(|r| values::read(&r.decls, prop)))
+            .filter(|_| !here_beaten);
         // Geste en cours : la valeur montrée est celle du geste.
         let here = match (live, here) {
             (Some(v), Some(mut f)) => {
@@ -403,11 +459,15 @@ impl Sx {
             }),
             (None, h) => h,
         };
-        let inherited = self.sources.with(|s| {
-            s.iter().find_map(|(decls, label)| {
-                values::read(decls, prop).map(|f| (f.value, label.clone()))
+        let inherited = self
+            .sources
+            .with(|s| {
+                s.iter().find_map(|(decls, label, sel, idx)| {
+                    values::read(decls, prop).map(|f| (f.value, label.clone(), sel.clone(), *idx))
+                })
             })
-        });
+            .filter(|(_, _, sel, idx)| !beaten(sel, *idx))
+            .map(|(v, l, _, _)| (v, l));
         let computed = self.computed(prop);
         let resettable = here.is_some()
             && self.rule.with(|r| {
@@ -429,13 +489,26 @@ impl Sx {
                 computed,
                 resettable: false,
             },
-            (None, None) => PropValue {
-                here: None,
-                inherited: None,
-                origin: Origin::None,
-                computed,
-                resettable: false,
-            },
+            (None, None) => {
+                // Style de texte suivi : ses valeurs viennent après celles du calque (ses règles
+                // propres sont écrites après celles du style).
+                match style {
+                    Some((v, name, _)) => PropValue {
+                        here: None,
+                        inherited: Some(v),
+                        origin: Origin::Style(name),
+                        computed,
+                        resettable: false,
+                    },
+                    None => PropValue {
+                        here: None,
+                        inherited: None,
+                        origin: Origin::None,
+                        computed,
+                        resettable: false,
+                    },
+                }
+            }
         }
     }
 
@@ -463,6 +536,9 @@ impl Sx {
             Origin::Inherited(label) => self
                 .ui
                 .tx("styles-origin-inherited", &[("source", label.clone())]),
+            Origin::Style(name) => self
+                .ui
+                .tx("styles-origin-style", &[("name", name.clone())]),
             Origin::None => self.ui.tx("styles-origin-none", &[]),
         }
     }
@@ -551,7 +627,10 @@ impl Sx {
             && self.scope.get_untracked().is_none()
             && let Some((at, node)) = self.ed.selected_node()
         {
-            let classes = super::classes_of(&node);
+            let classes = self
+                .ed
+                .doc
+                .with_untracked(|d| super::set_classes(d.as_ref(), &node));
             let sel = self.selector.get_untracked();
             let own = super::candidates(&classes)
                 .last()

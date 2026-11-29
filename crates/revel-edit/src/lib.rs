@@ -38,6 +38,7 @@ pub mod style;
 pub mod styleaudit;
 pub mod tabs;
 pub mod textfile;
+pub mod textstyles;
 pub mod variables;
 pub mod visibility;
 

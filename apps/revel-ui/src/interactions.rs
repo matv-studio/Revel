@@ -318,7 +318,9 @@ impl Anim {
 /// Valeur d'une propriété à l'état normal venue des classes partagées de l'élément (toutes sauf
 /// sa combinaison, ou sa classe propre).
 fn inherited_value(ed: Ed, node: &Node, prop: &str) -> Option<String> {
-    let classes = crate::styles::classes_of(node);
+    let classes = ed
+        .doc
+        .with_untracked(|d| crate::styles::set_classes(d.as_ref(), node));
     let cands = crate::styles::candidates(&classes);
     let shared = &cands[..cands.len().saturating_sub(1)];
     ed.doc.with_untracked(|d| {
@@ -1096,7 +1098,9 @@ fn FamilySection(f: Family, at: StoredValue<Target>) -> impl IntoView {
         let node = ed
             .doc
             .with(|d| revel_edit::address::node(d.as_ref()?, &at).ok().cloned())?;
-        let classes = crate::styles::classes_of(&node);
+        let classes = ed
+            .doc
+            .with_untracked(|d| crate::styles::set_classes(d.as_ref(), &node));
         let cands = crate::styles::candidates(&classes);
         let cur = ed.style_sel.get_untracked();
         let sel = if cands.contains(&cur) {
@@ -1213,7 +1217,7 @@ fn FamilySection(f: Family, at: StoredValue<Target>) -> impl IntoView {
                 ui,
                 at,
                 node,
-                vec![(String::new(), base_list), (state.to_string(), state_list)],
+                vec![(String::new(), None, base_list), (state.to_string(), None, state_list)],
                 extra,
             );
             set_timeout(preview, std::time::Duration::from_millis(350));

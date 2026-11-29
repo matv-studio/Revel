@@ -262,10 +262,9 @@ pub fn read(family: &str, state: &[Decl], transition: Option<&str>) -> Option<Fx
                     } else {
                         ("shrink", (1.0 - v[0]) / 0.05)
                     }
-                } else if let Some(v) = parse_fn(&t, "rotate").filter(|v| v.len() == 1) {
-                    ("tilt", v[0] / 3.0)
                 } else {
-                    return None;
+                    let v = parse_fn(&t, "rotate").filter(|v| v.len() == 1)?;
+                    ("tilt", v[0] / 3.0)
                 }
             } else if only(&["transform", "box-shadow"]) {
                 let v = parse_fn(&get("transform")?, "translateY")?;

@@ -59,7 +59,7 @@ mod sitecolors;
 mod siteinfo;
 mod sitemap;
 mod sitesettings;
-mod sitesizes;
+mod textstyles;
 mod sitethumb;
 mod sortable;
 mod styles;
@@ -381,6 +381,8 @@ pub enum Tab {
 pub enum Section {
     #[default]
     General,
+    /// Styles du site : styles de texte, couleurs et thèmes, polices (D-207).
+    Styles,
     Publish,
     Export,
     Seo,

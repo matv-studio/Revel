@@ -14,6 +14,7 @@ mod ctx;
 mod fx;
 mod layout;
 mod sections;
+mod textstyle;
 
 pub(crate) use color::ColorInput;
 pub use ctx::watched;
@@ -28,6 +29,7 @@ use leptos::prelude::*;
 use revel_edit::Command;
 use revel_model::Node;
 use sections::*;
+pub(crate) use sections::{font_items, font_label, weight_items};
 use wasm_bindgen::JsCast;
 
 /// États proposés (pseudo-classes ajoutées au sélecteur).
@@ -560,6 +562,16 @@ pub(crate) fn with_state(sel: &str, state: &str) -> String {
 
 /// Classes littérales de l'élément ou de l'image (pas d'expression). Les champs d'une image
 /// sont des expressions : sa classe est un texte entre guillemets (`"carte__image"`).
+/// Classes réglées par le panneau Styles : celles de l'élément sans celles des styles de texte
+/// (D-207), qui se règlent dans Settings › Styles et ne doivent pas entrer dans une combinaison.
+pub(crate) fn set_classes(d: Option<&revel_model::Site>, n: &Node) -> Vec<String> {
+    let all = classes_of(n);
+    match d {
+        Some(d) => revel_edit::textstyles::without_styles(d, &all),
+        None => all,
+    }
+}
+
 pub(crate) fn classes_of(n: &Node) -> Vec<String> {
     let value = match n {
         // Utilisation de composant : ses classes vont sur la racine du composant, pour cette
@@ -858,19 +870,22 @@ pub fn Styles() -> impl IntoView {
         ed.doc
             .with(|d| revel_edit::address::node(d.as_ref()?, &t).ok().cloned())
     });
-    let classes = Memo::new(move |_| node.get().map(|n| classes_of(&n)).unwrap_or_default());
+    let classes = Memo::new(move |_| match node.get() {
+        Some(n) => ed.doc.with(|d| set_classes(d.as_ref(), &n)),
+        None => Vec::new(),
+    });
     let is_use = Memo::new(move |_| matches!(node.get(), Some(Node::Use { .. })));
     // Choix « toutes les balises » : proposé pour un élément sans classe.
     let tag_sel = Memo::new(move |_| {
         node.get()
-            .filter(|n| classes_of(n).is_empty())
+            .filter(|_| classes.with(Vec::is_empty))
             .and_then(|n| tag_selector(&n))
     });
     // Élément sans classe dans un élément qui en a une : « Tous les … dans .classe » (balises
     // dans une classe, D-151 : mots mis en valeur d'un titre, texte riche).
     let nested_sel = Memo::new(move |_| {
         let n = node.get()?;
-        if !classes_of(&n).is_empty() {
+        if !classes.with(Vec::is_empty) {
             return None;
         }
         let tag = nested_tag(&n)?;

@@ -4157,3 +4157,46 @@ error-import-drop-component = .revel-component-Datei ablegen
 error-import-drop-html = .html-Dateien oder einen Ordner ablegen
 error-import-source = Aus dieser Quelle lässt sich nichts importieren ({ $detail })
 error-component-file = Komponentendatei nicht lesbar ({ $detail })
+
+# Styles de texte (D-207)
+settings-styles = Stile
+textstyles-title = Textstile
+textstyles-help = Benannte Texteinstellungen (Schrift, Größe je Bildschirmbreite, Zeilenhöhe…), die Ebenen teilen. Eine Stiländerung ändert alle Ebenen, die ihm folgen.
+textstyle-label = Textstil
+textstyle-help = Textstil dieser Ebene. Ein auf der Ebene gesetzter Wert ändert nur diese Ebene.
+textstyle-none = Keiner
+textstyle-update = „{ $name }“ mit diesen Werten aktualisieren
+textstyle-new-from-layer = Neuer Textstil aus dieser Ebene…
+textstyle-manage = Textstile verwalten…
+textstyle-detach = Vom Stil lösen (die Ebene behält ihr Aussehen)
+textstyle-used-by = Verwendet von
+textstyle-layers = { $count ->
+    [one] 1 Ebene
+   *[other] { $count } Ebenen
+}
+textstyle-new = Neuer Textstil
+textstyle-name = Name
+textstyle-default-name = Textstil { $n }
+textstyle-create = Erstellen
+textstyle-caps = Versalien
+textstyle-preview = Vorschau
+textstyle-layers-col = Ebenen
+textstyle-more = Mehr
+textstyle-rename = Textstil umbenennen
+textstyle-duplicate = Duplizieren
+textstyle-delete = Löschen
+textstyle-copy-name = { $name } Kopie
+textstyle-delete-title = Textstil „{ $name }“ löschen?
+textstyle-delete-used = { $count ->
+    [one] 1 Ebene folgt ihm und verliert seine Werte.
+   *[other] { $count } Ebenen folgen ihm und verlieren seine Werte.
+}
+textstyle-none-yet = Keine Textstile
+textstyle-font-size = Größe
+textstyle-line-height = Zeilenhöhe
+textstyle-font-family = Schrift
+textstyle-font-weight = Stärke
+textstyle-letter-spacing = Zeichenabstand
+textstyle-text-transform = Schreibweise
+textstyle-color = Farbe
+styles-origin-style = Vom Textstil { $name }

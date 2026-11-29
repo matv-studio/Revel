@@ -136,6 +136,7 @@ pub fn start_value(pv: &PropValue, unit: &str, zero: &str) -> String {
 /// Origine combinée d'un groupe de propriétés (réglée ici si l'une l'est).
 fn group_origin(sx: Sx, props: &[&str]) -> (Origin, bool) {
     let mut inherited = None;
+    let mut style = None;
     let mut resettable = false;
     let mut here = false;
     for p in props {
@@ -146,13 +147,17 @@ fn group_origin(sx: Sx, props: &[&str]) -> (Origin, bool) {
                 resettable |= v.resettable;
             }
             Origin::Inherited(l) if inherited.is_none() => inherited = Some(l),
+            Origin::Style(n) if style.is_none() => style = Some(n),
             _ => {}
         }
     }
     let o = if here {
         Origin::Here
     } else {
-        inherited.map(Origin::Inherited).unwrap_or(Origin::None)
+        inherited
+            .map(Origin::Inherited)
+            .or(style.map(Origin::Style))
+            .unwrap_or(Origin::None)
     };
     (o, resettable)
 }
@@ -210,6 +215,7 @@ pub fn Label(
     view! {
         <span class="style-label pop-trigger" class:is-here=move || origin.get().0 == Origin::Here
             class:is-inherited=move || matches!(origin.get().0, Origin::Inherited(_))
+            class:is-style=move || matches!(origin.get().0, Origin::Style(_))
             class:can-scrub=scrub.is_some()
             title=title role="button" tabindex="-1"
             on:pointerdown=move |e: ev::PointerEvent| {
@@ -277,8 +283,10 @@ pub fn Row(
     #[prop(optional)] stack: bool,
     children: Children,
 ) -> impl IntoView {
+    // Valeur venue du style de texte suivi : montrée en violet (élément réutilisable, D-207).
+    let from_style = Memo::new(move |_| matches!(group_origin(sx, props).0, Origin::Style(_)));
     view! {
-        <div class="style-row" class:style-row--stack=stack data-prop=props.first().copied().unwrap_or_default()>
+        <div class="style-row" class:style-row--stack=stack class:is-style=from_style data-prop=props.first().copied().unwrap_or_default()>
             <Label sx props key scrub/>
             <div class="style-control" role="group" aria-label=sx.ui.t(key)>{children()}</div>
         </div>

@@ -1631,7 +1631,9 @@ impl Ed {
                 .find(|b| b.id == bp)
                 .and_then(|b| b.media())
         });
-        let classes = crate::styles::classes_of(&node);
+        let classes = self
+            .doc
+            .with_untracked(|d| crate::styles::set_classes(d.as_ref(), &node));
         let cands = crate::styles::candidates(&classes);
         let cur = self.style_sel.get_untracked();
         // Choix « toutes les balises » (élément sans classe) gardé.
@@ -1667,7 +1669,10 @@ impl Ed {
             // l'emporte sur les règles de ses classes partagées).
             let mut all = classes.clone();
             all.push(name.clone());
-            let Some(set_class) = crate::styles::class_command(at, &node, &all) else {
+            // Liste écrite : toutes les classes de l'élément (style de texte compris).
+            let mut attr = crate::styles::classes_of(&node);
+            attr.push(name.clone());
+            let Some(set_class) = crate::styles::class_command(at, &node, &attr) else {
                 return release();
             };
             let name: String =
@@ -1731,7 +1736,9 @@ impl Ed {
         at: &revel_edit::Target,
         node: &revel_model::Node,
     ) -> Option<String> {
-        let classes = crate::styles::classes_of(node);
+        let classes = self
+            .doc
+            .with_untracked(|d| crate::styles::set_classes(d.as_ref(), node));
         let cands = crate::styles::candidates(&classes);
         let shared = !ui.settings.with_untracked(|s| s.classes)
             && self.doc.with_untracked(|d| {
@@ -1751,7 +1758,9 @@ impl Ed {
     /// Valeur d'une propriété pour l'élément `at` à l'état normal, toutes largeurs : celle de la
     /// règle la plus précise parmi ses classes et leur combinaison.
     pub fn base_value(self, node: &revel_model::Node, prop: &str) -> Option<String> {
-        let classes = crate::styles::classes_of(node);
+        let classes = self
+            .doc
+            .with_untracked(|d| crate::styles::set_classes(d.as_ref(), node));
         self.doc.with_untracked(|d| {
             let d = d.as_ref()?;
             crate::styles::candidates(&classes)
@@ -1780,15 +1789,15 @@ impl Ed {
         groups: Vec<StateProps>,
         extra: Vec<Command>,
     ) {
-        let groups: Vec<_> = groups.into_iter().filter(|(_, l)| !l.is_empty()).collect();
+        let groups: Vec<_> = groups.into_iter().filter(|(_, _, l)| !l.is_empty()).collect();
         let mut commands = extra;
         match self.style_target(ui, &at, &node) {
             Some(sel) => {
-                for (state, list) in groups {
+                for (state, media, list) in groups {
                     let full = crate::styles::with_state(&sel, &state);
                     let rule = self
                         .doc
-                        .with_untracked(|d| crate::styles::find_rule(d.as_ref()?, &full, &None));
+                        .with_untracked(|d| crate::styles::find_rule(d.as_ref()?, &full, &media));
                     // Règle vidée : retirée (pas de règle vide laissée dans la feuille).
                     if let Some(r) = &rule
                         && let Some(id) = &r.id
@@ -1800,7 +1809,7 @@ impl Ed {
                         commands.push(Command::RemoveRule { rule: id.clone() });
                         continue;
                     }
-                    if let Some(c) = crate::styles::style_command(rule, full, None, list) {
+                    if let Some(c) = crate::styles::style_command(rule, full, media, list) {
                         commands.push(c);
                     }
                 }
@@ -1809,7 +1818,7 @@ impl Ed {
                 // Classe propre ajoutée à celles de l'élément : les règles portent leur combinaison.
                 if groups
                     .iter()
-                    .all(|(_, l)| l.iter().all(|(_, v)| v.is_none()))
+                    .all(|(_, _, l)| l.iter().all(|(_, v)| v.is_none()))
                 {
                     if !commands.is_empty() {
                         self.apply(ui, Command::Batch { commands }, false);
@@ -1822,15 +1831,19 @@ impl Ed {
                 else {
                     return;
                 };
-                let mut all = crate::styles::classes_of(&node);
-                all.push(name);
-                let Some(set_class) = crate::styles::class_command(at, &node, &all) else {
+                let mut attr = crate::styles::classes_of(&node);
+                attr.push(name.clone());
+                let Some(set_class) = crate::styles::class_command(at, &node, &attr) else {
                     return;
                 };
                 commands.push(set_class);
+                let mut all = self
+                    .doc
+                    .with_untracked(|d| crate::styles::set_classes(d.as_ref(), &node));
+                all.push(name);
                 let sel: String = all.iter().map(|c| format!(".{c}")).collect();
                 self.style_sel.set(sel.clone());
-                for (state, list) in groups {
+                for (state, media, list) in groups {
                     let decls: Vec<revel_model::Decl> = list
                         .into_iter()
                         .filter_map(|(prop, value)| {
@@ -1844,7 +1857,7 @@ impl Ed {
                     if !decls.is_empty() {
                         commands.push(Command::AddRule {
                             selector: crate::styles::with_state(&sel, &state),
-                            media: None,
+                            media,
                             decls,
                         });
                     }
@@ -2962,7 +2975,7 @@ fn first_insert_parent(c: &Command) -> Option<&revel_edit::Parent> {
 
 /// Déclarations en couples (propriété, valeur) pour `style_command`.
 /// Propriétés d'un état (`""` : normal, `:hover`…) : nom, valeur (`None` : retirée).
-pub type StateProps = (String, Vec<(String, Option<String>)>);
+pub type StateProps = (String, Option<String>, Vec<(String, Option<String>)>);
 
 fn decls_list(decls: &[revel_model::Decl]) -> Vec<(String, Option<String>)> {
     decls

@@ -4157,3 +4157,46 @@ error-import-drop-component = Solte um arquivo .revel-component
 error-import-drop-html = Solte arquivos .html ou uma pasta
 error-import-source = Nada a importar desta origem ({ $detail })
 error-component-file = Arquivo de componente ilegível ({ $detail })
+
+# Styles de texte (D-207)
+settings-styles = Estilos
+textstyles-title = Estilos de texto
+textstyles-help = Configurações de texto com nome (fonte, tamanho para cada largura de tela, entrelinha…) compartilhadas pelas camadas. Alterar um estilo altera todas as camadas que o seguem.
+textstyle-label = Estilo de texto
+textstyle-help = Estilo de texto seguido por esta camada. Um valor definido na camada altera só esta camada.
+textstyle-none = Nenhum
+textstyle-update = Atualizar “{ $name }” com estes valores
+textstyle-new-from-layer = Novo estilo de texto a partir desta camada…
+textstyle-manage = Gerenciar estilos de texto…
+textstyle-detach = Desvincular do estilo (a camada mantém a aparência)
+textstyle-used-by = Usado por
+textstyle-layers = { $count ->
+    [one] 1 camada
+   *[other] { $count } camadas
+}
+textstyle-new = Novo estilo de texto
+textstyle-name = Nome
+textstyle-default-name = Estilo de texto { $n }
+textstyle-create = Criar
+textstyle-caps = Maiúsculas
+textstyle-preview = Pré-visualização
+textstyle-layers-col = Camadas
+textstyle-more = Mais
+textstyle-rename = Renomear estilo de texto
+textstyle-duplicate = Duplicar
+textstyle-delete = Excluir
+textstyle-copy-name = { $name } cópia
+textstyle-delete-title = Excluir o estilo de texto “{ $name }”?
+textstyle-delete-used = { $count ->
+    [one] 1 camada o segue e perderá seus valores.
+   *[other] { $count } camadas o seguem e perderão seus valores.
+}
+textstyle-none-yet = Nenhum estilo de texto
+textstyle-font-size = Tamanho
+textstyle-line-height = Entrelinha
+textstyle-font-family = Fonte
+textstyle-font-weight = Peso
+textstyle-letter-spacing = Espaçamento
+textstyle-text-transform = Caixa
+textstyle-color = Cor
+styles-origin-style = Do estilo de texto { $name }

@@ -106,12 +106,12 @@ fn attr_classes(v: &str) -> Vec<&str> {
 }
 
 /// Expression écrite d'une liste de classes (`"carte grande"`), pour la classe d'une image.
-fn quoted(v: &str) -> String {
+pub(crate) fn quoted(v: &str) -> String {
     format!("\"{}\"", v.replace('\\', "\\\\").replace('"', "\\\""))
 }
 
 /// Classes d'un élément, d'une utilisation de composant ou d'une image (classe écrite).
-fn node_classes(n: &Node) -> Option<(String, String)> {
+pub(crate) fn node_classes(n: &Node) -> Option<(String, String)> {
     match n {
         Node::Element { attrs, tag, .. } => attrs
             .iter()
@@ -609,7 +609,8 @@ pub fn organize(site: &Site) -> Option<(Command, usize)> {
     let all = inventory(site);
     let mut groups: BTreeMap<Vec<(String, String, String)>, Vec<&ClassInfo>> = BTreeMap::new();
     for c in &all {
-        if c.uses.is_empty() {
+        // Styles de texte (D-207) : gardés tels quels, même de valeurs égales.
+        if c.uses.is_empty() || site.settings.text_styles.iter().any(|t| t.class == c.name) {
             continue;
         }
         if let Some(sig) = signature(site, c) {

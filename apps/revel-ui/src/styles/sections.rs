@@ -4,6 +4,7 @@
 use super::color::{ColorField, ColorInput};
 use super::controls::*;
 use super::ctx::{PropValue, Sx};
+use crate::Ui;
 use super::fx::{FILTERS, FuncList, TRANSFORMS, Transitions};
 use crate::icons;
 use leptos::ev;
@@ -553,125 +554,134 @@ fn weight_options(sx: Sx) -> Signal<Vec<Item>> {
     let ui = sx.ui;
     let family = Memo::new(move |_| first_family(&sx.get("font-family").computed));
     Signal::derive(move || {
-        let fam = family.get().to_lowercase();
-        let mut loaded: Vec<(u32, u32)> = Vec::new();
-        sx.ed.doc.with(|d| {
-            let Some(sheet) = d.as_ref().and_then(|d| d.stylesheet.as_ref()) else {
-                return;
-            };
-            for item in &sheet.items {
-                let StyleItem::Raw { css } = item else {
-                    continue;
-                };
-                let c = css.trim_start();
-                if !c.starts_with("@font-face") {
-                    continue;
-                }
-                let get = |prop: &str| {
-                    c.find(prop).map(|i| {
-                        c[i + prop.len()..]
-                            .trim_start_matches([' ', ':'])
-                            .split([';', '}'])
-                            .next()
-                            .unwrap_or_default()
-                            .trim()
-                            .to_string()
-                    })
-                };
-                let Some(f) = get("font-family") else {
-                    continue;
-                };
-                if first_family(&f).to_lowercase() != fam {
-                    continue;
-                }
-                let w = get("font-weight").unwrap_or_else(|| "400".into());
-                let nums: Vec<u32> = w
-                    .split_whitespace()
-                    .filter_map(|t| match t {
-                        "normal" => Some(400),
-                        "bold" => Some(700),
-                        t => t.parse().ok(),
-                    })
-                    .collect();
-                match nums.as_slice() {
-                    [a] => loaded.push((*a, *a)),
-                    [a, b, ..] => loaded.push((*a.min(b), *a.max(b))),
-                    _ => {}
-                }
-            }
-        });
-        let all: Vec<Item> = WEIGHTS
-            .iter()
-            .map(|o| (o.v.to_string(), ui.tx(o.key, &[]), o.also))
-            .collect();
-        if loaded.is_empty() {
-            return all;
-        }
-        let has = |v: &str| {
-            v.parse::<u32>()
-                .is_ok_and(|n| loaded.iter().any(|(a, b)| n >= *a && n <= *b))
-        };
-        let (mut on, off): (Vec<Item>, Vec<Item>) = all.into_iter().partition(|(v, _, _)| has(v));
-        on.extend(
-            off.into_iter()
-                .map(|(v, l, a)| (v, ui.now("weight-not-loaded", &[("name", l)]), a)),
-        );
-        on
+        let fam = family.get();
+        sx.ed
+            .doc
+            .with(|d| d.as_ref().map(|d| weight_items(ui, d, &fam)).unwrap_or_default())
     })
+}
+
+/// Graisses proposées pour la famille `fam` (voir [`weight_options`]).
+pub(crate) fn weight_items(ui: Ui, d: &revel_model::Site, fam: &str) -> Vec<Item> {
+    let fam = fam.to_lowercase();
+    let mut loaded: Vec<(u32, u32)> = Vec::new();
+    if let Some(sheet) = d.stylesheet.as_ref() {
+        for item in &sheet.items {
+            let StyleItem::Raw { css } = item else {
+                continue;
+            };
+            let c = css.trim_start();
+            if !c.starts_with("@font-face") {
+                continue;
+            }
+            let get = |prop: &str| {
+                c.find(prop).map(|i| {
+                    c[i + prop.len()..]
+                        .trim_start_matches([' ', ':'])
+                        .split([';', '}'])
+                        .next()
+                        .unwrap_or_default()
+                        .trim()
+                        .to_string()
+                })
+            };
+            let Some(f) = get("font-family") else {
+                continue;
+            };
+            if first_family(&f).to_lowercase() != fam {
+                continue;
+            }
+            let w = get("font-weight").unwrap_or_else(|| "400".into());
+            let nums: Vec<u32> = w
+                .split_whitespace()
+                .filter_map(|t| match t {
+                    "normal" => Some(400),
+                    "bold" => Some(700),
+                    t => t.parse().ok(),
+                })
+                .collect();
+            match nums.as_slice() {
+                [a] => loaded.push((*a, *a)),
+                [a, b, ..] => loaded.push((*a.min(b), *a.max(b))),
+                _ => {}
+            }
+        }
+    }
+    let all: Vec<Item> = WEIGHTS
+        .iter()
+        .map(|o| (o.v.to_string(), ui.tx(o.key, &[]), o.also))
+        .collect();
+    if loaded.is_empty() {
+        return all;
+    }
+    let has = |v: &str| {
+        v.parse::<u32>()
+            .is_ok_and(|n| loaded.iter().any(|(a, b)| n >= *a && n <= *b))
+    };
+    let (mut on, off): (Vec<Item>, Vec<Item>) = all.into_iter().partition(|(v, _, _)| has(v));
+    on.extend(
+        off.into_iter()
+            .map(|(v, l, a)| (v, ui.now("weight-not-loaded", &[("name", l)]), a)),
+    );
+    on
 }
 
 fn font_options(sx: Sx) -> Signal<Vec<Item>> {
     let ui = sx.ui;
     Signal::derive(move || {
-        let mut out: Vec<Item> = Vec::new();
-        let mut push = |v: String, l: String| {
-            if !out.iter().any(|(_, x, _)| *x == l) {
-                out.push((v, l, &[]));
-            }
-        };
-        sx.ed.doc.with(|d| {
-            let Some(sheet) = d.as_ref().and_then(|d| d.stylesheet.as_ref()) else {
-                return;
-            };
-            for item in &sheet.items {
-                match item {
-                    StyleItem::Rule(r) => {
-                        for d in r.decls.iter().filter(|d| d.prop == "font-family") {
-                            push(d.value.clone(), font_label(sheet, &d.value));
-                        }
-                    }
-                    StyleItem::Raw { css } if css.trim_start().starts_with("@font-face") => {
-                        if let Some(i) = css.find("font-family") {
-                            let rest = &css[i + 11..];
-                            let v = rest
-                                .trim_start_matches([' ', ':'])
-                                .split([';', '}'])
-                                .next()
-                                .unwrap_or_default();
-                            let f = first_family(v.trim());
-                            if !f.is_empty() {
-                                push(format!("\"{f}\""), f);
-                            }
-                        }
-                    }
-                    _ => {}
-                }
-            }
-        });
-        push(
-            "system-ui, -apple-system, \"Segoe UI\", sans-serif".into(),
-            ui.tx("font-system", &[]),
-        );
-        push(
-            "Georgia, \"Times New Roman\", serif".into(),
-            ui.tx("font-serif", &[]),
-        );
-        push(
-            "ui-monospace, Menlo, Consolas, monospace".into(),
-            ui.tx("font-mono", &[]),
-        );
-        out
+        sx.ed
+            .doc
+            .with(|d| d.as_ref().map(|d| font_items(ui, d)).unwrap_or_default())
     })
+}
+
+/// Polices proposées (voir [`font_options`]).
+pub(crate) fn font_items(ui: Ui, d: &revel_model::Site) -> Vec<Item> {
+    let mut out: Vec<Item> = Vec::new();
+    let mut push = |v: String, l: String| {
+        if !out.iter().any(|(_, x, _)| *x == l) {
+            out.push((v, l, &[]));
+        }
+    };
+    if let Some(sheet) = d.stylesheet.as_ref() {
+        for item in &sheet.items {
+            match item {
+                StyleItem::Rule(r) => {
+                    for d in r.decls.iter().filter(|d| d.prop == "font-family") {
+                        push(d.value.clone(), font_label(sheet, &d.value));
+                    }
+                }
+                StyleItem::Raw { css } if css.trim_start().starts_with("@font-face") => {
+                    if let Some(i) = css.find("font-family") {
+                        let rest = &css[i + 11..];
+                        let v = rest
+                            .trim_start_matches([' ', ':'])
+                            .split([';', '}'])
+                            .next()
+                            .unwrap_or_default();
+                        let f = first_family(v.trim());
+                        if !f.is_empty() {
+                            push(format!("\"{f}\""), f);
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+    push(
+        "system-ui, -apple-system, \"Segoe UI\", sans-serif".into(),
+        ui.tx("font-system", &[]),
+    );
+    push(
+        "Georgia, \"Times New Roman\", serif".into(),
+        ui.tx("font-serif", &[]),
+    );
+    push(
+        "ui-monospace, Menlo, Consolas, monospace".into(),
+        ui.tx("font-mono", &[]),
+    );
+    out
 }
 
 /// Soulignement ou barré, cumulables (`text-decoration-line`).
@@ -713,6 +723,7 @@ pub fn TextSection(sx: Sx) -> impl IntoView {
             "text-overflow", "text-shadow", "list-style-type", "overflow-wrap", "word-break", "fill",
             "-webkit-line-clamp", "writing-mode", "-webkit-text-stroke-width", "-webkit-text-stroke-color",
         ]>
+            <super::textstyle::TextStyleRow sx/>
             <Row sx props=&["font-family"] key="styles-font-family">
                 <Choice sx prop="font-family" options=font_options(sx)/>
             </Row>

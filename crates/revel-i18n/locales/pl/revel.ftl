@@ -4278,3 +4278,50 @@ error-import-drop-component = Upuść plik .revel-component
 error-import-drop-html = Upuść pliki .html lub folder
 error-import-source = Z tego źródła nie można nic zaimportować ({ $detail })
 error-component-file = Nieczytelny plik komponentu ({ $detail })
+
+# Styles de texte (D-207)
+settings-styles = Style
+textstyles-title = Style tekstu
+textstyles-help = Nazwane ustawienia tekstu (krój, rozmiar dla każdej szerokości ekranu, interlinia…) wspólne dla warstw. Zmiana stylu zmienia wszystkie warstwy, które go używają.
+textstyle-label = Styl tekstu
+textstyle-help = Styl tekstu używany przez tę warstwę. Wartość ustawiona na warstwie zmienia tylko tę warstwę.
+textstyle-none = Brak
+textstyle-update = Zaktualizuj „{ $name }” tymi wartościami
+textstyle-new-from-layer = Nowy styl tekstu z tej warstwy…
+textstyle-manage = Zarządzaj stylami tekstu…
+textstyle-detach = Odłącz od stylu (warstwa zachowa wygląd)
+textstyle-used-by = Używany przez
+textstyle-layers = { $count ->
+    [one] 1 warstwę
+    [few] { $count } warstwy
+    [many] { $count } warstw
+   *[other] { $count } warstwy
+}
+textstyle-new = Nowy styl tekstu
+textstyle-name = Nazwa
+textstyle-default-name = Styl tekstu { $n }
+textstyle-create = Utwórz
+textstyle-caps = Wersaliki
+textstyle-preview = Podgląd
+textstyle-layers-col = Warstwy
+textstyle-more = Więcej
+textstyle-rename = Zmień nazwę stylu tekstu
+textstyle-duplicate = Duplikuj
+textstyle-delete = Usuń
+textstyle-copy-name = { $name } kopia
+textstyle-delete-title = Usunąć styl tekstu „{ $name }”?
+textstyle-delete-used = { $count ->
+    [one] 1 warstwa go używa i straci jego wartości.
+    [few] { $count } warstwy go używają i stracą jego wartości.
+    [many] { $count } warstw go używa i straci jego wartości.
+   *[other] { $count } warstwy go używają i stracą jego wartości.
+}
+textstyle-none-yet = Brak stylów tekstu
+textstyle-font-size = Rozmiar
+textstyle-line-height = Interlinia
+textstyle-font-family = Krój
+textstyle-font-weight = Grubość
+textstyle-letter-spacing = Odstęp liter
+textstyle-text-transform = Wielkość liter
+textstyle-color = Kolor
+styles-origin-style = Ze stylu tekstu { $name }

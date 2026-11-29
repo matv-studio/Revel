@@ -4157,3 +4157,46 @@ error-import-drop-component = Rilascia un file .revel-component
 error-import-drop-html = Rilascia file .html o una cartella
 error-import-source = Niente da importare da questa sorgente ({ $detail })
 error-component-file = File di componente illeggibile ({ $detail })
+
+# Styles de texte (D-207)
+settings-styles = Stili
+textstyles-title = Stili di testo
+textstyles-help = Impostazioni di testo con nome (carattere, dimensione per ogni larghezza dello schermo, interlinea…) condivise dai livelli. Modificare uno stile modifica tutti i livelli che lo seguono.
+textstyle-label = Stile di testo
+textstyle-help = Stile di testo seguito da questo livello. Un valore impostato sul livello cambia solo questo livello.
+textstyle-none = Nessuno
+textstyle-update = Aggiorna «{ $name }» con questi valori
+textstyle-new-from-layer = Nuovo stile di testo da questo livello…
+textstyle-manage = Gestisci stili di testo…
+textstyle-detach = Scollega dallo stile (il livello mantiene il suo aspetto)
+textstyle-used-by = Usato da
+textstyle-layers = { $count ->
+    [one] 1 livello
+   *[other] { $count } livelli
+}
+textstyle-new = Nuovo stile di testo
+textstyle-name = Nome
+textstyle-default-name = Stile di testo { $n }
+textstyle-create = Crea
+textstyle-caps = Maiuscolo
+textstyle-preview = Anteprima
+textstyle-layers-col = Livelli
+textstyle-more = Altro
+textstyle-rename = Rinomina stile di testo
+textstyle-duplicate = Duplica
+textstyle-delete = Elimina
+textstyle-copy-name = { $name } copia
+textstyle-delete-title = Eliminare lo stile di testo «{ $name }»?
+textstyle-delete-used = { $count ->
+    [one] 1 livello lo segue e perderà i suoi valori.
+   *[other] { $count } livelli lo seguono e perderanno i suoi valori.
+}
+textstyle-none-yet = Nessuno stile di testo
+textstyle-font-size = Dimensione
+textstyle-line-height = Interlinea
+textstyle-font-family = Carattere
+textstyle-font-weight = Peso
+textstyle-letter-spacing = Spaziatura
+textstyle-text-transform = Maiuscole
+textstyle-color = Colore
+styles-origin-style = Dallo stile di testo { $name }

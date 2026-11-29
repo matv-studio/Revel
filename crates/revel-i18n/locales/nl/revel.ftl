@@ -4157,3 +4157,46 @@ error-import-drop-component = Zet een .revel-component-bestand neer
 error-import-drop-html = Zet .html-bestanden of een map neer
 error-import-source = Niets te importeren uit deze bron ({ $detail })
 error-component-file = Componentbestand onleesbaar ({ $detail })
+
+# Styles de texte (D-207)
+settings-styles = Stijlen
+textstyles-title = Tekststijlen
+textstyles-help = Benoemde tekstinstellingen (lettertype, grootte per schermbreedte, regelhoogte…) die lagen delen. Een stijl wijzigen wijzigt alle lagen die hem volgen.
+textstyle-label = Tekststijl
+textstyle-help = Tekststijl die deze laag volgt. Een waarde op de laag wijzigt alleen deze laag.
+textstyle-none = Geen
+textstyle-update = “{ $name }” bijwerken met deze waarden
+textstyle-new-from-layer = Nieuwe tekststijl uit deze laag…
+textstyle-manage = Tekststijlen beheren…
+textstyle-detach = Losmaken van de stijl (de laag behoudt haar uiterlijk)
+textstyle-used-by = Gebruikt door
+textstyle-layers = { $count ->
+    [one] 1 laag
+   *[other] { $count } lagen
+}
+textstyle-new = Nieuwe tekststijl
+textstyle-name = Naam
+textstyle-default-name = Tekststijl { $n }
+textstyle-create = Maken
+textstyle-caps = Hoofdletters
+textstyle-preview = Voorbeeld
+textstyle-layers-col = Lagen
+textstyle-more = Meer
+textstyle-rename = Tekststijl hernoemen
+textstyle-duplicate = Dupliceren
+textstyle-delete = Verwijderen
+textstyle-copy-name = { $name } kopie
+textstyle-delete-title = Tekststijl “{ $name }” verwijderen?
+textstyle-delete-used = { $count ->
+    [one] 1 laag volgt hem en verliest zijn waarden.
+   *[other] { $count } lagen volgen hem en verliezen zijn waarden.
+}
+textstyle-none-yet = Geen tekststijlen
+textstyle-font-size = Grootte
+textstyle-line-height = Regelhoogte
+textstyle-font-family = Lettertype
+textstyle-font-weight = Dikte
+textstyle-letter-spacing = Letterafstand
+textstyle-text-transform = Hoofdletters
+textstyle-color = Kleur
+styles-origin-style = Van de tekststijl { $name }

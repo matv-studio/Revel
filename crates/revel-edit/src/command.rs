@@ -290,6 +290,10 @@ pub enum Command {
     SetSeoSettings { seo: Box<revel_model::SeoSettings> },
     /// Formulaires du site (5.8) : adresse de réception, objet, message après l'envoi.
     SetFormSettings { forms: revel_model::FormSettings },
+    /// Styles de texte nommés du site (D-207) : noms et classes (leurs règles sont dans la feuille).
+    SetTextStyles { styles: Vec<revel_model::TextStyle> },
+    /// Thèmes de couleurs du site (D-207).
+    SetThemes { themes: Vec<revel_model::Theme> },
     /// Transition entre les pages (6.4) : `fade`, `slide` ; `None` : aucune.
     SetPageTransition {
         #[serde(default)]
@@ -1424,6 +1428,12 @@ pub fn apply(site: &mut Site, cmd: &Command) -> Result<Command, EditError> {
                 sources: std::mem::replace(&mut site.settings.feed_sources, sources.clone()),
             })
         }
+        Command::SetTextStyles { styles } => Ok(Command::SetTextStyles {
+            styles: std::mem::replace(&mut site.settings.text_styles, styles.clone()),
+        }),
+        Command::SetThemes { themes } => Ok(Command::SetThemes {
+            themes: std::mem::replace(&mut site.settings.themes, themes.clone()),
+        }),
         Command::SetFormSettings { forms } => {
             let mut forms = forms.clone();
             forms.recipient = forms.recipient.trim().to_string();

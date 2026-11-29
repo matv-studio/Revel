@@ -4157,3 +4157,46 @@ error-import-drop-component = Drop a .revel-component file
 error-import-drop-html = Drop .html files or a folder
 error-import-source = Nothing can be imported from this source ({ $detail })
 error-component-file = Unreadable component file ({ $detail })
+
+# Styles de texte (D-207)
+settings-styles = Styles
+textstyles-title = Text styles
+textstyles-help = Named text settings (font, size for each screen width, line height…) shared by layers. Changing a style updates every layer that follows it.
+textstyle-label = Text style
+textstyle-help = Text style followed by this layer. A value set on the layer changes this layer only.
+textstyle-none = None
+textstyle-update = Update “{ $name }” with these values
+textstyle-new-from-layer = New text style from this layer…
+textstyle-manage = Manage text styles…
+textstyle-detach = Detach from the style (the layer keeps its look)
+textstyle-used-by = Used by
+textstyle-layers = { $count ->
+    [one] 1 layer
+   *[other] { $count } layers
+}
+textstyle-new = New text style
+textstyle-name = Name
+textstyle-default-name = Text style { $n }
+textstyle-create = Create
+textstyle-caps = Caps
+textstyle-preview = Preview
+textstyle-layers-col = Layers
+textstyle-more = More
+textstyle-rename = Rename text style
+textstyle-duplicate = Duplicate
+textstyle-delete = Delete
+textstyle-copy-name = { $name } copy
+textstyle-delete-title = Delete the text style “{ $name }”?
+textstyle-delete-used = { $count ->
+    [one] 1 layer follows it and will lose its values.
+   *[other] { $count } layers follow it and will lose its values.
+}
+textstyle-none-yet = No text styles
+textstyle-font-size = Size
+textstyle-line-height = Line height
+textstyle-font-family = Font
+textstyle-font-weight = Weight
+textstyle-letter-spacing = Letter spacing
+textstyle-text-transform = Case
+textstyle-color = Color
+styles-origin-style = From the text style { $name }

@@ -4540,3 +4540,5 @@ ov-outside = Sluiten bij klik ernaast
 ov-outside-help = Een klik ernaast sluit het (Escape altijd)
 ov-lock = Pagina vastzetten
 ov-lock-help = De pagina erachter scrolt niet zolang het open is; Tab blijft erin
+settings-logo = Logo
+settings-logo-help = Revel-logo in de bovenbalk, in beide thema's

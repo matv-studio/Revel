@@ -4482,3 +4482,5 @@ ov-outside = 바깥 클릭 시 닫기
 ov-outside-help = 바깥을 클릭하면 닫힙니다(Esc는 항상 닫음)
 ov-lock = 페이지 스크롤 잠금
 ov-lock-help = 열려 있는 동안 뒤 페이지가 스크롤되지 않고 Tab은 안에 머뭅니다
+settings-logo = 로고
+settings-logo-help = 상단 막대에 표시되는 Revel 로고(두 테마 모두)

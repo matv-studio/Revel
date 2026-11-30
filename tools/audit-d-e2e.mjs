@@ -82,6 +82,29 @@ try {
   const IX = '.dock-panel[data-panel="interactions"]';
 
   await open();
+  // ---------------------------------------------------------------- logo (D-213)
+  {
+    const mark = () => page.$eval('.topbar .logo', (b) => [...b.querySelectorAll('img')].filter((i) => getComputedStyle(i).display !== 'none').map((i) => [i.getAttribute('src'), i.naturalWidth]));
+    const m0 = await until(async () => { const m = await mark(); return m.length === 1 && m[0][1] > 0 ? m : false; });
+    await shot('logo-topbar', '.topbar-start');
+    await page.click('.site-menu-btn'); await w(250);
+    await page.locator('.site-menu-pop .menu-item').filter({ hasText: /Revel settings|Réglages de Revel/ }).first().click(); await w(800);
+    const seg = '.app-settings [data-setting="logo"]';
+    await page.waitForSelector(seg);
+    const opts = await page.$$eval(`${seg} button`, (l) => l.map((b) => [b.dataset.logo, b.classList.contains('is-on'), b.querySelector('img')?.getBoundingClientRect().width]));
+    await page.$eval(seg, (e) => e.scrollIntoView({ block: 'center' }));
+    await shot('logo-setting', '.settings-card[data-section="general"]');
+    await page.click(`${seg} button[data-logo="dark"]`); await w(400);
+    const m1 = await mark();
+    const attr = await page.evaluate(() => document.documentElement.getAttribute('data-logo'));
+    await page.click(`${seg} button[data-logo="light"]`); await w(400);
+    const m2 = await mark();
+    check('logo: light version in the top bar by default; Settings › Logo (Light / Dark, 16 px thumbnails) switches it',
+      m0 && /revel-clair/.test(m0[0][0]) && opts.map((o) => o[0]).join() === 'light,dark' && opts[0][1] && opts.every((o) => o[2] === 16)
+        && /revel-sombre/.test(m1[0]?.[0]) && attr === 'dark' && /revel-clair/.test(m2[0]?.[0]),
+      JSON.stringify({ m0, opts, m1, attr, m2 }));
+    await open();
+  }
   // ---------------------------------------------------------------- défilement libre
   {
     await selectLayer(/^Heading 1/);

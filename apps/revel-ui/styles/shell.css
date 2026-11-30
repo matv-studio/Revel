@@ -51,6 +51,14 @@
   color: var(--text);
 }
 .logo:hover { background: var(--surface-hover); }
+/* Marque : version claire du logo dans les deux thèmes ; sombre si choisie dans Paramètres
+   (charte, section 5). */
+.logo-mark { display: inline-grid; width: 24px; height: 24px; }
+.logo-img { grid-area: 1 / 1; width: 100%; height: 100%; user-select: none; }
+.logo-img--dark { display: none; }
+:root[data-logo="dark"] .logo-img--dark { display: block; }
+:root[data-logo="dark"] .logo-img--light { display: none; }
+
 .topbar-actions { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: var(--s-2); }
 .topbar-actions .icon-btn.is-on { background: var(--surface-active); color: var(--text); }
 

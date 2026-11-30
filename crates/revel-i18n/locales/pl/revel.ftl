@@ -4688,3 +4688,5 @@ ov-outside = Zamknij kliknięciem obok
 ov-outside-help = Kliknięcie obok ją zamyka (Escape zawsze)
 ov-lock = Zablokuj przewijanie
 ov-lock-help = Strona pod spodem nie przewija się, gdy jest otwarta; Tab zostaje w środku
+settings-logo = Logo
+settings-logo-help = Logo Revel na górnym pasku, w obu motywach

@@ -11,16 +11,14 @@ fn svg(path: &'static str) -> AnyView {
     .into_any()
 }
 
-/// Marque de Revel : un « r » géométrique (fût et quart de cercle).
+/// Marque de Revel (logos clair et sombre fournis par l'utilisateur le 30/11/2026,
+/// `apps/revel-app/logo/`, images produites par `tools/app-icons.py`) : celle du thème affiché.
 pub fn logo() -> AnyView {
     view! {
-        <svg class="logo-mark" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-            <rect x="0" y="0" width="24" height="24" rx="6" fill="currentColor"/>
-            // Logo de Revel (fourni par l'utilisateur le 16/11/2026).
-            <g transform="translate(6.4 5.5) scale(0.0646)">
-                <path d="M79.911 0 C146.079 0 171.549 44.343 171.549 74.849 C171.549 122.778 132.69 130.468 115.609 130.468 C128.816 144.127 149.012 168.734 171.549 194.592 C173.348 197.545 171.243 201.335 167.772 201.395 C149.705 201.395 130.109 201.395 121.797 201.395 C116.977 201.395 64.283 137.153 49.998 120.382 C48.485 118.845 45.869 119.918 45.869 122.076 L45.869 131.152 L45.869 159.527 C45.869 160.757 44.127 163.067 42.083 162.912 C7.926 160.329 0.01 191.488 0.01 186.292 L0.01 58.228 C0.01 58.228 -2.649 0 79.911 0 Z M47.057 53.491 C46.229 54.976 45.942 56.575 45.869 58.551 C45.869 62.328 45.821 63.51 45.869 70.297 C45.884 72.355 47.036 74.217 48.846 75.112 C65.257 84.913 87.038 96.082 101.756 94.792 C113.08 93.8 126.072 90.774 126.072 72.429 C126.072 39.778 62.18 32.061 47.057 53.491 Z" fill="var(--bg)" fill-rule="evenodd"/>
-            </g>
-        </svg>
+        <span class="logo-mark" aria-hidden="true">
+            <img class="logo-img logo-img--dark" src="/brand/revel-sombre.png" alt="" draggable="false"/>
+            <img class="logo-img logo-img--light" src="/brand/revel-clair.png" alt="" draggable="false"/>
+        </span>
     }
     .into_any()
 }

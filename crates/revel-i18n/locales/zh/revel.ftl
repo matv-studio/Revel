@@ -4482,3 +4482,5 @@ ov-outside = 点击外部时关闭
 ov-outside-help = 点击外部即关闭（Esc 键始终可关闭）
 ov-lock = 锁定页面滚动
 ov-lock-help = 打开时后方页面不滚动；Tab 键停留在其中
+settings-logo = 标志
+settings-logo-help = 顶部栏显示的 Revel 标志（两种主题通用）

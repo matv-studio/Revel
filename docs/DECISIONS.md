@@ -3464,3 +3464,20 @@ then that's what we do. You decide »).**
 
 En suspens : aucun point de l'audit 1.0 ; captures à 125 et 150 % faites pour les écrans touchés.
 
+## D-213 — Nouveaux logos de Revel dans l'application et les installateurs (30/11/2026)
+
+**Prise (demande de l'utilisateur du 30/11 : « voici les deux nouveaux logos revel à mettre partout (app et
+installateurs). Dès le prochain build »).**
+
+- **Sources** : `apps/revel-app/logo/revel-clair.svg` et `revel-sombre.svg` (v11c, fournis par
+  l'utilisateur, gardés tels quels). Tout le reste est produit par `tools/app-icons.py` (rsvg-convert,
+  Pillow) : rendu de rsvg-convert identique au pixel aux PNG 1024 fournis.
+- **Version claire partout** (charte des apps, section 5 : « la version claire du logo partout, dans les
+  deux thèmes ») : icône de l'application (`app-icon.png`, `icons/*.png`, ICO rendu taille par taille de
+  16 à 256 px, ICNS sur le gabarit d'Apple de 824 px sur 1024), bandeau et colonne de l'installateur
+  Windows, icône de l'onglet de l'interface. Contrepartie : l'ancienne icône était sombre ; sur une barre
+  des tâches claire, la version claire ressort moins.
+- **Réglage « Logo »** Clair / Sombre dans Paramètres › Général (choix exclusif, vignette de 16 px devant
+  chaque nom), qui change la marque de la barre du haut (`AppSettings::logo`, `data-logo` sur `<html>`).
+  L'icône du système ne suit pas ce réglage (fixée à la compilation).
+- Le fond de l'image du DMG (flèche) ne porte pas de logo : inchangé.

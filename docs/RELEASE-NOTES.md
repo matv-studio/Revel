@@ -30,6 +30,8 @@ installers are built; the draft is published by the maintainer.
 - Component variants no longer affect other elements that share the root class.
 
 ### Interface (1.0 audit)
+- **New Revel logo** in the app, its icon and the installers (light version everywhere; Settings ›
+  General › Logo switches the top bar mark to the dark version).
 - **Insert** panel (formerly Add): ten groups (Layout, Text, Media, Navigation, Interactive, CMS, Forms,
   Shop, Sections, Code); less used tools behind "N more", remembered per group; search finds them all.
   Columns removed (Grid or a horizontal Stack).

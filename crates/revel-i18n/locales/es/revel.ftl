@@ -4540,3 +4540,5 @@ ov-outside = Cerrar al hacer clic fuera
 ov-outside-help = Un clic fuera la cierra (Escape siempre la cierra)
 ov-lock = Bloquear el desplazamiento
 ov-lock-help = La página de detrás no se desplaza mientras está abierta; Tab se queda dentro
+settings-logo = Logotipo
+settings-logo-help = Logotipo de Revel en la barra superior, en ambos temas

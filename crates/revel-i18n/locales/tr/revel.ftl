@@ -4519,3 +4519,5 @@ ov-outside = Dışarı tıklayınca kapat
 ov-outside-help = Dışarıya tıklamak kapatır (Escape her zaman kapatır)
 ov-lock = Sayfa kaydırmayı kilitle
 ov-lock-help = Açıkken arkadaki sayfa kaymaz; Tab içinde kalır
+settings-logo = Logo
+settings-logo-help = Üst çubukta, iki temada da gösterilen Revel logosu

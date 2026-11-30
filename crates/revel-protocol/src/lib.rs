@@ -1151,6 +1151,10 @@ pub struct AppSettings {
     /// Thème : `system`, `dark` ou `light`.
     #[serde(default = "default_theme")]
     pub theme: String,
+    /// Logo de Revel dans l'interface : `light` (version claire, dans les deux thèmes, par défaut)
+    /// ou `dark` (charte des apps, section 5).
+    #[serde(default = "default_logo")]
+    pub logo: String,
     /// Couleur d'accent (`#rrggbb`) ; `None` : interface neutre, sans accent.
     #[serde(default)]
     pub accent: Option<String>,
@@ -1239,6 +1243,10 @@ fn default_theme() -> String {
     "system".into()
 }
 
+fn default_logo() -> String {
+    "light".into()
+}
+
 fn default_accent_scope() -> String {
     "full".into()
 }
@@ -1248,6 +1256,7 @@ impl Default for AppSettings {
         Self {
             lang: "en".into(),
             theme: default_theme(),
+            logo: default_logo(),
             accent: Some("#3D7EFF".into()),
             accent_scope: default_accent_scope(),
             projects_dir: None,

@@ -310,6 +310,17 @@ fn General() -> impl IntoView {
                         {theme_btn("dark", "theme-dark")}
                         {theme_btn("light", "theme-light")}
                     </div>
+                    <span class="label" title=ui.t("settings-logo-help")>{ui.t("settings-logo")}</span>
+                    <div class="segmented" role="radiogroup" data-setting="logo">
+                        {[("light", "theme-light", "/brand/revel-clair.png"), ("dark", "theme-dark", "/brand/revel-sombre.png")].into_iter().map(|(value, key, src)| view! {
+                            <button role="radio" data-logo=value class:is-on=move || ui.settings.with(|s| s.logo == value)
+                                aria-checked=move || ui.settings.with(|s| (s.logo == value).to_string())
+                                on:click=move |_| update(ui, &|s| s.logo = value.to_string())>
+                                <img class="segmented-thumb" src=src alt="" width="16" height="16" draggable="false"/>
+                                {ui.t(key)}
+                            </button>
+                        }).collect_view()}
+                    </div>
                     <span class="label" title=ui.t("settings-accent-help")>{ui.t("settings-accent")}</span>
                     <div class="swatches" role="radiogroup">
                         <button role="radio" class="swatch swatch--none" class:is-on=move || accent().is_none()

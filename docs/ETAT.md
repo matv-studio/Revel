@@ -6,8 +6,34 @@ solutions, méthodes et pièges. Les emplacements propres à l'ordinateur de l'u
 `<dossier Revel du PC>` ; l'adresse du chat en cours est donnée par le rappel système de chaque nouveau chat.
 Produite par `tools/etat-public.py`, mise à jour en même temps que la note (règle de la section « Reprise »).
 
-Mis à jour le 30/11/2026 (audit 1.0 : lot B, D-210). Section « Reprise » ajoutée le 21/10/2026 pour continuer
+Mis à jour le 30/11/2026 (audit 1.0 : § 6 et § 8, D-211 et D-212 ; nouveaux logos, D-213). Section « Reprise » ajoutée le 21/10/2026 pour continuer
 dans un nouveau chat du projet « Sites Webs » sans perdre la façon de travailler.
+
+## 30/11/2026 (suite 3) : audit 1.0, § 6 et § 8 (D-211, D-212) ; nouveaux logos (D-213)
+
+- **Choix de l'utilisateur** : maquettes validées ; « Template code » rangé dans « Advanced » (option a) ;
+  variables des gabarits converties à l'import quand c'est possible ; tuile du modèle au hasard gardée ;
+  champs Couleur / Lien / Galerie sous une forme que Pages CMS lit (« You decide ») ; logos v11c
+  fournis en cours de lot, « partout, dès le prochain build ».
+- **Code** : `itemlist.rs` (liste unique : `ItemList`, `link_list`), `items.rs`, `toolparts.rs`,
+  `formfields.rs`, `siteinfo.rs`, `readable.rs` ; `curve.rs` (menu Courbe, ressort) ; `interactions.rs`
+  (défilement libre `custom_scroll`, zone du glisser, `overlay_settings`) ; `cmsschema.rs`,
+  `cmsfields.rs`, `blocks.rs` (Couleur, Lien, Galerie) ; `revel_edit::actions` (`Act::Overlay`,
+  `Act::Close`) ; `animations.js` (ressort `linear()`, défilement libre), `actions.js` (surimpressions sur
+  l'API popover, zone du glisser), `revel_render::actions::wire` (surimpressions cachées avant le script) ;
+  `flatten.rs` (`variable_forms`, `fold_counters`), `eleventy.rs` (`referenced_layouts`) ;
+  `tools/app-icons.py` (icônes, installateur, marque de l'interface depuis les deux SVG).
+- **Essais** : `tools/runtime-e2e.mjs` (scripts du site, sans serveur : surimpressions, glisser,
+  défilement libre, ressort), `tools/audit-c-e2e.mjs` (§ 6), `tools/audit-d-e2e.mjs` (§ 8 : site Vitrine +
+  site Blog, dossier du blog en argument pour lire `.pages.yml`).
+- **Pièges** : une touche traitée par une liste (Suppr) doit être arrêtée (`stop_propagation`), sinon le
+  raccourci de l'éditeur retire aussi l'élément choisi ; dans une liste dont le clic choisit l'élément,
+  le premier clic d'un double-clic faisait disparaître la liste (clic simple différé de 260 ms) ; un
+  champ retiré après Entrée perd ensuite le focus : lire son état par `try_get_value` ; le `::backdrop`
+  d'un popover laisse passer les clics (fond posé par le script) ; trunk et une compilation `--release` de
+  la CLI en même temps : processus tué (mémoire) ; `cargo fmt --all` à la racine ne touche pas
+  `apps/revel-ui` (hors de l'espace de travail) : lancer `cargo fmt` dans ce dossier aussi.
+- **Reste** : rien de l'audit 1.0 ; versions et installateurs à produire par l'utilisateur.
 
 ## 30/11/2026 (suite 2) : audit 1.0, lot B — réglages saisis une fois, liens du menu, filtre, plis (D-210)
 

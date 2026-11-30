@@ -422,6 +422,12 @@ fn apply_settings(s: &AppSettings) {
         _ => root.remove_attribute("data-theme"),
     };
     let _ = root.set_attribute("lang", &s.lang);
+    // Logo : version claire par défaut, sombre si choisie (charte, section 5).
+    let _ = if s.logo == "dark" {
+        root.set_attribute("data-logo", "dark")
+    } else {
+        root.remove_attribute("data-logo")
+    };
     // Mode simple (D-178) : champ et panneau des classes masqués.
     let _ = root
         .class_list()

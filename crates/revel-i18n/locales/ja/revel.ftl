@@ -4482,3 +4482,5 @@ ov-outside = 外側のクリックで閉じる
 ov-outside-help = 外側をクリックすると閉じます（Esc キーでは常に閉じます）
 ov-lock = ページのスクロールを固定
 ov-lock-help = 開いている間は後ろのページがスクロールせず、Tab キーは中にとどまります
+settings-logo = ロゴ
+settings-logo-help = 上部バーに表示する Revel のロゴ（両方のテーマ）

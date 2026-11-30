@@ -27,13 +27,21 @@ pub fn ToLayers(
     on_close: Callback<()>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
-    let plan = Memo::new(move |_| doc.with(|d| d.as_ref().map(cv::plan_layers)).unwrap_or_default());
+    let plan = Memo::new(move |_| {
+        doc.with(|d| d.as_ref().map(cv::plan_layers))
+            .unwrap_or_default()
+    });
     // Noms des styles proposés (vide : celui proposé) et choix.
     let names = RwSignal::new(Vec::<(String, bool)>::new());
     Effect::new(move |_| {
         let p = plan.get();
         if names.with_untracked(Vec::len) != p.text_styles.len() {
-            names.set(p.text_styles.iter().map(|t| (t.name.clone(), true)).collect());
+            names.set(
+                p.text_styles
+                    .iter()
+                    .map(|t| (t.name.clone(), true))
+                    .collect(),
+            );
         }
     });
     let go = move |_| {
@@ -259,7 +267,11 @@ pub fn ClassesPart(s: crate::site::DocSession) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let open = RwSignal::new(0u8);
     let doc = Signal::derive(move || s.doc.get());
-    let layers = Memo::new(move |_| s.doc.with(|d| d.as_ref().map(|d| cv::plan_layers(d).rules)).unwrap_or(0));
+    let layers = Memo::new(move |_| {
+        s.doc
+            .with(|d| d.as_ref().map(|d| cv::plan_layers(d).rules))
+            .unwrap_or(0)
+    });
     view! {
         <section class="section settings-card convert-part" data-section="classes">
             <div class="convert-part-row">

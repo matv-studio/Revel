@@ -496,10 +496,17 @@ fn hover_zone(el: &web_sys::Element) -> String {
     {
         return "canvas".into();
     }
-    el.closest(".dock-panel[data-panel]")
+    // Vue d'un panneau (Ressources : composants, médias, styles, D-209), sinon le panneau.
+    el.closest(".assets-view[data-zone]")
         .ok()
         .flatten()
-        .and_then(|p| p.get_attribute("data-panel"))
+        .and_then(|z| z.get_attribute("data-zone"))
+        .or_else(|| {
+            el.closest(".dock-panel[data-panel]")
+                .ok()
+                .flatten()
+                .and_then(|p| p.get_attribute("data-panel"))
+        })
         .unwrap_or_default()
 }
 
@@ -1810,7 +1817,10 @@ impl Ed {
         groups: Vec<StateProps>,
         extra: Vec<Command>,
     ) {
-        let groups: Vec<_> = groups.into_iter().filter(|(_, _, l)| !l.is_empty()).collect();
+        let groups: Vec<_> = groups
+            .into_iter()
+            .filter(|(_, _, l)| !l.is_empty())
+            .collect();
         let mut commands = extra;
         match self.style_target(ui, &at, &node) {
             Some(sel) => {
@@ -2423,7 +2433,7 @@ impl Ed {
                 };
                 if let Some(u) = url
                     && flash(&format!(
-                        ".dock-panel[data-panel=\"assets\"] [data-url=\"{}\"]",
+                        ".assets-view[data-zone=\"assets\"] [data-url=\"{}\"]",
                         u.replace('"', "\\\"")
                     ))
                 {
@@ -2433,7 +2443,7 @@ impl Ed {
             "components" => {
                 if let Some(revel_model::Node::Use { component, .. }) = &node
                     && flash(&format!(
-                        ".dock-panel[data-panel=\"components\"] [data-component=\"{component}\"]"
+                        ".assets-view[data-zone=\"components\"] [data-component=\"{component}\"]"
                     ))
                 {
                     return true;
@@ -3243,6 +3253,7 @@ pub fn Editor(site: SiteSummary) -> impl IntoView {
         ed.post(serde_json::json!({ "type": "ui-colors", "comp": c }));
     });
     let dock = crate::dock::Dock::provide();
+    crate::assets::AssetsView::provide();
     // Classes affichées sur un site construit sans elles : regroupement proposé une fois, quand
     // le document est là (D-178).
     Effect::new(move |_| {
@@ -3984,9 +3995,10 @@ fn panel_view(p: crate::dock::PanelId) -> AnyView {
         PanelId::Variables => view! { <crate::variables::Variables/> }.into_any(),
         PanelId::Cms => view! { <crate::panels::Cms/> }.into_any(),
         PanelId::Insert => view! { <crate::insert::Insert/> }.into_any(),
-        PanelId::Components => view! { <crate::library::Components/> }.into_any(),
+        PanelId::Components => view! { <crate::assets::ComponentsPanel/> }.into_any(),
         PanelId::Classes => view! { <crate::classes::Classes/> }.into_any(),
-        PanelId::Assets => view! { <crate::library::Media/> }.into_any(),
+        PanelId::Assets => view! { <crate::assets::Assets/> }.into_any(),
+        PanelId::SiteStyles => view! { <crate::assets::SiteStylesPanel/> }.into_any(),
         PanelId::Styles => {
             view! { <div class="panel-pad"><crate::styles::Styles/></div> }.into_any()
         }
@@ -4609,14 +4621,21 @@ fn SchemeSwitch() -> impl IntoView {
     let ed = expect_context::<Ed>();
     let open = RwSignal::new(false);
     let themes = Memo::new(move |_| {
-        ed.doc.with(|d| d.as_ref().map(revel_edit::themes::list).unwrap_or_default())
+        ed.doc
+            .with(|d| d.as_ref().map(revel_edit::themes::list).unwrap_or_default())
     });
     let custom = move || themes.with(|l| l.iter().any(|t| !t.base));
     let current = move || {
         ed.theme
             .get()
             .filter(|id| themes.with(|l| l.iter().any(|t| t.id == *id)))
-            .unwrap_or_else(|| if ed.dark.get() { "dark".into() } else { "light".into() })
+            .unwrap_or_else(|| {
+                if ed.dark.get() {
+                    "dark".into()
+                } else {
+                    "light".into()
+                }
+            })
     };
     let name = move |t: &revel_edit::themes::Info| -> String {
         if !t.name.is_empty() {

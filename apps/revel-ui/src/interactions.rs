@@ -1217,7 +1217,10 @@ fn FamilySection(f: Family, at: StoredValue<Target>) -> impl IntoView {
                 ui,
                 at,
                 node,
-                vec![(String::new(), None, base_list), (state.to_string(), None, state_list)],
+                vec![
+                    (String::new(), None, base_list),
+                    (state.to_string(), None, state_list),
+                ],
                 extra,
             );
             set_timeout(preview, std::time::Duration::from_millis(350));

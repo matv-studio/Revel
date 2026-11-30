@@ -363,6 +363,9 @@ pub enum Preset {
     BlockCart,
     /// Bouton « Ajouter au panier » (D-129) : produit et prix ajoutés au panier du site.
     CartAdd,
+    /// Pastille de panier (D-209) : lien vers la page du panier, icône et nombre d'articles
+    /// (`data-revel-cart-count`, masqué tant que le panier est vide).
+    CartBadge,
     /// Horloge (D-158) : heure ou date du visiteur, dans la langue de la page, comme le
     /// composant « Time & Date » de Framer.
     Clock,
@@ -397,7 +400,7 @@ impl Preset {
         })
     }
 
-    pub const ALL: [Preset; 49] = [
+    pub const ALL: [Preset; 50] = [
         Preset::Section,
         Preset::Container,
         Preset::Heading,
@@ -442,6 +445,7 @@ impl Preset {
         Preset::Reveal,
         Preset::BlockCart,
         Preset::CartAdd,
+        Preset::CartBadge,
         Preset::Clock,
         Preset::Pixels,
         Preset::Model,
@@ -641,6 +645,49 @@ impl Preset {
                 ],
                 vec![txt(text)],
             ),
+            // Lien vers la page qui porte le panier du site (sinon `/panier/`) ; nom du lien lu
+            // par les lecteurs d'écran ; nombre écrit par le script du site.
+            Preset::CartBadge => {
+                let has_cart = |body: &Vec<Node>| {
+                    let mut found = false;
+                    revel_model::ids::walk(body, &mut |n| {
+                        if let Node::Element { attrs, .. } = n
+                            && attrs.iter().any(|a| a.name == "data-revel-cart")
+                        {
+                            found = true;
+                        }
+                    });
+                    found
+                };
+                let href = site
+                    .pages
+                    .iter()
+                    .find(|p| has_cart(&p.body))
+                    .map(|p| p.path.clone())
+                    .unwrap_or_else(|| "/panier/".into());
+                el(
+                    id(),
+                    "a",
+                    vec![
+                        attr("class", "pastille-panier"),
+                        attr("href", &href),
+                        attr("aria-label", text),
+                    ],
+                    vec![
+                        icon_node(id(), "panier"),
+                        el(
+                            id(),
+                            "span",
+                            vec![Attr {
+                                name: "data-revel-cart-count".into(),
+                                value: None,
+                                when: None,
+                            }],
+                            vec![txt("0")],
+                        ),
+                    ],
+                )
+            }
             // Texte remplacé par l'heure du visiteur ; celui écrit ici sert sans script.
             Preset::Clock => el(
                 id(),
@@ -1496,6 +1543,7 @@ fn role_of(class: &str) -> Option<Role> {
         "video" => Base("video"),
         "toile-pixels" => Base("pixels"),
         "bouton-panier" => Base("cart-add"),
+        "pastille-panier" => Base("cart-badge"),
         "media-survol" => Base("hover-media"),
         "lottie" => Base("lottie"),
         "modele-3d" => Base("model"),

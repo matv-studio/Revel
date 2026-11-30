@@ -20,7 +20,11 @@ pub enum PanelId {
     Cms,
     Insert,
     Components,
+    /// Ressources (D-209) : composants, médias et styles du site en trois vues ; médias seuls
+    /// quand les ressources sont en panneaux séparés.
     Assets,
+    /// Styles du site (styles de texte, couleurs) : panneau séparé des ressources (D-209).
+    SiteStyles,
     /// Classes du site (D-113).
     Classes,
     Styles,
@@ -31,7 +35,7 @@ pub enum PanelId {
 }
 
 impl PanelId {
-    pub const ALL: [PanelId; 10] = [
+    pub const ALL: [PanelId; 11] = [
         PanelId::Pages,
         PanelId::Layers,
         PanelId::Variables,
@@ -39,6 +43,7 @@ impl PanelId {
         PanelId::Insert,
         PanelId::Components,
         PanelId::Assets,
+        PanelId::SiteStyles,
         PanelId::Classes,
         PanelId::Styles,
         PanelId::Interactions,
@@ -54,6 +59,7 @@ impl PanelId {
             PanelId::Insert => "insert-title",
             PanelId::Components => "panel-components",
             PanelId::Assets => "panel-assets",
+            PanelId::SiteStyles => "panel-site-styles",
             PanelId::Classes => "panel-classes",
             PanelId::Styles => "styles-title",
             PanelId::Settings => "inspector-settings",
@@ -71,11 +77,17 @@ impl PanelId {
             PanelId::Insert => "insert",
             PanelId::Components => "components",
             PanelId::Assets => "assets",
+            PanelId::SiteStyles => "site-styles",
             PanelId::Classes => "classes",
             PanelId::Styles => "styles",
             PanelId::Settings => "settings",
             PanelId::Interactions => "interactions",
         }
+    }
+
+    /// Panneau qui n'existe qu'avec les ressources en panneaux séparés (D-209).
+    pub fn individual(self) -> bool {
+        matches!(self, PanelId::Components | PanelId::SiteStyles)
     }
 
     /// Côté où le panneau revient quand on le rouvre.
@@ -144,6 +156,10 @@ pub struct Layout {
     /// Révision de la disposition par défaut appliquée (mises à jour des panneaux fermés).
     #[serde(default)]
     pub revision: u32,
+    /// Ressources en trois panneaux (Composants, Ressources, Styles) au lieu d'un panneau
+    /// Ressources à trois vues (D-209).
+    #[serde(default)]
+    pub individual_assets: bool,
 }
 
 /// Révision actuelle : 1 = panneaux CMS et Variables fermés par défaut (0.5, la vue CMS
@@ -165,16 +181,18 @@ pub enum Drop {
 
 pub const MIN_COL: f64 = 200.0;
 pub const MAX_COL: f64 = 520.0;
+/// Largeur de la colonne de gauche avec les ressources séparées (D-209).
+const INDIVIDUAL_W: f64 = 312.0;
 
 impl Default for Layout {
-    /// Disposition par défaut : pages, composants et médias au-dessus des calques (comme Figma),
+    /// Disposition par défaut : pages et ressources au-dessus des calques (comme Framer),
     /// CMS entre calques et ajouter ; styles, réglages, interactions et classes à droite.
     fn default() -> Self {
         Self {
             left: vec![
                 Group {
                     id: 1,
-                    tabs: vec![PanelId::Pages, PanelId::Components, PanelId::Assets],
+                    tabs: vec![PanelId::Pages, PanelId::Assets],
                     active: PanelId::Pages,
                     size: 0.32,
                 },
@@ -202,6 +220,7 @@ impl Default for Layout {
             fold_right: false,
             next: 4,
             revision: REVISION,
+            individual_assets: false,
         }
     }
 }
@@ -397,8 +416,48 @@ impl Layout {
         }
     }
 
+    /// Ressources en trois panneaux séparés (`true`) ou en un panneau à trois vues (D-209).
+    /// Séparés : Composants avant Ressources et Styles après, dans le groupe des ressources.
+    pub fn set_individual(&mut self, on: bool) {
+        if self.individual_assets == on {
+            return;
+        }
+        self.individual_assets = on;
+        // Quatre onglets en haut à gauche (Pages, Composants, Ressources, Styles) : colonne assez
+        // large pour les montrer tous.
+        if on {
+            self.left_w = self.left_w.max(INDIVIDUAL_W).min(MAX_COL);
+        }
+        let shown: Vec<(u32, PanelId)> = self.groups().map(|g| (g.id, g.active)).collect();
+        for p in [PanelId::Components, PanelId::SiteStyles] {
+            self.closed.retain(|c| *c != p);
+            if on {
+                self.open(p);
+            } else {
+                self.take(p);
+            }
+        }
+        // Onglet affiché de chaque groupe gardé.
+        for g in self.groups_mut() {
+            if let Some((_, a)) = shown.iter().find(|(id, _)| *id == g.id)
+                && g.tabs.contains(a)
+            {
+                g.active = *a;
+            }
+        }
+    }
+
+    /// Panneau proposé dans cette disposition (Composants et Styles du site : ressources en
+    /// panneaux séparés seulement).
+    pub fn available(&self, p: PanelId) -> bool {
+        !p.individual() || self.individual_assets
+    }
+
     /// Rouvre un panneau fermé (ou l'affiche s'il est ouvert) : dans le premier groupe de son côté.
     pub fn open(&mut self, p: PanelId) {
+        if !self.available(p) {
+            return;
+        }
         self.hidden = false;
         if self.group_of(p).is_some() {
             self.activate(p);
@@ -439,6 +498,20 @@ impl Layout {
             self.groups()
                 .find_map(|g| Some((g.id, g.tabs.iter().position(|t| *t == n)?)))
         };
+        // Ressources séparées : Composants avant Ressources, Styles du site après (D-209).
+        match p {
+            PanelId::Components => {
+                if let Some(at) = find(PanelId::Assets) {
+                    return Some(at);
+                }
+            }
+            PanelId::SiteStyles => {
+                if let Some((g, i)) = find(PanelId::Assets) {
+                    return Some((g, i + 1));
+                }
+            }
+            _ => {}
+        }
         // Panneau fermé par défaut : après les calques.
         let Some(g) = def.groups().find(|g| g.tabs.contains(&p)) else {
             return find(PanelId::Layers).map(|(g, i)| (g, i + 1));
@@ -461,6 +534,14 @@ impl Layout {
         self.closed.retain(|t| *t != PanelId::Settings);
         for g in self.groups_mut() {
             g.tabs.retain(|t| *t != PanelId::Settings);
+        }
+        // Ressources réunies (D-209) : Composants et Styles du site sont des vues du panneau
+        // Ressources, pas des panneaux.
+        if !self.individual_assets {
+            self.closed.retain(|t| !t.individual());
+            for g in self.groups_mut() {
+                g.tabs.retain(|t| !t.individual());
+            }
         }
         for g in self.groups_mut() {
             g.tabs.retain(|t| {
@@ -489,7 +570,7 @@ impl Layout {
         // Panneau nouveau : ouvert, sauf s'il est fermé dans la disposition par défaut.
         let closed_by_default = Layout::default().closed;
         for p in PanelId::ALL {
-            if !seen.contains(&p) && !self.closed.contains(&p) {
+            if self.available(p) && !seen.contains(&p) && !self.closed.contains(&p) {
                 if closed_by_default.contains(&p) {
                     self.closed.push(p);
                 } else {
@@ -1288,7 +1369,7 @@ pub fn PanelsMenu() -> impl IntoView {
         <details class="bp-menu panels-menu">
             <summary class="icon-btn" title=ui.t("dock-panels") aria-label=ui.t("dock-panels")>{icons::layout()}</summary>
             <div class="bp-pop bp-pop--right panels-pop">
-                {PanelId::ALL.into_iter().map(|p| {
+                {move || PanelId::ALL.into_iter().filter(|p| dock.layout.with(|l| l.available(*p))).map(|p| {
                     let open = move || dock.layout.with(|l| l.group_of(p).is_some());
                     view! {
                         <button class="menu-item menu-item--check" class:is-on=open role="menuitemcheckbox" data-panel-item=p.name()
@@ -1305,10 +1386,30 @@ pub fn PanelsMenu() -> impl IntoView {
                     <span>{move || ui.tx(if dock.layout.with(|l| l.hidden) { "dock-show-all" } else { "dock-hide-all" }, &[])}</span>
                     <kbd>"Ctrl+\\"</kbd>
                 </button>
-                <button class="menu-item" on:click=move |_| dock.layout.set(Layout::default())>
+                <button class="menu-item" on:click=move |_| {
+                    let individual = dock.layout.with_untracked(|l| l.individual_assets);
+                    let mut l = Layout::default();
+                    l.set_individual(individual);
+                    dock.layout.set(l);
+                }>
                     <span class="menu-check"></span>
                     <span>{ui.t("dock-reset")}</span>
                 </button>
+                <hr class="menu-sep"/>
+                // Ressources en trois panneaux (D-209).
+                <label class="menu-item menu-item--switch" title=ui.t("dock-individual-assets-help") data-role="individual-assets">
+                    <span class="menu-check"></span>
+                    <span>{ui.t("dock-individual-assets")}</span>
+                    <span class="switch">
+                        <input type="checkbox" role="switch"
+                            prop:checked=move || dock.layout.with(|l| l.individual_assets)
+                            on:change=move |e| {
+                                let on = event_target_checked(&e);
+                                dock.layout.update(|l| l.set_individual(on));
+                            }/>
+                        <span class="switch-track"></span>
+                    </span>
+                </label>
             </div>
         </details>
     }
@@ -1319,7 +1420,7 @@ mod tests {
     use super::*;
 
     fn all_once(l: &Layout) -> bool {
-        PanelId::ALL.iter().all(|p| {
+        PanelId::ALL.iter().filter(|p| l.available(**p)).all(|p| {
             l.groups().filter(|g| g.tabs.contains(p)).count() + usize::from(l.closed.contains(p))
                 == 1
         })
@@ -1337,7 +1438,6 @@ mod tests {
         l.put(PanelId::Styles, Drop::Join { group: 2, index: 0 });
         assert_eq!(l.group(2).unwrap().tabs[0], PanelId::Styles);
         // Pages, resté seul dans son groupe, sous les calques : le groupe 1 disparaît.
-        l.put(PanelId::Components, Drop::Join { group: 2, index: 9 });
         l.put(PanelId::Assets, Drop::Join { group: 2, index: 9 });
         assert_eq!(l.group(1).unwrap().tabs, vec![PanelId::Pages]);
         l.put(
@@ -1370,6 +1470,42 @@ mod tests {
         l.put(PanelId::Classes, Drop::Column { side: Side::Left });
         assert!(l.right.is_empty());
         assert!(all_once(&l));
+    }
+
+    /// Ressources réunies ou séparées (D-209).
+    #[test]
+    fn ressources_separees() {
+        let mut l = Layout::default();
+        assert_eq!(l.left[0].tabs, vec![PanelId::Pages, PanelId::Assets]);
+        assert!(!l.available(PanelId::Components) && !l.available(PanelId::SiteStyles));
+        l.set_individual(true);
+        assert_eq!(
+            l.left[0].tabs,
+            vec![
+                PanelId::Pages,
+                PanelId::Components,
+                PanelId::Assets,
+                PanelId::SiteStyles
+            ]
+        );
+        assert_eq!(l.left[0].active, PanelId::Pages);
+        assert!(all_once(&l));
+        // Fermé puis rouvert : à sa place, autour des ressources.
+        l.close(PanelId::SiteStyles);
+        l.open(PanelId::SiteStyles);
+        assert_eq!(l.left[0].tabs[3], PanelId::SiteStyles);
+        // Relu : gardé.
+        let back: Layout = serde_json::from_str(&serde_json::to_string(&l).unwrap()).unwrap();
+        assert_eq!(back.normalize().left[0].tabs.len(), 4);
+        l.set_individual(false);
+        assert_eq!(l.left[0].tabs, vec![PanelId::Pages, PanelId::Assets]);
+        assert!(all_once(&l));
+        // Disposition d'une version précédente (Composants en onglet) : vue du panneau Ressources.
+        let mut old = Layout::default();
+        old.left[0].tabs = vec![PanelId::Pages, PanelId::Components, PanelId::Assets];
+        let n = old.normalize();
+        assert_eq!(n.left[0].tabs, vec![PanelId::Pages, PanelId::Assets]);
+        assert!(!n.closed.contains(&PanelId::Components));
     }
 
     #[test]

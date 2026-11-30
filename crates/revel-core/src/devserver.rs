@@ -181,6 +181,14 @@ impl Core {
                 )
                 .map_err(f)?,
             ),
+            "versions_summary" => json(
+                self.versions_summary(
+                    site,
+                    arg::<Option<String>>(args, "id")?.as_deref(),
+                    arg::<Option<bool>>(args, "ofVersion")?.unwrap_or(false),
+                )
+                .map_err(f)?,
+            ),
             "versions_diff" => {
                 let id = arg::<Option<String>>(args, "id")?;
                 let file = arg::<String>(args, "file")?;

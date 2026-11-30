@@ -23,21 +23,21 @@ Un site Revel s'ouvre avec **Ouvrir un site**, ou en déposant son dossier sur l
 ## L'éditeur
 
 - **Au centre, le canevas** : la page telle qu'elle sera publiée. Un clic sélectionne un élément ; Maj+clic en ajoute un autre à la sélection.
-- **À gauche** : **Pages** (pages du site et pages des collections), **Composants**, **Médias**, puis **Calques** (l'arbre de la page) et **Ajouter**.
-- **À droite** : **Styles** (apparence de l'élément choisi) et **Interactions** (animations et actions).
+- **À gauche** : **Pages** (pages du site et pages des collections) et **Ressources** (composants, médias, styles de texte et couleurs du site), puis **Calques** (l'arbre de la page) et **Insérer**. Menu des panneaux › **Ressources séparées** : composants, médias et styles en trois panneaux.
+- **À droite** : **Styles** (apparence de l'élément choisi) et **Effets** (animations et actions).
 - **En haut** : les écrans (ordinateur, tablette, téléphone), le zoom, l'aperçu et **Publier**.
 
 Les panneaux se déplacent : glissez un onglet vers une autre colonne ou sur le canevas pour en faire une fenêtre.
 
-## Ajouter des éléments
+## Insérer des éléments
 
 1. Sélectionnez l'endroit où ajouter (une section, un bloc).
-2. Dans **Ajouter**, double-cliquez sur un élément, ou glissez-le sur la page.
-3. Les **blocs prêts à l'emploi** (en-tête de page, avantages, questions fréquentes, formulaire…) ajoutent une section complète. Chaque calque du bloc a ses propres réglages, et ses textes prennent les styles de texte du site (Heading 2, Body…).
+2. Dans **Insérer**, double-cliquez sur un élément, ou glissez-le sur la page. Les outils moins courants d'un groupe sont derrière « N de plus » ; la recherche les trouve tous.
+3. Les **sections prêtes** (accroche, avantages, questions fréquentes, formulaire…) ajoutent une section complète. Chaque calque du bloc a ses propres réglages, et ses textes prennent les styles de texte du site (Heading 2, Body…).
 
 Pour déplacer un élément, glissez-le sur la page ou dans les **Calques**. Alt+glisser en fait une copie.
 
-Les éléments d'un **Défilement**, d'un **Carrousel**, d'**Onglets** ou d'un menu se règlent dans **Styles** : **Ajouter une image** (ou un onglet, un lien), remplacer, ranger, retirer.
+Les éléments d'un **Ticker**, d'un **Diaporama**, d'**Onglets** ou d'un menu se règlent dans **Styles** : **Ajouter une image** (ou un onglet, un lien), remplacer, ranger, retirer.
 
 ## Régler l'apparence
 
@@ -49,7 +49,7 @@ L'apparence se règle dans **Styles**, par **calque** : régler un élément ne 
 
 **Écrans** : choisissez la tablette ou le téléphone en haut ; ce que vous réglez alors ne vaut que pour cet écran et les plus petits.
 
-**États** : le menu à côté du nom du calque règle le survol, l'appui, le focus, ou « Page actuelle » sur un lien ; il propose aussi les états des deux calques qui l'entourent (« Survol de Carte »). Le canevas montre l'état le temps du réglage. Les modèles de **Interactions › Survol** et **Appui** s'écrivent dans ces états.
+**États** : le menu à côté du nom du calque règle le survol, l'appui, le focus, ou « Page actuelle » sur un lien ; il propose aussi les états des deux calques qui l'entourent (« Survol de Carte »). Le canevas montre l'état le temps du réglage. Les modèles de **Effets › Survol** et **Appui** s'écrivent dans ces états.
 
 **Styles de texte** : réglages de texte partagés (police, taille par écran, interligne…). La rangée **Style de texte** en tête de **Texte** en applique un, en détache le calque (son apparence est gardée), met le style à jour avec les valeurs du calque, ou en crée un d'après le calque. Une valeur réglée sur le calque ne change que lui. **Paramètres › Styles › Styles de texte** les liste, les règle, les renomme, les duplique et les supprime.
 
@@ -68,7 +68,7 @@ L'apparence se règle dans **Styles**, par **calque** : régler un élément ne 
 ## Images et médias
 
 1. Ajoutez une **Image**, puis **Choisir une image** dans **Styles**.
-2. Importez vos fichiers dans **Médias** (glisser-déposer). Revel produit des images légères pour chaque écran.
+2. Importez vos fichiers dans **Ressources › Médias** (glisser-déposer). Revel produit des images légères pour chaque écran.
 3. Écrivez un **texte alternatif** : il décrit l'image aux personnes qui ne la voient pas.
 
 Les **vidéos**, les **animations Lottie** (fichier `.json` ou `.lottie`) et les documents s'ajoutent de la même façon. Une **Image révélée** montre une seconde image au survol (croquis puis œuvre finie) : en entier, jusqu'au pointeur ou autour de lui.
@@ -96,11 +96,11 @@ Une date reliée s'écrit comme vous le voulez (16 octobre 2026, 16.10.2026…) 
 
 ## Animations et actions
 
-- **Interactions › Animations** : choisissez un moment (apparition, texte, survol, appui, boucle, défilement), puis une animation. Réglez la durée et le délai ; le bouton ▶ la rejoue.
-- **Interactions › Actions** : un appui, un survol ou le défilement agit sur un élément (ouvrir un menu, rendre l'en-tête opaque, fermer un bandeau).
+- **Effets › Animations** : choisissez un moment (apparition, texte, survol, appui, boucle, défilement), puis une animation. Réglez la durée et le délai ; le bouton ▶ la rejoue.
+- **Effets › Actions** : un appui, un survol ou le défilement agit sur un élément (ouvrir un menu, rendre l'en-tête opaque, fermer un bandeau).
 - **Paramètres › Général › Transition entre les pages** : fondu ou glissement d'une page à l'autre.
 - **Paramètres › Général › Défilement doux** : la page, ou la colonne sous le pointeur, glisse vers sa destination à la molette.
-- **Ajouter › Barre de progression** : se remplit avec le défilement de la colonne qui la contient, ou de la page (réglage « Suit »).
+- **Insérer › Barre de progression** : se remplit avec le défilement de la colonne qui la contient, ou de la page (réglage « Suit »).
 - **Suit la section affichée** (élément qui contient des liens vers des sections de la page) : le lien de la section en cours de lecture prend l'état « Actif ».
 - Une action peut viser **l'élément d'une classe qui contient** celui qu'on appuie : chaque carte d'une liste s'ouvre seule.
 
@@ -117,7 +117,7 @@ Une date reliée s'écrit comme vous le voulez (16 octobre 2026, 16.10.2026…) 
 ## Annuler et versions
 
 - **Ctrl+Z** annule, **Ctrl+Maj+Z** rétablit.
-- **Paramètres › Versions** garde l'historique du site : enregistrez une version, comparez, revenez en arrière.
+- **Paramètres › Versions** garde l'historique du site : enregistrez une version, comparez, revenez en arrière. Le détail d'une version dit en clair ce qui a changé (textes d'une page, style de texte, couleur, contenus, médias) ; fichiers et lignes sont sous **Détails techniques**.
 
 ## Travailler à plusieurs
 

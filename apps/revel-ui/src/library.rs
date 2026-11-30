@@ -652,12 +652,13 @@ pub fn Media() -> impl IntoView {
         ui.media_rev.track();
         let path = path.clone();
         spawn_local(async move {
+            // Panneau fermé entre-temps (vue des ressources, D-209) : signaux libérés.
             if let Ok(m) = api::edit_media(&path).await
-                && files.with_untracked(|f| *f != m)
+                && files.try_with_untracked(|f| *f != m) == Some(true)
             {
-                files.set(m);
+                let _ = files.try_set(m);
             }
-            loaded.set(true);
+            let _ = loaded.try_set(true);
         });
     });
     let online_path = ed.path.get_value();
@@ -667,7 +668,7 @@ pub fn Media() -> impl IntoView {
         let path = online_path.clone();
         spawn_local(async move {
             if let Ok(v) = api::media_online(&path).await {
-                online.set(v.len());
+                let _ = online.try_set(v.len());
             }
         });
     });
@@ -680,13 +681,13 @@ pub fn Media() -> impl IntoView {
         spawn_local(async move {
             match api::media_localize(&path).await {
                 Ok(r) => {
-                    online.set(0);
+                    let _ = online.try_set(0);
                     ed.after(ui, r.state);
                     ui.media_rev.update(|n| *n += 1);
                 }
                 Err(e) => ui.fail(e),
             }
-            copying.set(false);
+            let _ = copying.try_set(false);
         });
     };
     // Dossier affiché supprimé ou renommé : retour au plus proche qui existe.

@@ -52,6 +52,17 @@ text-decoration:none;cursor:pointer}",
         "B{display:inline-flex;align-items:center;padding:12px 22px;border:1px solid currentColor;\
 border-radius:999px;background:none;color:inherit;font:inherit;font-weight:600;cursor:pointer}B.is-added{opacity:.7}",
     ),
+    // Pastille de panier (D-209) : icône et nombre en haut à droite, masqué tant que le panier est
+    // vide ; fond pris sur la couleur du texte (lisible en clair et en sombre).
+    (
+        "cart-badge",
+        "B{position:relative;display:inline-grid;place-items:center;width:40px;height:40px;color:inherit;text-decoration:none}\
+B svg{width:22px;height:22px}\
+B [data-revel-cart-count]{position:absolute;top:0;right:-2px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;\
+background-color:color-mix(in srgb,currentColor 16%,transparent);font-size:11px;font-weight:700;line-height:18px;\
+text-align:center;font-variant-numeric:tabular-nums}\
+B [data-revel-cart-count].is-empty{display:none}",
+    ),
     (
         "hover-media",
         "B{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}",

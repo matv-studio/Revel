@@ -3,8 +3,8 @@
 
 use crate::Ui;
 use crate::editor::Ed;
-use revel_edit::Command;
 use leptos::prelude::*;
+use revel_edit::Command;
 use revel_model::{Breakpoint, Decl, StyleItem, StyleRule};
 use revel_style::values;
 
@@ -431,15 +431,14 @@ impl Sx {
         let here_beaten = style.is_some()
             && self.rule.with(|r| {
                 r.as_ref().is_some_and(|r| {
-                    let idx = r
-                        .id
-                        .as_deref()
-                        .and_then(|id| {
-                            self.ed
-                                .doc
-                                .with(|d| revel_edit::style::rule_index(d.as_ref()?, id).ok())
-                        })
-                        .unwrap_or(0);
+                    let idx =
+                        r.id.as_deref()
+                            .and_then(|id| {
+                                self.ed
+                                    .doc
+                                    .with(|d| revel_edit::style::rule_index(d.as_ref()?, id).ok())
+                            })
+                            .unwrap_or(0);
                     beaten(&r.selector, idx)
                 })
             });
@@ -537,9 +536,7 @@ impl Sx {
             Origin::Inherited(label) => self
                 .ui
                 .tx("styles-origin-inherited", &[("source", label.clone())]),
-            Origin::Style(name) => self
-                .ui
-                .tx("styles-origin-style", &[("name", name.clone())]),
+            Origin::Style(name) => self.ui.tx("styles-origin-style", &[("name", name.clone())]),
             Origin::None => self.ui.tx("styles-origin-none", &[]),
         }
     }
@@ -649,9 +646,10 @@ impl Sx {
         // composant (audit P4) : la racine reçoit d'abord une classe à elle, la règle la vise.
         if self.scope.get_untracked().is_some()
             && let Some(comp) = self.ed.comp.get_untracked()
-            && let Some((name, mut cmds)) = self.ed.doc.with_untracked(|d| {
-                revel_edit::classes::component_own_root(d.as_ref()?, &comp)
-            })
+            && let Some((name, mut cmds)) = self
+                .ed
+                .doc
+                .with_untracked(|d| revel_edit::classes::component_own_root(d.as_ref()?, &comp))
         {
             let old = self
                 .scope
@@ -666,13 +664,20 @@ impl Sx {
             let media = self.media.get_untracked();
             let rule = self.ed.doc.with_untracked(|d| {
                 let mut tmp = d.clone()?;
-                revel_edit::apply(&mut tmp, &Command::Batch { commands: cmds.clone() }).ok()?;
+                revel_edit::apply(
+                    &mut tmp,
+                    &Command::Batch {
+                        commands: cmds.clone(),
+                    },
+                )
+                .ok()?;
                 find_rule(&tmp, &sel, &media)
             });
             if let Some(c) = style_command(rule, sel, media, list) {
                 cmds.push(c);
             }
-            self.ed.apply(self.ui, Command::Batch { commands: cmds }, false);
+            self.ed
+                .apply(self.ui, Command::Batch { commands: cmds }, false);
             return;
         }
         let cmd = style_command(

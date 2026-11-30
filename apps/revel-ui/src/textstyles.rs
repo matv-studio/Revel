@@ -14,12 +14,8 @@ use revel_edit::textstyles as ts;
 use revel_model::{Node, Site, StyleItem};
 
 /// Libellé court d'une largeur (« Desktop », « ≤ 991 », « ≥ 1440 »).
-fn media_label(ui: Ui, m: &Option<String>) -> String {
-    let num = |m: &str| {
-        m.chars()
-            .filter(char::is_ascii_digit)
-            .collect::<String>()
-    };
+pub(crate) fn media_label(ui: Ui, m: &Option<String>) -> String {
+    let num = |m: &str| m.chars().filter(char::is_ascii_digit).collect::<String>();
     match m.as_deref() {
         None => ui.tx("editor-bp-desktop-short", &[]),
         Some(m) if m.contains("max-width") => format!("≤ {}", num(m)),
@@ -48,7 +44,7 @@ fn text_of(n: &Node, out: &mut String) {
 /// variables de `:root` portées par les aperçus seuls (leurs noms, `--text`…, sont aussi ceux de
 /// l'interface) : les aperçus s'affichent dans les polices et
 /// couleurs du site.
-fn preview_css(d: &Site, base: &str) -> String {
+pub(crate) fn preview_css(d: &Site, base: &str) -> String {
     let base = base.trim_end_matches('/');
     let mut css = String::new();
     if let Some(sheet) = d.stylesheet.as_ref() {
@@ -116,7 +112,10 @@ pub fn TextStyles(s: DocSession) -> impl IntoView {
     let base = crate::library::canvas_base(ui, &ui.site_path().unwrap_or_default());
     let open = RwSignal::new(None::<String>);
     let menu = RwSignal::new(None::<String>);
-    let medias = Memo::new(move |_| s.doc.with(|d| d.as_ref().map(ts::media_order).unwrap_or_default()));
+    let medias = Memo::new(move |_| {
+        s.doc
+            .with(|d| d.as_ref().map(ts::media_order).unwrap_or_default())
+    });
     let rows = Memo::new(move |_| {
         s.doc.with(|d| {
             let Some(d) = d.as_ref() else {
@@ -155,15 +154,17 @@ pub fn TextStyles(s: DocSession) -> impl IntoView {
                         .collect();
                     let sizes = order
                         .iter()
-                        .map(|m| match ts::value(d, &t.class, m.as_deref(), "font-size") {
-                            Some(v) => (shown(&v, "px"), true),
-                            None => (
-                                ts::effective(d, &t.class, m.as_deref(), "font-size")
-                                    .map(|x| shown(&x.0, "px"))
-                                    .unwrap_or_default(),
-                                false,
-                            ),
-                        })
+                        .map(
+                            |m| match ts::value(d, &t.class, m.as_deref(), "font-size") {
+                                Some(v) => (shown(&v, "px"), true),
+                                None => (
+                                    ts::effective(d, &t.class, m.as_deref(), "font-size")
+                                        .map(|x| shown(&x.0, "px"))
+                                        .unwrap_or_default(),
+                                    false,
+                                ),
+                            },
+                        )
                         .collect();
                     let info = inv.iter().find(|i| i.name == t.class);
                     let mut sample = String::new();
@@ -198,65 +199,75 @@ pub fn TextStyles(s: DocSession) -> impl IntoView {
             .with_untracked(|d| d.as_ref().map(|d| ts::free_name(d, &initial)))
             .unwrap_or(initial);
         let taken = ui.now("textstyle-name-taken", &[]);
-        ui.ask.set(Some(crate::dialog::Ask::input(
-            ui.now("textstyle-new", &[]),
-            ui.now("textstyle-name", &[]),
-            initial,
-            ui.now("textstyle-create", &[]),
-            move |name: String| {
-                let made = s.doc.with_untracked(|d| {
-                    d.as_ref().map(|d| {
-                        ts::create(
-                            d,
-                            &name,
-                            &vec![(
-                                None,
-                                vec![
-                                    ("font-size".into(), "16px".into()),
-                                    ("line-height".into(), "1.5".into()),
-                                ],
-                            )],
-                        )
-                    })
-                });
-                if let Some((class, cmds)) = made {
-                    run(cmds);
-                    open.set(Some(class));
-                }
-            },
-        )
-        .with_check(move |v| {
-            s.doc
-                .with_untracked(|d| d.as_ref().is_some_and(|d| ts::name_taken(d, v, None)))
-                .then(|| taken.clone())
-        })));
+        ui.ask.set(Some(
+            crate::dialog::Ask::input(
+                ui.now("textstyle-new", &[]),
+                ui.now("textstyle-name", &[]),
+                initial,
+                ui.now("textstyle-create", &[]),
+                move |name: String| {
+                    let made = s.doc.with_untracked(|d| {
+                        d.as_ref().map(|d| {
+                            ts::create(
+                                d,
+                                &name,
+                                &vec![(
+                                    None,
+                                    vec![
+                                        ("font-size".into(), "16px".into()),
+                                        ("line-height".into(), "1.5".into()),
+                                    ],
+                                )],
+                            )
+                        })
+                    });
+                    if let Some((class, cmds)) = made {
+                        run(cmds);
+                        open.set(Some(class));
+                    }
+                },
+            )
+            .with_check(move |v| {
+                s.doc
+                    .with_untracked(|d| d.as_ref().is_some_and(|d| ts::name_taken(d, v, None)))
+                    .then(|| taken.clone())
+            }),
+        ));
     };
     let rename = move |class: String, name: String| {
         menu.set(None);
         let taken = ui.now("textstyle-name-taken", &[]);
         let own = class.clone();
-        ui.ask.set(Some(crate::dialog::Ask::input(
-            ui.now("textstyle-rename", &[]),
-            ui.now("textstyle-name", &[]),
-            name,
-            ui.now("action-rename", &[]),
-            move |name: String| {
-                if let Some(c) = s.doc.with_untracked(|d| ts::rename(d.as_ref()?, &class, &name)) {
-                    s.apply.run(c);
-                }
-            },
-        )
-        .with_check(move |v| {
-            s.doc
-                .with_untracked(|d| d.as_ref().is_some_and(|d| ts::name_taken(d, v, Some(&own))))
-                .then(|| taken.clone())
-        })));
+        ui.ask.set(Some(
+            crate::dialog::Ask::input(
+                ui.now("textstyle-rename", &[]),
+                ui.now("textstyle-name", &[]),
+                name,
+                ui.now("action-rename", &[]),
+                move |name: String| {
+                    if let Some(c) = s
+                        .doc
+                        .with_untracked(|d| ts::rename(d.as_ref()?, &class, &name))
+                    {
+                        s.apply.run(c);
+                    }
+                },
+            )
+            .with_check(move |v| {
+                s.doc
+                    .with_untracked(|d| {
+                        d.as_ref().is_some_and(|d| ts::name_taken(d, v, Some(&own)))
+                    })
+                    .then(|| taken.clone())
+            }),
+        ));
     };
     let duplicate = move |class: String, name: String| {
         menu.set(None);
         let made = s.doc.with_untracked(|d| {
-            d.as_ref()
-                .map(|d| ts::duplicate(d, &class, &ui.now("textstyle-copy-name", &[("name", name)])))
+            d.as_ref().map(|d| {
+                ts::duplicate(d, &class, &ui.now("textstyle-copy-name", &[("name", name)]))
+            })
         });
         if let Some((c, cmds)) = made {
             run(cmds);
@@ -282,20 +293,21 @@ pub fn TextStyles(s: DocSession) -> impl IntoView {
         ));
     };
     // Menu d'une ligne fermé par un clic ailleurs ou Échap.
-    let on_down = window_event_listener(leptos::ev::pointerdown, move |e: web_sys::PointerEvent| {
-        use wasm_bindgen::JsCast;
-        if menu.get_untracked().is_none() {
-            return;
-        }
-        let inside = e
-            .target()
-            .and_then(|t| t.dyn_into::<web_sys::Element>().ok())
-            .and_then(|el| el.closest(".ts-row-menu").ok().flatten())
-            .is_some();
-        if !inside {
-            menu.set(None);
-        }
-    });
+    let on_down =
+        window_event_listener(leptos::ev::pointerdown, move |e: web_sys::PointerEvent| {
+            use wasm_bindgen::JsCast;
+            if menu.get_untracked().is_none() {
+                return;
+            }
+            let inside = e
+                .target()
+                .and_then(|t| t.dyn_into::<web_sys::Element>().ok())
+                .and_then(|el| el.closest(".ts-row-menu").ok().flatten())
+                .is_some();
+            if !inside {
+                menu.set(None);
+            }
+        });
     let on_key = window_event_listener(leptos::ev::keydown, move |e: web_sys::KeyboardEvent| {
         if e.key() == "Escape" {
             menu.set(None);
@@ -307,7 +319,8 @@ pub fn TextStyles(s: DocSession) -> impl IntoView {
     });
     let css = move || {
         let b = base.get().unwrap_or_default();
-        s.doc.with(|d| d.as_ref().map(|d| preview_css(d, &b)).unwrap_or_default())
+        s.doc
+            .with(|d| d.as_ref().map(|d| preview_css(d, &b)).unwrap_or_default())
     };
     let cols = move || format!("--ts-cols: {}", medias.with(Vec::len));
     view! {
@@ -403,13 +416,22 @@ pub fn TextStyles(s: DocSession) -> impl IntoView {
 fn Editor(s: DocSession, class: String) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let class = StoredValue::new(class);
-    let medias = Memo::new(move |_| s.doc.with(|d| d.as_ref().map(ts::media_order).unwrap_or_default()));
+    let medias = Memo::new(move |_| {
+        s.doc
+            .with(|d| d.as_ref().map(ts::media_order).unwrap_or_default())
+    });
     let set = move |media: Option<String>, prop: &'static str, value: Option<String>| {
         let cmds = s
             .doc
             .with_untracked(|d| {
-                d.as_ref()
-                    .map(|d| ts::set(d, &class.get_value(), media.as_deref(), &[(prop.to_string(), value)]))
+                d.as_ref().map(|d| {
+                    ts::set(
+                        d,
+                        &class.get_value(),
+                        media.as_deref(),
+                        &[(prop.to_string(), value)],
+                    )
+                })
             })
             .unwrap_or_default();
         if !cmds.is_empty() {
@@ -418,20 +440,25 @@ fn Editor(s: DocSession, class: String) -> impl IntoView {
     };
     // Valeur écrite à cette largeur, et valeur en vigueur (héritée) sinon.
     let value = move |media: Option<String>, prop: &'static str| {
-        s.doc.with(|d| {
-            let d = d.as_ref()?;
-            let c = class.get_value();
-            Some((
-                ts::value(d, &c, media.as_deref(), prop),
-                ts::effective(d, &c, media.as_deref(), prop).map(|x| x.0),
-            ))
-        })
-        .unwrap_or_default()
+        s.doc
+            .with(|d| {
+                let d = d.as_ref()?;
+                let c = class.get_value();
+                Some((
+                    ts::value(d, &c, media.as_deref(), prop),
+                    ts::effective(d, &c, media.as_deref(), prop).map(|x| x.0),
+                ))
+            })
+            .unwrap_or_default()
     };
     // Champ de nombre d'une largeur : valeur écrite, sinon la valeur héritée en indication.
     let field = move |media: Option<String>, prop: &'static str, unit: &'static str| {
         let (m1, m2, m3) = (media.clone(), media.clone(), media.clone());
-        let label = format!("{} · {}", ui.now(&format!("textstyle-{prop}"), &[]), media_label(ui, &media));
+        let label = format!(
+            "{} · {}",
+            ui.now(&format!("textstyle-{prop}"), &[]),
+            media_label(ui, &media)
+        );
         view! {
             <span class="nbox ts-field">
                 <input class="nbox-input" aria-label=label data-prop=prop
@@ -442,13 +469,34 @@ fn Editor(s: DocSession, class: String) -> impl IntoView {
             </span>
         }
     };
-    let fonts = Memo::new(move |_| s.doc.with(|d| d.as_ref().map(|d| crate::styles::font_items(ui, d)).unwrap_or_default()));
-    let family = Memo::new(move |_| value(None, "font-family").1.map(|f| revel_style::values::first_family(&f)).unwrap_or_default());
+    let fonts = Memo::new(move |_| {
+        s.doc.with(|d| {
+            d.as_ref()
+                .map(|d| crate::styles::font_items(ui, d))
+                .unwrap_or_default()
+        })
+    });
+    let family = Memo::new(move |_| {
+        value(None, "font-family")
+            .1
+            .map(|f| revel_style::values::first_family(&f))
+            .unwrap_or_default()
+    });
     let weights = Memo::new(move |_| {
         let fam = family.get();
-        s.doc.with(|d| d.as_ref().map(|d| crate::styles::weight_items(ui, d, &fam)).unwrap_or_default())
+        s.doc.with(|d| {
+            d.as_ref()
+                .map(|d| crate::styles::weight_items(ui, d, &fam))
+                .unwrap_or_default()
+        })
     });
-    let colors = Memo::new(move |_| s.doc.with(|d| d.as_ref().map(crate::sitecolors::colors).unwrap_or_default()));
+    let colors = Memo::new(move |_| {
+        s.doc.with(|d| {
+            d.as_ref()
+                .map(crate::sitecolors::colors)
+                .unwrap_or_default()
+        })
+    });
     // Liste déroulante d'une propriété (toutes largeurs) : première ligne « — » (non réglée).
     let select = move |prop: &'static str, items: Signal<Vec<(String, String)>>| {
         let cur = move || value(None, prop).0.unwrap_or_default();
@@ -490,8 +538,10 @@ fn Editor(s: DocSession, class: String) -> impl IntoView {
             </span>
         }
     };
-    let font_list = Signal::derive(move || fonts.get().into_iter().map(|(v, l, _)| (v, l)).collect());
-    let weight_list = Signal::derive(move || weights.get().into_iter().map(|(v, l, _)| (v, l)).collect());
+    let font_list =
+        Signal::derive(move || fonts.get().into_iter().map(|(v, l, _)| (v, l)).collect());
+    let weight_list =
+        Signal::derive(move || weights.get().into_iter().map(|(v, l, _)| (v, l)).collect());
     let case_list = Signal::derive(move || {
         [
             ("none", "case-none"),
@@ -507,10 +557,19 @@ fn Editor(s: DocSession, class: String) -> impl IntoView {
         colors
             .get()
             .into_iter()
-            .map(|(var, _, _)| (format!("var({var})"), var.trim_start_matches("--").replace(['-', '_'], " ")))
+            .map(|(var, _, _)| {
+                (
+                    format!("var({var})"),
+                    var.trim_start_matches("--").replace(['-', '_'], " "),
+                )
+            })
             .collect()
     });
-    let swatch = move || value(None, "color").1.unwrap_or_else(|| "transparent".into());
+    let swatch = move || {
+        value(None, "color")
+            .1
+            .unwrap_or_else(|| "transparent".into())
+    };
     view! {
         <div class="ts-editor">
             <div class="ts-grid ts-grid--media">

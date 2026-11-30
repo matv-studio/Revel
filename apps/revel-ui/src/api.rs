@@ -873,6 +873,18 @@ pub async fn versions_changes(
     .await
 }
 
+pub async fn versions_summary(
+    path: &str,
+    id: Option<&str>,
+    of_version: bool,
+) -> Res<revel_protocol::VersionSummary> {
+    call(
+        "versions_summary",
+        &serde_json::json!({ "path": path, "id": id, "ofVersion": of_version }),
+    )
+    .await
+}
+
 pub async fn versions_diff(
     path: &str,
     id: Option<&str>,

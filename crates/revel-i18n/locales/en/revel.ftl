@@ -237,7 +237,7 @@ layers-image = Image
 layers-html = HTML
 layers-slot = Page content
 layers-markdown = Content (Markdown)
-layers-animated = Animated (Interactions panel)
+layers-animated = Animated (Effects panel)
 layers-rename = Rename
 layers-hide = Hide
 layers-show = Show
@@ -247,8 +247,8 @@ style-hide = Hide layer
 style-show = Show layer
 el-heading = Heading { $level }
 el-section = Section
-el-div = Block
-el-p = Paragraph
+el-div = Frame
+el-p = Text
 el-a = Link
 el-button = Button
 el-img = Image
@@ -283,18 +283,18 @@ el-code = Code
 el-small = Small text
 el-time = Date
 el-address = Address
-el-details = Disclosure
-el-summary = Disclosure title
+el-details = Accordion item
+el-summary = Item title
 el-dialog = Dialog
 el-other = Element
 layers-badge-component = component
-insert-title = Add
+insert-title = Insert
 insert-no-place = Select an element of the page where the new element should go.
 insert-search = Search elements
 insert-section = Section
-insert-container = Container
+insert-container = Stack
 insert-heading = Heading
-insert-paragraph = Paragraph
+insert-paragraph = Text
 insert-link = Link
 insert-button = Button
 insert-image = Image
@@ -502,7 +502,7 @@ text-field = Text
 text-field-help = Text of the element; Enter confirms, Shift+Enter starts a new line. It can also be edited by double-clicking in the page.
 text-field-data = Text from the site’s data: changed everywhere it is shown
 text-field-entry = Text of a CMS entry: changed in that entry
-text-field-prop = Text property of the component: changed for this instance
+text-field-prop = Text variable of the component: changed for this instance
 styles-font-family = Font
 styles-font-size = Size
 styles-font-weight = Weight
@@ -719,7 +719,7 @@ error-edit-path = Address refused: it starts with “/” and only contains lowe
 error-edit-path-taken = This address is already used by another page. ({ $detail })
 error-edit-redirect = Redirect refused: the old address starts with “/” and differs from the new one. ({ $detail })
 error-edit-in-use = This component is still used: detach or delete its instances first. ({ $detail })
-error-edit-prop = Property name refused: unaccented letters, digits and "_", one per component. ({ $detail })
+error-edit-prop = Variable name refused: unaccented letters, digits and "_", one per component. ({ $detail })
 error-edit-self-use = A component cannot be placed inside itself. ({ $detail })
 error-edit-locale = This language cannot be added or does not exist (code: language code such as en or pt-BR, different from the main language). ({ $detail })
 error-edit-no-stylesheet = This site does not have a stylesheet yet.
@@ -1047,7 +1047,7 @@ classes-go = Go to the element
 classes-in-layout = Template { $name }
 classes-rename = Rename
 classes-rename-title = Rename “{ $name }”
-classes-rename-label = New name (everywhere: styles, elements, interactions)
+classes-rename-label = New name (everywhere: styles, elements, effects)
 classes-remove = Remove
 classes-remove-title = Remove the class “{ $name }”?
 classes-remove-body = { $uses ->
@@ -1064,7 +1064,7 @@ classes-remove-unused-body = { $count ->
    *[other] No element has it; { $count } styles deleted.
 }
 styles-class-title = { $name } — double-click to rename everywhere
-panel-interactions = Interactions
+panel-interactions = Effects
 anim-appear = Appear
 anim-appear-help = When the element comes into view or when the page loads
 anim-text = Text
@@ -1919,7 +1919,7 @@ cms-fields = { $count ->
 }
 
 # Add panel (groups, tooltip help, planned items)
-insert-group-structure = Structure
+insert-group-structure = Layout
 insert-group-text = Text
 insert-group-media = Media
 insert-group-cms = CMS
@@ -2048,16 +2048,16 @@ block-bound-link = Link
 block-bound-written = Written text
 block-bound-none = None
 block-bound-page = Entry page
-insert-group-blocks = Blocks
-insert-block-hero = Page header
+insert-group-blocks = Sections
+insert-block-hero = Hero
 insert-block-features = Features
 insert-block-text-image = Text and image
 insert-block-cta = Call to action
 insert-block-testimonial = Testimonial
-insert-block-faq = Questions
-insert-block-contact = Contact details
+insert-block-faq = FAQ
+insert-block-contact = Contact
 insert-help-block = Complete section ready to edit (texts, adjustable styles). Drag onto the page, or double-click.
-insert-cart = Cart and order
+insert-cart = Cart
 insert-help-cart = Site cart and order form sent by email (site form, no online payment). « Add to cart » buttons fill it.
 insert-cart-add = Add to cart
 insert-help-cart-add = Button that adds a product to the site cart: product and price written, or bound to an entry's fields.
@@ -2855,27 +2855,27 @@ insert-tabs = Tabs
 insert-help-tabs = One button per panel; the chosen panel shows on the site
 insert-text-tabs = Tab
 insert-group-interactive = Interactive
-insert-navbar = Navbar
+insert-navbar = Navigation
 insert-help-navbar = Brand and links; on tablet and phone, a Menu button opens the links
 insert-text-navbar = Brand|Menu|Home|About|Contact
 insert-ticker = Ticker
 insert-help-ticker = Its items scroll endlessly (logos, team, words); speed and direction at the top of Styles
 insert-text-ticker = Item
-insert-carousel = Carousel
+insert-carousel = Slideshow
 insert-help-carousel = Slides side by side or one at a time, arrows and counter; autoplay and loop in its settings
 insert-slideshow = Slideshow
 insert-help-slideshow = One slide at a time, autoplay, dots
 insert-text-slider = Previous|Next|Title
-insert-consent = Cookie consent
+insert-consent = Cookie banner
 insert-help-consent = Banner shown until the visitor chooses; Google Analytics loaded after consent (ID at the top of Styles)
 insert-text-consent = With your consent, we measure the site's audience.|Refuse|Accept
 insert-switch = Switch
 insert-help-switch = Button that switches the site between light and dark colors, or turns its music or sounds on and off
 insert-text-switch = Music|On|Off
-insert-theme-switch = Light / dark switch
+insert-theme-switch = Theme switch
 insert-help-theme-switch = Button that switches the site between its light and dark colors (Settings › Colors), choice kept by the browser
 insert-text-theme-switch = Theme|Dark|Light
-insert-filters = List filters
+insert-filters = Filters
 insert-help-filters = Buttons filtering a list of the page (projects of an expertise); mark its items "Filtered item" at the top of Styles
 insert-text-filters = All|Option 1|Option 2
 insert-video-player = Video player
@@ -2971,7 +2971,7 @@ anim-fade = Fade
 anim-fade-help = Fade at both edges (width)
 anim-dir-up = Up
 anim-dir-down = Down
-filters-role = List filters
+filters-role = Filters
 filters-role-help = Buttons showing only the list items whose tags contain their value (projects of an expertise); without JavaScript, everything stays shown.
 filters-role-none = No role
 filters-role-group = Filter group
@@ -2991,7 +2991,7 @@ filters-add = Add a filter
 filters-text = Button text
 filters-all = All
 filters-remove = Remove the filter
-consent-role = Cookie consent
+consent-role = Cookie banner
 consent-role-help = Banner shown until the visitor chooses; audience measurement loads only after consent. The choice is kept in the browser.
 consent-role-none = No role
 consent-role-banner = Banner
@@ -3960,7 +3960,7 @@ prop-entry-default-help = Content shown when an instance picks none.
 prop-entry-first = First of the collection
 prop-entry-list = Content of the list
 use-cms-fields = CMS fields
-use-cms-fields-help = Values read from the chosen item: pick another item in “Properties”, or override a value for this instance only
+use-cms-fields-help = Values read from the chosen item: pick another item in “Variables”, or override a value for this instance only
 cms-field-override = Override for this instance
 cms-field-reset = Use the CMS value again
 cms-open-entry = Edit this item in the CMS
@@ -4321,3 +4321,120 @@ convert-create = { $count ->
 convert-open = Open…
 convert-part-title = Classes
 convert-part-help = Switch between per-layer styles and shared classes
+insert-group-navigation = Navigation
+insert-group-shop = Shop
+insert-cart-badge = Cart badge
+insert-help-cart-badge = Cart icon with the number of items, linked to the cart page; hidden number while the cart is empty
+insert-text-cart-badge = Cart
+insert-more = { $n } more
+insert-less = Less
+insert-more-help = Show or hide the less used tools of this group
+panel-media = Media
+panel-site-styles = Styles
+dock-individual-assets = Individual assets
+dock-individual-assets-help = Components, Assets (media) and Styles as three separate panels, instead of one Assets panel with three views
+assets-colors = Colors
+assets-manage = Manage
+assets-manage-help = Settings › Styles
+assets-no-text-styles = No text styles
+assets-no-colors = No colors
+assets-style-help = Click: the selected layer follows this style. Right-click: more
+assets-color-help = Click: text color of the selected layer. Right-click: background, border, copy
+assets-style-apply = Apply to the selected layer
+assets-color-text = Text color
+assets-color-background = Background
+assets-color-border = Border color
+assets-copy-var = Copy the variable
+assets-copy-value = Copy the value
+assets-select-layer = Select a layer first.
+styles-fold-wrapping = Wrapping and more
+styles-fold-outline = Outline
+image-label = Image
+image-none = No image
+image-replace = Replace
+image-choose = Choose
+image-more = More
+image-tile-help = Click: replace with a media file. Right-click: address, show in Media, remove
+image-use-address = Use an address…
+image-use-address-ok = Use
+image-show-in-media = Show in Media
+image-remove = Remove the image
+version-sum-texts = { $n ->
+    [one] { $n } text changed
+   *[other] { $n } texts changed
+}
+version-sum-images = { $n ->
+    [one] { $n } image replaced
+   *[other] { $n } images replaced
+}
+version-sum-added = { $n ->
+    [one] { $n } element added
+   *[other] { $n } elements added
+}
+version-sum-removed = { $n ->
+    [one] { $n } element removed
+   *[other] { $n } elements removed
+}
+version-sum-moved = { $n ->
+    [one] { $n } element moved
+   *[other] { $n } elements moved
+}
+version-sum-settings = { $n ->
+    [one] settings of { $n } element
+   *[other] settings of { $n } elements
+}
+version-sum-look = { $n ->
+    [one] look of { $n } layer
+   *[other] look of { $n } layers
+}
+version-sum-rules = { $n ->
+    [one] { $n } rule changed
+   *[other] { $n } rules changed
+}
+version-item-media = { $n ->
+    [one] { $n } file
+   *[other] { $n } files
+}
+versions-tech-files = { $n ->
+    [one] { $n } file
+   *[other] { $n } files
+}
+versions-tech = Technical details
+versions-no-change = No change
+version-group-pages = Pages
+version-group-layouts = Templates
+version-group-components = Components
+version-group-styles = Styles
+version-group-content = Content
+version-group-media = Media
+version-group-site = Site
+version-group-other = Other files
+version-item-text-style = Text style · { $name }
+version-item-color = Color · { $name }
+version-item-fonts = Fonts
+version-item-other-styles = Other styles
+version-area-name = Site name
+version-area-address = Site address
+version-area-languages = Languages
+version-area-breakpoints = Breakpoints
+version-area-redirects = Redirects
+version-area-data = Site data
+version-area-collections = Collections (fields)
+version-area-settings = Settings
+version-sum-new-page = new page · { $path }
+version-sum-address = address { $from } → { $to }
+version-sum-page-settings = page settings
+version-sum-changed = changed
+version-sum-variables = variables
+version-sum-variants = variants
+version-sum-renamed = renamed from { $from }
+version-sum-value = { $prop } { $from } → { $to }
+version-sum-color = { $from } → { $to }
+version-sum-none = none
+version-sum-fields = fields: { $fields }
+version-sum-body = text
+version-sum-collection = { $name }
+version-sum-files = { $names }
+version-sum-more = and { $n } more
+version-theme-dark = dark
+el-heading-any = Heading

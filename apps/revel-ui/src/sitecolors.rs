@@ -71,11 +71,11 @@ pub fn rename_command(from: &str, to: &str) -> Option<Command> {
 }
 
 /// Nom lisible d'une variable (`--texte-doux` → « texte doux »).
-fn label(var: &str) -> String {
+pub(crate) fn label(var: &str) -> String {
     var.trim_start_matches("--").replace(['-', '_'], " ")
 }
 
-fn hex(v: &str) -> String {
+pub(crate) fn hex(v: &str) -> String {
     Rgba::parse(v)
         .map(|c| c.hex6())
         .unwrap_or_else(|| "#000000".into())

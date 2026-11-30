@@ -147,6 +147,7 @@ const BASE_NAMES: &[(&str, &str)] = &[
     ("video", "insert-video"),
     ("pixels", "insert-pixels"),
     ("cart-add", "insert-cart-add"),
+    ("cart-badge", "insert-cart-badge"),
     ("hover-media", "insert-hover-media"),
     ("lottie", "insert-lottie"),
     ("collection", "insert-collection-list"),

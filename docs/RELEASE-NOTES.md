@@ -29,6 +29,29 @@ installers are built; the draft is published by the maintainer.
   classes).
 - Component variants no longer affect other elements that share the root class.
 
+### Interface (1.0 audit)
+- **Insert** panel (formerly Add): ten groups (Layout, Text, Media, Navigation, Interactive, CMS, Forms,
+  Shop, Sections, Code); less used tools behind "N more", remembered per group; search finds them all.
+  Columns removed (Grid or a horizontal Stack).
+- New **Cart badge** tool: cart icon with the number of items, linked to the cart page, hidden count
+  while the cart is empty.
+- **Assets** panel: Components, Media and Styles views. Styles lists the site's text styles (click:
+  the selected layer follows the style) and colors (click: text color; right-click: background,
+  border, copy). "Individual assets" in the panels menu shows Components, Assets and Styles as three
+  panels.
+- Framer's vocabulary: Insert, Stack, Frame, Text, Hero, Navigation, Slideshow, Cookie banner, Theme
+  switch, FAQ, Filters, Effects, Variables.
+- Styles: wrapping, truncation and text outline under "Wrapping and more"; outline under "Outline";
+  folds open by themselves when one of their settings is used.
+- Image settings: thumbnail, file name and size, Replace and a menu (Media, address, show in Media,
+  remove); "Media on hover" folded.
+- **Versions**: a version's detail says in plain words what changed (page texts and images, elements
+  added or moved, text style values, colors, content fields, media, site settings); files and line
+  diffs under "Technical details".
+- Duplicate settings removed: one "Heading" entry in Tag (the level is set by Level); one source field
+  for videos.
+- `revel import-check` tells rewritten markup (same text) from lost text.
+
 ### Imports and icons
 - Import pages from another Revel site or from HTML files; import components from a Revel site, a
   `.revel-component` file or HTML files; export a component.

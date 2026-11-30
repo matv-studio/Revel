@@ -1414,6 +1414,36 @@ pub struct FileChange {
     pub change: String,
 }
 
+/// Ce qu'une version change, en clair (D-209) : une rubrique par nature (`pages`, `components`,
+/// `styles`, `content`, `media`, `site`, `other`), chaque élément nommé avec ses changements.
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub struct VersionSummary {
+    pub groups: Vec<SummaryGroup>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SummaryGroup {
+    pub kind: String,
+    pub items: Vec<SummaryItem>,
+}
+
+/// Élément changé : `added`, `modified`, `deleted` ; nom lisible ; détails (clé de traduction
+/// `version-sum-*` et ses valeurs).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SummaryItem {
+    pub change: String,
+    pub name: String,
+    #[serde(default)]
+    pub details: Vec<SummaryDetail>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SummaryDetail {
+    pub key: String,
+    #[serde(default)]
+    pub args: Vec<(String, String)>,
+}
+
 /// Ligne d'une comparaison : `+`, `-` ou ` `.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct DiffLine {

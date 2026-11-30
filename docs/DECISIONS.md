@@ -3303,3 +3303,57 @@ section.**
   dans le panneau Styles en mode à classes peut encore être battu par une règle plus forte d'un site
   importé (le panneau ne le signale pas).
 
+
+## D-209 — Reste de l'audit 1.0 : Insert, Assets, vocabulaire, plis de Styles, image, versions en clair (30/11/2026)
+
+**Prise (maquettes du 30/11 validées par l'utilisateur : « Je valide tout », avec l'ajout des ressources
+séparées).**
+
+- **Volet Insert** (audit 10.3) : dix groupes, Layout, Text, Media, Navigation, Interactive, CMS, Forms,
+  Shop, Sections, Code. Les outils moins courants (Lottie, 3D model ; Table of contents, Progress bar ;
+  Cookie banner, Theme switch, Clock, Pixel canvas ; HTML code) sont sous « N more » dans la ligne de
+  titre du groupe, état gardé par groupe ; une recherche les montre tous. Columns n'est plus proposé (Grid,
+  ou une Stack horizontale). Forms ne garde que Form : écart voulu avec 10.3, les champs s'ajoutent depuis
+  le formulaire (D-201).
+- **Pastille de panier** (§ 11) : nouvel outil Shop › Cart badge, lien vers la page qui porte le panier
+  (sinon `/panier/`), icône et nombre d'articles (`data-revel-cart-count`, masqué à zéro) ; allure propre
+  de Revel `cart-badge` (fond tiré de la couleur du texte, lisible en clair et en sombre).
+- **Panneau Assets** (10.5) : à gauche, « Pages | Assets » en haut et « Layers | Insert » en bas. Assets a
+  trois vues, Components, Media, Styles (vue retenue). La vue Styles liste les styles de texte (clic : le
+  calque choisi suit le style ; ligne marquée quand il le suit) et les couleurs du site (clic : couleur du
+  texte du calque ; clic droit : fond, bordure, copier la variable ou la valeur, gérer). Leur gestion reste
+  dans Settings › Styles (« Manage »). **Ressources séparées** (demande de l'utilisateur) : interrupteur
+  « Individual assets » en bas du menu des panneaux, avec info-bulle ; activé, trois panneaux Components,
+  Assets (médias) et Styles, placés autour d'Assets ; l'état fait partie de la disposition (gardé,
+  conservé par « Default layout »). Contrepartie relevée : deux onglets « Styles » (calque à droite, site à
+  gauche) dans ce mode.
+- **Vocabulaire** (10.5), quinze langues : Insert, Assets, Stack, Frame (calque d'une boîte), Text, Hero,
+  Navigation, Slideshow, Cookie banner, Theme switch, FAQ, Filters, Effects (panneau Interactions),
+  Variables (mots restants « propriété »), Accordion item / Item title.
+- **Styles** (§ 7) : retour à la ligne, coupures, mots longs, troncature, lignes au plus, sens d'écriture
+  et contour des lettres sous un pli « Wrapping and more » (8) ; contour sous « Outline » (4) dans Border.
+  Un pli s'ouvre de lui-même quand l'un de ses réglages est posé ici, et ne se replie pas tant qu'il l'est ;
+  sinon son état est gardé.
+- **Image** (§ 6) : vignette, nom du fichier et dimensions à la place de « Image (address) » ; clic sur la
+  vignette ou « Replace » : choisir dans les médias ; menu ⋯ : médias, adresse, montrer dans Media,
+  retirer. Le cadrage n'a plus de seconde vignette. « Media on hover » est replié tant qu'aucun média
+  n'est relié.
+- **Versions en clair** (§ 11) : le détail d'une version compare les deux états du site (document et
+  fichiers), non les lignes du JSON : pages (textes, images, éléments ajoutés, retirés, déplacés, réglages,
+  apparence des calques — règles d'une classe propre comptées dans leur page), gabarits, composants
+  (variables, variantes), styles de texte (valeur avant → après, par largeur), couleurs (par thème),
+  polices, autres règles, contenus des collections (champs changés), médias, réglages du site. Fichiers et
+  différences ligne à ligne sous « Technical details ». Pluriels selon les langues (règles CLDR).
+- **Réglages en double** (§ 5) : la balise ne propose plus qu'une entrée « Heading » (le niveau se règle
+  par « Level » en tête) ; la vidéo n'a plus de champ « Video (address) » à côté de sa source.
+- **Relevé pendant les essais** : les trois vues d'Assets restent montées (recherche, dossier et filtre
+  gardés d'une vue à l'autre) ; le panneau Médias n'écrit plus dans ses signaux après sa fermeture
+  (`try_set`, panique « reactive value … disposed » au passage en ressources séparées) ; les menus de la
+  barre d'outils (Panneaux, écrans) passent au-dessus des colonnes repliées d'une fenêtre étroite
+  (`z-index: 45`, ils étaient dessous à 960 px). Libellés de 11 px des vues et des titres de groupe
+  centrés à l'encre (+2 → 0, mesure aux trois échelles).
+- **`import-check`** (§ 11) : une page au balisage différent est classée « même texte, balisage réécrit »
+  ou « texte différent » ; le bilan le dit, et rappelle que le balisage ne dit rien de l'apparence.
+
+En suspens : le reste du § 5 (nom du site, description et langue en deux ou trois endroits, liens du menu,
+texte de l'interrupteur, filtre de liste), décisions à prendre avec l'utilisateur.

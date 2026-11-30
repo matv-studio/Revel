@@ -237,7 +237,7 @@ layers-image = इमेज
 layers-html = HTML
 layers-slot = पेज की सामग्री
 layers-markdown = सामग्री (Markdown)
-layers-animated = एनिमेटेड (इंटरैक्शन पैनल)
+layers-animated = एनिमेटेड (प्रभाव पैनल)
 layers-rename = नाम बदलें
 layers-hide = छिपाएँ
 layers-show = दिखाएँ
@@ -247,8 +247,8 @@ style-hide = लेयर छिपाएँ
 style-show = लेयर दिखाएँ
 el-heading = हेडिंग { $level }
 el-section = सेक्शन
-el-div = ब्लॉक
-el-p = पैराग्राफ
+el-div = फ़्रेम
+el-p = टेक्स्ट
 el-a = लिंक
 el-button = बटन
 el-img = इमेज
@@ -283,18 +283,18 @@ el-code = कोड
 el-small = छोटा टेक्स्ट
 el-time = तारीख़
 el-address = पता
-el-details = विवरण दिखाएँ
-el-summary = विवरण का शीर्षक
+el-details = अकॉर्डियन आइटम
+el-summary = आइटम का शीर्षक
 el-dialog = डायलॉग
 el-other = एलिमेंट
 layers-badge-component = कंपोनेंट
-insert-title = जोड़ें
+insert-title = सम्मिलित करें
 insert-no-place = पेज का वह एलिमेंट चुनें जहाँ नया एलिमेंट जाना चाहिए।
 insert-search = तत्व खोजें
 insert-section = सेक्शन
-insert-container = कंटेनर
+insert-container = स्टैक
 insert-heading = हेडिंग
-insert-paragraph = पैराग्राफ
+insert-paragraph = टेक्स्ट
 insert-link = लिंक
 insert-button = बटन
 insert-image = इमेज
@@ -502,7 +502,7 @@ text-field = टेक्स्ट
 text-field-help = एलिमेंट का टेक्स्ट; Enter पुष्टि करता है, Shift+Enter नई पंक्ति शुरू करता है। इसे पेज में डबल-क्लिक करके भी संपादित किया जा सकता है।
 text-field-data = साइट के डेटा से लिया गया टेक्स्ट: जहाँ-जहाँ दिखता है वहाँ बदल जाता है
 text-field-entry = CMS एंट्री का टेक्स्ट: उसी एंट्री में बदलता है
-text-field-prop = कंपोनेंट की टेक्स्ट प्रॉपर्टी: इस इंस्टेंस के लिए बदलती है
+text-field-prop = कंपोनेंट का टेक्स्ट वेरिएबल: इस इंस्टेंस के लिए बदलता है
 styles-font-family = फ़ॉन्ट
 styles-font-size = आकार
 styles-font-weight = मोटाई
@@ -719,7 +719,7 @@ error-edit-path = पता अस्वीकृत: वह “/” से श�
 error-edit-path-taken = यह पता किसी दूसरे पेज द्वारा पहले से इस्तेमाल हो रहा है। ({ $detail })
 error-edit-redirect = रीडायरेक्ट अस्वीकृत: पुराना पता “/” से शुरू होता है और नए से अलग होता है। ({ $detail })
 error-edit-in-use = यह कंपोनेंट अभी इस्तेमाल में है: पहले उसके इंस्टेंस अलग करें या हटाएँ। ({ $detail })
-error-edit-prop = प्रॉपर्टी का नाम अस्वीकृत: बिना एक्सेंट के अक्षर, अंक और "_", प्रति कंपोनेंट एक। ({ $detail })
+error-edit-prop = वेरिएबल का नाम अस्वीकृत: बिना एक्सेंट के अक्षर, अंक और "_", प्रति कंपोनेंट एक। ({ $detail })
 error-edit-self-use = कोई कंपोनेंट अपने ही अंदर नहीं रखा जा सकता। ({ $detail })
 error-edit-locale = इस भाषा को जोड़ा नहीं जा सकता या वह मौजूद नहीं है (कोड: en या pt-BR जैसा भाषा कोड, मुख्य भाषा से अलग)। ({ $detail })
 error-edit-no-stylesheet = इस साइट में अभी कोई स्टाइलशीट नहीं है।
@@ -1008,7 +1008,7 @@ editor-bp-desktop-short = डेस्कटॉप
 panel-pages = पेज
 panel-cms = CMS
 panel-components = कंपोनेंट
-panel-assets = एसेट
+panel-assets = एसेट्स
 panel-classes = क्लास
 classes-search = क्लास खोजें
 classes-count = { $count ->
@@ -1047,7 +1047,7 @@ classes-go = एलिमेंट पर जाएँ
 classes-in-layout = टेम्पलेट { $name }
 classes-rename = नाम बदलें
 classes-rename-title = “{ $name }” का नाम बदलें
-classes-rename-label = नया नाम (हर जगह: स्टाइल, एलिमेंट, इंटरैक्शन)
+classes-rename-label = नया नाम (हर जगह: स्टाइल, एलिमेंट, प्रभाव)
 classes-remove = हटाएँ
 classes-remove-title = क्लास “{ $name }” हटाएँ?
 classes-remove-body = { $uses ->
@@ -1064,7 +1064,7 @@ classes-remove-unused-body = { $count ->
    *[other] किसी एलिमेंट में यह नहीं है; { $count } स्टाइल हटाई गईं।
 }
 styles-class-title = { $name }: हर जगह नाम बदलने के लिए डबल-क्लिक करें
-panel-interactions = इंटरैक्शन
+panel-interactions = प्रभाव
 anim-appear = दिखना
 anim-appear-help = जब एलिमेंट दृश्य में आता है या पेज लोड होता है
 anim-text = टेक्स्ट
@@ -1919,7 +1919,7 @@ cms-fields = { $count ->
 }
 
 # Add panel (groups, tooltip help, planned items)
-insert-group-structure = संरचना
+insert-group-structure = लेआउट
 insert-group-text = टेक्स्ट
 insert-group-media = मीडिया
 insert-group-cms = CMS
@@ -2048,16 +2048,16 @@ block-bound-link = लिंक
 block-bound-written = लिखा हुआ टेक्स्ट
 block-bound-none = कोई नहीं
 block-bound-page = एंट्री का पेज
-insert-group-blocks = ब्लॉक
-insert-block-hero = पेज हेडर
+insert-group-blocks = सेक्शन
+insert-block-hero = हीरो
 insert-block-features = विशेषताएँ
 insert-block-text-image = टेक्स्ट और इमेज
 insert-block-cta = कॉल टू एक्शन
 insert-block-testimonial = प्रशंसापत्र
-insert-block-faq = प्रश्न
-insert-block-contact = संपर्क विवरण
+insert-block-faq = सामान्य प्रश्न
+insert-block-contact = संपर्क
 insert-help-block = संपादित करने के लिए तैयार पूरा सेक्शन (टेक्स्ट, बदलने योग्य स्टाइल)। पेज पर खींचें, या डबल-क्लिक करें।
-insert-cart = कार्ट और ऑर्डर
+insert-cart = कार्ट
 insert-help-cart = साइट का कार्ट और ईमेल से भेजा जाने वाला ऑर्डर फ़ॉर्म (साइट फ़ॉर्म, ऑनलाइन भुगतान नहीं)। “कार्ट में जोड़ें” बटन इसे भरते हैं।
 insert-cart-add = कार्ट में जोड़ें
 insert-help-cart-add = साइट के कार्ट में उत्पाद जोड़ने वाला बटन: उत्पाद और कीमत लिखी हुई, या किसी एंट्री के फ़ील्ड से जुड़ी।
@@ -2855,27 +2855,27 @@ insert-tabs = टैब
 insert-help-tabs = हर पैनल के लिए एक बटन; चुना गया पैनल साइट पर दिखता है
 insert-text-tabs = टैब
 insert-group-interactive = इंटरैक्टिव
-insert-navbar = नेविगेशन बार
+insert-navbar = नेविगेशन
 insert-help-navbar = ब्रांड और लिंक; टैबलेट और फ़ोन पर, मेन्यू बटन लिंक खोलता है
 insert-text-navbar = ब्रांड|मेन्यू|होम|परिचय|संपर्क
 insert-ticker = टिकर
 insert-help-ticker = इसके आइटम बिना रुके स्क्रोल होते हैं (लोगो, टीम, शब्द); गति और दिशा स्टाइल के शीर्ष पर
 insert-text-ticker = आइटम
-insert-carousel = कैरोसेल
+insert-carousel = स्लाइडशो
 insert-help-carousel = साथ-साथ स्लाइड, तीर और काउंटर; स्वाइप या स्क्रोल करें
 insert-slideshow = स्लाइडशो
 insert-help-slideshow = एक बार में एक स्लाइड, ऑटोप्ले, बिंदु
 insert-text-slider = पिछला|अगला|शीर्षक
-insert-consent = कुकी सहमति
+insert-consent = कुकी बैनर
 insert-help-consent = विज़िटर के चुनने तक दिखने वाला बैनर; Google Analytics सहमति के बाद लोड होता है (ID स्टाइल के शीर्ष पर)
 insert-text-consent = आपकी सहमति से, हम साइट के दर्शकों को मापते हैं।|अस्वीकार करें|स्वीकार करें
 insert-switch = स्विच
 insert-help-switch = बटन जो साइट को हल्के और गहरे रंगों के बीच बदलता है, या संगीत या ध्वनियाँ चालू-बंद करता है
 insert-text-switch = संगीत|चालू|बंद
-insert-theme-switch = हल्का / गहरा स्विच
+insert-theme-switch = थीम बटन
 insert-help-theme-switch = बटन जो साइट को उसके हल्के और गहरे रंगों के बीच बदलता है (सेटिंग्स › रंग); चुनाव ब्राउज़र याद रखता है
 insert-text-theme-switch = थीम|गहरा|हल्का
-insert-filters = सूची फ़िल्टर
+insert-filters = फ़िल्टर
 insert-help-filters = पेज की किसी सूची को फ़िल्टर करने वाले बटन (किसी विशेषज्ञता के प्रोजेक्ट); उसके आइटम को स्टाइल के शीर्ष पर "फ़िल्टर किया गया आइटम" चिह्नित करें
 insert-text-filters = सभी|विकल्प 1|विकल्प 2
 insert-video-player = वीडियो प्लेयर
@@ -2971,7 +2971,7 @@ anim-fade = फ़ेड
 anim-fade-help = दोनों किनारों पर फ़ेड (चौड़ाई)
 anim-dir-up = ऊपर
 anim-dir-down = नीचे
-filters-role = सूची फ़िल्टर
+filters-role = फ़िल्टर
 filters-role-help = ऐसे बटन जो केवल वही सूची आइटम दिखाते हैं जिनके टैग में उनका मान हो (किसी विशेषज्ञता के प्रोजेक्ट); JavaScript के बिना, सब कुछ दिखता रहता है।
 filters-role-none = कोई भूमिका नहीं
 filters-role-group = फ़िल्टर समूह
@@ -2991,7 +2991,7 @@ filters-add = फ़िल्टर जोड़ें
 filters-text = बटन का पाठ
 filters-all = सभी
 filters-remove = फ़िल्टर हटाएँ
-consent-role = कुकी सहमति
+consent-role = कुकी बैनर
 consent-role-help = विज़िटर के चुनने तक दिखने वाला बैनर; दर्शक मापन केवल सहमति के बाद लोड होता है। चुनाव ब्राउज़र में रखा जाता है।
 consent-role-none = कोई भूमिका नहीं
 consent-role-banner = बैनर
@@ -3957,7 +3957,7 @@ prop-entry-default-help = जब कोई उपयोग न चुने त�
 prop-entry-first = संग्रह की पहली
 prop-entry-list = सूची की सामग्री
 use-cms-fields = CMS फ़ील्ड
-use-cms-fields-help = चुने गए आइटम से पढ़े गए मान: “गुण” में दूसरा आइटम चुनें या केवल इस उपयोग के लिए मान बदलें
+use-cms-fields-help = चुने गए आइटम से पढ़े गए मान: “वेरिएबल” में दूसरा आइटम चुनें या केवल इस उपयोग के लिए मान बदलें
 cms-field-override = इस उपयोग के लिए बदलें
 cms-field-reset = CMS का मान फिर से लें
 cms-open-entry = इस सामग्री को CMS में संपादित करें
@@ -4318,3 +4318,120 @@ convert-create = { $count ->
 convert-open = खोलें…
 convert-part-title = क्लास
 convert-part-help = प्रति-लेयर स्टाइल और साझा क्लास के बीच बदलें
+insert-group-navigation = नेविगेशन
+insert-group-shop = दुकान
+insert-cart-badge = कार्ट बैज
+insert-help-cart-badge = आइटम की संख्या के साथ कार्ट आइकन, कार्ट पेज से जुड़ा; कार्ट खाली होने तक संख्या छिपी रहती है
+insert-text-cart-badge = कार्ट
+insert-more = { $n } और
+insert-less = कम
+insert-more-help = इस समूह के कम उपयोग वाले टूल दिखाएँ या छिपाएँ
+panel-media = मीडिया
+panel-site-styles = स्टाइल
+dock-individual-assets = अलग एसेट्स
+dock-individual-assets-help = तीन दृश्यों वाले एक एसेट्स पैनल के बजाय कंपोनेंट, एसेट्स (मीडिया) और स्टाइल तीन अलग पैनल में
+assets-colors = रंग
+assets-manage = प्रबंधित करें
+assets-manage-help = सेटिंग्स › स्टाइल
+assets-no-text-styles = कोई टेक्स्ट स्टाइल नहीं
+assets-no-colors = कोई रंग नहीं
+assets-style-help = क्लिक: चुनी गई लेयर इस स्टाइल का पालन करती है। राइट-क्लिक: और
+assets-color-help = क्लिक: चुनी गई लेयर के टेक्स्ट का रंग। राइट-क्लिक: बैकग्राउंड, बॉर्डर, कॉपी
+assets-style-apply = चुनी गई लेयर पर लागू करें
+assets-color-text = टेक्स्ट का रंग
+assets-color-background = बैकग्राउंड
+assets-color-border = बॉर्डर का रंग
+assets-copy-var = वेरिएबल कॉपी करें
+assets-copy-value = मान कॉपी करें
+assets-select-layer = पहले एक लेयर चुनें।
+styles-fold-wrapping = रैपिंग और अधिक
+styles-fold-outline = आउटलाइन
+image-label = इमेज
+image-none = कोई इमेज नहीं
+image-replace = बदलें
+image-choose = चुनें
+image-more = और
+image-tile-help = क्लिक: मीडिया फ़ाइल से बदलें। राइट-क्लिक: पता, मीडिया में दिखाएँ, हटाएँ
+image-use-address = पता उपयोग करें…
+image-use-address-ok = उपयोग करें
+image-show-in-media = मीडिया में दिखाएँ
+image-remove = इमेज हटाएँ
+version-sum-texts = { $n ->
+    [one] { $n } टेक्स्ट बदला
+   *[other] { $n } टेक्स्ट बदले
+}
+version-sum-images = { $n ->
+    [one] { $n } इमेज बदली
+   *[other] { $n } इमेज बदलीं
+}
+version-sum-added = { $n ->
+    [one] { $n } एलिमेंट जोड़ा
+   *[other] { $n } एलिमेंट जोड़े
+}
+version-sum-removed = { $n ->
+    [one] { $n } एलिमेंट हटाया
+   *[other] { $n } एलिमेंट हटाए
+}
+version-sum-moved = { $n ->
+    [one] { $n } एलिमेंट खिसकाया
+   *[other] { $n } एलिमेंट खिसकाए
+}
+version-sum-settings = { $n ->
+    [one] { $n } एलिमेंट की सेटिंग
+   *[other] { $n } एलिमेंट की सेटिंग
+}
+version-sum-look = { $n ->
+    [one] { $n } लेयर का रूप
+   *[other] { $n } लेयर का रूप
+}
+version-sum-rules = { $n ->
+    [one] { $n } नियम बदला
+   *[other] { $n } नियम बदले
+}
+version-item-media = { $n ->
+    [one] { $n } फ़ाइल
+   *[other] { $n } फ़ाइलें
+}
+versions-tech-files = { $n ->
+    [one] { $n } फ़ाइल
+   *[other] { $n } फ़ाइलें
+}
+versions-tech = तकनीकी विवरण
+versions-no-change = कोई बदलाव नहीं
+version-group-pages = पेज
+version-group-layouts = टेम्पलेट
+version-group-components = कंपोनेंट
+version-group-styles = स्टाइल
+version-group-content = सामग्री
+version-group-media = मीडिया
+version-group-site = साइट
+version-group-other = अन्य फ़ाइलें
+version-item-text-style = टेक्स्ट स्टाइल · { $name }
+version-item-color = रंग · { $name }
+version-item-fonts = फ़ॉन्ट
+version-item-other-styles = अन्य स्टाइल
+version-area-name = साइट का नाम
+version-area-address = साइट का पता
+version-area-languages = भाषाएँ
+version-area-breakpoints = ब्रेकपॉइंट
+version-area-redirects = रीडायरेक्ट
+version-area-data = साइट डेटा
+version-area-collections = संग्रह (फ़ील्ड)
+version-area-settings = सेटिंग्स
+version-sum-new-page = नया पेज · { $path }
+version-sum-address = पता { $from } → { $to }
+version-sum-page-settings = पेज सेटिंग
+version-sum-changed = बदला गया
+version-sum-variables = वेरिएबल
+version-sum-variants = वेरिएंट
+version-sum-renamed = { $from } से नाम बदला
+version-sum-value = { $prop } { $from } → { $to }
+version-sum-color = { $from } → { $to }
+version-sum-none = कोई नहीं
+version-sum-fields = फ़ील्ड: { $fields }
+version-sum-body = टेक्स्ट
+version-sum-collection = { $name }
+version-sum-files = { $names }
+version-sum-more = और { $n }
+version-theme-dark = डार्क
+el-heading-any = शीर्षक

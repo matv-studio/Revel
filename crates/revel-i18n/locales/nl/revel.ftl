@@ -237,7 +237,7 @@ layers-image = Afbeelding
 layers-html = HTML
 layers-slot = Pagina-inhoud
 layers-markdown = Inhoud (Markdown)
-layers-animated = Geanimeerd (paneel Interacties)
+layers-animated = Geanimeerd (paneel Effecten)
 layers-rename = Hernoemen
 layers-hide = Verbergen
 layers-show = Tonen
@@ -247,8 +247,8 @@ style-hide = Laag verbergen
 style-show = Laag tonen
 el-heading = Kop { $level }
 el-section = Sectie
-el-div = Blok
-el-p = Alinea
+el-div = Frame
+el-p = Tekst
 el-a = Link
 el-button = Knop
 el-img = Afbeelding
@@ -283,18 +283,18 @@ el-code = Code
 el-small = Kleine tekst
 el-time = Datum
 el-address = Adres
-el-details = Uitklapbaar blok
-el-summary = Titel van uitklapbaar blok
+el-details = Accordeonitem
+el-summary = Titel van het item
 el-dialog = Dialoogvenster
 el-other = Element
 layers-badge-component = component
-insert-title = Toevoegen
+insert-title = Invoegen
 insert-no-place = Selecteer een element van de pagina waar het nieuwe element moet komen.
 insert-search = Element zoeken
 insert-section = Sectie
-insert-container = Container
+insert-container = Stapel
 insert-heading = Kop
-insert-paragraph = Alinea
+insert-paragraph = Tekst
 insert-link = Link
 insert-button = Knop
 insert-image = Afbeelding
@@ -502,7 +502,7 @@ text-field = Tekst
 text-field-help = Tekst van het element; Enter bevestigt, Shift+Enter begint een nieuwe regel. Kan ook worden bewerkt door in de pagina te dubbelklikken.
 text-field-data = Tekst uit de gegevens van de site: overal gewijzigd waar hij wordt getoond
 text-field-entry = Tekst van een CMS-item: gewijzigd in dat item
-text-field-prop = Teksteigenschap van het component: gewijzigd voor deze instantie
+text-field-prop = Tekstvariabele van het component: gewijzigd voor deze instantie
 styles-font-family = Lettertype
 styles-font-size = Grootte
 styles-font-weight = Gewicht
@@ -719,7 +719,7 @@ error-edit-path = Adres geweigerd: het begint met ‘/’ en bevat alleen kleine
 error-edit-path-taken = Dit adres wordt al door een andere pagina gebruikt. ({ $detail })
 error-edit-redirect = Omleiding geweigerd: het oude adres begint met ‘/’ en verschilt van het nieuwe. ({ $detail })
 error-edit-in-use = Dit component wordt nog gebruikt: koppel de instanties eerst los of verwijder ze. ({ $detail })
-error-edit-prop = Eigenschapsnaam geweigerd: letters zonder accenten, cijfers en "_", één per component. ({ $detail })
+error-edit-prop = Variabelenaam geweigerd: letters zonder accenten, cijfers en "_", één per component. ({ $detail })
 error-edit-self-use = Een component kan niet in zichzelf worden geplaatst. ({ $detail })
 error-edit-locale = Deze taal kan niet worden toegevoegd of bestaat niet (code: taalcode zoals en of pt-BR, verschillend van de hoofdtaal). ({ $detail })
 error-edit-no-stylesheet = Deze site heeft nog geen stylesheet.
@@ -1047,7 +1047,7 @@ classes-go = Naar het element gaan
 classes-in-layout = Template { $name }
 classes-rename = Hernoemen
 classes-rename-title = ‘{ $name }’ hernoemen
-classes-rename-label = Nieuwe naam (overal: stijlen, elementen, interacties)
+classes-rename-label = Nieuwe naam (overal: stijlen, elementen, effecten)
 classes-remove = Verwijderen
 classes-remove-title = De klasse ‘{ $name }’ verwijderen?
 classes-remove-body = { $uses ->
@@ -1064,7 +1064,7 @@ classes-remove-unused-body = { $count ->
    *[other] Geen enkel element heeft hem; { $count } stijlen verwijderd.
 }
 styles-class-title = { $name } · dubbelklik om overal te hernoemen
-panel-interactions = Interacties
+panel-interactions = Effecten
 anim-appear = Verschijnen
 anim-appear-help = Wanneer het element in beeld komt of wanneer de pagina laadt
 anim-text = Tekst
@@ -1919,7 +1919,7 @@ cms-fields = { $count ->
 }
 
 # Add panel (groups, tooltip help, planned items)
-insert-group-structure = Structuur
+insert-group-structure = Lay-out
 insert-group-text = Tekst
 insert-group-media = Media
 insert-group-cms = CMS
@@ -2048,16 +2048,16 @@ block-bound-link = Link
 block-bound-written = Geschreven tekst
 block-bound-none = Geen
 block-bound-page = Itempagina
-insert-group-blocks = Blokken
-insert-block-hero = Paginakop
+insert-group-blocks = Secties
+insert-block-hero = Hero
 insert-block-features = Functies
 insert-block-text-image = Tekst en afbeelding
 insert-block-cta = Call-to-action
 insert-block-testimonial = Getuigenis
-insert-block-faq = Vragen
-insert-block-contact = Contactgegevens
+insert-block-faq = Veelgestelde vragen
+insert-block-contact = Contact
 insert-help-block = Complete sectie, klaar om te bewerken (teksten, aanpasbare stijlen). Sleep haar op de pagina, of dubbelklik.
-insert-cart = Winkelwagen en bestelling
+insert-cart = Winkelwagen
 insert-help-cart = Winkelwagen van de site en bestelformulier dat per e-mail wordt verzonden (siteformulier, geen online betaling). Knoppen « In winkelwagen » vullen hem.
 insert-cart-add = In winkelwagen
 insert-help-cart-add = Knop die een product aan de winkelwagen van de site toevoegt: product en prijs geschreven, of gekoppeld aan de velden van een item.
@@ -2855,27 +2855,27 @@ insert-tabs = Tabbladen
 insert-help-tabs = Eén knop per paneel; het gekozen paneel wordt op de site getoond
 insert-text-tabs = Tabblad
 insert-group-interactive = Interactief
-insert-navbar = Navigatiebalk
+insert-navbar = Navigatie
 insert-help-navbar = Merk en links; op tablet en telefoon opent een knop Menu de links
 insert-text-navbar = Merk|Menu|Home|Over ons|Contact
 insert-ticker = Tickerband
 insert-help-ticker = De items scrollen eindeloos (logo’s, team, woorden); snelheid en richting bovenaan Stijlen
 insert-text-ticker = Item
-insert-carousel = Carrousel
+insert-carousel = Diavoorstelling
 insert-help-carousel = Dia’s naast elkaar, pijlen en teller; swipen of scrollen
 insert-slideshow = Diavoorstelling
 insert-help-slideshow = Eén dia tegelijk, automatisch afspelen, stippen
 insert-text-slider = Vorige|Volgende|Titel
-insert-consent = Cookietoestemming
+insert-consent = Cookiebanner
 insert-help-consent = Banner die wordt getoond tot de bezoeker kiest; Google Analytics wordt na toestemming geladen (ID bovenaan Stijlen)
 insert-text-consent = Met je toestemming meten we het publiek van de site.|Weigeren|Accepteren
 insert-switch = Schakelaar
 insert-help-switch = Knop die de site wisselt tussen lichte en donkere kleuren, of muziek en geluiden aan- en uitzet
 insert-text-switch = Muziek|Aan|Uit
-insert-theme-switch = Licht/donker-schakelaar
+insert-theme-switch = Themaknop
 insert-help-theme-switch = Knop die de site wisselt tussen lichte en donkere kleuren (Instellingen › Kleuren); de browser onthoudt de keuze
 insert-text-theme-switch = Thema|Donker|Licht
-insert-filters = Lijstfilters
+insert-filters = Filters
 insert-help-filters = Knoppen die een lijst van de pagina filteren (projecten van een expertise); markeer de items als “Gefilterd item” bovenaan Stijlen
 insert-text-filters = Alle|Optie 1|Optie 2
 insert-video-player = Videospeler
@@ -2971,7 +2971,7 @@ anim-fade = Fade
 anim-fade-help = Fade aan beide randen (breedte)
 anim-dir-up = Omhoog
 anim-dir-down = Omlaag
-filters-role = Lijstfilters
+filters-role = Filters
 filters-role-help = Knoppen die alleen de lijstitems tonen waarvan de tags hun waarde bevatten (projecten van een expertise); zonder JavaScript blijft alles zichtbaar.
 filters-role-none = Geen rol
 filters-role-group = Filtergroep
@@ -2991,7 +2991,7 @@ filters-add = Filter toevoegen
 filters-text = Knoptekst
 filters-all = Alles
 filters-remove = Filter verwijderen
-consent-role = Cookietoestemming
+consent-role = Cookiebanner
 consent-role-help = Banner die wordt getoond tot de bezoeker kiest; de publieksmeting wordt pas na toestemming geladen. De keuze blijft in de browser bewaard.
 consent-role-none = Geen rol
 consent-role-banner = Banner
@@ -3960,7 +3960,7 @@ prop-entry-default-help = Inhoud wanneer een gebruik er geen kiest.
 prop-entry-first = Eerste van de collectie
 prop-entry-list = Inhoud van de lijst
 use-cms-fields = CMS-velden
-use-cms-fields-help = Waarden uit het gekozen item: kies een ander item bij “Eigenschappen” of overschrijf een waarde alleen voor deze instantie
+use-cms-fields-help = Waarden uit het gekozen item: kies een ander item bij “Variabelen” of overschrijf een waarde alleen voor deze instantie
 cms-field-override = Overschrijven voor deze instantie
 cms-field-reset = CMS-waarde weer gebruiken
 cms-open-entry = Deze inhoud in het CMS bewerken
@@ -4321,3 +4321,120 @@ convert-create = { $count ->
 convert-open = Openen…
 convert-part-title = Klassen
 convert-part-help = Wisselen tussen stijlen per laag en gedeelde klassen
+insert-group-navigation = Navigatie
+insert-group-shop = Winkel
+insert-cart-badge = Winkelwagenbadge
+insert-help-cart-badge = Winkelwagenpictogram met het aantal artikelen, gekoppeld aan de winkelwagenpagina; het aantal is verborgen zolang de winkelwagen leeg is
+insert-text-cart-badge = Winkelwagen
+insert-more = { $n } meer
+insert-less = Minder
+insert-more-help = De minder gebruikte hulpmiddelen van deze groep tonen of verbergen
+panel-media = Media
+panel-site-styles = Stijlen
+dock-individual-assets = Losse assets
+dock-individual-assets-help = Componenten, Assets (media) en Stijlen als drie aparte panelen, in plaats van één Assets-paneel met drie weergaven
+assets-colors = Kleuren
+assets-manage = Beheren
+assets-manage-help = Instellingen › Stijlen
+assets-no-text-styles = Geen tekststijlen
+assets-no-colors = Geen kleuren
+assets-style-help = Klik: de geselecteerde laag volgt deze stijl. Rechtsklik: meer
+assets-color-help = Klik: tekstkleur van de geselecteerde laag. Rechtsklik: achtergrond, rand, kopiëren
+assets-style-apply = Toepassen op de geselecteerde laag
+assets-color-text = Tekstkleur
+assets-color-background = Achtergrond
+assets-color-border = Randkleur
+assets-copy-var = Variabele kopiëren
+assets-copy-value = Waarde kopiëren
+assets-select-layer = Selecteer eerst een laag.
+styles-fold-wrapping = Terugloop en meer
+styles-fold-outline = Omtrek
+image-label = Afbeelding
+image-none = Geen afbeelding
+image-replace = Vervangen
+image-choose = Kiezen
+image-more = Meer
+image-tile-help = Klik: vervangen door een mediabestand. Rechtsklik: adres, tonen in Media, verwijderen
+image-use-address = Een adres gebruiken…
+image-use-address-ok = Gebruiken
+image-show-in-media = Tonen in Media
+image-remove = Afbeelding verwijderen
+version-sum-texts = { $n ->
+    [one] { $n } tekst gewijzigd
+   *[other] { $n } teksten gewijzigd
+}
+version-sum-images = { $n ->
+    [one] { $n } afbeelding vervangen
+   *[other] { $n } afbeeldingen vervangen
+}
+version-sum-added = { $n ->
+    [one] { $n } element toegevoegd
+   *[other] { $n } elementen toegevoegd
+}
+version-sum-removed = { $n ->
+    [one] { $n } element verwijderd
+   *[other] { $n } elementen verwijderd
+}
+version-sum-moved = { $n ->
+    [one] { $n } element verplaatst
+   *[other] { $n } elementen verplaatst
+}
+version-sum-settings = { $n ->
+    [one] instellingen van { $n } element
+   *[other] instellingen van { $n } elementen
+}
+version-sum-look = { $n ->
+    [one] uiterlijk van { $n } laag
+   *[other] uiterlijk van { $n } lagen
+}
+version-sum-rules = { $n ->
+    [one] { $n } regel gewijzigd
+   *[other] { $n } regels gewijzigd
+}
+version-item-media = { $n ->
+    [one] { $n } bestand
+   *[other] { $n } bestanden
+}
+versions-tech-files = { $n ->
+    [one] { $n } bestand
+   *[other] { $n } bestanden
+}
+versions-tech = Technische details
+versions-no-change = Geen wijziging
+version-group-pages = Pagina's
+version-group-layouts = Sjablonen
+version-group-components = Componenten
+version-group-styles = Stijlen
+version-group-content = Inhoud
+version-group-media = Media
+version-group-site = Site
+version-group-other = Andere bestanden
+version-item-text-style = Tekststijl · { $name }
+version-item-color = Kleur · { $name }
+version-item-fonts = Lettertypen
+version-item-other-styles = Andere stijlen
+version-area-name = Naam van de site
+version-area-address = Adres van de site
+version-area-languages = Talen
+version-area-breakpoints = Breekpunten
+version-area-redirects = Omleidingen
+version-area-data = Sitegegevens
+version-area-collections = Collecties (velden)
+version-area-settings = Instellingen
+version-sum-new-page = nieuwe pagina · { $path }
+version-sum-address = adres { $from } → { $to }
+version-sum-page-settings = pagina-instellingen
+version-sum-changed = gewijzigd
+version-sum-variables = variabelen
+version-sum-variants = varianten
+version-sum-renamed = hernoemd van { $from }
+version-sum-value = { $prop } { $from } → { $to }
+version-sum-color = { $from } → { $to }
+version-sum-none = geen
+version-sum-fields = velden: { $fields }
+version-sum-body = tekst
+version-sum-collection = { $name }
+version-sum-files = { $names }
+version-sum-more = en nog { $n }
+version-theme-dark = donker
+el-heading-any = Kop

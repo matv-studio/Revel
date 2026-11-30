@@ -566,10 +566,23 @@ pub fn display_settings(ui: Ui, ed: Ed, at: &Target, tag: &str, attrs: &[Attr]) 
             })
         })
     });
+    // Éteint : groupe replié sous son titre (audit § 7, D-209).
+    let folded = RwSignal::new(!on);
     Some(
         view! {
-            <div class="insp-group hover-media" data-hover="display">
-                <p class="panel-title" title=ui.t("hover-help")>{ui.t("hover-title")}</p>
+            <div class="insp-group hover-media" data-hover="display" class:is-folded=move || folded.get()>
+                {if on {
+                    view! { <p class="panel-title" title=ui.t("hover-help")>{ui.t("hover-title")}</p> }.into_any()
+                } else {
+                    view! {
+                        <button type="button" class="style-fold hover-fold" class:is-open=move || !folded.get()
+                            aria-expanded=move || (!folded.get()).to_string() title=ui.t("hover-help")
+                            on:click=move |_| folded.update(|f| *f = !*f)>
+                            <span class="style-fold-icon">{icons::chevron_right()}</span>
+                            <span class="style-fold-label">{ui.t("hover-title")}</span>
+                        </button>
+                    }.into_any()
+                }}
                 <label class="view-line" title=ui.t("hover-on-help")>
                     <span>{ui.t(if image { "hover-on-image" } else { "hover-on" })}</span>
                     <span class="switch">
@@ -739,10 +752,25 @@ pub fn trigger_settings(ui: Ui, ed: Ed, at: &Target, tag: &str, attrs: &[Attr]) 
             }
         });
         let missing = linked.is_some() && cur_index.is_none();
+        // Sans média relié : groupe replié sous son titre (audit § 7, D-209).
+        let folded = RwSignal::new(linked.is_none());
+        let head = if linked.is_none() {
+            view! {
+                <button type="button" class="style-fold hover-fold" class:is-open=move || !folded.get()
+                    aria-expanded=move || (!folded.get()).to_string() title=ui.t("hover-help")
+                    on:click=move |_| folded.update(|f| *f = !*f)>
+                    <span class="style-fold-icon">{icons::chevron_right()}</span>
+                    <span class="style-fold-label">{ui.t("hover-title")}</span>
+                </button>
+            }
+            .into_any()
+        } else {
+            view! { <p class="panel-title" title=ui.t("hover-help")>{ui.t("hover-title")}</p> }.into_any()
+        };
         Some(
             view! {
-                <div class="insp-group hover-media" data-hover="trigger">
-                    <p class="panel-title" title=ui.t("hover-help")>{ui.t("hover-title")}</p>
+                <div class="insp-group hover-media" data-hover="trigger" class:is-folded=move || folded.get()>
+                    {head}
                     <div class="field" data-hover="shown-in" title=ui.t("hover-shown-in-help")>
                         <span class="label">{ui.t("hover-shown-in")}</span>
                         <span class="field-line">

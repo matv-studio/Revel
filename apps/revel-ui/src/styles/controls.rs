@@ -321,6 +321,42 @@ pub fn Section(
     }
 }
 
+/// Réglages moins courants d'une section, repliés sous une ligne (audit § 7, D-209) : ouverts
+/// d'eux-mêmes quand l'un d'eux est réglé ici ; sinon état gardé d'une session à l'autre.
+#[component]
+pub fn Fold(
+    sx: Sx,
+    key: &'static str,
+    props: &'static [&'static str],
+    /// Nombre de réglages repliés (affiché à droite).
+    count: usize,
+    children: ChildrenFn,
+) -> impl IntoView {
+    let pref = format!("styles.fold.{key}");
+    let kept = RwSignal::new(crate::pref_get(&pref).is_some_and(|v| v == "1"));
+    let set = Memo::new(move |_| props.iter().any(|p| sx.get(p).here.is_some()));
+    let open = move || kept.get() || set.get();
+    let toggle = move |_| {
+        // Un réglage posé garde le pli ouvert : rien à replier.
+        if set.get_untracked() {
+            return;
+        }
+        let v = !kept.get_untracked();
+        kept.set(v);
+        crate::pref_set(&pref, if v { "1" } else { "0" });
+    };
+    view! {
+        <button type="button" class="style-fold" class:is-open=open class:is-set=move || set.get()
+            aria-expanded=move || open().to_string() data-fold=key
+            on:click=toggle>
+            <span class="style-fold-icon">{crate::icons::chevron_right()}</span>
+            <span class="style-fold-label">{sx.ui.t(key)}</span>
+            <span class="style-fold-count">{count}</span>
+        </button>
+        <Show when=open>{children()}</Show>
+    }
+}
+
 // ------------------------------------------------------------------------------------------------
 // Menus flottants
 

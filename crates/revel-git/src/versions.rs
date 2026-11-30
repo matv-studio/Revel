@@ -526,6 +526,34 @@ pub fn version_file_diff(dir: &Path, id: &str, path: &str) -> Result<Option<Vec<
     diff_lines(&diff)
 }
 
+/// Contenu d'un fichier dans une version (`None` : la dernière ; `parent` : la version qui la
+/// précède) ; `None` : fichier absent de cette version (ou version sans parent).
+pub fn file_at(
+    dir: &Path,
+    id: Option<&str>,
+    parent: bool,
+    path: &str,
+) -> Result<Option<Vec<u8>>, GitError> {
+    let repo = open(dir)?;
+    let commit = match id {
+        Some(i) => Some(repo.find_commit(Oid::from_str(i)?)?),
+        None => head_commit(&repo),
+    };
+    let commit = match (commit, parent) {
+        (Some(c), true) => c.parent(0).ok(),
+        (c, _) => c,
+    };
+    let Some(c) = commit else {
+        return Ok(None);
+    };
+    let tree = c.tree()?;
+    let Ok(entry) = tree.get_path(Path::new(path)) else {
+        return Ok(None);
+    };
+    let obj = entry.to_object(&repo)?;
+    Ok(obj.as_blob().map(|b| b.content().to_vec()))
+}
+
 /// Dépôt distant (`origin`) ajouté ou changé ; vide : retiré.
 pub fn set_remote(dir: &Path, url: &str) -> Result<(), GitError> {
     let repo = open(dir)?;

@@ -12,6 +12,9 @@
 }
 
 .editor-toolbar {
+  /* Menus de la barre (écrans, panneaux, affichage) au-dessus des colonnes repliées d'une fenêtre
+     étroite (20) et des fenêtres flottantes (40), sous les boîtes de dialogue (50). */
+  position: relative; z-index: 45;
   /* Trois zones : le groupe des écrans reste au milieu de la barre quelle que soit la largeur des côtés. */
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -273,7 +276,20 @@ button.layer-mark:hover { color: var(--text); background: var(--surface-active);
 .insert-search { position: sticky; top: calc(-1 * var(--s-2)); z-index: 2; display: flex; align-items: center; margin: calc(-1 * var(--s-2)) 0 0; padding: var(--s-2) 0 0; background: var(--surface); }
 .insert-search svg.icon { position: absolute; left: 8px; top: calc(var(--s-2) + (var(--control-md) - 14px) / 2); width: 14px; height: 14px; color: var(--text-faint); pointer-events: none; }
 .insert-search-input { flex: 1; height: var(--control-md); padding-left: 28px; background: var(--bg); border-color: var(--line-strong); }
-.insert-group-title { font-size: var(--text-xs); color: var(--text-faint); font-weight: var(--weight-medium); }
+.insert-group-title { display: flex; align-items: center; min-height: 20px; font-size: var(--text-xs); color: var(--text-faint); font-weight: var(--weight-medium); }
+/* Titre de 11 px centré à l'encre sur la ligne de « N de plus » (mesure D-209). */
+.insert-group-title > span:first-child { padding-bottom: 2px; }
+/* « N de plus » (audit 10.3) : dans la ligne du titre, à droite ; outils moins courants du groupe. */
+.insert-more {
+  margin-left: auto; display: inline-flex; align-items: center; gap: 2px; height: 20px; padding: 0 4px 0 6px;
+  border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-muted);
+  font: inherit; font-size: var(--text-xs); font-weight: var(--weight-medium); --lh: calc(16 / 11); cursor: pointer;
+}
+.insert-more:hover { background: var(--surface-hover); color: var(--text); }
+.insert-more:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.insert-more-icon { display: inline-grid; place-items: center; transition: transform var(--fast) var(--ease); }
+.insert-more-icon.is-open { transform: rotate(180deg); }
+.insert-more svg.icon { width: 12px; height: 12px; }
 .insert-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; }
 .insert-item {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;

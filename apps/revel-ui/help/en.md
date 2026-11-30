@@ -23,21 +23,21 @@ At the end, the dialog shows what was brought in and the points to check, then o
 ## The editor
 
 - **In the middle, the canvas**: the page as it will be published. A click selects an element; Shift+click adds another one to the selection.
-- **On the left**: **Pages** (site pages and collection pages), **Components**, **Media**, then **Layers** (the page tree) and **Add**.
-- **On the right**: **Styles** (look of the selected element) and **Interactions** (animations and actions).
+- **On the left**: **Pages** (site pages and collection pages) and **Assets** (components, media, the site's text styles and colors), then **Layers** (the page tree) and **Insert**. Panels menu › **Individual assets**: components, media and styles as three panels.
+- **On the right**: **Styles** (look of the selected element) and **Effects** (animations and actions).
 - **At the top**: the screens (desktop, tablet, phone), zoom, preview and **Publish**.
 
 Panels can move: drag a tab to another column, or onto the canvas to make it a window.
 
-## Add elements
+## Insert elements
 
 1. Select where to add (a section, a block).
-2. In **Add**, double-click an element or drag it onto the page.
-3. **Ready-made blocks** (page header, features, FAQ, form…) add a whole section. Each layer of the block gets its own settings, and its texts take the site's text styles (Heading 2, Body…).
+2. In **Insert**, double-click an element or drag it onto the page. A group's less used tools are behind “N more”; search finds them all.
+3. **Ready-made sections** (hero, features, FAQ, form…) add a whole section. Each layer of the block gets its own settings, and its texts take the site's text styles (Heading 2, Body…).
 
 To move an element, drag it on the page or in **Layers**. Alt+drag makes a copy.
 
-The items of a **Ticker**, a **Carousel**, **Tabs** or a menu are set in **Styles**: **Add an image** (or a tab, a link), replace, reorder, remove.
+The items of a **Ticker**, a **Slideshow**, **Tabs** or a menu are set in **Styles**: **Add an image** (or a tab, a link), replace, reorder, remove.
 
 ## Set the look
 
@@ -49,7 +49,7 @@ The look is set in **Styles**, per **layer**: setting an element only changes it
 
 **Screens**: pick tablet or phone at the top; what you set then only applies to that screen and smaller ones.
 
-**States**: the menu next to the layer's name sets hover, pressed, focus, or “Current page” on a link; it also offers the states of the two layers around it (“Hover on Card”). The canvas shows the state while you set it. **Interactions › Hover** and **Press** presets write into these states.
+**States**: the menu next to the layer's name sets hover, pressed, focus, or “Current page” on a link; it also offers the states of the two layers around it (“Hover on Card”). The canvas shows the state while you set it. **Effects › Hover** and **Press** presets write into these states.
 
 **Text styles**: shared text settings (font, size per screen, line height…). The **Text style** row at the top of **Text** applies one, detaches the layer from it (its look is kept), updates the style with the layer's values, or creates one from the layer. A value set on the layer changes this layer only. **Settings › Styles › Text styles** lists, edits, renames, duplicates and deletes them.
 
@@ -68,7 +68,7 @@ The look is set in **Styles**, per **layer**: setting an element only changes it
 ## Images and media
 
 1. Add an **Image**, then **Choose an image** in **Styles**.
-2. Import your files in **Media** (drag and drop). Revel makes light images for each screen.
+2. Import your files in **Assets › Media** (drag and drop). Revel makes light images for each screen.
 3. Write an **alternative text**: it describes the image to people who cannot see it.
 
 **Videos**, **Lottie animations** (`.json` or `.lottie` file) and documents are added the same way. A **Hover reveal** shows a second image on hover (sketch, then finished work): entirely, up to the pointer or around it.
@@ -96,11 +96,11 @@ A linked date is written the way you want (October 16, 2026, 16.10.2026…); an 
 
 ## Animations and actions
 
-- **Interactions › Animations**: pick a moment (appear, text, hover, press, loop, scroll), then an animation. Set duration and delay; the ▶ button replays it.
-- **Interactions › Actions**: a press, a hover or scrolling acts on an element (open a menu, make the header opaque, close a banner).
+- **Effects › Animations**: pick a moment (appear, text, hover, press, loop, scroll), then an animation. Set duration and delay; the ▶ button replays it.
+- **Effects › Actions**: a press, a hover or scrolling acts on an element (open a menu, make the header opaque, close a banner).
 - **Settings › General › Page transition**: fade or slide from one page to the next.
 - **Settings › General › Smooth scrolling**: the page, or the column under the pointer, glides to its destination with the wheel.
-- **Add › Progress bar**: fills as the column that contains it, or the page, scrolls (“Follows” setting).
+- **Insert › Progress bar**: fills as the column that contains it, or the page, scrolls (“Follows” setting).
 - **Follows the visible section** (element containing links to sections of the page): the link of the section being read gets the “Active” state.
 - An action can target **the enclosing element of a class**: each card of a list opens on its own.
 
@@ -117,7 +117,7 @@ A linked date is written the way you want (October 16, 2026, 16.10.2026…); an 
 ## Undo and versions
 
 - **Ctrl+Z** undoes, **Ctrl+Shift+Z** redoes.
-- **Settings › Versions** keeps the site's history: save a version, compare, go back.
+- **Settings › Versions** keeps the site's history: save a version, compare, go back. A version's detail says in plain words what changed (texts of a page, text style, color, content, media); files and lines are under **Technical details**.
 
 ## Work as a team
 

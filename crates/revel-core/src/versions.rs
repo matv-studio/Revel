@@ -10,6 +10,9 @@ use revel_protocol::{
 };
 use std::path::Path;
 
+/// Lecture d'un fichier d'un état du site (résumé d'une version).
+type TextAt<'a> = Box<dyn Fn(&str) -> Option<String> + 'a>;
+
 fn info(x: v::Version) -> VersionInfo {
     VersionInfo {
         id: x.id,
@@ -222,6 +225,56 @@ impl Core {
             _ => v::changes(path, id)?,
         };
         Ok(list.into_iter().map(change).collect())
+    }
+
+    /// Ce qu'une version change, en clair (D-209) : par une version (`of_version`, comparée à la
+    /// précédente), ou entre une version (ou la dernière) et le site actuel.
+    pub fn versions_summary(
+        &self,
+        path: &Path,
+        id: Option<&str>,
+        of_version: bool,
+    ) -> Result<revel_protocol::VersionSummary> {
+        let list: Vec<(String, String)> = self
+            .versions_changes(path, id, of_version)?
+            .into_iter()
+            .map(|c| (c.path, c.change))
+            .collect();
+        let at = |rev: Option<&str>, parent: bool, file: &str| -> Option<String> {
+            v::file_at(path, rev, parent, file)
+                .ok()
+                .flatten()
+                .and_then(|b| String::from_utf8(b).ok())
+        };
+        let disk = |file: &str| std::fs::read_to_string(path.join(file)).ok();
+        let (old_text, new_text): (TextAt<'_>, TextAt<'_>) = match (id, of_version) {
+            (Some(i), true) => {
+                let i = i.to_string();
+                let j = i.clone();
+                (
+                    Box::new(move |f| at(Some(&i), true, f)),
+                    Box::new(move |f| at(Some(&j), false, f)),
+                )
+            }
+            (id, _) => {
+                let id = id.map(str::to_string);
+                (
+                    Box::new(move |f| at(id.as_deref(), false, f)),
+                    Box::new(disk),
+                )
+            }
+        };
+        let site =
+            |t: Option<String>| t.and_then(|t| serde_json::from_str::<revel_model::Site>(&t).ok());
+        let old = site(old_text(revel_project::SITE_FILE));
+        let new = site(new_text(revel_project::SITE_FILE));
+        Ok(crate::vsummary::summarize(
+            old.as_ref(),
+            new.as_ref(),
+            &list,
+            &*old_text,
+            &*new_text,
+        ))
     }
 
     /// Comparaison d'un fichier entre une version (ou la dernière) et le site actuel ; `None` :

@@ -687,7 +687,11 @@ fn main() -> Result<()> {
                     progress: None,
                 },
             )?;
+            // Pages au balisage identique ; les autres : même texte visible (balisage réécrit par
+            // Revel : classes, attributs, structure) ou texte différent (audit § 11, D-209).
             let mut same = 0;
+            let mut same_text = 0;
+            let mut other_text = Vec::new();
             let pages = revel_import::html::scan(&dir);
             for rel in &pages {
                 let produced_rel = {
@@ -710,13 +714,32 @@ fn main() -> Result<()> {
                 if diffs.is_empty() {
                     same += 1;
                 } else {
-                    println!("✗ {rel}");
+                    let text_same = visible_text(&original) == visible_text(&produced);
+                    if text_same {
+                        same_text += 1;
+                    } else {
+                        other_text.push(rel.clone());
+                    }
+                    println!(
+                        "{} {rel}{}",
+                        if text_same { "≈" } else { "✗" },
+                        if text_same {
+                            " : même texte, balisage réécrit"
+                        } else {
+                            " : texte différent"
+                        }
+                    );
                     for d in diffs {
                         println!("    {d}");
                     }
                 }
             }
-            println!("{same}/{} pages équivalentes", pages.len());
+            let n = pages.len();
+            println!(
+                "{n} page(s) : {same} au balisage identique, {same_text} au même texte (balisage réécrit par Revel : classes, attributs, structure), {} au texte différent",
+                other_text.len()
+            );
+            println!("Le balisage seul ne dit rien de l'apparence : comparer les pages à l'écran.");
             let _ = std::fs::remove_dir_all(&out);
         }
         Command::Apply { dir, commands } => {
@@ -1031,4 +1054,39 @@ fn print_import(r: &revel_protocol::ImportResult) {
     for w in &r.warnings {
         println!("! {w}");
     }
+}
+
+/// Texte visible d'une page HTML (balises, scripts et styles retirés, espaces réduits), pour
+/// séparer un balisage réécrit d'un contenu perdu.
+fn visible_text(html: &str) -> String {
+    let lower = html.to_ascii_lowercase();
+    let body = lower.find("<body").map(|i| &html[i..]).unwrap_or(html);
+    let mut out = String::new();
+    let mut rest = body;
+    while let Some(i) = rest.find('<') {
+        out.push_str(&rest[..i]);
+        out.push(' ');
+        let tail = &rest[i..];
+        let tl = tail.to_ascii_lowercase();
+        // Contenu des scripts et des styles ignoré.
+        let skip = ["<script", "<style", "<template", "<noscript"]
+            .iter()
+            .find(|t| tl.starts_with(*t))
+            .and_then(|t| {
+                let close = format!("</{}", &t[1..]);
+                tl.find(&close).map(|j| j + close.len())
+            });
+        let from = skip.unwrap_or(0);
+        match tail[from..].find('>') {
+            Some(j) => rest = &tail[from + j + 1..],
+            None => {
+                rest = "";
+            }
+        }
+    }
+    out.push_str(rest);
+    out.replace("&nbsp;", " ")
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
 }

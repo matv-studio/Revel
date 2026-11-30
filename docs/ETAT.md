@@ -6,8 +6,26 @@ solutions, méthodes et pièges. Les emplacements propres à l'ordinateur de l'u
 `<dossier Revel du PC>` ; l'adresse du chat en cours est donnée par le rappel système de chaque nouveau chat.
 Produite par `tools/etat-public.py`, mise à jour en même temps que la note (règle de la section « Reprise »).
 
-Mis à jour le 30/11/2026 (audit 1.0 : défauts et pannes P11, P14, P16, D-208). Section « Reprise » ajoutée le 21/10/2026 pour continuer
+Mis à jour le 30/11/2026 (audit 1.0 : reste de l'audit, D-209). Section « Reprise » ajoutée le 21/10/2026 pour continuer
 dans un nouveau chat du projet « Sites Webs » sans perdre la façon de travailler.
+
+## 30/11/2026 (suite) : reste de l'audit 1.0 — Insert, Assets, vocabulaire, plis, image, versions (D-209)
+
+- **Maquettes** `docs/maquettes/2026-11-30/` (`tools/maquettes/audit3.mjs`), validées ; ajout demandé :
+  ressources séparées (interrupteur « Individual assets » en bas du menu des panneaux).
+- **Code** : `insert.rs` (groupes, `Item::more`, pref `insert.more`), `assets.rs` (panneau Assets, vue
+  Styles du site, `media_revealer`), `dock.rs` (`PanelId::SiteStyles`, `Layout::individual_assets`,
+  `set_individual`, `available`), `styles/controls.rs` (`Fold`), `inspector.rs` (`image_tile`, entrée
+  « Heading » unique, plus de champ d'adresse pour la vidéo), `hovermedia.rs` (groupes repliés),
+  `versions.rs` (résumé, « Technical details »), cœur : `vsummary.rs` (`summarize`), `versions_summary`
+  (cœur, pont, application Tauri, simulateur), `revel_git::versions::file_at` ; `make.rs`
+  (`Preset::CartBadge`), `toolcss.rs` (`cart-badge`) ; `import-check` (texte visible comparé).
+- **Langues** : scripts `ftl.py` (clé simple) et `ftl_plural.py` (pluriels CLDR) du bloc-notes de session,
+  JSON par lot dans `i18n/`.
+- **Essais** : `tools/audit-e2e.mjs` (Insert, pastille, Assets, ressources séparées, plis, image,
+  versions) ; `panels-e2e.mjs`, `templates-e2e.mjs`, `editor-e2e.mjs` passent par les vues d'Assets.
+- **Reste** : § 5 (nom du site en trois endroits, description et langue, liens du menu, texte de
+  l'interrupteur, filtre de liste) à décider avec l'utilisateur.
 
 ## 30/11/2026 : défauts et pannes P11, P14, P16 (D-208)
 

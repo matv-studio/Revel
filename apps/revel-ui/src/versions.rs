@@ -124,6 +124,9 @@ pub fn Versions(site: SiteSummary) -> impl IntoView {
     let files = RwSignal::new(None::<Vec<FileChange>>);
     let file = RwSignal::new(None::<String>);
     let diff = RwSignal::new(None::<Option<Vec<DiffLine>>>);
+    // Ce que la version change, en clair (D-209) ; fichiers et lignes sous « Détails techniques ».
+    let summary = RwSignal::new(None::<Option<revel_protocol::VersionSummary>>);
+    let tech = RwSignal::new(false);
     let busy = RwSignal::new(None::<&'static str>);
     let conflicts = RwSignal::new(Vec::<String>::new());
     // Endroits modifiés des deux côtés (D-89) et choix faits (`fichier#chemin` → ma version).
@@ -143,6 +146,16 @@ pub fn Versions(site: SiteSummary) -> impl IntoView {
         files.set(None);
         file.set(None);
         diff.set(None);
+        summary.set(None);
+        let (p2, s2) = (p.clone(), s.clone());
+        spawn_local(async move {
+            let r = match &s2 {
+                Sel::Current => api::versions_summary(&p2, None, false).await,
+                Sel::Version(v) => api::versions_summary(&p2, Some(&v.id), true).await,
+            };
+            // Résumé impossible (document illisible) : détails techniques seuls.
+            let _ = summary.try_set(Some(r.ok()));
+        });
         spawn_local(async move {
             let r = match &s {
                 Sel::Current => api::versions_changes(&p, None, false).await,
@@ -207,10 +220,11 @@ pub fn Versions(site: SiteSummary) -> impl IntoView {
             }
         });
     };
-    // Premier fichier affiché d'emblée.
+    // Premier fichier affiché à l'ouverture des détails techniques.
     Effect::new(move |_| {
         let first = files.with(|f| f.as_ref().and_then(|l| l.first().map(|x| x.path.clone())));
         if let Some(f) = first
+            && tech.get()
             && file.with_untracked(Option::is_none)
         {
             show_file(f);
@@ -672,62 +686,74 @@ pub fn Versions(site: SiteSummary) -> impl IntoView {
                                     </header>
                                 }
                             }}
-                            <ul class="ver-files-list">
-                                {move || match files.get() {
-                                    None => view! { <li class="muted ver-wait"><span class="meter-bar is-busy"><span class="meter-fill"></span></span></li> }.into_any(),
-                                    Some(l) if l.is_empty() => view! { <li class="muted ver-wait">{ui.t("versions-no-files")}</li> }.into_any(),
-                                    Some(l) => l.into_iter().map(|f| {
-                                        let (mark, class) = change_mark(&f.change);
-                                        let p = f.path.clone();
-                                        let p2 = f.path.clone();
-                                        view! {
-                                            <li class="ver-file" class:is-on=move || file.get().as_deref() == Some(p2.as_str())
-                                                on:click=move |_| show_file(p.clone())>
-                                                <span class=format!("ver-mark {class}") title=ui.t(match f.change.as_str() { "added" => "versions-added", "deleted" => "versions-deleted", _ => "versions-modified" })>{mark}</span>
-                                                <span class="path ver-path" title=f.path.clone()>{f.path.clone()}</span>
-                                            </li>
-                                        }
-                                    }).collect_view().into_any(),
-                                }}
-                            </ul>
-                            {move || file.get().map(|f| view! {
-                                <div class="ver-diff" aria-label=f.clone()>
-                                    <div class="ver-diff-head">
-                                        <span class="path ver-path">{f.clone()}</span>
-                                        {move || diff.with(|d| d.as_ref().and_then(|d| d.as_ref()).map(|l| {
-                                            let n = |k: char| l.iter().filter(|x| x.kind == k).count();
+                            {move || summary_view(ui, summary.get())}
+                            <div class="ver-tech" class:is-open=move || tech.get()>
+                                <button type="button" class="style-fold ver-tech-toggle" class:is-open=move || tech.get()
+                                    aria-expanded=move || tech.get().to_string()
+                                    on:click=move |_| tech.update(|t| *t = !*t)>
+                                    <span class="style-fold-icon">{icons::chevron_right()}</span>
+                                    <span class="style-fold-label">{ui.t("versions-tech")}</span>
+                                    <span class="style-fold-count">{move || files.with(|f| f.as_ref().map(|l| ui.tx("versions-tech-files", &[("n", l.len().to_string())]))).unwrap_or_default()}</span>
+                                </button>
+                                <Show when=move || tech.get()>
+                                <ul class="ver-files-list">
+                                    {move || match files.get() {
+                                        None => view! { <li class="muted ver-wait"><span class="meter-bar is-busy"><span class="meter-fill"></span></span></li> }.into_any(),
+                                        Some(l) if l.is_empty() => view! { <li class="muted ver-wait">{ui.t("versions-no-files")}</li> }.into_any(),
+                                        Some(l) => l.into_iter().map(|f| {
+                                            let (mark, class) = change_mark(&f.change);
+                                            let p = f.path.clone();
+                                            let p2 = f.path.clone();
                                             view! {
-                                                <span class="diff-stat">
-                                                    <span class="is-add">{format!("+{}", n('+'))}</span>
-                                                    <span class="is-del">{format!("−{}", n('-'))}</span>
-                                                </span>
+                                                <li class="ver-file" class:is-on=move || file.get().as_deref() == Some(p2.as_str())
+                                                    on:click=move |_| show_file(p.clone())>
+                                                    <span class=format!("ver-mark {class}") title=ui.t(match f.change.as_str() { "added" => "versions-added", "deleted" => "versions-deleted", _ => "versions-modified" })>{mark}</span>
+                                                    <span class="path ver-path" title=f.path.clone()>{f.path.clone()}</span>
+                                                </li>
                                             }
-                                        }))}
-                                    </div>
-                                    {move || match diff.get() {
-                                        None => view! { <div class="ver-wait"><span class="meter-bar is-busy"><span class="meter-fill"></span></span></div> }.into_any(),
-                                        Some(None) => view! { <div class="muted ver-wait">{ui.t("versions-binary")}</div> }.into_any(),
-                                        Some(Some(lines)) => {
-                                            let more = lines.len().saturating_sub(MAX_LINES);
-                                            view! {
-                                                <table class="diff">
-                                                    <tbody>
-                                                        {lines.into_iter().take(MAX_LINES).map(|l| view! {
-                                                            <tr class:is-add={l.kind == '+'} class:is-del={l.kind == '-'}>
-                                                                <td class="diff-no">{l.old.map(|n| n.to_string()).unwrap_or_default()}</td>
-                                                                <td class="diff-no">{l.new.map(|n| n.to_string()).unwrap_or_default()}</td>
-                                                                <td class="diff-sign">{l.kind.to_string()}</td>
-                                                                <td class="diff-text">{l.text}</td>
-                                                            </tr>
-                                                        }).collect_view()}
-                                                    </tbody>
-                                                </table>
-                                                {(more > 0).then(|| view! { <div class="muted ver-wait">{ui.now("versions-more-lines", &[("n", more.to_string())])}</div> })}
-                                            }.into_any()
-                                        }
+                                        }).collect_view().into_any(),
                                     }}
-                                </div>
-                            })}
+                                </ul>
+                                {move || file.get().map(|f| view! {
+                                    <div class="ver-diff" aria-label=f.clone()>
+                                        <div class="ver-diff-head">
+                                            <span class="path ver-path">{f.clone()}</span>
+                                            {move || diff.with(|d| d.as_ref().and_then(|d| d.as_ref()).map(|l| {
+                                                let n = |k: char| l.iter().filter(|x| x.kind == k).count();
+                                                view! {
+                                                    <span class="diff-stat">
+                                                        <span class="is-add">{format!("+{}", n('+'))}</span>
+                                                        <span class="is-del">{format!("−{}", n('-'))}</span>
+                                                    </span>
+                                                }
+                                            }))}
+                                        </div>
+                                        {move || match diff.get() {
+                                            None => view! { <div class="ver-wait"><span class="meter-bar is-busy"><span class="meter-fill"></span></span></div> }.into_any(),
+                                            Some(None) => view! { <div class="muted ver-wait">{ui.t("versions-binary")}</div> }.into_any(),
+                                            Some(Some(lines)) => {
+                                                let more = lines.len().saturating_sub(MAX_LINES);
+                                                view! {
+                                                    <table class="diff">
+                                                        <tbody>
+                                                            {lines.into_iter().take(MAX_LINES).map(|l| view! {
+                                                                <tr class:is-add={l.kind == '+'} class:is-del={l.kind == '-'}>
+                                                                    <td class="diff-no">{l.old.map(|n| n.to_string()).unwrap_or_default()}</td>
+                                                                    <td class="diff-no">{l.new.map(|n| n.to_string()).unwrap_or_default()}</td>
+                                                                    <td class="diff-sign">{l.kind.to_string()}</td>
+                                                                    <td class="diff-text">{l.text}</td>
+                                                                </tr>
+                                                            }).collect_view()}
+                                                        </tbody>
+                                                    </table>
+                                                    {(more > 0).then(|| view! { <div class="muted ver-wait">{ui.now("versions-more-lines", &[("n", more.to_string())])}</div> })}
+                                                }.into_any()
+                                            }
+                                        }}
+                                    </div>
+                                })}
+                                </Show>
+                            </div>
                         </div>
                     </div>
                 }.into_any()
@@ -799,5 +825,136 @@ fn team_dialog(
                 </div>
             </form>
         </div>
+    }
+}
+
+/// Nom lisible d'un élément du résumé (marques `\u{1}nature\u{1}valeur` du cœur).
+fn summary_name(ui: Ui, name: &str) -> String {
+    let mut parts = name.split('\u{1}');
+    match (parts.next(), parts.next(), parts.next()) {
+        (Some(""), Some(kind), Some(v)) => match kind {
+            "text-style" => ui.now("version-item-text-style", &[("name", v.to_string())]),
+            "color" => {
+                let mut c = v.chars();
+                let v = c
+                    .next()
+                    .map(|f| f.to_uppercase().collect::<String>() + c.as_str())
+                    .unwrap_or_default();
+                ui.now("version-item-color", &[("name", v)])
+            }
+            "fonts" => ui.now("version-item-fonts", &[]),
+            "other-styles" => ui.now("version-item-other-styles", &[]),
+            "area" => ui.now(&format!("version-area-{v}"), &[]),
+            "media" => ui.now("version-item-media", &[("n", v.to_string())]),
+            _ => v.to_string(),
+        },
+        _ => name.to_string(),
+    }
+}
+
+/// Propriété CSS en clair quand Revel la nomme (taille, graisse…), sinon telle quelle.
+fn prop_label(ui: Ui, p: &str) -> String {
+    let key = match p {
+        "font-size" => "styles-font-size",
+        "font-weight" => "styles-font-weight",
+        "font-family" => "styles-font-family",
+        "line-height" => "styles-line-height",
+        "letter-spacing" => "styles-letter-spacing",
+        "color" => "styles-color",
+        "text-transform" => "styles-text-transform",
+        _ => return p.to_string(),
+    };
+    ui.now(key, &[])
+}
+
+/// Un détail du résumé, traduit.
+fn summary_detail(ui: Ui, d: &revel_protocol::SummaryDetail) -> String {
+    let get = |k: &str| {
+        d.args
+            .iter()
+            .find(|(n, _)| n == k)
+            .map(|(_, v)| v.clone())
+            .unwrap_or_default()
+    };
+    let none = || ui.now("version-sum-none", &[]);
+    let or_none = |v: String| if v.trim().is_empty() { none() } else { v };
+    match d.key.as_str() {
+        "version-sum-value" => {
+            let media = get("media");
+            let text = ui.now(
+                "version-sum-value",
+                &[
+                    ("prop", prop_label(ui, &get("prop"))),
+                    ("from", or_none(get("from"))),
+                    ("to", or_none(get("to"))),
+                ],
+            );
+            if media.is_empty() {
+                text
+            } else {
+                format!(
+                    "{text} ({})",
+                    crate::textstyles::media_label(ui, &Some(media))
+                )
+            }
+        }
+        "version-sum-color" => {
+            let theme = get("theme");
+            let text = ui.now(
+                "version-sum-color",
+                &[("from", or_none(get("from"))), ("to", or_none(get("to")))],
+            );
+            match theme.as_str() {
+                "" => text,
+                "dark" => format!("{text} ({})", ui.now("version-theme-dark", &[])),
+                t => format!("{text} ({t})"),
+            }
+        }
+        key => {
+            let args: Vec<(&str, String)> = d
+                .args
+                .iter()
+                .map(|(k, v)| (k.as_str(), v.clone()))
+                .collect();
+            ui.now(key, &args)
+        }
+    }
+}
+
+/// Résumé en clair d'une version (D-209) : rubriques, éléments, changements.
+fn summary_view(ui: Ui, s: Option<Option<revel_protocol::VersionSummary>>) -> AnyView {
+    match s {
+        None => view! { <div class="ver-sum ver-wait"><span class="meter-bar is-busy"><span class="meter-fill"></span></span></div> }.into_any(),
+        Some(None) => ().into_any(),
+        Some(Some(sum)) if sum.groups.is_empty() => {
+            view! { <div class="ver-sum"><p class="muted ver-sum-empty">{ui.t("versions-no-change")}</p></div> }.into_any()
+        }
+        Some(Some(sum)) => view! {
+            <div class="ver-sum" data-role="version-summary">
+                {sum.groups.into_iter().map(|g| view! {
+                    <section class="ver-sum-group" data-kind=g.kind.clone()>
+                        <h4>{ui.now(&format!("version-group-{}", g.kind), &[])}</h4>
+                        <ul>
+                            {g.items.into_iter().map(|it| {
+                                let (sign, class, key) = match it.change.as_str() {
+                                    "added" => ("+", "is-add", "versions-added"),
+                                    "deleted" => ("−", "is-del", "versions-deleted"),
+                                    _ => ("•", "is-mod", "versions-modified"),
+                                };
+                                let details = it.details.iter().map(|d| summary_detail(ui, d)).collect::<Vec<_>>().join(", ");
+                                view! {
+                                    <li class="ver-sum-item">
+                                        <span class=format!("ver-sum-badge {class}") title=ui.t(key) aria-label=ui.t(key)>{sign}</span>
+                                        <span class="ver-sum-name">{summary_name(ui, &it.name)}</span>
+                                        <span class="ver-sum-what" title=details.clone()>{details.clone()}</span>
+                                    </li>
+                                }
+                            }).collect_view()}
+                        </ul>
+                    </section>
+                }).collect_view()}
+            </div>
+        }
+        .into_any(),
     }
 }

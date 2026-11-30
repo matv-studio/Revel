@@ -70,7 +70,13 @@ pub fn TextStyleRow(sx: Sx) -> impl IntoView {
                     d.settings
                         .text_styles
                         .iter()
-                        .map(|t| (t.class.clone(), t.name.clone(), ts::sizes(d, &t.class).join(" · ")))
+                        .map(|t| {
+                            (
+                                t.class.clone(),
+                                t.name.clone(),
+                                ts::sizes(d, &t.class).join(" · "),
+                            )
+                        })
                         .collect::<Vec<_>>()
                 })
                 .unwrap_or_default()
@@ -85,8 +91,10 @@ pub fn TextStyleRow(sx: Sx) -> impl IntoView {
         let Some(t) = ed.selected_target() else {
             return false;
         };
-        ed.doc
-            .with(|d| d.as_ref().is_some_and(|d| !ts::own_values(d, &t).is_empty()))
+        ed.doc.with(|d| {
+            d.as_ref()
+                .is_some_and(|d| !ts::own_values(d, &t).is_empty())
+        })
     });
     let run = move |cmds: Vec<Command>| {
         sx.menu.set(None);
@@ -115,7 +123,8 @@ pub fn TextStyleRow(sx: Sx) -> impl IntoView {
         let prepared = ed.doc.with_untracked(|d| {
             let d = d.as_ref()?;
             let order = ts::media_order(d);
-            let rank = |m: &Option<String>| order.iter().position(|x| x == m).unwrap_or(order.len());
+            let rank =
+                |m: &Option<String>| order.iter().position(|x| x == m).unwrap_or(order.len());
             let own = ts::own_values(d, &at);
             // Propriété réglée sur le calque à cette largeur ou à une plus large : gardée.
             let mine = |p: &str, m: &Option<String>| {
@@ -158,7 +167,11 @@ pub fn TextStyleRow(sx: Sx) -> impl IntoView {
         let desktop = sx.media.get_untracked().is_none();
         // Valeurs par défaut du navigateur laissées de côté ; interligne en pixels ramené à un
         // rapport à la taille (il suit alors la taille à chaque largeur).
-        let px = |v: &str| v.trim().strip_suffix("px").and_then(|n| n.parse::<f64>().ok());
+        let px = |v: &str| {
+            v.trim()
+                .strip_suffix("px")
+                .and_then(|n| n.parse::<f64>().ok())
+        };
         let size = px(&sx.computed("font-size"));
         let base: Vec<(String, String)> = if desktop {
             ts::PROPS
@@ -167,7 +180,9 @@ pub fn TextStyleRow(sx: Sx) -> impl IntoView {
                 .filter_map(|p| {
                     let v = sx.computed(p);
                     let v = match (*p, v.trim()) {
-                        (_, "") | ("letter-spacing" | "font-style", "normal") | ("text-transform", "none") => {
+                        (_, "")
+                        | ("letter-spacing" | "font-style", "normal")
+                        | ("text-transform", "none") => {
                             return None;
                         }
                         ("line-height", x) => match (px(x), size) {
@@ -191,29 +206,33 @@ pub fn TextStyleRow(sx: Sx) -> impl IntoView {
             .with_untracked(|d| d.as_ref().map(|d| ts::free_name(d, &initial)))
             .unwrap_or(initial);
         let taken = ui.now("textstyle-name-taken", &[]);
-        ui.ask.set(Some(crate::dialog::Ask::input(
-            ui.now("textstyle-new", &[]),
-            ui.now("textstyle-name", &[]),
-            initial,
-            ui.now("textstyle-create", &[]),
-            move |name: String| {
-                let Some(t) = ed.selected_target() else {
-                    return;
-                };
-                let cmds = ed
-                    .doc
-                    .with_untracked(|d| d.as_ref().map(|d| ts::create_from(d, &t, &name, &base).1))
-                    .unwrap_or_default();
-                if !cmds.is_empty() {
-                    ed.apply(ui, Command::Batch { commands: cmds }, false);
-                }
-            },
-        )
-        .with_check(move |v| {
-            ed.doc
-                .with_untracked(|d| d.as_ref().is_some_and(|d| ts::name_taken(d, v, None)))
-                .then(|| taken.clone())
-        })));
+        ui.ask.set(Some(
+            crate::dialog::Ask::input(
+                ui.now("textstyle-new", &[]),
+                ui.now("textstyle-name", &[]),
+                initial,
+                ui.now("textstyle-create", &[]),
+                move |name: String| {
+                    let Some(t) = ed.selected_target() else {
+                        return;
+                    };
+                    let cmds = ed
+                        .doc
+                        .with_untracked(|d| {
+                            d.as_ref().map(|d| ts::create_from(d, &t, &name, &base).1)
+                        })
+                        .unwrap_or_default();
+                    if !cmds.is_empty() {
+                        ed.apply(ui, Command::Batch { commands: cmds }, false);
+                    }
+                },
+            )
+            .with_check(move |v| {
+                ed.doc
+                    .with_untracked(|d| d.as_ref().is_some_and(|d| ts::name_taken(d, v, None)))
+                    .then(|| taken.clone())
+            }),
+        ));
     };
     let label = move || match cur.get() {
         Some((_, name)) => name,

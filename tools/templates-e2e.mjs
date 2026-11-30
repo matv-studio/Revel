@@ -247,6 +247,8 @@ try {
   await page.click('.view-tab[data-view="view-editor"]');
   await page.waitForSelector('iframe.canvas-frame');
   await page.click('.dock-tab[data-panel="assets"]');
+  // Médias : vue du panneau Assets (D-209).
+  if (await page.$('.assets-switch')) await page.click('.assets-switch [data-view="media"]');
   await page.waitForSelector('.media-online');
   const online = await invoke('media_online');
   const label = (await page.textContent('.media-online__text')).trim();

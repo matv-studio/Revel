@@ -299,7 +299,9 @@ pub fn move_command(ed: Ed, id: &str, t: &DropTarget, copy: bool) -> Option<Comm
 }
 
 /// Élément proposé : préréglage (`None` : prévu), libellé, aide, texte par défaut (clés de
-/// traduction), icône, balise produite et nature (bloc), étape prévue.
+/// traduction), icône, balise produite et nature (bloc), étape prévue ; `more` : rangé sous
+/// « N de plus » dans son groupe (outils moins courants, audit 10.3).
+#[derive(Clone, Copy)]
 struct Item {
     preset: Option<Preset>,
     key: &'static str,
@@ -309,6 +311,7 @@ struct Item {
     tag: &'static str,
     block: bool,
     step: u8,
+    more: bool,
 }
 
 const fn item(
@@ -329,6 +332,19 @@ const fn item(
         tag,
         block,
         step: 0,
+        more: false,
+    }
+}
+
+impl Item {
+    fn copy(&self) -> Self {
+        *self
+    }
+
+    /// Rangé sous « N de plus ».
+    const fn more(mut self) -> Self {
+        self.more = true;
+        self
     }
 }
 
@@ -344,10 +360,13 @@ const fn planned(key: &'static str, icon: fn() -> AnyView, step: u8) -> Item {
         tag: "div",
         block: true,
         step,
+        more: false,
     }
 }
 
-/// Familles d'éléments (comme le panneau « Add » de Webflow).
+/// Familles d'éléments (audit 10.3, vocabulaire de Framer 10.5). Colonnes n'est plus proposé
+/// (une grille ou une pile horizontale) ; les champs d'un formulaire s'ajoutent depuis ses
+/// réglages (D-201).
 fn groups() -> Vec<(&'static str, Vec<Item>)> {
     vec![
         (
@@ -379,132 +398,6 @@ fn groups() -> Vec<(&'static str, Vec<Item>)> {
                     icons::grid,
                     "div",
                     true,
-                ),
-                item(
-                    Preset::Columns,
-                    "insert-columns",
-                    "insert-help-columns",
-                    "",
-                    icons::layout,
-                    "div",
-                    true,
-                ),
-            ],
-        ),
-        // Éléments interactifs (Navbar, Slider, Tabs de Webflow ; Ticker, Carousel, Slideshow de
-        // Framer) : leurs parties sont des calques ordinaires, leurs réglages en tête de Styles.
-        (
-            "insert-group-interactive",
-            vec![
-                item(
-                    Preset::Navbar,
-                    "insert-navbar",
-                    "insert-help-navbar",
-                    "insert-text-navbar",
-                    icons::navbar,
-                    "nav",
-                    true,
-                ),
-                item(
-                    Preset::Ticker,
-                    "insert-ticker",
-                    "insert-help-ticker",
-                    "insert-text-ticker",
-                    icons::ticker,
-                    "div",
-                    true,
-                ),
-                item(
-                    Preset::Carousel,
-                    "insert-carousel",
-                    "insert-help-carousel",
-                    "insert-text-slider",
-                    icons::carousel,
-                    "div",
-                    true,
-                ),
-                item(
-                    Preset::Consent,
-                    "insert-consent",
-                    "insert-help-consent",
-                    "insert-text-consent",
-                    icons::info,
-                    "div",
-                    true,
-                ),
-                // Interrupteur : thème clair / sombre par défaut, ou musique, sons (réglage
-                // « Commande »).
-                item(
-                    Preset::ThemeSwitch,
-                    "insert-switch",
-                    "insert-help-switch",
-                    "insert-text-theme-switch",
-                    icons::toggle,
-                    "button",
-                    true,
-                ),
-                item(
-                    Preset::ListFilters,
-                    "insert-filters",
-                    "insert-help-filters",
-                    "insert-text-filters",
-                    icons::filter,
-                    "div",
-                    true,
-                ),
-                item(
-                    Preset::Tabs,
-                    "insert-tabs",
-                    "insert-help-tabs",
-                    "insert-text-tabs",
-                    icons::tabs,
-                    "div",
-                    true,
-                ),
-                item(
-                    Preset::Accordion,
-                    "insert-accordion",
-                    "insert-help-accordion",
-                    "insert-text-accordion",
-                    icons::accordion,
-                    "details",
-                    true,
-                ),
-                item(
-                    Preset::ScrollProgress,
-                    "insert-progress",
-                    "insert-help-progress",
-                    "",
-                    icons::progress,
-                    "div",
-                    false,
-                ),
-                item(
-                    Preset::Toc,
-                    "insert-toc",
-                    "insert-help-toc",
-                    "insert-text-toc",
-                    icons::list,
-                    "nav",
-                    false,
-                ),
-                item(
-                    Preset::Clock,
-                    "insert-clock",
-                    "insert-help-clock",
-                    "",
-                    icons::clock,
-                    "p",
-                    false,
-                ),
-                item(
-                    Preset::Pixels,
-                    "insert-pixels",
-                    "insert-help-pixels",
-                    "",
-                    icons::pixels,
-                    "div",
-                    false,
                 ),
             ],
         ),
@@ -587,7 +480,8 @@ fn groups() -> Vec<(&'static str, Vec<Item>)> {
                     icons::sparkle,
                     "div",
                     true,
-                ),
+                )
+                .more(),
                 item(
                     Preset::Model,
                     "insert-model",
@@ -596,6 +490,227 @@ fn groups() -> Vec<(&'static str, Vec<Item>)> {
                     icons::cube,
                     "div",
                     true,
+                )
+                .more(),
+            ],
+        ),
+        (
+            "insert-group-navigation",
+            vec![
+                item(
+                    Preset::Navbar,
+                    "insert-navbar",
+                    "insert-help-navbar",
+                    "insert-text-navbar",
+                    icons::navbar,
+                    "nav",
+                    true,
+                ),
+                item(
+                    Preset::SiteHeader,
+                    "zone-header",
+                    "insert-help-zone",
+                    "zone-header",
+                    icons::template,
+                    "header",
+                    false,
+                ),
+                item(
+                    Preset::SiteFooter,
+                    "zone-footer",
+                    "insert-help-zone",
+                    "zone-footer",
+                    icons::template,
+                    "footer",
+                    false,
+                ),
+                item(
+                    Preset::LocaleSwitch,
+                    "insert-locale-switch",
+                    "insert-help-locale-switch",
+                    "insert-text-locale-switch",
+                    icons::globe,
+                    "nav",
+                    true,
+                ),
+                item(
+                    Preset::Toc,
+                    "insert-toc",
+                    "insert-help-toc",
+                    "insert-text-toc",
+                    icons::list,
+                    "nav",
+                    false,
+                )
+                .more(),
+                item(
+                    Preset::ScrollProgress,
+                    "insert-progress",
+                    "insert-help-progress",
+                    "",
+                    icons::progress,
+                    "div",
+                    false,
+                )
+                .more(),
+            ],
+        ),
+        // Éléments interactifs (Navbar, Slider, Tabs de Webflow ; Ticker, Carousel, Slideshow de
+        // Framer) : leurs parties sont des calques ordinaires, leurs réglages en tête de Styles.
+        (
+            "insert-group-interactive",
+            vec![
+                item(
+                    Preset::Carousel,
+                    "insert-carousel",
+                    "insert-help-carousel",
+                    "insert-text-slider",
+                    icons::carousel,
+                    "div",
+                    true,
+                ),
+                item(
+                    Preset::Ticker,
+                    "insert-ticker",
+                    "insert-help-ticker",
+                    "insert-text-ticker",
+                    icons::ticker,
+                    "div",
+                    true,
+                ),
+                item(
+                    Preset::Tabs,
+                    "insert-tabs",
+                    "insert-help-tabs",
+                    "insert-text-tabs",
+                    icons::tabs,
+                    "div",
+                    true,
+                ),
+                item(
+                    Preset::Accordion,
+                    "insert-accordion",
+                    "insert-help-accordion",
+                    "insert-text-accordion",
+                    icons::accordion,
+                    "details",
+                    true,
+                ),
+                item(
+                    Preset::Consent,
+                    "insert-consent",
+                    "insert-help-consent",
+                    "insert-text-consent",
+                    icons::info,
+                    "div",
+                    true,
+                )
+                .more(),
+                item(
+                    Preset::ThemeSwitch,
+                    "insert-theme-switch",
+                    "insert-help-switch",
+                    "insert-text-theme-switch",
+                    icons::toggle,
+                    "button",
+                    true,
+                )
+                .more(),
+                item(
+                    Preset::Clock,
+                    "insert-clock",
+                    "insert-help-clock",
+                    "",
+                    icons::clock,
+                    "p",
+                    false,
+                )
+                .more(),
+                item(
+                    Preset::Pixels,
+                    "insert-pixels",
+                    "insert-help-pixels",
+                    "",
+                    icons::pixels,
+                    "div",
+                    false,
+                )
+                .more(),
+            ],
+        ),
+        (
+            "insert-group-cms",
+            vec![
+                item(
+                    Preset::CollectionList,
+                    "insert-collection-list",
+                    "insert-help-collection-list",
+                    "insert-text-collection",
+                    icons::database,
+                    "div",
+                    true,
+                ),
+                item(
+                    Preset::CmsField,
+                    "insert-cms-field",
+                    "insert-help-cms-field",
+                    "insert-cms-field",
+                    icons::database,
+                    "p",
+                    false,
+                ),
+                item(
+                    Preset::ListFilters,
+                    "insert-filters",
+                    "insert-help-filters",
+                    "insert-text-filters",
+                    icons::filter,
+                    "div",
+                    true,
+                ),
+            ],
+        ),
+        (
+            "insert-group-forms",
+            vec![item(
+                Preset::BlockForm,
+                "insert-form",
+                "insert-help-form",
+                "",
+                icons::page,
+                "section",
+                true,
+            )],
+        ),
+        (
+            "insert-group-shop",
+            vec![
+                item(
+                    Preset::CartAdd,
+                    "insert-cart-add",
+                    "insert-help-cart-add",
+                    "insert-text-cart-add",
+                    icons::cart,
+                    "button",
+                    false,
+                ),
+                item(
+                    Preset::BlockCart,
+                    "insert-cart",
+                    "insert-help-cart",
+                    "",
+                    icons::cart,
+                    "section",
+                    true,
+                ),
+                item(
+                    Preset::CartBadge,
+                    "insert-cart-badge",
+                    "insert-help-cart-badge",
+                    "insert-text-cart-badge",
+                    icons::cart_badge,
+                    "a",
+                    false,
                 ),
             ],
         ),
@@ -668,98 +783,19 @@ fn groups() -> Vec<(&'static str, Vec<Item>)> {
             ],
         ),
         (
-            "insert-group-cms",
+            "insert-group-code",
             vec![
                 item(
-                    Preset::CollectionList,
-                    "insert-collection-list",
-                    "insert-help-collection-list",
-                    "insert-text-collection",
-                    icons::database,
+                    Preset::Embed,
+                    "insert-embed",
+                    "insert-help-embed",
+                    "insert-text-embed",
+                    icons::code,
                     "div",
                     true,
-                ),
-                item(
-                    Preset::SiteHeader,
-                    "zone-header",
-                    "insert-help-zone",
-                    "zone-header",
-                    icons::template,
-                    "header",
-                    false,
-                ),
-                item(
-                    Preset::SiteFooter,
-                    "zone-footer",
-                    "insert-help-zone",
-                    "zone-footer",
-                    icons::template,
-                    "footer",
-                    false,
-                ),
-                item(
-                    Preset::CmsField,
-                    "insert-cms-field",
-                    "insert-help-cms-field",
-                    "insert-cms-field",
-                    icons::database,
-                    "p",
-                    false,
-                ),
-                item(
-                    Preset::LocaleSwitch,
-                    "insert-locale-switch",
-                    "insert-help-locale-switch",
-                    "insert-text-locale-switch",
-                    icons::globe,
-                    "nav",
-                    true,
-                ),
+                )
+                .more(),
             ],
-        ),
-        (
-            "insert-group-forms",
-            vec![
-                item(
-                    Preset::BlockForm,
-                    "insert-form",
-                    "insert-help-form",
-                    "",
-                    icons::page,
-                    "section",
-                    true,
-                ),
-                item(
-                    Preset::BlockCart,
-                    "insert-cart",
-                    "insert-help-cart",
-                    "",
-                    icons::cart,
-                    "section",
-                    true,
-                ),
-                item(
-                    Preset::CartAdd,
-                    "insert-cart-add",
-                    "insert-help-cart-add",
-                    "insert-text-cart-add",
-                    icons::cart,
-                    "button",
-                    false,
-                ),
-            ],
-        ),
-        (
-            "insert-group-code",
-            vec![item(
-                Preset::Embed,
-                "insert-embed",
-                "insert-help-embed",
-                "insert-text-embed",
-                icons::code,
-                "div",
-                true,
-            )],
         ),
     ]
 }
@@ -861,6 +897,64 @@ pub fn Insert() -> impl IntoView {
             || fold(&ui.now(it.key, &[])).contains(&q)
             || (!it.help.is_empty() && fold(&ui.now(it.help, &[])).contains(&q))
     };
+    // Groupes dont les outils moins courants sont dépliés, gardés d'une session à l'autre.
+    let open_groups = RwSignal::new(
+        crate::pref_get("insert.more")
+            .map(|v| {
+                v.split(',')
+                    .filter(|x| !x.is_empty())
+                    .map(str::to_string)
+                    .collect::<Vec<_>>()
+            })
+            .unwrap_or_default(),
+    );
+    let toggle_group = move |g: &'static str| {
+        open_groups.update(|l| {
+            if let Some(i) = l.iter().position(|x| x == g) {
+                l.remove(i);
+            } else {
+                l.push(g.to_string());
+            }
+        });
+        crate::pref_set("insert.more", &open_groups.with_untracked(|l| l.join(",")));
+    };
+    let tile = move |it: Item| match it.preset {
+        None => {
+            let step = it.step;
+            let key = it.key;
+            view! {
+                <button class="insert-item is-planned" disabled=true data-item=key
+                    title=move || format!("{} — {}", ui.tx(key, &[]), ui.tx("planned-step", &[("step", step.to_string())]))>
+                    {(it.icon)()}<span>{ui.t(key)}</span>
+                </button>
+            }.into_any()
+        }
+        Some(preset) => {
+            let (key, help, text_key, tag, block) = (it.key, it.help, it.text, it.tag, it.block);
+            let drag_item = move || DragItem {
+                preset,
+                text_key,
+                label: ui.now(key, &[]),
+                tag,
+                block,
+                node: None,
+            };
+            view! {
+                <button class="insert-item" data-item=key
+                    title=move || ui.tx(help, &[])
+                    on:pointerdown=on_down
+                    on:pointermove=move |e| on_move(e, drag_item())
+                    on:pointerup=move |e| { finish(Some(e)); }
+                    // Double-clic : ajouté à l'emplacement de la sélection (un clic seul
+                    // n'ajoute rien, comme dans Webflow ; glisser le pose où l'on veut).
+                    on:dblclick=move |_| add(preset, text_key)
+                    on:pointercancel=move |_| { finish(None); }
+                    on:keydown=move |e: ev::KeyboardEvent| if e.key() == "Enter" || e.key() == " " { e.prevent_default(); add(preset, text_key) }>
+                    {(it.icon)()}<span>{ui.t(key)}</span>
+                </button>
+            }.into_any()
+        }
+    };
     view! {
         <div class="insert">
             <div class="insert-search">
@@ -871,46 +965,48 @@ pub fn Insert() -> impl IntoView {
                     on:input=move |e| query.set(event_target_value(&e))
                     on:keydown=move |e: ev::KeyboardEvent| if e.key() == "Escape" { query.set(String::new()) }/>
             </div>
-            {move || groups().into_iter().filter_map(|(title, items)| {
-                let items: Vec<Item> = items.into_iter().filter(|it| shown(it)).collect();
-                (!items.is_empty()).then_some((title, items))
-            }).map(|(title, items)| view! {
-                <section class="insert-group">
-                    <p class="insert-group-title">{ui.t(title)}</p>
-                    <div class="insert-grid">
-                        {items.into_iter().map(|it| match it.preset {
-                            None => {
-                                let step = it.step;
-                                let key = it.key;
-                                view! {
-                                    <button class="insert-item is-planned" disabled=true data-item=key
-                                        title=move || format!("{} — {}", ui.tx(key, &[]), ui.tx("planned-step", &[("step", step.to_string())]))>
-                                        {(it.icon)()}<span>{ui.t(key)}</span>
+            {move || {
+                let searching = !query.with(|q| q.trim().is_empty());
+                groups().into_iter().filter_map(|(title, items)| {
+                    let items: Vec<Item> = items.into_iter().filter(|it| shown(it)).collect();
+                    (!items.is_empty()).then_some((title, items))
+                }).map(|(title, items)| {
+                    // Outils moins courants : sous « N de plus », état gardé par groupe ; une
+                    // recherche les montre tous.
+                    let extra = items.iter().filter(|it| it.more).count();
+                    let open = Memo::new(move |_| open_groups.with(|g| g.iter().any(|x| x == title)));
+                    let base: Vec<Item> = items.iter().filter(|it| !it.more).map(Item::copy).collect();
+                    let more: Vec<Item> = items.into_iter().filter(|it| it.more).collect();
+                    let more = StoredValue::new_local(more);
+                    view! {
+                        <section class="insert-group" data-group=title>
+                            <p class="insert-group-title">
+                                <span>{ui.t(title)}</span>
+                                {(extra > 0 && !searching).then(|| view! {
+                                    <button type="button" class="insert-more" data-action="insert-more"
+                                        aria-expanded=move || open.get().to_string()
+                                        title=ui.t("insert-more-help")
+                                        on:click=move |_| toggle_group(title)>
+                                        <span>{move || if open.get() { ui.tx("insert-less", &[]) } else { ui.tx("insert-more", &[("n", extra.to_string())]) }}</span>
+                                        <span class="insert-more-icon" class:is-open=open>{icons::chevron_down()}</span>
                                     </button>
-                                }.into_any()
-                            }
-                            Some(preset) => {
-                                let (key, help, text_key, tag, block) = (it.key, it.help, it.text, it.tag, it.block);
-                                let drag_item = move || DragItem { preset, text_key, label: ui.now(key, &[]), tag, block, node: None };
-                                view! {
-                                    <button class="insert-item" data-item=key
-                                        title=move || ui.tx(help, &[])
-                                        on:pointerdown=on_down
-                                        on:pointermove=move |e| on_move(e, drag_item())
-                                        on:pointerup=move |e| { finish(Some(e)); }
-                                        // Double-clic : ajouté à l'emplacement de la sélection (un clic seul
-                                        // n'ajoute rien, comme dans Webflow ; glisser le pose où l'on veut).
-                                        on:dblclick=move |_| add(preset, text_key)
-                                        on:pointercancel=move |_| { finish(None); }
-                                        on:keydown=move |e: ev::KeyboardEvent| if e.key() == "Enter" || e.key() == " " { e.prevent_default(); add(preset, text_key) }>
-                                        {(it.icon)()}<span>{ui.t(key)}</span>
-                                    </button>
-                                }.into_any()
-                            }
-                        }).collect_view()}
-                    </div>
-                </section>
-            }).collect_view()}
+                                })}
+                            </p>
+                            {move || {
+                                let show_more = searching || open.get();
+                                let list: Vec<Item> = base.iter().map(Item::copy)
+                                    .chain(more.with_value(|m| if show_more { m.iter().map(Item::copy).collect::<Vec<_>>() } else { Vec::new() }))
+                                    .collect();
+                                (!list.is_empty()).then(|| view! {
+                                    <div class="insert-grid">
+                                        {list.into_iter().map(tile).collect_view()}
+                                    </div>
+                                })
+                            }}
+                        </section>
+                    }
+                }).collect_view()
+            }}
         </div>
     }
 }

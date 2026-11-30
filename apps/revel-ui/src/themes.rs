@@ -129,25 +129,30 @@ pub fn ThemesPart(s: DocSession) -> impl IntoView {
             .danger(),
         ));
     };
-    let on_down = window_event_listener(leptos::ev::pointerdown, move |e: web_sys::PointerEvent| {
-        use wasm_bindgen::JsCast;
-        if menu.get_untracked().is_none() {
-            return;
-        }
-        let inside = e
-            .target()
-            .and_then(|t| t.dyn_into::<web_sys::Element>().ok())
-            .and_then(|el| el.closest(".theme-more").ok().flatten())
-            .is_some();
-        if !inside {
-            menu.set(None);
-        }
-    });
+    let on_down =
+        window_event_listener(leptos::ev::pointerdown, move |e: web_sys::PointerEvent| {
+            use wasm_bindgen::JsCast;
+            if menu.get_untracked().is_none() {
+                return;
+            }
+            let inside = e
+                .target()
+                .and_then(|t| t.dyn_into::<web_sys::Element>().ok())
+                .and_then(|el| el.closest(".theme-more").ok().flatten())
+                .is_some();
+            if !inside {
+                menu.set(None);
+            }
+        });
     on_cleanup(move || on_down.remove());
     let slider = move |id: String, which: &'static str, saved: i32, other: i32| {
         let (id1, id2, id3) = (id.clone(), id.clone(), id.clone());
         let (min, max) = if which == "lum" { (-30, 30) } else { (-50, 50) };
-        let key = if which == "lum" { "theme-luminance" } else { "theme-contrast" };
+        let key = if which == "lum" {
+            "theme-luminance"
+        } else {
+            "theme-contrast"
+        };
         view! {
             <span class="theme-slider" data-slider=which>
                 <span class="label">{ui.t(key)}</span>
@@ -293,7 +298,9 @@ pub fn ThemesPart(s: DocSession) -> impl IntoView {
 #[component]
 fn NewTheme(s: DocSession, on_close: Callback<()>) -> impl IntoView {
     let ui = expect_context::<Ui>();
-    let has_dark = s.doc.with_untracked(|d| d.as_ref().is_some_and(th::has_dark));
+    let has_dark = s
+        .doc
+        .with_untracked(|d| d.as_ref().is_some_and(th::has_dark));
     let n = s
         .doc
         .with_untracked(|d| d.as_ref().map(|d| th::list(d).len()).unwrap_or(1));
@@ -555,7 +562,10 @@ pub fn switch_settings(
     let sw = th::read_switch(node)?;
     let at = StoredValue::new(at.clone());
     let sw = StoredValue::new(sw);
-    let themes = Memo::new(move |_| ed.doc.with(|d| d.as_ref().map(th::list).unwrap_or_default()));
+    let themes = Memo::new(move |_| {
+        ed.doc
+            .with(|d| d.as_ref().map(th::list).unwrap_or_default())
+    });
     let labels = move || {
         let mut v = vec![("auto".to_string(), ui.now("theme-device-short", &[]))];
         v.extend(
@@ -587,7 +597,8 @@ pub fn switch_settings(
         (Look::Menu, "theme-look-menu"),
         (Look::Icons, "theme-look-icons"),
     ];
-    let mut offered: Vec<(String, String)> = vec![("auto".into(), ui.now("theme-device-short", &[]))];
+    let mut offered: Vec<(String, String)> =
+        vec![("auto".into(), ui.now("theme-device-short", &[]))];
     offered.extend(
         themes
             .get_untracked()
@@ -597,7 +608,9 @@ pub fn switch_settings(
     // Menu : liste montrée ouverte dans le canevas tant que les réglages sont visibles.
     if look == Look::Menu {
         let id = at.get_value().node;
-        ed.post(serde_json::json!({ "type": "tool-preview", "on": true, "id": id, "cls": "is-open" }));
+        ed.post(
+            serde_json::json!({ "type": "tool-preview", "on": true, "id": id, "cls": "is-open" }),
+        );
         on_cleanup(move || {
             ed.post(serde_json::json!({ "type": "tool-preview", "on": false }));
         });

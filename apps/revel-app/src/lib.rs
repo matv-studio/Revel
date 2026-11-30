@@ -1165,6 +1165,18 @@ fn versions_changes(
 }
 
 #[tauri::command]
+fn versions_summary(
+    s: State<AppState>,
+    path: String,
+    id: Option<String>,
+    of_version: bool,
+) -> Res<revel_protocol::VersionSummary> {
+    s.core
+        .versions_summary(&PathBuf::from(path), id.as_deref(), of_version)
+        .map_err(err)
+}
+
+#[tauri::command]
 fn versions_diff(
     s: State<AppState>,
     path: String,
@@ -1895,6 +1907,7 @@ pub fn run() {
             versions_list,
             versions_save,
             versions_changes,
+            versions_summary,
             versions_diff,
             versions_restore,
             versions_sync,

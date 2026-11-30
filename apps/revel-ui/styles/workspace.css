@@ -110,6 +110,8 @@
 .panels-pop { width: 240px; padding: 4px; gap: 0; }
 .menu-item--check, .panels-pop .menu-item { display: flex; align-items: center; gap: 8px; height: 28px; font-weight: var(--weight-regular); font-size: var(--text-sm); }
 .panels-pop .menu-item kbd { margin-left: auto; }
+.panels-pop .menu-item--switch .switch { margin-left: auto; }
+.panels-pop .menu-item--switch { cursor: default; }
 .menu-check, .menu-icon { flex: none; display: grid; place-items: center; width: 16px; height: 16px; color: var(--text-muted); }
 .menu-check svg.icon { width: 13px; height: 13px; color: var(--text); }
 .menu-icon svg.icon { width: 15px; height: 15px; }
@@ -655,3 +657,31 @@ input.colors-label { min-width: 0; }
 .convert-part { display: flex; flex-direction: column; gap: var(--s-2); }
 .convert-part-row { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); min-height: 32px; font-size: var(--text-sm); }
 .convert-part-row > span[title] { cursor: help; }
+
+/* --- Ressources (D-209) : composants, médias et styles du site en trois vues ------------------- */
+.assets, .assets-view { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.assets-view.is-off { display: none; }
+.assets-switch { flex: none; display: flex; width: auto; margin: 8px 8px 0; }
+.assets-switch button { flex: 1; min-width: 0; padding: 0 var(--s-2) 2px; height: 22px; font-size: var(--text-xs); --lh: calc(16 / 11); }
+/* Libellés de 11 px sans jambage : centrés à l'encre (mesure D-209, +2 → 0). */
+.assets-sub {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px; height: 28px; padding: 6px 6px 0 12px;
+  font-size: var(--text-xs); font-weight: var(--weight-medium); color: var(--text-muted);
+}
+.assets-manage {
+  display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 6px; border: 0; border-radius: var(--radius-sm);
+  background: none; color: var(--text-faint); font: inherit; font-size: var(--text-xs); --lh: calc(16 / 11); cursor: pointer;
+}
+.assets-manage:hover { background: var(--surface-hover); color: var(--text); }
+.assets-manage svg.icon { width: 11px; height: 11px; }
+.assets-empty { margin: 0; padding: 4px 12px 8px; font-size: var(--text-xs); color: var(--text-faint); }
+.asset-style, .asset-color { height: 32px; gap: 8px; }
+.asset-style-aa {
+  /* Couleur héritée de la ligne : les variables du site (`--text`…) sont posées sur l'aperçu. */
+  flex: none; width: 28px; text-align: center; color: inherit; white-space: nowrap; overflow: hidden;
+  --lh: 1; font-size: 13px;
+}
+.asset-swatch { flex: none; width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--line-strong); }
+.asset-style .list-label, .asset-color .list-label { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.asset-meta { flex: none; color: var(--text-faint); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+.asset-color .list-label::first-letter { text-transform: uppercase; }

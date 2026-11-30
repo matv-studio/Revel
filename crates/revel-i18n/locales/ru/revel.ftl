@@ -243,7 +243,7 @@ layers-image = Изображение
 layers-html = HTML
 layers-slot = Содержимое страницы
 layers-markdown = Содержимое (Markdown)
-layers-animated = Анимирован (панель «Взаимодействия»)
+layers-animated = Анимирован (панель «Эффекты»)
 layers-rename = Переименовать
 layers-hide = Скрыть
 layers-show = Показать
@@ -253,8 +253,8 @@ style-hide = Скрыть слой
 style-show = Показать слой
 el-heading = Заголовок { $level }
 el-section = Секция
-el-div = Блок
-el-p = Абзац
+el-div = Фрейм
+el-p = Текст
 el-a = Ссылка
 el-button = Кнопка
 el-img = Изображение
@@ -289,18 +289,18 @@ el-code = Код
 el-small = Мелкий текст
 el-time = Дата
 el-address = Адрес
-el-details = Раскрывающийся блок
-el-summary = Заголовок раскрывающегося блока
+el-details = Пункт аккордеона
+el-summary = Заголовок пункта
 el-dialog = Диалоговое окно
 el-other = Элемент
 layers-badge-component = компонент
-insert-title = Добавить
+insert-title = Вставка
 insert-no-place = Выберите на странице элемент, рядом с которым нужно разместить новый.
 insert-search = Найти элемент
 insert-section = Секция
-insert-container = Контейнер
+insert-container = Стек
 insert-heading = Заголовок
-insert-paragraph = Абзац
+insert-paragraph = Текст
 insert-link = Ссылка
 insert-button = Кнопка
 insert-image = Изображение
@@ -508,7 +508,7 @@ text-field = Текст
 text-field-help = Текст элемента; Enter подтверждает, Shift+Enter переносит строку. Его также можно изменить двойным щелчком на странице.
 text-field-data = Текст из данных сайта: изменяется везде, где показан
 text-field-entry = Текст записи CMS: изменяется в этой записи
-text-field-prop = Текстовое свойство компонента: изменяется для этого экземпляра
+text-field-prop = Текстовая переменная компонента: изменяется для этого экземпляра
 styles-font-family = Шрифт
 styles-font-size = Размер
 styles-font-weight = Насыщенность
@@ -733,7 +733,7 @@ error-edit-path = Адрес отклонён: он должен начинат�
 error-edit-path-taken = Этот адрес уже используется другой страницей. ({ $detail })
 error-edit-redirect = Перенаправление отклонено: старый адрес должен начинаться с «/» и отличаться от нового. ({ $detail })
 error-edit-in-use = Этот компонент всё ещё используется: сначала отсоедините или удалите его экземпляры. ({ $detail })
-error-edit-prop = Имя свойства отклонено: буквы без диакритических знаков, цифры и «_», по одному на компонент. ({ $detail })
+error-edit-prop = Имя переменной отклонено: буквы без диакритических знаков, цифры и «_», по одному на компонент. ({ $detail })
 error-edit-self-use = Нельзя поместить компонент внутрь самого себя. ({ $detail })
 error-edit-locale = Этот язык нельзя добавить, или он не существует (код: код языка, например en или pt-BR, отличный от основного языка). ({ $detail })
 error-edit-no-stylesheet = У этого сайта пока нет таблицы стилей.
@@ -1073,7 +1073,7 @@ classes-go = Перейти к элементу
 classes-in-layout = Шаблон { $name }
 classes-rename = Переименовать
 classes-rename-title = Переименовать «{ $name }»
-classes-rename-label = Новое имя (везде: стили, элементы, взаимодействия)
+classes-rename-label = Новое имя (везде: стили, элементы, эффекты)
 classes-remove = Удалить
 classes-remove-title = Удалить класс «{ $name }»?
 classes-remove-body = { $uses ->
@@ -1096,7 +1096,7 @@ classes-remove-unused-body = { $count ->
    *[other] Ни у одного элемента его нет; будет удалено { $count } стиля.
 }
 styles-class-title = { $name }: двойной щелчок переименует везде
-panel-interactions = Взаимодействия
+panel-interactions = Эффекты
 anim-appear = Появление
 anim-appear-help = Когда элемент попадает в область видимости или загружается страница
 anim-text = Текст
@@ -1981,7 +1981,7 @@ cms-fields = { $count ->
 }
 
 # Add panel (groups, tooltip help, planned items)
-insert-group-structure = Структура
+insert-group-structure = Макет
 insert-group-text = Текст
 insert-group-media = Медиа
 insert-group-cms = CMS
@@ -2110,16 +2110,16 @@ block-bound-link = Ссылка
 block-bound-written = Написанный текст
 block-bound-none = Нет
 block-bound-page = Страница записи
-insert-group-blocks = Блоки
-insert-block-hero = Шапка страницы
+insert-group-blocks = Секции
+insert-block-hero = Главный экран
 insert-block-features = Преимущества
 insert-block-text-image = Текст и изображение
 insert-block-cta = Призыв к действию
 insert-block-testimonial = Отзыв
-insert-block-faq = Вопросы
+insert-block-faq = Вопросы и ответы
 insert-block-contact = Контакты
 insert-help-block = Готовая секция для редактирования (тексты, настраиваемые стили). Перетащите на страницу или дважды щёлкните.
-insert-cart = Корзина и заказ
+insert-cart = Корзина
 insert-help-cart = Корзина сайта и форма заказа, отправляемого по электронной почте (форма сайта, без онлайн-оплаты). Заполняется кнопками «В корзину».
 insert-cart-add = В корзину
 insert-help-cart-add = Кнопка, добавляющая товар в корзину сайта: товар и цена вводятся вручную или берутся из полей записи.
@@ -2933,27 +2933,27 @@ insert-tabs = Вкладки
 insert-help-tabs = Одна кнопка на каждую панель; выбранная панель показывается на сайте
 insert-text-tabs = Вкладка
 insert-group-interactive = Интерактив
-insert-navbar = Панель навигации
+insert-navbar = Навигация
 insert-help-navbar = Бренд и ссылки; на планшете и телефоне ссылки открываются кнопкой «Меню»
 insert-text-navbar = Бренд|Меню|Главная|О нас|Контакты
 insert-ticker = Бегущая строка
 insert-help-ticker = Её элементы бесконечно прокручиваются (логотипы, команда, слова); скорость и направление задаются вверху панели «Стили»
 insert-text-ticker = Элемент
-insert-carousel = Карусель
+insert-carousel = Слайд-шоу
 insert-help-carousel = Слайды рядом, стрелки и счётчик; листается свайпом или прокруткой
 insert-slideshow = Слайд-шоу
 insert-help-slideshow = Один слайд за раз, автозапуск, точки
 insert-text-slider = Назад|Вперёд|Заголовок
-insert-consent = Согласие на cookie
+insert-consent = Баннер cookie
 insert-help-consent = Баннер показывается, пока посетитель не сделает выбор; Google Analytics загружается после согласия (идентификатор вверху панели «Стили»)
 insert-text-consent = С вашего согласия мы измеряем посещаемость сайта.|Отказаться|Принять
 insert-switch = Переключатель
 insert-help-switch = Кнопка, переключающая сайт между светлыми и тёмными цветами или включающая и выключающая музыку и звуки
 insert-text-switch = Музыка|Вкл|Выкл
-insert-theme-switch = Переключатель светлой / тёмной темы
+insert-theme-switch = Переключатель темы
 insert-help-theme-switch = Кнопка, переключающая сайт между светлыми и тёмными цветами («Настройки › Цвета»); браузер запоминает выбор
 insert-text-theme-switch = Тема|Тёмная|Светлая
-insert-filters = Фильтры списка
+insert-filters = Фильтры
 insert-help-filters = Кнопки, фильтрующие список на странице (проекты по направлению); отметьте его элементы как «Фильтруемый элемент» вверху панели «Стили»
 insert-text-filters = Все|Вариант 1|Вариант 2
 insert-video-player = Видеоплеер
@@ -3049,7 +3049,7 @@ anim-fade = Затухание
 anim-fade-help = Затухание на обоих краях (ширина)
 anim-dir-up = Вверх
 anim-dir-down = Вниз
-filters-role = Фильтры списка
+filters-role = Фильтры
 filters-role-help = Кнопки, показывающие только те элементы списка, теги которых содержат их значение (проекты по направлению); без JavaScript всё остаётся на виду.
 filters-role-none = Без роли
 filters-role-group = Группа фильтров
@@ -3069,7 +3069,7 @@ filters-add = Добавить фильтр
 filters-text = Текст кнопки
 filters-all = Все
 filters-remove = Удалить фильтр
-consent-role = Согласие на cookie
+consent-role = Баннер cookie
 consent-role-help = Баннер показывается, пока посетитель не сделает выбор; измерение посещаемости загружается только после согласия. Выбор сохраняется в браузере.
 consent-role-none = Без роли
 consent-role-banner = Баннер
@@ -4065,7 +4065,7 @@ prop-entry-default-help = Содержимое, если экземпляр ег
 prop-entry-first = Первый в коллекции
 prop-entry-list = Содержимое списка
 use-cms-fields = Поля CMS
-use-cms-fields-help = Значения из выбранной записи: выберите другую в «Свойствах» или замените значение только в этом экземпляре
+use-cms-fields-help = Значения из выбранной записи: выберите другую в «Переменных» или замените значение только в этом экземпляре
 cms-field-override = Заменить в этом экземпляре
 cms-field-reset = Вернуть значение из CMS
 cms-open-entry = Изменить этот материал в CMS
@@ -4445,3 +4445,140 @@ convert-create = { $count ->
 convert-open = Открыть…
 convert-part-title = Классы
 convert-part-help = Переход между стилями слоёв и общими классами
+insert-group-navigation = Навигация
+insert-group-shop = Магазин
+insert-cart-badge = Значок корзины
+insert-help-cart-badge = Значок корзины с числом товаров, ведёт на страницу корзины; число скрыто, пока корзина пуста
+insert-text-cart-badge = Корзина
+insert-more = Ещё { $n }
+insert-less = Свернуть
+insert-more-help = Показать или скрыть редко используемые инструменты группы
+panel-media = Медиа
+panel-site-styles = Стили
+dock-individual-assets = Отдельные ресурсы
+dock-individual-assets-help = Компоненты, Ресурсы (медиа) и Стили в трёх отдельных панелях вместо одной панели Ресурсы с тремя видами
+assets-colors = Цвета
+assets-manage = Управление
+assets-manage-help = Настройки › Стили
+assets-no-text-styles = Нет стилей текста
+assets-no-colors = Нет цветов
+assets-style-help = Щелчок: выбранный слой следует этому стилю. Правый щелчок: ещё
+assets-color-help = Щелчок: цвет текста выбранного слоя. Правый щелчок: фон, рамка, копировать
+assets-style-apply = Применить к выбранному слою
+assets-color-text = Цвет текста
+assets-color-background = Фон
+assets-color-border = Цвет рамки
+assets-copy-var = Копировать переменную
+assets-copy-value = Копировать значение
+assets-select-layer = Сначала выберите слой.
+styles-fold-wrapping = Перенос и другое
+styles-fold-outline = Контур
+image-label = Изображение
+image-none = Нет изображения
+image-replace = Заменить
+image-choose = Выбрать
+image-more = Ещё
+image-tile-help = Щелчок: заменить файлом из медиа. Правый щелчок: адрес, показать в медиа, удалить
+image-use-address = Указать адрес…
+image-use-address-ok = Применить
+image-show-in-media = Показать в медиа
+image-remove = Удалить изображение
+version-sum-texts = { $n ->
+    [one] изменён { $n } текст
+    [few] изменено { $n } текста
+    [many] изменено { $n } текстов
+   *[other] изменено { $n } текста
+}
+version-sum-images = { $n ->
+    [one] заменено { $n } изображение
+    [few] заменено { $n } изображения
+    [many] заменено { $n } изображений
+   *[other] заменено { $n } изображения
+}
+version-sum-added = { $n ->
+    [one] добавлен { $n } элемент
+    [few] добавлено { $n } элемента
+    [many] добавлено { $n } элементов
+   *[other] добавлено { $n } элемента
+}
+version-sum-removed = { $n ->
+    [one] удалён { $n } элемент
+    [few] удалено { $n } элемента
+    [many] удалено { $n } элементов
+   *[other] удалено { $n } элемента
+}
+version-sum-moved = { $n ->
+    [one] перемещён { $n } элемент
+    [few] перемещено { $n } элемента
+    [many] перемещено { $n } элементов
+   *[other] перемещено { $n } элемента
+}
+version-sum-settings = { $n ->
+    [one] настройки { $n } элемента
+    [few] настройки { $n } элементов
+    [many] настройки { $n } элементов
+   *[other] настройки { $n } элемента
+}
+version-sum-look = { $n ->
+    [one] вид { $n } слоя
+    [few] вид { $n } слоёв
+    [many] вид { $n } слоёв
+   *[other] вид { $n } слоя
+}
+version-sum-rules = { $n ->
+    [one] изменено { $n } правило
+    [few] изменено { $n } правила
+    [many] изменено { $n } правил
+   *[other] изменено { $n } правила
+}
+version-item-media = { $n ->
+    [one] { $n } файл
+    [few] { $n } файла
+    [many] { $n } файлов
+   *[other] { $n } файла
+}
+versions-tech-files = { $n ->
+    [one] { $n } файл
+    [few] { $n } файла
+    [many] { $n } файлов
+   *[other] { $n } файла
+}
+versions-tech = Технические подробности
+versions-no-change = Без изменений
+version-group-pages = Страницы
+version-group-layouts = Шаблоны
+version-group-components = Компоненты
+version-group-styles = Стили
+version-group-content = Материалы
+version-group-media = Медиа
+version-group-site = Сайт
+version-group-other = Другие файлы
+version-item-text-style = Стиль текста · { $name }
+version-item-color = Цвет · { $name }
+version-item-fonts = Шрифты
+version-item-other-styles = Другие стили
+version-area-name = Название сайта
+version-area-address = Адрес сайта
+version-area-languages = Языки
+version-area-breakpoints = Контрольные точки
+version-area-redirects = Перенаправления
+version-area-data = Данные сайта
+version-area-collections = Коллекции (поля)
+version-area-settings = Настройки
+version-sum-new-page = новая страница · { $path }
+version-sum-address = адрес { $from } → { $to }
+version-sum-page-settings = настройки страницы
+version-sum-changed = изменено
+version-sum-variables = переменные
+version-sum-variants = варианты
+version-sum-renamed = переименован из { $from }
+version-sum-value = { $prop } { $from } → { $to }
+version-sum-color = { $from } → { $to }
+version-sum-none = нет
+version-sum-fields = поля: { $fields }
+version-sum-body = текст
+version-sum-collection = { $name }
+version-sum-files = { $names }
+version-sum-more = и ещё { $n }
+version-theme-dark = тёмная
+el-heading-any = Заголовок

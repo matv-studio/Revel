@@ -4,8 +4,8 @@
 use super::color::{ColorField, ColorInput};
 use super::controls::*;
 use super::ctx::{PropValue, Sx};
-use crate::Ui;
 use super::fx::{FILTERS, FuncList, TRANSFORMS, Transitions};
+use crate::Ui;
 use crate::icons;
 use leptos::ev;
 use leptos::prelude::*;
@@ -555,9 +555,11 @@ fn weight_options(sx: Sx) -> Signal<Vec<Item>> {
     let family = Memo::new(move |_| first_family(&sx.get("font-family").computed));
     Signal::derive(move || {
         let fam = family.get();
-        sx.ed
-            .doc
-            .with(|d| d.as_ref().map(|d| weight_items(ui, d, &fam)).unwrap_or_default())
+        sx.ed.doc.with(|d| {
+            d.as_ref()
+                .map(|d| weight_items(ui, d, &fam))
+                .unwrap_or_default()
+        })
     })
 }
 
@@ -779,38 +781,44 @@ pub fn TextSection(sx: Sx) -> impl IntoView {
             <Row sx props=&["text-transform"] key="styles-text-transform">
                 <Seg sx prop="text-transform" options=CASE/>
             </Row>
-            <Row sx props=&["white-space"] key="styles-white-space">
-                <Choice sx prop="white-space" options=opts(sx, WHITE_SPACE)/>
-            </Row>
-            <Row sx props=&["text-wrap"] key="styles-text-wrap">
-                <Choice sx prop="text-wrap" options=opts(sx, TEXT_WRAP)/>
-            </Row>
-            // Mots trop longs pour la ligne : coupés ou non ; coupure des mots en fin de ligne.
-            <Row sx props=&["overflow-wrap"] key="styles-overflow-wrap">
-                <Choice sx prop="overflow-wrap" options=opts(sx, OVERFLOW_WRAP)/>
-            </Row>
-            <Row sx props=&["word-break"] key="styles-word-break">
-                <Choice sx prop="word-break" options=opts(sx, WORD_BREAK)/>
-            </Row>
-            <Row sx props=&["text-overflow", "overflow", "white-space"] key="styles-truncate">
-                <Truncate sx/>
-            </Row>
-            // Lignes au plus, la dernière finie par des points de suspension (D-171).
-            <Row sx props=&["-webkit-line-clamp"] key="styles-line-clamp">
-                <LineClamp sx/>
-            </Row>
-            <Row sx props=&["writing-mode"] key="styles-writing-mode">
-                <Choice sx prop="writing-mode" options=opts(sx, WRITING_MODE)/>
-            </Row>
-            // Contour des lettres (texte creux ou souligné d'un trait) ; couleur dès qu'il est réglé.
-            <Row sx props=&["-webkit-text-stroke-width"] key="styles-text-stroke" scrub=Some(LabelScrub { prop: "-webkit-text-stroke-width", unit: "px", step: 0.5, zero: "0px" })>
-                <PropNum sx prop="-webkit-text-stroke-width" units=GAP_UNITS step=0.5 label="styles-text-stroke"/>
-            </Row>
-            <Show when=move || sx.get("-webkit-text-stroke-width").here.is_some() || sx.get("-webkit-text-stroke-color").here.is_some()>
-                <Row sx props=&["-webkit-text-stroke-color"] key="styles-text-stroke-color">
-                    <ColorField sx prop="-webkit-text-stroke-color"/>
+            // Retour à la ligne, coupure, troncature, sens d'écriture, contour des lettres : repliés
+            // (audit § 7, D-209).
+            <Fold sx key="styles-fold-wrapping" count=8 props=&["white-space", "text-wrap", "overflow-wrap",
+                "word-break", "text-overflow", "-webkit-line-clamp", "writing-mode", "-webkit-text-stroke-width",
+                "-webkit-text-stroke-color"]>
+                <Row sx props=&["white-space"] key="styles-white-space">
+                    <Choice sx prop="white-space" options=opts(sx, WHITE_SPACE)/>
                 </Row>
-            </Show>
+                <Row sx props=&["text-wrap"] key="styles-text-wrap">
+                    <Choice sx prop="text-wrap" options=opts(sx, TEXT_WRAP)/>
+                </Row>
+                // Mots trop longs pour la ligne : coupés ou non ; coupure des mots en fin de ligne.
+                <Row sx props=&["overflow-wrap"] key="styles-overflow-wrap">
+                    <Choice sx prop="overflow-wrap" options=opts(sx, OVERFLOW_WRAP)/>
+                </Row>
+                <Row sx props=&["word-break"] key="styles-word-break">
+                    <Choice sx prop="word-break" options=opts(sx, WORD_BREAK)/>
+                </Row>
+                <Row sx props=&["text-overflow", "overflow", "white-space"] key="styles-truncate">
+                    <Truncate sx/>
+                </Row>
+                // Lignes au plus, la dernière finie par des points de suspension (D-171).
+                <Row sx props=&["-webkit-line-clamp"] key="styles-line-clamp">
+                    <LineClamp sx/>
+                </Row>
+                <Row sx props=&["writing-mode"] key="styles-writing-mode">
+                    <Choice sx prop="writing-mode" options=opts(sx, WRITING_MODE)/>
+                </Row>
+                // Contour des lettres (texte creux ou souligné d'un trait) ; couleur dès qu'il est réglé.
+                <Row sx props=&["-webkit-text-stroke-width"] key="styles-text-stroke" scrub=Some(LabelScrub { prop: "-webkit-text-stroke-width", unit: "px", step: 0.5, zero: "0px" })>
+                    <PropNum sx prop="-webkit-text-stroke-width" units=GAP_UNITS step=0.5 label="styles-text-stroke"/>
+                </Row>
+                <Show when=move || sx.get("-webkit-text-stroke-width").here.is_some() || sx.get("-webkit-text-stroke-color").here.is_some()>
+                    <Row sx props=&["-webkit-text-stroke-color"] key="styles-text-stroke-color">
+                        <ColorField sx prop="-webkit-text-stroke-color"/>
+                    </Row>
+                </Show>
+            </Fold>
             <Row sx props=&["text-shadow"] key="styles-text-shadow" stack=true><Shadows sx prop="text-shadow"/></Row>
             // Listes : puces (ou numéros) des éléments.
             <Show when=move || {
@@ -1011,19 +1019,21 @@ pub fn BorderSection(sx: Sx) -> impl IntoView {
                 }
             }}
             // Contour : trait dessiné autour de la bordure (champ ou bouton sélectionné), sans
-            // changer la taille de l'élément.
-            <Row sx props=&["outline-width"] key="styles-outline" scrub=Some(LabelScrub { prop: "outline-width", unit: "px", step: 1.0, zero: "0px" })>
-                <PropNum sx prop="outline-width" units=GAP_UNITS label="styles-outline"/>
-            </Row>
-            <Row sx props=&["outline-style"] key="styles-outline-style" stack=true>
-                <Seg sx prop="outline-style" options=BORDER_STYLE/>
-            </Row>
-            <Row sx props=&["outline-color"] key="styles-outline-color">
-                <ColorField sx prop="outline-color"/>
-            </Row>
-            <Row sx props=&["outline-offset"] key="styles-outline-offset" scrub=Some(LabelScrub { prop: "outline-offset", unit: "px", step: 1.0, zero: "0px" })>
-                <PropNum sx prop="outline-offset" units=GAP_UNITS label="styles-outline-offset"/>
-            </Row>
+            // changer la taille de l'élément ; replié (audit § 7, D-209).
+            <Fold sx key="styles-fold-outline" count=4 props=&["outline-width", "outline-style", "outline-color", "outline-offset"]>
+                <Row sx props=&["outline-width"] key="styles-outline" scrub=Some(LabelScrub { prop: "outline-width", unit: "px", step: 1.0, zero: "0px" })>
+                    <PropNum sx prop="outline-width" units=GAP_UNITS label="styles-outline"/>
+                </Row>
+                <Row sx props=&["outline-style"] key="styles-outline-style" stack=true>
+                    <Seg sx prop="outline-style" options=BORDER_STYLE/>
+                </Row>
+                <Row sx props=&["outline-color"] key="styles-outline-color">
+                    <ColorField sx prop="outline-color"/>
+                </Row>
+                <Row sx props=&["outline-offset"] key="styles-outline-offset" scrub=Some(LabelScrub { prop: "outline-offset", unit: "px", step: 1.0, zero: "0px" })>
+                    <PropNum sx prop="outline-offset" units=GAP_UNITS label="styles-outline-offset"/>
+                </Row>
+            </Fold>
         </Section>
     }
 }

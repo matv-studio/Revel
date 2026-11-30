@@ -251,7 +251,7 @@ layers-image = Obraz
 layers-html = HTML
 layers-slot = Treść strony
 layers-markdown = Treść (Markdown)
-layers-animated = Animowane (panel Interakcje)
+layers-animated = Animowane (panel Efekty)
 layers-rename = Zmień nazwę
 layers-hide = Ukryj
 layers-show = Pokaż
@@ -261,8 +261,8 @@ style-hide = Ukryj warstwę
 style-show = Pokaż warstwę
 el-heading = Nagłówek { $level }
 el-section = Sekcja
-el-div = Blok
-el-p = Akapit
+el-div = Ramka
+el-p = Tekst
 el-a = Link
 el-button = Przycisk
 el-img = Obraz
@@ -297,18 +297,18 @@ el-code = Kod
 el-small = Mały tekst
 el-time = Data
 el-address = Adres
-el-details = Pole rozwijane
-el-summary = Tytuł pola rozwijanego
+el-details = Element akordeonu
+el-summary = Tytuł elementu
 el-dialog = Okno dialogowe
 el-other = Element
 layers-badge-component = komponent
-insert-title = Dodaj
+insert-title = Wstaw
 insert-no-place = Wybierz element strony, w którym ma się znaleźć nowy element.
 insert-search = Szukaj elementu
 insert-section = Sekcja
-insert-container = Kontener
+insert-container = Stos
 insert-heading = Nagłówek
-insert-paragraph = Akapit
+insert-paragraph = Tekst
 insert-link = Link
 insert-button = Przycisk
 insert-image = Obraz
@@ -516,7 +516,7 @@ text-field = Tekst
 text-field-help = Tekst elementu; Enter zatwierdza, Shift+Enter zaczyna nowy wiersz. Można go też edytować, klikając dwukrotnie na stronie.
 text-field-data = Tekst z danych witryny: zmieniany wszędzie, gdzie jest wyświetlany
 text-field-entry = Tekst wpisu CMS: zmieniany w tym wpisie
-text-field-prop = Właściwość tekstowa komponentu: zmieniana dla tej instancji
+text-field-prop = Zmienna tekstowa komponentu: zmieniana dla tej instancji
 styles-font-family = Czcionka
 styles-font-size = Rozmiar
 styles-font-weight = Grubość
@@ -741,7 +741,7 @@ error-edit-path = Adres odrzucony: zaczyna się od „/” i zawiera tylko małe
 error-edit-path-taken = Ten adres jest już używany przez inną stronę. ({ $detail })
 error-edit-redirect = Przekierowanie odrzucone: stary adres zaczyna się od „/” i różni się od nowego. ({ $detail })
 error-edit-in-use = Ten komponent jest nadal używany: najpierw odłącz lub usuń jego instancje. ({ $detail })
-error-edit-prop = Nazwa właściwości odrzucona: litery bez znaków diakrytycznych, cyfry i „_”, jedna na komponent. ({ $detail })
+error-edit-prop = Nazwa zmiennej odrzucona: litery bez znaków diakrytycznych, cyfry i „_”, jedna na komponent. ({ $detail })
 error-edit-self-use = Komponent nie może zostać umieszczony wewnątrz samego siebie. ({ $detail })
 error-edit-locale = Tego języka nie można dodać lub nie istnieje (kod: kod języka, taki jak en lub pt-BR, inny niż język główny). ({ $detail })
 error-edit-no-stylesheet = Ta witryna nie ma jeszcze arkusza stylów.
@@ -1081,7 +1081,7 @@ classes-go = Przejdź do elementu
 classes-in-layout = Szablon { $name }
 classes-rename = Zmień nazwę
 classes-rename-title = Zmień nazwę „{ $name }”
-classes-rename-label = Nowa nazwa (wszędzie: style, elementy, interakcje)
+classes-rename-label = Nowa nazwa (wszędzie: style, elementy, efekty)
 classes-remove = Usuń
 classes-remove-title = Usunąć klasę „{ $name }”?
 classes-remove-body = { $uses ->
@@ -1102,7 +1102,7 @@ classes-remove-unused-body = { $count ->
    *[other] Żaden element jej nie ma; usunięto { $count } stylu.
 }
 styles-class-title = { $name }: kliknij dwukrotnie, aby zmienić nazwę wszędzie
-panel-interactions = Interakcje
+panel-interactions = Efekty
 anim-appear = Pojawianie się
 anim-appear-help = Gdy element wchodzi w widok lub przy ładowaniu strony
 anim-text = Tekst
@@ -1989,7 +1989,7 @@ cms-fields = { $count ->
 }
 
 # Add panel (groups, tooltip help, planned items)
-insert-group-structure = Struktura
+insert-group-structure = Układ
 insert-group-text = Tekst
 insert-group-media = Multimedia
 insert-group-cms = CMS
@@ -2118,16 +2118,16 @@ block-bound-link = Link
 block-bound-written = Wpisany tekst
 block-bound-none = Brak
 block-bound-page = Strona wpisu
-insert-group-blocks = Bloki
-insert-block-hero = Sekcja otwierająca
+insert-group-blocks = Sekcje
+insert-block-hero = Hero
 insert-block-features = Funkcje
 insert-block-text-image = Tekst i obraz
 insert-block-cta = Wezwanie do działania
 insert-block-testimonial = Opinia
-insert-block-faq = Pytania
-insert-block-contact = Dane kontaktowe
+insert-block-faq = FAQ
+insert-block-contact = Kontakt
 insert-help-block = Kompletna sekcja gotowa do edycji (teksty, regulowane style). Przeciągnij na stronę lub kliknij dwukrotnie.
-insert-cart = Koszyk i zamówienie
+insert-cart = Koszyk
 insert-help-cart = Koszyk witryny i formularz zamówienia wysyłany e-mailem (formularz witryny, bez płatności online). Przyciski „Dodaj do koszyka” go wypełniają.
 insert-cart-add = Dodaj do koszyka
 insert-help-cart-add = Przycisk dodający produkt do koszyka witryny: produkt i cena wpisane lub powiązane z polami wpisu.
@@ -2941,27 +2941,27 @@ insert-tabs = Karty
 insert-help-tabs = Jeden przycisk na panel; wybrany panel jest wyświetlany w witrynie
 insert-text-tabs = Karta
 insert-group-interactive = Interaktywne
-insert-navbar = Pasek nawigacji
+insert-navbar = Nawigacja
 insert-help-navbar = Marka i linki; na tablecie i telefonie przycisk Menu otwiera linki
 insert-text-navbar = Marka|Menu|Start|O nas|Kontakt
 insert-ticker = Taśma przewijana
 insert-help-ticker = Jej elementy przewijają się bez końca (logo, zespół, słowa); prędkość i kierunek na górze Stylów
 insert-text-ticker = Element
-insert-carousel = Karuzela
+insert-carousel = Pokaz slajdów
 insert-help-carousel = Slajdy obok siebie, strzałki i licznik; przesunięcie palcem lub przewijanie
 insert-slideshow = Pokaz slajdów
 insert-help-slideshow = Jeden slajd naraz, autoodtwarzanie, kropki
 insert-text-slider = Poprzedni|Następny|Tytuł
-insert-consent = Zgoda na pliki cookie
+insert-consent = Baner cookies
 insert-help-consent = Baner wyświetlany, dopóki odwiedzający nie dokona wyboru; Google Analytics ładowane po wyrażeniu zgody (identyfikator na górze Stylów)
 insert-text-consent = Za Twoją zgodą mierzymy oglądalność witryny.|Odrzuć|Akceptuj
 insert-switch = Przełącznik
 insert-help-switch = Przycisk przełączający witrynę między jasnymi i ciemnymi kolorami albo włączający i wyłączający muzykę lub dźwięki
 insert-text-switch = Muzyka|Wł.|Wył.
-insert-theme-switch = Przełącznik jasny / ciemny
+insert-theme-switch = Przełącznik motywu
 insert-help-theme-switch = Przycisk przełączający witrynę między jasnymi i ciemnymi kolorami (Ustawienia › Kolory); przeglądarka zapamiętuje wybór
 insert-text-theme-switch = Motyw|Ciemny|Jasny
-insert-filters = Filtry listy
+insert-filters = Filtry
 insert-help-filters = Przyciski filtrujące listę strony (projekty danej specjalizacji); oznacz jej elementy jako „Filtrowany element” na górze Stylów
 insert-text-filters = Wszystkie|Opcja 1|Opcja 2
 insert-video-player = Odtwarzacz wideo
@@ -3057,7 +3057,7 @@ anim-fade = Zanikanie
 anim-fade-help = Zanikanie na obu krawędziach (szerokość)
 anim-dir-up = W górę
 anim-dir-down = W dół
-filters-role = Filtry listy
+filters-role = Filtry
 filters-role-help = Przyciski pokazujące tylko te elementy listy, których tagi zawierają ich wartość (projekty danej specjalizacji); bez JavaScript wszystko pozostaje widoczne.
 filters-role-none = Brak roli
 filters-role-group = Grupa filtrów
@@ -3077,7 +3077,7 @@ filters-add = Dodaj filtr
 filters-text = Tekst przycisku
 filters-all = Wszystko
 filters-remove = Usuń filtr
-consent-role = Zgoda na pliki cookie
+consent-role = Baner cookies
 consent-role-help = Baner wyświetlany, dopóki odwiedzający nie dokona wyboru; pomiar oglądalności ładuje się dopiero po wyrażeniu zgody. Wybór jest zapamiętywany w przeglądarce.
 consent-role-none = Brak roli
 consent-role-banner = Baner
@@ -4069,7 +4069,7 @@ prop-entry-default-help = Treść, gdy użycie żadnej nie wybiera.
 prop-entry-first = Pierwsza z kolekcji
 prop-entry-list = Treść z listy
 use-cms-fields = Pola CMS
-use-cms-fields-help = Wartości z wybranego elementu: wybierz inny w „Właściwościach” lub zastąp wartość tylko w tym użyciu
+use-cms-fields-help = Wartości z wybranego elementu: wybierz inny w „Zmiennych” lub zastąp wartość tylko w tym użyciu
 cms-field-override = Zastąp w tym użyciu
 cms-field-reset = Przywróć wartość z CMS
 cms-open-entry = Edytuj tę treść w CMS
@@ -4449,3 +4449,140 @@ convert-create = { $count ->
 convert-open = Otwórz…
 convert-part-title = Klasy
 convert-part-help = Przełączanie między stylami warstw a wspólnymi klasami
+insert-group-navigation = Nawigacja
+insert-group-shop = Sklep
+insert-cart-badge = Plakietka koszyka
+insert-help-cart-badge = Ikona koszyka z liczbą produktów, połączona ze stroną koszyka; liczba ukryta, dopóki koszyk jest pusty
+insert-text-cart-badge = Koszyk
+insert-more = Więcej: { $n }
+insert-less = Mniej
+insert-more-help = Pokaż lub ukryj rzadziej używane narzędzia tej grupy
+panel-media = Multimedia
+panel-site-styles = Style
+dock-individual-assets = Osobne zasoby
+dock-individual-assets-help = Komponenty, Zasoby (multimedia) i Style jako trzy osobne panele zamiast jednego panelu Zasoby z trzema widokami
+assets-colors = Kolory
+assets-manage = Zarządzaj
+assets-manage-help = Ustawienia › Style
+assets-no-text-styles = Brak stylów tekstu
+assets-no-colors = Brak kolorów
+assets-style-help = Kliknięcie: wybrana warstwa używa tego stylu. Prawy przycisk: więcej
+assets-color-help = Kliknięcie: kolor tekstu wybranej warstwy. Prawy przycisk: tło, obramowanie, kopiuj
+assets-style-apply = Zastosuj do wybranej warstwy
+assets-color-text = Kolor tekstu
+assets-color-background = Tło
+assets-color-border = Kolor obramowania
+assets-copy-var = Kopiuj zmienną
+assets-copy-value = Kopiuj wartość
+assets-select-layer = Najpierw wybierz warstwę.
+styles-fold-wrapping = Zawijanie i więcej
+styles-fold-outline = Obrys
+image-label = Obraz
+image-none = Brak obrazu
+image-replace = Zastąp
+image-choose = Wybierz
+image-more = Więcej
+image-tile-help = Kliknięcie: zastąp plikiem z multimediów. Prawy przycisk: adres, pokaż w multimediach, usuń
+image-use-address = Użyj adresu…
+image-use-address-ok = Użyj
+image-show-in-media = Pokaż w multimediach
+image-remove = Usuń obraz
+version-sum-texts = { $n ->
+    [one] zmieniono { $n } tekst
+    [few] zmieniono { $n } teksty
+    [many] zmieniono { $n } tekstów
+   *[other] zmieniono { $n } tekstu
+}
+version-sum-images = { $n ->
+    [one] zastąpiono { $n } obraz
+    [few] zastąpiono { $n } obrazy
+    [many] zastąpiono { $n } obrazów
+   *[other] zastąpiono { $n } obrazu
+}
+version-sum-added = { $n ->
+    [one] dodano { $n } element
+    [few] dodano { $n } elementy
+    [many] dodano { $n } elementów
+   *[other] dodano { $n } elementu
+}
+version-sum-removed = { $n ->
+    [one] usunięto { $n } element
+    [few] usunięto { $n } elementy
+    [many] usunięto { $n } elementów
+   *[other] usunięto { $n } elementu
+}
+version-sum-moved = { $n ->
+    [one] przeniesiono { $n } element
+    [few] przeniesiono { $n } elementy
+    [many] przeniesiono { $n } elementów
+   *[other] przeniesiono { $n } elementu
+}
+version-sum-settings = { $n ->
+    [one] ustawienia { $n } elementu
+    [few] ustawienia { $n } elementów
+    [many] ustawienia { $n } elementów
+   *[other] ustawienia { $n } elementu
+}
+version-sum-look = { $n ->
+    [one] wygląd { $n } warstwy
+    [few] wygląd { $n } warstw
+    [many] wygląd { $n } warstw
+   *[other] wygląd { $n } warstwy
+}
+version-sum-rules = { $n ->
+    [one] zmieniono { $n } regułę
+    [few] zmieniono { $n } reguły
+    [many] zmieniono { $n } reguł
+   *[other] zmieniono { $n } reguły
+}
+version-item-media = { $n ->
+    [one] { $n } plik
+    [few] { $n } pliki
+    [many] { $n } plików
+   *[other] { $n } pliku
+}
+versions-tech-files = { $n ->
+    [one] { $n } plik
+    [few] { $n } pliki
+    [many] { $n } plików
+   *[other] { $n } pliku
+}
+versions-tech = Szczegóły techniczne
+versions-no-change = Brak zmian
+version-group-pages = Strony
+version-group-layouts = Szablony
+version-group-components = Komponenty
+version-group-styles = Style
+version-group-content = Treści
+version-group-media = Multimedia
+version-group-site = Witryna
+version-group-other = Inne pliki
+version-item-text-style = Styl tekstu · { $name }
+version-item-color = Kolor · { $name }
+version-item-fonts = Czcionki
+version-item-other-styles = Inne style
+version-area-name = Nazwa witryny
+version-area-address = Adres witryny
+version-area-languages = Języki
+version-area-breakpoints = Punkty przerwania
+version-area-redirects = Przekierowania
+version-area-data = Dane witryny
+version-area-collections = Kolekcje (pola)
+version-area-settings = Ustawienia
+version-sum-new-page = nowa strona · { $path }
+version-sum-address = adres { $from } → { $to }
+version-sum-page-settings = ustawienia strony
+version-sum-changed = zmieniono
+version-sum-variables = zmienne
+version-sum-variants = warianty
+version-sum-renamed = zmieniono nazwę z { $from }
+version-sum-value = { $prop } { $from } → { $to }
+version-sum-color = { $from } → { $to }
+version-sum-none = brak
+version-sum-fields = pola: { $fields }
+version-sum-body = tekst
+version-sum-collection = { $name }
+version-sum-files = { $names }
+version-sum-more = i { $n } więcej
+version-theme-dark = ciemny
+el-heading-any = Nagłówek

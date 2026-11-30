@@ -64,6 +64,11 @@ const TAGS: &[&str] = &[
     "button",
 ];
 
+/// Titre `h1`…`h6`.
+fn is_heading(t: &str) -> bool {
+    matches!(t, "h1" | "h2" | "h3" | "h4" | "h5" | "h6")
+}
+
 fn attr<'a>(attrs: &'a [Attr], name: &str) -> Option<&'a Attr> {
     attrs.iter().find(|a| a.name == name)
 }
@@ -567,11 +572,25 @@ fn element_content(
         })}
         {(media && !hover_display).then(|| view! {
             <div class="stack insp-content">
-                <Field label=ui.t(match lower.as_str() { "video" => "inspector-src-video", "audio" => "inspector-src-audio", _ => "inspector-src" }) value=src.clone() mono=dynamic_src
-                    on_commit=move |v| set_src("src", v)>
-                    <button type="button" class="icon-btn icon-btn--small" title=ui.t(key) aria-label=ui.t(key)
-                        disabled=dynamic_src on:click=move |_| pick()>{icons::image()}</button>
-                </Field>
+                // Image du site : vignette, nom et dimensions (audit § 6, D-209) ; adresse écrite
+                // par le menu. Vidéo, son, adresse reliée à un contenu : champ d'adresse.
+                // Vidéo : source réglée par son groupe « Vidéo » (fichier, adresse, YouTube), un
+                // seul champ (audit § 5, D-209).
+                {if lower == "video" && !dynamic_src {
+                    ().into_any()
+                } else if is_img && !dynamic_src {
+                    let set_src2 = set_src.clone();
+                    image_tile(ui, ed, src.clone(), pick, move |v| set_src2("src", v)).into_any()
+                } else {
+                    let set_src = set_src.clone();
+                    view! {
+                        <Field label=ui.t(match lower.as_str() { "video" => "inspector-src-video", "audio" => "inspector-src-audio", _ => "inspector-src" }) value=src.clone() mono=dynamic_src
+                            on_commit=move |v| set_src("src", v)>
+                            <button type="button" class="icon-btn icon-btn--small" title=ui.t(key) aria-label=ui.t(key)
+                                disabled=dynamic_src on:click=move |_| pick()>{icons::image()}</button>
+                        </Field>
+                    }.into_any()
+                }}
                 {is_img.then(|| view! {
                     <Field label=ui.t("inspector-alt") value=alt.clone() on_commit=move |v| set_alt("alt", v)/>
                 })}
@@ -580,6 +599,97 @@ fn element_content(
             </div>
         })}
     }
+}
+
+/// Image du site (audit § 6, D-209) : vignette (clic : remplacer depuis les médias), nom du fichier,
+/// dimensions ; « Remplacer » ; menu : choisir dans les médias, écrire une adresse, montrer dans les
+/// médias, retirer.
+fn image_tile(
+    ui: Ui,
+    ed: Ed,
+    src: String,
+    pick: impl Fn() + Send + Sync + 'static,
+    set: impl Fn(String) + Clone + Send + Sync + 'static,
+) -> impl IntoView {
+    let pick = std::sync::Arc::new(pick);
+    let (pick1, pick2, pick3) = (pick.clone(), pick.clone(), pick.clone());
+    let src = src.trim().to_string();
+    let empty = src.is_empty();
+    let base = ed.base.get_untracked().unwrap_or_default();
+    let url = (!empty).then(|| crate::library::thumb_src(&base, &src));
+    let name = src
+        .rsplit('/')
+        .next()
+        .map(|n| n.split(['?', '#']).next().unwrap_or(n).to_string())
+        .filter(|n| !n.is_empty())
+        .unwrap_or_else(|| ui.now("image-none", &[]));
+    let size = RwSignal::new(None::<(u32, u32)>);
+    let src2 = src.clone();
+    let reveal = crate::assets::media_revealer();
+    let menu = move |e: leptos::ev::MouseEvent| {
+        use crate::ctxmenu::{CtxItem, open};
+        let (set1, set2) = (set.clone(), set.clone());
+        let cur = src2.clone();
+        let cur2 = src2.clone();
+        let reveal = reveal.clone();
+        let p = pick1.clone();
+        let items = vec![
+            CtxItem::new(ui.now("picker-choose-image", &[]), move || p()).icon(icons::image),
+            CtxItem::new(ui.now("image-use-address", &[]), move || {
+                let set = set1.clone();
+                ui.ask.set(Some(crate::dialog::Ask::input(
+                    ui.now("image-use-address", &[]),
+                    ui.now("inspector-src", &[]),
+                    cur.clone(),
+                    ui.now("image-use-address-ok", &[]),
+                    move |v: String| set(v.trim().to_string()),
+                )));
+            })
+            .icon(icons::link),
+            CtxItem::new(ui.now("image-show-in-media", &[]), move || reveal(&cur2))
+                .icon(icons::search)
+                .disabled(empty || cur2_external(&src2)),
+            CtxItem::new(ui.now("image-remove", &[]), move || set2(String::new()))
+                .icon(icons::trash)
+                .disabled(empty)
+                .danger()
+                .sep(),
+        ];
+        open(ui, &e, items);
+    };
+    let menu2 = menu.clone();
+    view! {
+        <div class="field image-tile-field">
+            <span class="label">{ui.t("image-label")}</span>
+            <div class="image-tile-row">
+                <button type="button" class="image-tile" title=ui.t("image-tile-help") aria-label=ui.t("picker-choose-image")
+                    on:click=move |_| pick2() on:contextmenu=move |e| { e.prevent_default(); menu2(e) }>
+                    {match url {
+                        Some(u) => view! {
+                            <img src=u alt="" draggable="false" on:load=move |e| {
+                                if let Some(i) = e.target().and_then(|t| wasm_bindgen::JsCast::dyn_into::<web_sys::HtmlImageElement>(t).ok()) {
+                                    size.set(Some((i.natural_width(), i.natural_height())));
+                                }
+                            }/>
+                        }.into_any(),
+                        None => icons::image(),
+                    }}
+                </button>
+                <span class="image-tile-text">
+                    <span class="image-tile-name" title=src.clone()>{name}</span>
+                    <span class="image-tile-meta">{move || size.get().map(|(w, h)| format!("{w} × {h}")).unwrap_or_default()}</span>
+                </span>
+                <button type="button" class="btn btn--small" on:click=move |_| pick3()>{ui.t(if empty { "image-choose" } else { "image-replace" })}</button>
+                <button type="button" class="icon-btn icon-btn--small" title=ui.t("image-more") aria-label=ui.t("image-more")
+                    on:click=menu>{icons::more()}</button>
+            </div>
+        </div>
+    }
+}
+
+/// Adresse hors du site (image en ligne) : absente des médias.
+fn cur2_external(src: &str) -> bool {
+    src.starts_with("http") || src.starts_with("data:")
 }
 
 /// Élément de média écrit (vidéo, son, image) : sa source passe avant ses réglages.
@@ -943,8 +1053,15 @@ fn element_advanced(
                             }
                         }>
                         {(!TAGS.contains(&lower.as_str())).then(|| view! { <option value=lower.clone() selected=true>{crate::names::type_name(ui, &lower)}</option> })}
-                        {TAGS.iter().map(|t| view! {
-                            <option value=*t selected=*t == lower>{crate::names::type_name(ui, t)}</option>
+                        // Titres : une seule entrée « Titre » (niveau réglé par « Niveau » en tête,
+                        // audit § 5, D-209) ; un autre élément devient un titre de niveau 2.
+                        {TAGS.iter().filter(|t| !is_heading(t) || **t == "h2").map(|t| {
+                            let heading = is_heading(t);
+                            let value = if heading && is_heading(&lower) { lower.clone() } else { t.to_string() };
+                            let on = if heading { is_heading(&lower) } else { *t == lower };
+                            view! {
+                                <option value=value selected=on>{if heading { ui.now("el-heading-any", &[]) } else { crate::names::type_name(ui, t) }}</option>
+                            }
                         }).collect_view()}
                     </select>
                 </div>
@@ -1310,9 +1427,8 @@ fn crop_field(ui: Ui, ed: Ed, at: Target, src: String, now: Option<revel_model::
         radius: 0.0,
     });
     let at = StoredValue::new(at);
-    let base = ed.base.get_untracked().unwrap_or_default();
-    let thumb = (!src.contains("{{") && !src.trim().is_empty())
-        .then(|| crate::library::thumb_src(&base, src.trim()));
+    // Vignette : celle de la ligne Image au-dessus (D-209).
+    let _ = src;
     let set = move |f: &dyn Fn(&mut revel_model::Crop)| {
         let mut n = at.with_value(|a| crate::crop::crop_of(ed, a));
         f(&mut n);
@@ -1321,14 +1437,7 @@ fn crop_field(ui: Ui, ed: Ed, at: Target, src: String, now: Option<revel_model::
     let open = move || at.with_value(|a| ed.crop.set(Some(a.clone())));
     let pct = |v: f64| format!("{}", v.round() as i64);
     view! {
-        <div class="field crop-field" data-role="crop-field">
-            <button type="button" class="crop-thumb" title=ui.t("crop-thumb-help") aria-label=ui.t("crop-title")
-                on:dblclick=move |_| open()>
-                {match thumb {
-                    Some(t) => view! { <img src=t alt="" style=c.style()/> }.into_any(),
-                    None => icons::image(),
-                }}
-            </button>
+        <div class="field crop-field crop-field--bare" data-role="crop-field">
             <div class="stack">
                 <span class="crop-field__zoom" title=ui.t("crop-zoom-help")>
                     <span class="label">{ui.t("crop-zoom")}</span>

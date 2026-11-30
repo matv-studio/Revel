@@ -883,6 +883,13 @@ pub fn cart() -> AnyView {
     )
 }
 
+/// Pastille de panier : panier et point du nombre d'articles.
+pub fn cart_badge() -> AnyView {
+    svg(
+        r#"<path d="M1.5 4h1.4l1.3 6.2a1 1 0 0 0 1 .8h4.9a1 1 0 0 0 1-.75L12 7.5H3.6"/><circle cx="5.8" cy="13.25" r=".9"/><circle cx="10" cy="13.25" r=".9"/><circle cx="12.5" cy="3.5" r="2" fill="currentColor" stroke="none"/>"#,
+    )
+}
+
 /// Explication en info-bulle (ⓘ) : aucune phrase d'explication visible dans l'interface (D-169).
 pub fn info_tip(text: String) -> impl IntoView {
     view! { <span class="settings-sub-info info-tip" title=text.clone() aria-label=text role="img">{info()}</span> }

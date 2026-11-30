@@ -3398,3 +3398,28 @@ fn filtres_de_liste_sur_un_composant() {
     let json = serde_json::to_string(&s.pages[0].body).unwrap();
     assert!(json.contains(r#""id":"u1","component":"carte","attrs":[{"name":"data-revel-tags","value":"{{ p | filter_tags('categorie') }}"}]"#) || json.contains(r#"{"name":"data-revel-tags","value":"{{ p | filter_tags('categorie') }}"}"#), "{json}");
 }
+
+/// Pastille de panier (D-209) : lien vers la page du panier, icône et nombre, allure propre de Revel.
+#[test]
+fn pastille_de_panier() {
+    let mut s = sample();
+    let parent = Parent::of(&at(&s, "main"), Branch::Children);
+    apply(
+        &mut s,
+        &Command::InsertPreset {
+            parent,
+            index: 0,
+            preset: make::Preset::CartBadge,
+            text: "Panier".into(),
+            per_layer: true,
+        },
+    )
+    .unwrap();
+    let html = serde_json::to_string(&s.pages[0].body).unwrap();
+    assert!(html.contains("\"data-revel-base\""), "{html}");
+    assert!(html.contains("\"cart-badge\""), "{html}");
+    assert!(html.contains("\"data-revel-cart-count\""), "{html}");
+    assert!(html.contains("\"/panier/\""), "{html}");
+    assert!(html.contains("\"aria-label\""), "{html}");
+    assert!(!html.contains("pastille-panier"), "{html}");
+}

@@ -88,7 +88,18 @@ try {
   const STY = '.dock-panel[data-panel="styles"]';
   const w = (ms = 350) => page.waitForTimeout(ms);
   const shot = async (n) => { if (shots) await page.screenshot({ path: `${shots}/${n}.png` }); };
-  const tab = async (id) => { await page.click(`.dock-tab[data-panel="${id}"]`); await w(250); };
+  // Composants et médias : vues du panneau Assets (D-209), sauf ressources séparées.
+  const VIEW = { components: 'components', assets: 'media', 'site-styles': 'styles' };
+  const tab = async (id) => {
+    if (VIEW[id] && !(await page.$(`.dock-tab[data-panel="${id}"]`)) || (id === 'assets' && await page.$('.assets-switch'))) {
+      await page.click('.dock-tab[data-panel="assets"]'); await w(200);
+      await page.click(`.assets-switch [data-view="${VIEW[id]}"]`); await w(250);
+      return;
+    }
+    await page.click(`.dock-tab[data-panel="${id}"]`); await w(250);
+  };
+  const ZONE = { components: 'components', assets: 'assets', 'site-styles': 'site-styles' };
+  const panel = (id) => ZONE[id] ? `.assets-view[data-zone="${ZONE[id]}"]` : `.dock-panel[data-panel="${id}"]`;
   const menu = () => page.$$eval('.context-item', (l) => l.map((e) => ({ label: [...e.querySelectorAll('span')].map((s) => s.textContent.trim()).find((t) => t) || '', note: e.querySelector('.menu-note')?.textContent || '', off: e.disabled, sep: e.previousElementSibling?.tagName === 'HR' || e.classList.contains('has-sep') })));
   const pick = async (label) => { await page.locator('.context-item', { hasText: label }).first().click(); await w(450); };
   const layerNames = () => page.$$eval('.layers-tree .layer', (l) => l.map((e) => (e.querySelector('.layer-label')?.textContent || '').trim()));
@@ -97,7 +108,7 @@ try {
     await tab(id);
     // Un point du panneau qui n'est sur aucune ligne ni vignette.
     const pt = await page.evaluate((id) => {
-      const host = document.querySelector(`.dock-panel[data-panel="${id}"] [data-menu]`);
+      const host = document.querySelector(`${id} [data-menu]`);
       const b = host.getBoundingClientRect();
       for (let y = b.bottom - 4; y > b.top; y -= 6) {
         for (let x = b.left + 3; x < b.right; x += 9) {
@@ -106,7 +117,7 @@ try {
         }
       }
       return null;
-    }, id);
+    }, panel(id));
     if (!pt) throw new Error('no empty space in ' + id);
     await page.mouse.click(pt[0], pt[1], { button: 'right' });
     await w(300);
@@ -139,8 +150,9 @@ try {
     const head = await page.locator(`.dock-tabs[data-tabs="${group}"]`).boundingBox();
     await page.mouse.move(head.x + 40, head.y + 10);
     const seq = [await active()];
-    for (const d of [100, 100, -100]) { await page.mouse.wheel(0, d); await w(250); seq.push(await active()); }
-    check('panels: wheel over the tabs switches to the next and previous tab', seq[1] !== seq[0] && seq[2] !== seq[1] && seq[3] === seq[1], seq.join(' → '));
+    // Groupe « Pages | Assets » (D-209) : suivant puis précédent.
+    for (const d of [100, -100]) { await page.mouse.wheel(0, d); await w(250); seq.push(await active()); }
+    check('panels: wheel over the tabs switches to the next and previous tab', seq[1] !== seq[0] && seq[2] === seq[0], seq.join(' → '));
   }
 
   // ---------------------------------------------------------------- menus du vide (D-196)
@@ -174,7 +186,7 @@ try {
       ['New component', 'New folder', 'Create from selection', 'Paste component', 'Collapse all folders'].every((l) => labels.includes(l)) && m.find((i) => /Paste component/.test(i.label))?.off === true, labels.join(' | '));
     await shot('menu-components');
     await page.keyboard.press('Escape'); await w(200);
-    await page.locator('.dock-panel[data-panel="components"] .component-row').first().click({ button: 'right' }); await w(300);
+    await page.locator(`${panel('components')} .component-row`).first().click({ button: 'right' }); await w(300);
     await pick('Copy');
     m = await emptyMenu('components');
     await pick('Paste component');
@@ -199,7 +211,7 @@ try {
     await page.keyboard.down('Control'); await page.mouse.wheel(0, 240); await w(250); await page.keyboard.up('Control');
     const t2 = await thumb();
     check('assets: larger thumbnails from the menu, Ctrl+wheel makes them smaller', t1 === t0 + 16 && t2 < t1, `${t0} → ${t1} → ${t2}`);
-    const count = () => page.$$eval('.dock-panel[data-panel="assets"] .asset', (l) => l.length);
+    const count = () => page.$$eval(`${panel('assets')} .asset`, (l) => l.length);
     const all = await count();
     await emptyMenu('assets'); await pick('Show unused only');
     const unused = await until(async () => { const c = await count(); return c < all ? c + 1 : false; });
@@ -253,7 +265,7 @@ try {
     }
     const kids = await layerNames();
     // Sous-élément : pas de liste des variables, son bouton de liaison seulement.
-    await page.locator('.layers-tree .layer .layer-label', { hasText: /^Paragraph$/ }).first().click(); await w(400);
+    await page.locator('.layers-tree .layer .layer-label', { hasText: /^Text$/ }).first().click(); await w(400);
     const subList = await page.locator(`${STY} .prop-def-label`).count();
     const btn = page.locator(`${STY} .bind-btn[data-bind="component-bind-text"]`);
     await btn.click(); await w(300);
@@ -261,7 +273,7 @@ try {
     await page.locator('.context-item').first().click(); await w(700);
     let c = (await site()).components.find((x) => x.id === 'badge');
     const named = c.props.find((p) => p.type === 'text');
-    check('components: bind button on the layer, new variable named after the layer', subList === 0 && /Paragraph/.test(first || '') && named?.label === 'Paragraph' && named?.name === 'paragraph', `${first} → ${JSON.stringify(named)}`);
+    check('components: bind button on the layer, new variable named after the layer', subList === 0 && /Text/.test(first || '') && named?.label === 'Text' && named?.name === 'text', `${first} → ${JSON.stringify(named)}`);
     const iconRow = page.locator('.layers-tree .layer .layer-label', { hasText: /^Icon$/ });
     let iconBound = null;
     if (await iconRow.count()) {
@@ -286,7 +298,7 @@ try {
     check('components: variables listed on the root only; number, choice and icon types', rootList >= 2 && ['Number', 'Choice', 'Icon'].every((k) => kinds.includes(k)) && JSON.stringify(choice?.options) === '["Small","Large"]' && choice?.default === 'Small', `${rootList} | ${JSON.stringify(choice)}`);
     await shot('component-variables');
     // Texte relié au choix, puis réglé sur une utilisation.
-    await page.locator('.layers-tree .layer .layer-label', { hasText: /^Paragraph$/ }).first().click(); await w(400);
+    await page.locator('.layers-tree .layer .layer-label', { hasText: /^Text$/ }).first().click(); await w(400);
     await page.locator(`${STY} .bind-btn[data-bind="component-bind-text"]`).first().click(); await w(300);
     const offered = (await menu()).map((i) => i.label);
     await pick('Choice');
@@ -327,7 +339,7 @@ try {
   {
     const body = async () => JSON.stringify((await site()).pages.find((p) => p.path === '/').body);
     await tab('layers');
-    await page.locator('.layers-tree .layer .layer-label', { hasText: /^Paragraph$/ }).first().click(); await w(400);
+    await page.locator('.layers-tree .layer .layer-label', { hasText: /^Text$/ }).first().click(); await w(400);
     await tab('insert'); await page.dblclick('.insert-item[data-item="insert-cms-field"]'); await w(1200);
     await tab('layers');
     const placed = await selected();
@@ -374,7 +386,7 @@ try {
     const home = async () => (await site()).pages.find((p) => p.path === '/');
     const before = JSON.stringify((await home()).body);
     await tab('layers');
-    await page.locator('.layers-tree .layer .layer-label', { hasText: /^Paragraph$/ }).first().click(); await w(400);
+    await page.locator('.layers-tree .layer .layer-label', { hasText: /^Text$/ }).first().click(); await w(400);
     await tab('insert'); await page.dblclick('.insert-item[data-item="insert-form"]'); await w(1500);
     // Section complète : posée après la section de la sélection, pas dedans (audit M2).
     // Balises des éléments qui contiennent le formulaire, de la racine vers lui.
@@ -415,10 +427,10 @@ try {
     check('tools: form shows a message or opens a page after sending, with its own address', own && pageUrls.length >= 2 && goes && backToMessage, JSON.stringify({ own, pageUrls, goes, backToMessage }));
     // Barre de navigation : lien ajouté vers une page, puis renommé.
     await tab('layers');
-    await page.locator('.layers-tree .layer .layer-label', { hasText: /^Paragraph$/ }).first().click(); await w(400);
+    await page.locator('.layers-tree .layer .layer-label', { hasText: /^Text$/ }).first().click(); await w(400);
     await tab('insert'); await page.dblclick('.insert-item[data-item="insert-navbar"]'); await w(1500);
     await tab('layers');
-    await page.locator('.layers-tree .layer .layer-label', { hasText: /^Navbar$/ }).first().click(); await w(700);
+    await page.locator('.layers-tree .layer .layer-label', { hasText: /^Navigation$/ }).first().click(); await w(700);
     const links = () => page.$$eval(`${STY} .items-row`, (l) => l.map((e) => e.querySelector('.items-name').textContent.trim() + '→' + (e.querySelector('.items-target')?.textContent || '')));
     const l0 = await links();
     await page.click(`${STY} [data-action="items-add-link"]`); await w(300);
@@ -482,7 +494,7 @@ try {
     const home = async () => (await site()).pages.find((p) => p.path === '/');
     const before = JSON.stringify((await home()).body);
     await tab('layers');
-    await page.locator('.layers-tree .layer .layer-label', { hasText: /^Paragraph$/ }).first().click(); await w(400);
+    await page.locator('.layers-tree .layer .layer-label', { hasText: /^Text$/ }).first().click(); await w(400);
     await tab('insert'); await page.dblclick('.insert-item[data-item="insert-icon"]'); await w(1200);
     await tab('styles');
     await page.waitForSelector(`${STY} .icon-lib-btn`);
@@ -527,7 +539,7 @@ try {
     // « Manage libraries… » : réglages de Revel sur Icon libraries.
     await page.keyboard.press('Escape');
     await tab('layers');
-    await page.locator('.layers-tree .layer .layer-label', { hasText: /^Paragraph$/ }).first().click(); await w(300);
+    await page.locator('.layers-tree .layer .layer-label', { hasText: /^Text$/ }).first().click(); await w(300);
     await tab('insert'); await page.dblclick('.insert-item[data-item="insert-icon"]'); await w(1000);
     await tab('styles');
     await page.click(`${STY} .icon-lib-btn`); await w(250);
@@ -579,7 +591,7 @@ try {
     const fx = path.resolve(process.env.REVEL_IMPORT_FIXTURES || 'import-essai');
     const other = path.resolve(process.env.REVEL_IMPORT_SITE || 'modele-essai');
     const P = '.dock-panel[data-panel="pages"]';
-    const C = '.dock-panel[data-panel="components"]';
+    const C = panel('components');
     const items = () => page.$$eval('.import-item', (l) => l.map((e) => [e.querySelector('.import-item-name').textContent.trim(), e.querySelector('.import-item-detail').textContent.trim(), e.querySelector('input').checked]));
     const count = async () => (await site()).pages.length;
     const n0 = await count();

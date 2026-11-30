@@ -58,7 +58,10 @@ impl Ask {
     }
 
     /// Refuse une valeur (message traduit, `None` : acceptée).
-    pub fn with_check(mut self, check: impl Fn(&str) -> Option<String> + Send + Sync + 'static) -> Self {
+    pub fn with_check(
+        mut self,
+        check: impl Fn(&str) -> Option<String> + Send + Sync + 'static,
+    ) -> Self {
         self.check = Some(Arc::new(check));
         self
     }

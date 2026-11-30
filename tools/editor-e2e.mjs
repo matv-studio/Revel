@@ -1909,7 +1909,7 @@ try {
         && ((await frame.locator('.hero__pause').first().textContent()) || '').trim() === 'Pause');
       check('composants : contenu propre à l’utilisation (copie du contenu du composant, valeurs écrites)', ownSlot);
       // Glisser depuis le panneau Composants : nouvelle utilisation, valeur par défaut.
-      await page.click('.dock-tab[data-panel="components"]');
+      await page.click('.dock-tab[data-panel="assets"]'); await page.click('.assets-switch [data-view="components"]');
       const rowSel = '.components .component-row[data-component="bouton-pause"]';
       await page.waitForSelector(rowSel);
       const rb = await page.locator(rowSel).boundingBox();
@@ -2441,7 +2441,7 @@ try {
       }
     }
     // Composants : dossier, rangement par le menu contextuel.
-    await page.click('.dock-tab[data-panel="components"]');
+    await page.click('.dock-tab[data-panel="assets"]'); await page.click('.assets-switch [data-view="components"]');
     await page.waitForSelector('.components .component-row');
     await page.click('.components .panel-foot .icon-btn:not(.is-planned)');
     await page.keyboard.type('Cartes');

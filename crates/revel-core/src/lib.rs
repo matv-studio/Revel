@@ -42,6 +42,7 @@ mod transfer;
 mod translate;
 pub mod updates;
 mod versions;
+mod vsummary;
 
 pub use secrets::SecretStore;
 pub use state::State;

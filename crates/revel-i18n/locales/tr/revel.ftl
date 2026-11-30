@@ -237,7 +237,7 @@ layers-image = Görsel
 layers-html = HTML
 layers-slot = Sayfa içeriği
 layers-markdown = İçerik (Markdown)
-layers-animated = Animasyonlu (Etkileşimler paneli)
+layers-animated = Animasyonlu (Efektler paneli)
 layers-rename = Yeniden adlandır
 layers-hide = Gizle
 layers-show = Göster
@@ -247,8 +247,8 @@ style-hide = Katmanı gizle
 style-show = Katmanı göster
 el-heading = Başlık { $level }
 el-section = Bölüm
-el-div = Blok
-el-p = Paragraf
+el-div = Çerçeve
+el-p = Metin
 el-a = Bağlantı
 el-button = Düğme
 el-img = Görsel
@@ -283,8 +283,8 @@ el-code = Kod
 el-small = Küçük metin
 el-time = Tarih
 el-address = Adres
-el-details = Açılır bölüm
-el-summary = Açılır bölüm başlığı
+el-details = Akordeon öğesi
+el-summary = Öğe başlığı
 el-dialog = İletişim kutusu
 el-other = Öğe
 layers-badge-component = bileşen
@@ -292,9 +292,9 @@ insert-title = Ekle
 insert-no-place = Yeni öğenin gireceği yerde sayfadan bir öğe seçin.
 insert-search = Öğe ara
 insert-section = Bölüm
-insert-container = Kapsayıcı
+insert-container = Yığın
 insert-heading = Başlık
-insert-paragraph = Paragraf
+insert-paragraph = Metin
 insert-link = Bağlantı
 insert-button = Düğme
 insert-image = Görsel
@@ -502,7 +502,7 @@ text-field = Metin
 text-field-help = Öğenin metni; Enter onaylar, Shift+Enter yeni satır başlatır. Sayfada çift tıklayarak da düzenlenebilir.
 text-field-data = Sitenin verilerinden gelen metin: gösterildiği her yerde değişir
 text-field-entry = Bir CMS girdisinin metni: o girdide değişir
-text-field-prop = Bileşenin metin özelliği: bu örnek için değişir
+text-field-prop = Bileşenin metin değişkeni: bu örnek için değişir
 styles-font-family = Yazı tipi
 styles-font-size = Boyut
 styles-font-weight = Kalınlık
@@ -719,7 +719,7 @@ error-edit-path = Adres reddedildi: “/” ile başlamalı ve yalnızca aksans�
 error-edit-path-taken = Bu adres başka bir sayfada zaten kullanılıyor. ({ $detail })
 error-edit-redirect = Yönlendirme reddedildi: eski adres “/” ile başlamalı ve yeni adresten farklı olmalı. ({ $detail })
 error-edit-in-use = Bu bileşen hâlâ kullanılıyor: önce örneklerini ayırın veya silin. ({ $detail })
-error-edit-prop = Özellik adı reddedildi: aksansız harf, rakam ve “_”; bileşen içinde benzersiz olmalı. ({ $detail })
+error-edit-prop = Değişken adı reddedildi: aksansız harf, rakam ve “_”; bileşen içinde benzersiz olmalı. ({ $detail })
 error-edit-self-use = Bir bileşen kendi içine yerleştirilemez. ({ $detail })
 error-edit-locale = Bu dil eklenemez veya mevcut değil (kod: en ya da pt-BR gibi bir dil kodu, ana dilden farklı olmalı). ({ $detail })
 error-edit-no-stylesheet = Bu sitenin henüz bir stil sayfası yok.
@@ -1047,7 +1047,7 @@ classes-go = Öğeye git
 classes-in-layout = Düzen { $name }
 classes-rename = Yeniden adlandır
 classes-rename-title = “{ $name }” sınıfını yeniden adlandır
-classes-rename-label = Yeni ad (her yerde: stiller, öğeler, etkileşimler)
+classes-rename-label = Yeni ad (her yerde: stiller, öğeler, efektler)
 classes-remove = Kaldır
 classes-remove-title = “{ $name }” sınıfı kaldırılsın mı?
 classes-remove-body = { $uses ->
@@ -1064,7 +1064,7 @@ classes-remove-unused-body = { $count ->
    *[other] Hiçbir öğede yok; { $count } stil silindi.
 }
 styles-class-title = { $name }: her yerde yeniden adlandırmak için çift tıklayın
-panel-interactions = Etkileşimler
+panel-interactions = Efektler
 anim-appear = Beliriş
 anim-appear-help = Öğe görünür olduğunda veya sayfa yüklendiğinde
 anim-text = Metin
@@ -1919,7 +1919,7 @@ cms-fields = { $count ->
 }
 
 # Add panel (groups, tooltip help, planned items)
-insert-group-structure = Yapı
+insert-group-structure = Düzen
 insert-group-text = Metin
 insert-group-media = Medya
 insert-group-cms = CMS
@@ -2048,16 +2048,16 @@ block-bound-link = Bağlantı
 block-bound-written = Yazılı metin
 block-bound-none = Yok
 block-bound-page = Girdi sayfası
-insert-group-blocks = Bloklar
-insert-block-hero = Sayfa başlığı
+insert-group-blocks = Bölümler
+insert-block-hero = Hero
 insert-block-features = Özellikler
 insert-block-text-image = Metin ve görsel
 insert-block-cta = Eylem çağrısı
 insert-block-testimonial = Referans
-insert-block-faq = Sorular
-insert-block-contact = İletişim bilgileri
+insert-block-faq = SSS
+insert-block-contact = İletişim
 insert-help-block = Düzenlemeye hazır eksiksiz bölüm (metinler, ayarlanabilir stiller). Sayfaya sürükleyin veya çift tıklayın.
-insert-cart = Sepet ve sipariş
+insert-cart = Sepet
 insert-help-cart = Sitenin sepeti ve e-postayla gönderilen sipariş formu (site formu, çevrimiçi ödeme yok). « Sepete ekle » düğmeleri onu doldurur.
 insert-cart-add = Sepete ekle
 insert-help-cart-add = Site sepetine ürün ekleyen düğme: ürün ve fiyat yazılı olarak ya da bir girdinin alanlarına bağlı.
@@ -2855,27 +2855,27 @@ insert-tabs = Sekmeler
 insert-help-tabs = Her panel için bir düğme; seçilen panel sitede gösterilir
 insert-text-tabs = Sekme
 insert-group-interactive = Etkileşimli
-insert-navbar = Gezinme çubuğu
+insert-navbar = Gezinme
 insert-help-navbar = Marka ve bağlantılar; tablet ve telefonda bir Menü düğmesi bağlantıları açar
 insert-text-navbar = Marka|Menü|Ana sayfa|Hakkında|İletişim
 insert-ticker = Kayan şerit
 insert-help-ticker = Öğeleri sonsuza kadar kayar (logolar, ekip, kelimeler); hız ve yön Stiller’in üstünde
 insert-text-ticker = Öğe
-insert-carousel = Karusel
+insert-carousel = Slayt gösterisi
 insert-help-carousel = Yan yana slaytlar, oklar ve sayaç; kaydırarak veya sürükleyerek gezilir
 insert-slideshow = Slayt gösterisi
 insert-help-slideshow = Her seferinde tek slayt, otomatik oynatma, noktalar
 insert-text-slider = Önceki|Sonraki|Başlık
-insert-consent = Çerez onayı
+insert-consent = Çerez bildirimi
 insert-help-consent = Ziyaretçi seçim yapana kadar gösterilen afiş; Google Analytics onaydan sonra yüklenir (kimlik Stiller’in üstünde)
 insert-text-consent = Onayınızla sitenin izleyici ölçümünü yapıyoruz.|Reddet|Kabul et
 insert-switch = Anahtar
 insert-help-switch = Siteyi açık ve koyu renkler arasında değiştiren ya da müziği veya sesleri açıp kapatan düğme
 insert-text-switch = Müzik|Açık|Kapalı
-insert-theme-switch = Açık / koyu anahtarı
+insert-theme-switch = Tema düğmesi
 insert-help-theme-switch = Siteyi açık ve koyu renkleri arasında değiştiren düğme (Ayarlar › Renkler); seçim tarayıcıda saklanır
 insert-text-theme-switch = Tema|Koyu|Açık
-insert-filters = Liste filtreleri
+insert-filters = Filtreler
 insert-help-filters = Sayfadaki bir listeyi filtreleyen düğmeler (bir uzmanlığın projeleri); öğelerini Stiller’in üstünde “Filtrelenen öğe” olarak işaretleyin
 insert-text-filters = Tümü|Seçenek 1|Seçenek 2
 insert-video-player = Video oynatıcı
@@ -2971,7 +2971,7 @@ anim-fade = Solma
 anim-fade-help = İki kenarda solma (genişlik)
 anim-dir-up = Yukarı
 anim-dir-down = Aşağı
-filters-role = Liste filtreleri
+filters-role = Filtreler
 filters-role-help = Yalnızca etiketleri kendi değerlerini içeren liste öğelerini gösteren düğmeler (bir uzmanlığın projeleri); JavaScript olmadan her şey gösterilmeye devam eder.
 filters-role-none = Rol yok
 filters-role-group = Filtre grubu
@@ -2991,7 +2991,7 @@ filters-add = Filtre ekle
 filters-text = Düğme metni
 filters-all = Tümü
 filters-remove = Filtreyi kaldır
-consent-role = Çerez onayı
+consent-role = Çerez bildirimi
 consent-role-help = Ziyaretçi seçim yapana kadar gösterilen afiş; izleyici ölçümü yalnızca onaydan sonra yüklenir. Seçim tarayıcıda saklanır.
 consent-role-none = Rol yok
 consent-role-banner = Afiş
@@ -3957,7 +3957,7 @@ prop-entry-default-help = Bir kullanım seçmediğinde gösterilen içerik.
 prop-entry-first = Koleksiyonun ilki
 prop-entry-list = Listenin içeriği
 use-cms-fields = CMS alanları
-use-cms-fields-help = Seçilen öğeden okunan değerler: “Özellikler”de başka öğe seçin veya değeri yalnızca bu kullanımda değiştirin
+use-cms-fields-help = Seçilen öğeden okunan değerler: “Değişkenler”de başka öğe seçin veya değeri yalnızca bu kullanımda değiştirin
 cms-field-override = Bu kullanımda değiştir
 cms-field-reset = CMS değerine dön
 cms-open-entry = Bu içeriği CMS’te düzenle
@@ -4300,3 +4300,120 @@ convert-create = { $count } sınıf oluştur
 convert-open = Aç…
 convert-part-title = Sınıflar
 convert-part-help = Katman başına stiller ile paylaşılan sınıflar arasında geçiş
+insert-group-navigation = Gezinme
+insert-group-shop = Mağaza
+insert-cart-badge = Sepet rozeti
+insert-help-cart-badge = Ürün sayısını gösteren sepet simgesi, sepet sayfasına bağlı; sepet boşken sayı gizlenir
+insert-text-cart-badge = Sepet
+insert-more = { $n } tane daha
+insert-less = Daha az
+insert-more-help = Bu gruptaki daha az kullanılan araçları göster veya gizle
+panel-media = Medya
+panel-site-styles = Stiller
+dock-individual-assets = Ayrı varlıklar
+dock-individual-assets-help = Üç görünümlü tek bir Varlıklar paneli yerine Bileşenler, Varlıklar (medya) ve Stiller üç ayrı panelde
+assets-colors = Renkler
+assets-manage = Yönet
+assets-manage-help = Ayarlar › Stiller
+assets-no-text-styles = Metin stili yok
+assets-no-colors = Renk yok
+assets-style-help = Tıklama: seçili katman bu stili izler. Sağ tıklama: daha fazla
+assets-color-help = Tıklama: seçili katmanın metin rengi. Sağ tıklama: arka plan, kenarlık, kopyala
+assets-style-apply = Seçili katmana uygula
+assets-color-text = Metin rengi
+assets-color-background = Arka plan
+assets-color-border = Kenarlık rengi
+assets-copy-var = Değişkeni kopyala
+assets-copy-value = Değeri kopyala
+assets-select-layer = Önce bir katman seçin.
+styles-fold-wrapping = Satır kaydırma ve diğerleri
+styles-fold-outline = Dış çizgi
+image-label = Görsel
+image-none = Görsel yok
+image-replace = Değiştir
+image-choose = Seç
+image-more = Daha fazla
+image-tile-help = Tıklama: bir medya dosyasıyla değiştir. Sağ tıklama: adres, Medyada göster, kaldır
+image-use-address = Adres kullan…
+image-use-address-ok = Kullan
+image-show-in-media = Medyada göster
+image-remove = Görseli kaldır
+version-sum-texts = { $n ->
+    [one] { $n } metin değişti
+   *[other] { $n } metin değişti
+}
+version-sum-images = { $n ->
+    [one] { $n } görsel değiştirildi
+   *[other] { $n } görsel değiştirildi
+}
+version-sum-added = { $n ->
+    [one] { $n } öğe eklendi
+   *[other] { $n } öğe eklendi
+}
+version-sum-removed = { $n ->
+    [one] { $n } öğe kaldırıldı
+   *[other] { $n } öğe kaldırıldı
+}
+version-sum-moved = { $n ->
+    [one] { $n } öğe taşındı
+   *[other] { $n } öğe taşındı
+}
+version-sum-settings = { $n ->
+    [one] { $n } öğenin ayarları
+   *[other] { $n } öğenin ayarları
+}
+version-sum-look = { $n ->
+    [one] { $n } katmanın görünümü
+   *[other] { $n } katmanın görünümü
+}
+version-sum-rules = { $n ->
+    [one] { $n } kural değişti
+   *[other] { $n } kural değişti
+}
+version-item-media = { $n ->
+    [one] { $n } dosya
+   *[other] { $n } dosya
+}
+versions-tech-files = { $n ->
+    [one] { $n } dosya
+   *[other] { $n } dosya
+}
+versions-tech = Teknik ayrıntılar
+versions-no-change = Değişiklik yok
+version-group-pages = Sayfalar
+version-group-layouts = Şablonlar
+version-group-components = Bileşenler
+version-group-styles = Stiller
+version-group-content = İçerik
+version-group-media = Medya
+version-group-site = Site
+version-group-other = Diğer dosyalar
+version-item-text-style = Metin stili · { $name }
+version-item-color = Renk · { $name }
+version-item-fonts = Yazı tipleri
+version-item-other-styles = Diğer stiller
+version-area-name = Site adı
+version-area-address = Site adresi
+version-area-languages = Diller
+version-area-breakpoints = Kesme noktaları
+version-area-redirects = Yönlendirmeler
+version-area-data = Site verileri
+version-area-collections = Koleksiyonlar (alanlar)
+version-area-settings = Ayarlar
+version-sum-new-page = yeni sayfa · { $path }
+version-sum-address = adres { $from } → { $to }
+version-sum-page-settings = sayfa ayarları
+version-sum-changed = değişti
+version-sum-variables = değişkenler
+version-sum-variants = varyantlar
+version-sum-renamed = { $from } adından yeniden adlandırıldı
+version-sum-value = { $prop } { $from } → { $to }
+version-sum-color = { $from } → { $to }
+version-sum-none = yok
+version-sum-fields = alanlar: { $fields }
+version-sum-body = metin
+version-sum-collection = { $name }
+version-sum-files = { $names }
+version-sum-more = ve { $n } tane daha
+version-theme-dark = koyu
+el-heading-any = Başlık

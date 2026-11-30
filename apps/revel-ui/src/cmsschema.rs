@@ -27,6 +27,9 @@ pub struct FieldType {
     pub create: bool,
 }
 
+/// Types avancés, sous « Plus » dans le menu d'ajout (D-210).
+const ADVANCED: &[&str] = &["code", "object", "block"];
+
 pub const TYPES: &[FieldType] = &[
     FieldType {
         id: "string",
@@ -1067,6 +1070,15 @@ pub fn NewField(
             },
         )));
     };
+    let more = RwSignal::new(false);
+    let item = move |t: &'static FieldType| {
+        view! {
+            <button class="menu-item" role="menuitem" data-type=t.id
+                on:click=move |_| pick(t)>
+                {(t.icon)()}<span class="menu-label">{ui.t(t.key)}</span>
+            </button>
+        }
+    };
     view! {
         <div class="new-field">
             <button class="btn btn--primary" aria-haspopup="menu" aria-expanded=move || open.get().to_string()
@@ -1075,16 +1087,17 @@ pub fn NewField(
             </button>
             <Show when=move || open.get()>
                 <div class="menu new-field-menu" role="menu">
-                    {TYPES.iter().filter(|t| t.create || t.id == "object" || t.id == "block").map(|t| {
-                        let planned = !t.create;
-                        view! {
-                            <button class="menu-item" role="menuitem" data-type=t.id disabled=planned
-                                title=move || if planned { ui.tx("planned-step", &[("step", "3".to_string())]) } else { String::new() }
-                                on:click=move |_| pick(t)>
-                                {(t.icon)()}<span class="menu-label">{ui.t(t.key)}</span>
-                            </button>
-                        }
-                    }).collect_view()}
+                    // Code, groupe de champs, blocs : types avancés, sous « Plus » (audit § 7, D-210).
+                    {TYPES.iter().filter(|t| t.create && !ADVANCED.contains(&t.id)).map(&item).collect_view()}
+                    <hr class="menu-sep"/>
+                    <button class="menu-item" role="menuitem" data-action="cms-types-more" aria-expanded=move || more.get().to_string()
+                        on:click=move |e| { e.stop_propagation(); more.update(|m| *m = !*m) }>
+                        <span class="style-fold-icon" class:is-open=move || more.get()>{icons::chevron_right()}</span>
+                        <span class="menu-label">{ui.t("cms-types-advanced")}</span>
+                    </button>
+                    <Show when=move || more.get()>
+                        {TYPES.iter().filter(|t| ADVANCED.contains(&t.id)).map(&item).collect_view()}
+                    </Show>
                 </div>
             </Show>
         </div>

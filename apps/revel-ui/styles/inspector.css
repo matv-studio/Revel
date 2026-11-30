@@ -1174,3 +1174,7 @@
 .image-tile-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .image-tile-name { font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .image-tile-meta { min-height: 16px; font-size: var(--text-xs); color: var(--text-faint); font-variant-numeric: tabular-nums; --lh: calc(16 / 11); }
+.anim-tile.is-hidden { display: none; }
+
+/* Lien vers Paramètres › Navigation sous les liens d'un menu : aligné à gauche (D-210). */
+[data-menu-list] > .link-btn { align-self: flex-start; font-size: var(--text-xs); color: var(--text-muted); }

@@ -51,6 +51,15 @@ installers are built; the draft is published by the maintainer.
 - Duplicate settings removed: one "Heading" entry in Tag (the level is set by Level); one source field
   for videos.
 - `revel import-check` tells rewritten markup (same text) from lost text.
+- **Site name, description, address and language** are entered once, in Settings › General (new
+  Description field). Site information shows them read-only with a link to the General field, and follows
+  every change; SEO uses the General description, and "Site name in page titles" replaces the separate
+  display name. Custom code moved from Publish to General.
+- Menu links are edited in Styles (navigation bar selected) as well as in Settings › Navigation.
+- Collection lists have a single Filter (field, then Is / Contains, then the value).
+- Less used settings folded: Code, Field group and Blocks under "Advanced" when adding a CMS field;
+  cursor, pointer events and isolation in Effects; hover, keys and sound of Tabs. Settings that only apply
+  in one context (consent role, component content slot, ticker loop) are offered only there.
 
 ### Imports and icons
 - Import pages from another Revel site or from HTML files; import components from a Revel site, a
@@ -71,6 +80,9 @@ installers are built; the draft is published by the maintainer.
 ### Fixes
 - Interactions no longer crash after an animation; missing tooltips added.
 - Dialogs stay above floating panels in narrow windows.
+- Settings pages: a change in one part (General) is seen at once by the other parts (Site information,
+  SEO).
+- A filtered collection list no longer reloads its settings endlessly (field lists stayed empty).
 - Several minor issues from the 1.0 audit (P6–P16): the top bar keeps the view tabs centered when
   undo/redo are hidden; text in buttons, tabs and fields sits on whole pixels at every zoom level;
   Framer imports keep variable fallbacks and the values read by kept rules (text sizes match the

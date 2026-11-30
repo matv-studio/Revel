@@ -223,8 +223,9 @@ pub(crate) const SECTIONS: &[(Section, &str, Option<u8>)] = &[
 /// publication avec export, navigation (menus) avec redirections.
 fn group_of(s: Section) -> Section {
     match s {
-        Section::Seo | Section::Forms | Section::SiteInfo => Section::General,
-        Section::Export | Section::Code => Section::Publish,
+        // Code du site : réglage du site, pas de la publication (audit § 5, D-210).
+        Section::Seo | Section::Forms | Section::SiteInfo | Section::Code => Section::General,
+        Section::Export => Section::Publish,
         Section::Redirects => Section::Menus,
         x => x,
     }
@@ -238,6 +239,7 @@ fn parts_of(group: Section) -> &'static [(&'static str, &'static str, &'static s
             ("site-info", "siteinfo-title", "siteinfo-help"),
             ("seo", "settings-seo", "settings-seo-lead"),
             ("forms", "settings-forms", "forms-help"),
+            ("code", "settings-code", "code-help"),
         ],
         // Tailles retirées (D-207) : les styles de texte en tiennent lieu.
         Section::Styles => &[
@@ -250,7 +252,6 @@ fn parts_of(group: Section) -> &'static [(&'static str, &'static str, &'static s
             ("publish", "settings-publish", "settings-publish-lead"),
             ("export", "export-title", "export-lead"),
             ("template", "template-save-title", "template-save-lead"),
-            ("code", "settings-code", "code-help"),
         ],
         Section::Versions => &[("versions", "settings-versions", "versions-help")],
         _ => &[
@@ -428,6 +429,7 @@ fn SiteSettings(site: SiteSummary, section: Section) -> impl IntoView {
             {part("site-info", view! { <crate::siteinfo::SiteInfo s=doc_session(ui, site.path.clone()) path=site.path.clone()/> }.into_any())}
             {part("seo", view! { <Seo site=site.clone()/> }.into_any())}
             {part("forms", view! { <Forms site=site.clone()/> }.into_any())}
+            {part("code", view! { <crate::sitesettings::Code site=site.clone()/> }.into_any())}
         }
         .into_any(),
         Section::Styles => {
@@ -445,7 +447,6 @@ fn SiteSettings(site: SiteSummary, section: Section) -> impl IntoView {
             {part("publish", view! { <crate::publish::Publish site=site.clone()/> }.into_any())}
             {part("export", view! { <Export site=site.clone()/> }.into_any())}
             {part("template", view! { <crate::templates::SaveTemplate site=site.clone()/> }.into_any())}
-            {part("code", view! { <crate::sitesettings::Code site=site.clone()/> }.into_any())}
         }
         .into_any(),
         _ => view! {
@@ -568,9 +569,11 @@ pub(crate) fn doc_session(ui: Ui, path: String) -> DocSession {
         });
     };
     reload();
-    // Annulé ou rétabli depuis la barre du haut : document relu.
-    Effect::new(move |prev: Option<u32>| {
-        let n = ui.undo_rev.get();
+    // Annulé ou rétabli depuis la barre du haut, ou changé par une autre partie de la page
+    // (Général reporté sur les informations du site et le référencement, D-210) : document relu.
+    // Chaque partie a sa session ; le numéro de révision les garde d'accord.
+    Effect::new(move |prev: Option<(u32, u32)>| {
+        let n = (ui.undo_rev.get(), ui.doc_rev.get());
         if prev.is_some_and(|p| p != n) {
             reload();
         }
@@ -582,10 +585,8 @@ pub(crate) fn doc_session(ui: Ui, path: String) -> DocSession {
             if let Err(e) = api::edit_apply(&p, &cmd, false).await {
                 ui.fail(e);
             }
+            // Relecture de toutes les sessions ouvertes, celle-ci comprise.
             ui.doc_rev.update(|n| *n += 1);
-            if !doc.is_disposed() {
-                reload();
-            }
         });
     });
     DocSession { doc, apply }
@@ -740,10 +741,19 @@ fn Seo(site: SiteSummary) -> impl IntoView {
             <div class="section">
                 <h2 title=ui.t("seo-share-help")>{ui.t("seo-share")}</h2>
                 <div class="form-grid">
-                    {text_row(ui, "seo-site-title", "seo-site-title-help", "Agence Exemple", Signal::derive(move || seo().site_title.unwrap_or_default()),
-                        Callback::new(move |v: String| set(&|x| x.site_title = some(&v))))}
-                    {text_row(ui, "seo-description", "seo-description-help", "", Signal::derive(move || seo().description.unwrap_or_default()),
-                        Callback::new(move |v: String| set(&|x| x.description = some(&v))))}
+                    // Nom et description : réglés dans Général (audit § 5, D-210) ; ici, le nom ajouté
+                    // ou non aux titres des pages.
+                    <span class="label" title=ui.t("seo-site-title-on-help")>{ui.t("seo-site-title-on")}</span>
+                    <span class="switch">
+                        <input type="checkbox" aria-label=ui.t("seo-site-title-on") data-role="seo-site-title"
+                            prop:checked=move || seo().site_title.is_some()
+                            on:change=move |e| {
+                                let on = event_target_checked(&e);
+                                let name = s.doc.with_untracked(|d| d.as_ref().map(|d| d.name.clone())).unwrap_or_default();
+                                set(&|x| x.site_title = on.then(|| name.clone()).filter(|n| !n.trim().is_empty()))
+                            }/>
+                        <span class="switch-track"></span>
+                    </span>
                     // Image de partage : réglée ici sauf si le site la lit déjà ailleurs (« Titre et
                     // partage », sites importés).
                     {move || (!readable_share()).then(|| image_row(ui, "seo-share-image", "seo-share-image-help", Signal::derive(move || seo().share_image.unwrap_or_default()),
@@ -814,22 +824,6 @@ fn Seo(site: SiteSummary) -> impl IntoView {
 fn some(v: &str) -> Option<String> {
     let v = v.trim();
     (!v.is_empty()).then(|| v.to_string())
-}
-
-/// Ligne « libellé : champ » d'un réglage texte.
-fn text_row(
-    ui: Ui,
-    label: &'static str,
-    help: &'static str,
-    placeholder: &'static str,
-    value: Signal<String>,
-    on_change: Callback<String>,
-) -> impl IntoView {
-    view! {
-        <span class="label" title=ui.t(help)>{ui.t(label)}</span>
-        <input class="input" spellcheck="false" placeholder=placeholder prop:value=move || value.get()
-            on:change=move |e| on_change.run(event_target_value(&e))/>
-    }
 }
 
 /// Image du site (partage, icônes, logo) : vignette, adresse, choix parmi les médias, retrait.

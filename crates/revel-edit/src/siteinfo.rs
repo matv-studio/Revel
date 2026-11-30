@@ -415,3 +415,149 @@ pub fn uses(site: &Site, path: &[String]) -> usize {
     }
     n
 }
+
+/// Réglage de Paramètres › Général dont une information du site reprend la valeur (audit § 5,
+/// D-210) : nom, description, adresse, langue n'ont qu'un endroit où se saisir.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum General {
+    Name,
+    Description,
+    Address,
+    Language,
+}
+
+/// Réglage de Général qui donne sa valeur à une information du site (clé de premier niveau).
+pub fn linked(key: &str) -> Option<General> {
+    Some(match key {
+        "title" | "name" => General::Name,
+        "description" => General::Description,
+        "url" => General::Address,
+        "lang" | "locale" | "language" => General::Language,
+        _ => return None,
+    })
+}
+
+/// Valeur d'une information reprise de Général : `lang` en code (`fr`), `locale` avec la région
+/// gardée quand la langue ne change pas (`fr_FR`).
+fn linked_value(key: &str, old: Option<&str>, value: &str) -> String {
+    if key != "locale" {
+        return value.to_string();
+    }
+    let lang = value.split(['-', '_']).next().unwrap_or(value);
+    match old {
+        Some(o) if o.split(['-', '_']).next() == Some(lang) => o.to_string(),
+        _ => value.replace('-', "_"),
+    }
+}
+
+/// Commandes qui reportent un réglage de Général sur les informations du site qui le reprennent
+/// (`obj` : objet `site`, du document ou de son fichier de données) et sur le référencement
+/// (nom ajouté aux titres, description par défaut) quand il les utilise.
+pub fn sync_general(site: &Site, obj: Option<&Value>, field: General, value: &str) -> Vec<Command> {
+    let mut out = Vec::new();
+    if let Some(map) = obj.and_then(Value::as_object) {
+        for (key, old) in map {
+            if linked(key) != Some(field) || !old.is_string() {
+                continue;
+            }
+            let v = linked_value(key, old.as_str(), value);
+            if old.as_str() != Some(v.as_str()) {
+                out.push(set_value(
+                    site,
+                    std::slice::from_ref(key),
+                    Some(Value::String(v)),
+                ));
+            }
+        }
+    }
+    let seo = &site.settings.seo;
+    let mut next = seo.clone();
+    match field {
+        General::Name if seo.site_title.is_some() => {
+            next.site_title = Some(value.to_string()).filter(|v| !v.trim().is_empty());
+        }
+        General::Description => {
+            next.description = Some(value.to_string()).filter(|v| !v.trim().is_empty());
+        }
+        _ => {}
+    }
+    if next != *seo {
+        out.push(Command::SetSeoSettings {
+            seo: Box::new(next),
+        });
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn paths(cmds: &[Command]) -> Vec<(Vec<String>, Option<Value>)> {
+        cmds.iter()
+            .filter_map(|c| match c {
+                Command::SetGlobal { path, value } => Some((path.clone(), value.clone())),
+                _ => None,
+            })
+            .collect()
+    }
+
+    #[test]
+    fn liens_general() {
+        assert_eq!(linked("title"), Some(General::Name));
+        assert_eq!(linked("name"), Some(General::Name));
+        assert_eq!(linked("description"), Some(General::Description));
+        assert_eq!(linked("url"), Some(General::Address));
+        assert_eq!(linked("locale"), Some(General::Language));
+        assert_eq!(linked("phone"), None);
+    }
+
+    #[test]
+    fn nom_reporte_sur_les_informations_et_le_titre_seo_pose() {
+        let mut site = Site::new("Essai", "fr");
+        site.data
+            .insert(ROOT.into(), json!({ "title": "Essai", "phone": "01" }));
+        let obj = site.data.get(ROOT).cloned();
+        // Titre SEO vide : non créé.
+        let cmds = sync_general(&site, obj.as_ref(), General::Name, "Atelier");
+        assert_eq!(
+            paths(&cmds),
+            vec![(vec!["site".into(), "title".into()], Some(json!("Atelier")))]
+        );
+        assert!(
+            !cmds
+                .iter()
+                .any(|c| matches!(c, Command::SetSeoSettings { .. }))
+        );
+        // Titre SEO posé : suivi.
+        site.settings.seo.site_title = Some("Essai".into());
+        let cmds = sync_general(&site, obj.as_ref(), General::Name, "Atelier");
+        let seo = cmds.iter().find_map(|c| match c {
+            Command::SetSeoSettings { seo } => Some(seo.site_title.clone()),
+            _ => None,
+        });
+        assert_eq!(seo, Some(Some("Atelier".into())));
+    }
+
+    #[test]
+    fn description_toujours_reportee_et_valeur_egale_ignoree() {
+        let mut site = Site::new("Essai", "fr");
+        site.data
+            .insert(ROOT.into(), json!({ "description": "Même" }));
+        let obj = site.data.get(ROOT).cloned();
+        let cmds = sync_general(&site, obj.as_ref(), General::Description, "Même");
+        assert!(paths(&cmds).is_empty());
+        let seo = cmds.iter().find_map(|c| match c {
+            Command::SetSeoSettings { seo } => Some(seo.description.clone()),
+            _ => None,
+        });
+        assert_eq!(seo, Some(Some("Même".into())));
+    }
+
+    #[test]
+    fn langue_garde_la_region_de_locale() {
+        assert_eq!(linked_value("locale", Some("fr_CA"), "fr"), "fr_CA");
+        assert_eq!(linked_value("locale", Some("fr_CA"), "en-GB"), "en_GB");
+        assert_eq!(linked_value("lang", Some("fr"), "en"), "en");
+    }
+}

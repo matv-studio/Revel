@@ -187,6 +187,8 @@ pub fn General(site: SiteSummary) -> impl IntoView {
         });
     };
     refresh();
+    // Informations du site (nom, description, adresse, langue reprises d'ici).
+    let obj = crate::siteinfo::load(site.path.clone(), s.doc.into());
     let set = move |f: &dyn Fn(&mut Info)| {
         let Some(mut v) = info(s) else { return };
         let before = v.clone();
@@ -194,14 +196,75 @@ pub fn General(site: SiteSummary) -> impl IntoView {
         if v == before {
             return;
         }
-        s.apply.run(Command::SetSiteInfo {
-            name: v.name,
-            base_url: v.base_url,
-            default_locale: v.locale,
-            typography: v.typography,
+        // Informations du site et référencement qui reprennent ces réglages : même étape
+        // d'annulation (audit § 5, D-210).
+        use revel_edit::siteinfo::{General as G, sync_general};
+        let mut commands = vec![Command::SetSiteInfo {
+            name: v.name.clone(),
+            base_url: v.base_url.clone(),
+            default_locale: v.locale.clone(),
+            typography: v.typography.clone(),
+        }];
+        s.doc.with_untracked(|d| {
+            let Some(d) = d.as_ref() else { return };
+            obj.with_untracked(|o| {
+                if v.name != before.name {
+                    commands.extend(sync_general(d, o.as_ref(), G::Name, &v.name));
+                }
+                if v.base_url != before.base_url {
+                    commands.extend(sync_general(
+                        d,
+                        o.as_ref(),
+                        G::Address,
+                        v.base_url.as_deref().unwrap_or(""),
+                    ));
+                }
+                if v.locale != before.locale {
+                    commands.extend(sync_general(d, o.as_ref(), G::Language, &v.locale));
+                }
+            });
+        });
+        s.apply.run(if commands.len() == 1 {
+            commands.remove(0)
+        } else {
+            Command::Batch { commands }
         });
         // Résumé relu après l'écriture (liste des sites récents).
         set_timeout(refresh, std::time::Duration::from_millis(250));
+    };
+    // Description du site : information « description », sinon celle du référencement.
+    let description = Memo::new(move |_| {
+        obj.with(|o| {
+            o.as_ref()
+                .and_then(|o| o.get("description"))
+                .and_then(|v| v.as_str())
+                .map(str::to_string)
+        })
+        .or_else(|| {
+            s.doc
+                .with(|d| d.as_ref().and_then(|d| d.settings.seo.description.clone()))
+        })
+        .unwrap_or_default()
+    });
+    let set_description = move |v: String| {
+        let cmds = s
+            .doc
+            .with_untracked(|d| {
+                d.as_ref().map(|d| {
+                    obj.with_untracked(|o| {
+                        revel_edit::siteinfo::sync_general(
+                            d,
+                            o.as_ref(),
+                            revel_edit::siteinfo::General::Description,
+                            v.trim(),
+                        )
+                    })
+                })
+            })
+            .unwrap_or_default();
+        if !cmds.is_empty() {
+            s.apply.run(Command::Batch { commands: cmds });
+        }
     };
     let current = move || info(s);
     // Une valeur par champ : un champ en cours de saisie n'est pas remis à zéro quand un autre
@@ -241,6 +304,10 @@ pub fn General(site: SiteSummary) -> impl IntoView {
                                 set(&|i| i.name = v.trim().to_string())
                             }
                         }/>
+                    <label class="label" for="site-description" title=ui.t("settings-site-description-help")>{ui.t("settings-site-description")}</label>
+                    <textarea id="site-description" class="input input--area" rows="2" spellcheck="true"
+                        prop:value=description
+                        on:change=move |e| set_description(event_target_value(&e))></textarea>
                     <label class="label" for="site-url" title=ui.t("settings-site-url-help")>{ui.t("settings-site-url")}</label>
                     <input id="site-url" class="input input--mono" spellcheck="false" placeholder="https://exemple.com"
                         prop:value=url

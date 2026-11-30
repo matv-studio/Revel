@@ -210,6 +210,8 @@ pub fn ContentSettings() -> impl IntoView {
                 // Liste de collection lisible : réglée par ses menus (« Liste de collection »), sans
                 // expression montrée (D-182).
                 Node::Each { expr, .. } if revel_edit::collection::Query::parse(&expr).is_some() => ().into_any(),
+                // Liste d'un menu du site : réglée par « Liens du menu », sans expression (D-210).
+                Node::Each { expr, .. } if revel_edit::siteinfo::menu_of(&expr).is_some() && !ui.settings.with_untracked(|s| s.classes) => ().into_any(),
                 Node::Each { expr, item, .. } => {
                     let (a1, a2) = (at.clone(), at.clone());
                     view! {
@@ -282,6 +284,21 @@ fn condition_preview(ui: Ui, ed: Ed, id: String, has_else: bool) -> AnyView {
 
 /// Paramètres avancés de l'élément (balise, identifiant, attributs), rubrique repliée en bas de
 /// l'onglet Styles.
+/// L'élément porte une classe selon le contenu (valeur d'un champ, ou condition).
+fn has_content_classes(node: &Node) -> bool {
+    let Node::Element { attrs, .. } = node else {
+        return false;
+    };
+    attrs
+        .iter()
+        .find(|a| a.name == "class")
+        .and_then(|a| a.value.as_deref())
+        .is_some_and(|v| {
+            revel_edit::style::value_class(v).is_some()
+                || revel_edit::style::cond_classes(v).is_some_and(|(_, c)| !c.is_empty())
+        })
+}
+
 #[component]
 pub fn AdvancedSettings() -> impl IntoView {
     let ui = expect_context::<Ui>();
@@ -290,8 +307,10 @@ pub fn AdvancedSettings() -> impl IntoView {
     let apply = move |cmd: Command| ed.apply(ui, cmd, false);
     view! {
         {move || current.get().and_then(|(at, node)| {
-            // Classes selon le contenu (champ rempli, valeur d'un champ) : réglage avancé.
-            let classes = crate::blocks::content_classes(ui, ed, at.clone(), &node).map(|c| view! {
+            // Classes selon le contenu (champ rempli, valeur d'un champ) : réglage avancé. Sans les
+            // classes (audit § 3, D-210) : montré seulement si l'élément en a déjà.
+            let shown = ui.settings.with_untracked(|s| s.classes) || has_content_classes(&node);
+            let classes = shown.then(|| crate::blocks::content_classes(ui, ed, at.clone(), &node)).flatten().map(|c| view! {
                 <div class="insp-group content-classes">
                     <p class="panel-title" title=ui.t("inspector-content-classes-help")>{ui.t("inspector-content-classes")}</p>
                     {c}
@@ -538,7 +557,11 @@ fn element_content(
             </div>
         })}
         // Élément d'un composant : emplacement du contenu propre à chaque utilisation (D-118).
-        {matches!(at.owner, revel_edit::Owner::Component(_)).then(|| {
+        // Seulement sur une boîte (pas un texte, une image) ou s'il est réglé (audit § 7, D-210).
+        {(matches!(at.owner, revel_edit::Owner::Component(_))
+            && (attr(&attrs, revel_model::SLOT_ATTR).is_some()
+                || matches!(lower.as_str(), "div" | "section" | "article" | "aside" | "main" | "header" | "footer" | "nav" | "ul" | "ol" | "figure")))
+        .then(|| {
             let slot = attr(&attrs, revel_model::SLOT_ATTR).is_some();
             let slot_at = at.clone();
             view! {

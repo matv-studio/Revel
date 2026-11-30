@@ -1507,13 +1507,16 @@ pub fn EffectsSection(sx: Sx) -> impl IntoView {
             <Row sx props=&["backdrop-filter"] key="styles-backdrop" stack=true>
                 <FuncList sx prop="backdrop-filter" defs=FILTERS add_key="fx-backdrop-add" none_key="fx-filter-none"/>
             </Row>
-            <Row sx props=&["cursor"] key="styles-cursor"><Choice sx prop="cursor" options=opts(sx, CURSORS)/></Row>
-            // Clics : ignorés par l'élément (texte posé sur une image, bouton indisponible), ils
-            // passent à ce qui est dessous.
-            <Row sx props=&["pointer-events"] key="styles-pointer-events" stack=true><Seg sx prop="pointer-events" options=POINTER/></Row>
-            // Empilement isolé : les couches de l'élément (fond, lueur, mélange) restent entre elles,
-            // sous le contenu des éléments voisins (D-171).
-            <Row sx props=&["isolation"] key="styles-isolation"><Seg sx prop="isolation" options=ISOLATION/></Row>
+            // Curseur, clics, empilement : repliés (audit § 5, D-210).
+            <Fold sx key="styles-fold-pointer" count=3 props=&["cursor", "pointer-events", "isolation"]>
+                <Row sx props=&["cursor"] key="styles-cursor"><Choice sx prop="cursor" options=opts(sx, CURSORS)/></Row>
+                // Clics : ignorés par l'élément (texte posé sur une image, bouton indisponible), ils
+                // passent à ce qui est dessous.
+                <Row sx props=&["pointer-events"] key="styles-pointer-events" stack=true><Seg sx prop="pointer-events" options=POINTER/></Row>
+                // Empilement isolé : les couches de l'élément (fond, lueur, mélange) restent entre elles,
+                // sous le contenu des éléments voisins (D-171).
+                <Row sx props=&["isolation"] key="styles-isolation"><Seg sx prop="isolation" options=ISOLATION/></Row>
+            </Fold>
             // Champs de formulaire : aspect du navigateur retiré, poignée de redimensionnement.
             <Show when=move || matches!(sx.tag.get().as_str(), "input" | "select" | "textarea" | "button")
                 || sx.get("appearance").here.is_some() || sx.get("resize").here.is_some()>

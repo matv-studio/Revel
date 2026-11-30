@@ -92,6 +92,8 @@ The CMS is for content that has its own page (projects, articles); blocks of a p
 
 A long list can **show first** only a few items (list setting): the rest appears when the visitor reaches the bottom.
 
+A list is filtered by a field: **Filter**, then **Is** (exact value) or **Contains**, then the value. Advanced fields (**Code**, **Field group**, **Blocks**) are under **Advanced** in the add field menu.
+
 A linked date is written the way you want (October 16, 2026, 16.10.2026…); an element can be shown only when a field is set.
 
 ## Animations and actions
@@ -109,6 +111,8 @@ A linked date is written the way you want (October 16, 2026, 16.10.2026…); an 
 **Localization** adds a language to the site. Texts are translated by hand or automatically, on your computer (language downloaded in **Settings › Automatic translation**). A machine translation is marked in purple until it is reviewed.
 
 ## Publish
+
+**Settings › General**: the site's name, description, address and language are written there, once. **Site information** and **SEO** use them (link button to go back to the field); **Site name in page titles** adds it to page titles. **Custom code** added to every page is also in General. A menu's links are edited in **Settings › Navigation** or directly in **Styles**, with the navigation bar selected.
 
 1. **Settings › Publishing**: add a hosting (OVH, o2switch, Netlify, GitHub Pages…). Revel guides each step.
 2. **Publish** at the top right sends the changed pages. A test version can come before the public site.

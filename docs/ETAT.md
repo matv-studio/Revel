@@ -6,8 +6,25 @@ solutions, méthodes et pièges. Les emplacements propres à l'ordinateur de l'u
 `<dossier Revel du PC>` ; l'adresse du chat en cours est donnée par le rappel système de chaque nouveau chat.
 Produite par `tools/etat-public.py`, mise à jour en même temps que la note (règle de la section « Reprise »).
 
-Mis à jour le 30/11/2026 (audit 1.0 : reste de l'audit, D-209). Section « Reprise » ajoutée le 21/10/2026 pour continuer
+Mis à jour le 30/11/2026 (audit 1.0 : lot B, D-210). Section « Reprise » ajoutée le 21/10/2026 pour continuer
 dans un nouveau chat du projet « Sites Webs » sans perdre la façon de travailler.
+
+## 30/11/2026 (suite 2) : audit 1.0, lot B — réglages saisis une fois, liens du menu, filtre, plis (D-210)
+
+- **Choix de l'utilisateur** : points 1 et 2 laissés à Claude (nom, description, adresse, langue saisis dans
+  Général seulement, repris en lecture seule), 3 « dans les deux » (liens du menu dans Styles et dans
+  Paramètres › Navigation), 4 accepté (texte de l'interrupteur retiré, filtre unique).
+- **Code** : `revel_edit::siteinfo` (`General`, `linked`, `sync_general`, essais), `sitesettings.rs`
+  (Description, report dans un `Batch`), `siteinfo.rs` (`linked_control`, `links_editor` partagé avec le
+  groupe du menu de Styles), `site.rs` (interrupteur `seo-site-title`, partie « code » dans Général,
+  `doc_session` relue sur `ui.doc_rev`), `blocks.rs` (filtre unique + `filter-op`, pli des onglets, rôle de
+  consentement), `cmsschema.rs` (`ADVANCED`, « Advanced »), `styles/sections.rs` (pli `styles-fold-pointer`),
+  `tools.rs`, `carousel.rs`, `interactions.rs`, `inspector.rs` (réglages proposés selon le contexte).
+- **Essais** : `tools/audit-b-e2e.mjs` (site Vitrine + site Blog : `revel new blogb --template blog`, pont
+  à part) ; `tools/audit-e2e.mjs` inchangé.
+- **Piège** : chaque partie des paramètres a sa session de document ; sans relecture sur `ui.doc_rev`, une
+  partie montre des valeurs périmées après un changement fait dans une autre.
+- **Reste** : § 6 et § 8 de l'audit, maquettes d'abord.
 
 ## 30/11/2026 (suite) : reste de l'audit 1.0 — Insert, Assets, vocabulaire, plis, image, versions (D-209)
 
@@ -25,7 +42,7 @@ dans un nouveau chat du projet « Sites Webs » sans perdre la façon de travail
 - **Essais** : `tools/audit-e2e.mjs` (Insert, pastille, Assets, ressources séparées, plis, image,
   versions) ; `panels-e2e.mjs`, `templates-e2e.mjs`, `editor-e2e.mjs` passent par les vues d'Assets.
 - **Reste** : § 5 (nom du site en trois endroits, description et langue, liens du menu, texte de
-  l'interrupteur, filtre de liste) à décider avec l'utilisateur.
+  l'interrupteur, filtre de liste) : fait dans D-210.
 
 ## 30/11/2026 : défauts et pannes P11, P14, P16 (D-208)
 

@@ -1565,9 +1565,13 @@ fn consent_settings(ui: Ui, ed: Ed, at: &Target, tag: &str, attrs: &[Attr]) -> O
         d.as_ref()
             .is_some_and(|d| site_has_attr(d, "data-revel-consent"))
     });
-    // Sans rôle : proposé aux boutons et aux liens quand le site a un bandeau (le bandeau vient
-    // de l'élément « Consentement » du panneau Ajouter).
-    if role.is_empty() && !(has_banner && matches!(tag, "a" | "button")) {
+    // Sans rôle : proposé aux boutons et aux liens du bandeau seulement (audit § 5, D-210 : il
+    // était montré sur tout bouton du site) ; ailleurs, le choix des rôles le propose.
+    let in_banner = ed.doc.with_untracked(|d| {
+        d.as_ref()
+            .is_some_and(|d| inside_attr(d, at, "data-revel-consent"))
+    });
+    if role.is_empty() && !(has_banner && in_banner && matches!(tag, "a" | "button")) {
         return None;
     }
     let ga = attr(attrs, "data-revel-consent")
@@ -1692,8 +1696,11 @@ fn switch_settings(
             )
         })
     });
+    // Bouton ordinaire : rôle d'interrupteur proposé quand le site joue des sons ; le thème a son
+    // outil (Theme switch), plus proposé sur tout bouton (audit § 5, D-210).
+    let _ = dark;
     let offer_switch =
-        role_select && (channel.is_some() || ((sound || dark) && matches!(tag, "button" | "a")));
+        role_select && (channel.is_some() || (sound && matches!(tag, "button" | "a")));
     let offer_text = text.is_some() || inside;
     if !offer_switch && !offer_text {
         return None;
@@ -1862,23 +1869,35 @@ fn tabs_options(ui: Ui, ed: Ed, at: Target, value: String) -> AnyView {
         let u = u.rsplit_once('~').map_or(u, |(a, _)| a);
         u.rsplit('/').next().unwrap_or(u).to_string()
     });
+    // Survol, touches du clavier, son : repliés (audit § 7, D-210), ouverts s'ils sont réglés.
+    let set_any = hover || keys || sound.is_some();
+    let more = RwSignal::new(set_any);
+    let flag = StoredValue::new(flag);
     view! {
         <div class="insp-group">
             <p class="panel-title">{ui.t("tabs-title")}</p>
-            {flag("hover", "tabs-hover", "tabs-hover-help", hover)}
-            {flag("keys", "tabs-keys", "tabs-keys-help", keys)}
-            <div class="view-line" title=ui.t("tabs-sound-help")>
-                <span>{ui.t("tabs-sound")}</span>
-                <span class="act-sound-name">{sound_name.map(|n| view! { {icons::audio()}<span>{n}</span> })}</span>
-                <button class="icon-btn icon-btn--small" title=ui.t("act-sound-add") aria-label=ui.t("act-sound-add")
-                    on:click=move |_| crate::library::pick_audio(ui, crate::library::media_shelf(ed), move |url| put("sound", Some(url)))>
-                    {icons::audio()}</button>
-                {sound.is_some().then(|| view! {
-                    <button class="icon-btn icon-btn--small" title=ui.t("act-sound-remove") aria-label=ui.t("act-sound-remove")
-                        on:click=move |_| put("sound", None)>{icons::close()}</button>
-                })}
-            </div>
             {crate::tools::tabs(ui, ed, at.get_value(), opts.get_value())}
+            <button type="button" class="style-fold" class:is-open=move || more.get() class:is-set=set_any data-fold="tabs-more"
+                aria-expanded=move || more.get().to_string() on:click=move |_| if !set_any { more.update(|m| *m = !*m) }>
+                <span class="style-fold-icon">{icons::chevron_right()}</span>
+                <span class="style-fold-label">{ui.t("tabs-more")}</span>
+                <span class="style-fold-count">"3"</span>
+            </button>
+            <Show when=move || more.get()>
+                    {flag.with_value(|flag| flag("hover", "tabs-hover", "tabs-hover-help", hover))}
+                    {flag.with_value(|flag| flag("keys", "tabs-keys", "tabs-keys-help", keys))}
+                    <div class="view-line" title=ui.t("tabs-sound-help")>
+                        <span>{ui.t("tabs-sound")}</span>
+                        <span class="act-sound-name">{sound_name.clone().map(|n| view! { {icons::audio()}<span>{n}</span> })}</span>
+                        <button class="icon-btn icon-btn--small" title=ui.t("act-sound-add") aria-label=ui.t("act-sound-add")
+                            on:click=move |_| crate::library::pick_audio(ui, crate::library::media_shelf(ed), move |url| put("sound", Some(url)))>
+                            {icons::audio()}</button>
+                        {sound.is_some().then(|| view! {
+                            <button class="icon-btn icon-btn--small" title=ui.t("act-sound-remove") aria-label=ui.t("act-sound-remove")
+                                on:click=move |_| put("sound", None)>{icons::close()}</button>
+                        })}
+                    </div>
+            </Show>
         </div>
     }
     .into_any()
@@ -3758,6 +3777,9 @@ fn collection_list(ui: Ui, ed: Ed, each_at: Target, expr: String) -> AnyView {
     let contains_field = contains.as_ref().map(|c| c.0.clone()).unwrap_or_default();
     let contains_field2 = contains_field.clone();
     let contains_value = contains.map(|c| c.1).unwrap_or_default();
+    let contains_field3 = contains_field.clone();
+    let op_contains = !contains_field.is_empty();
+    let ff2 = filter_field.clone();
     // Collections cochées, dans l'ordre de lecture (la première, puis les autres).
     let chosen = move || {
         q.with_value(|q| {
@@ -3924,24 +3946,62 @@ fn collection_list(ui: Ui, ed: Ed, each_at: Target, expr: String) -> AnyView {
                     </label>
                 }
             })}
+            // Un seul filtre (audit § 5, D-210) : champ, puis « est » ou « contient », puis la valeur.
             <label class="field">
-                <span class="label">{ui.t("block-list-contains")}</span>
+                <span class="label">{ui.t("block-list-filter")}</span>
                 <div class="select">
-                    <select class="input" title=ui.t("block-list-contains-help") on:change=move |e| {
+                    <select class="input" data-list="filter" on:change=move |e| {
                         let v = event_target_value(&e);
+                        let contains_mode = op_contains;
                         write(Box::new(move |q| {
-                            q.contains = (!v.is_empty()).then(|| (v.clone(), if on_template { "page.fileSlug".into() } else { "\"\"".into() }))
+                            if v.is_empty() {
+                                q.filter = None;
+                                q.contains = None;
+                            } else if contains_mode {
+                                q.filter = None;
+                                q.contains = Some((v.clone(), if on_template { "page.fileSlug".into() } else { "\"\"".into() }));
+                            } else {
+                                q.contains = None;
+                                q.filter = Some((v.clone(), None));
+                            }
                         }))
                     }>
-                        <option value="" prop:selected=contains_field.is_empty()>{ui.t("block-list-contains-none")}</option>
+                        <option value="" prop:selected=!has_filter && contains_field.is_empty()>{ui.t("block-list-all")}</option>
                         {move || fields().into_iter().filter(|(p, _)| p != "date").map(|(p, l)| {
-                            let on = p == contains_field;
+                            let on = p == ff || p == contains_field;
                             view! { <option value=p prop:selected=on>{l}</option> }
                         }).collect_view()}
                     </select>
                 </div>
             </label>
-            {(!contains_value.is_empty()).then(|| {
+            {(has_filter || !contains_field3.is_empty()).then(|| {
+                let field = if has_filter { ff2.clone() } else { contains_field3.clone() };
+                let to = move |contains: bool| {
+                    let field = field.clone();
+                    write(Box::new(move |q| {
+                        if contains {
+                            q.filter = None;
+                            q.contains = Some((field.clone(), if on_template { "page.fileSlug".into() } else { "\"\"".into() }));
+                        } else {
+                            q.contains = None;
+                            q.filter = Some((field.clone(), None));
+                        }
+                    }))
+                };
+                let to2 = to.clone();
+                view! {
+                    <div class="seg seg--small" role="radiogroup" aria-label=ui.t("block-list-filter-op") data-list="filter-op">
+                        <button role="radio" class:is-on=!op_contains aria-checked=(!op_contains).to_string() title=ui.t("block-list-filter-is-help")
+                            on:click=move |_| if op_contains { to(false) }><span>{ui.t("block-list-filter-is")}</span></button>
+                        <button role="radio" class:is-on=op_contains aria-checked=op_contains.to_string() title=ui.t("block-list-contains-help")
+                            on:click=move |_| if !op_contains { to2(true) }><span>{ui.t("block-list-filter-contains")}</span></button>
+                    </div>
+                }
+            })}
+            // Valeurs proposées lues dans un bloc réactif à part : les collections arrivent après
+            // le premier rendu, et les suivre ici redessinait tout le groupe (qui relit les
+            // collections) sans fin dès qu'un filtre était posé (relevé du lot B, D-210).
+            {move || (!contains_value.is_empty()).then(|| {
                 let shown = if contains_value == "page.fileSlug" {
                     String::new()
                 } else {
@@ -3950,7 +4010,7 @@ fn collection_list(ui: Ui, ed: Ed, each_at: Target, expr: String) -> AnyView {
                 let opts = cols.with(|cs| field_values(ui, cs, current().as_ref(), &contains_field2));
                 view! {
                     <div class="field">
-                        <span class="label" title=ui.t("block-list-contains-value-help")>{ui.t("block-list-contains-value")}</span>
+                        <span class="label" title=ui.t("block-list-contains-value-help")>{ui.t("block-list-filter-value")}</span>
                         {value_picker(ui, opts, shown, "block-list-contains-current", move |v: String| {
                             let v = v.trim().to_string();
                             write(Box::new(move |q| {
@@ -3962,22 +4022,7 @@ fn collection_list(ui: Ui, ed: Ed, each_at: Target, expr: String) -> AnyView {
                     </div>
                 }
             })}
-            <label class="field">
-                <span class="label">{ui.t("block-list-filter")}</span>
-                <div class="select">
-                    <select class="input" on:change=move |e| {
-                        let v = event_target_value(&e);
-                        write(Box::new(move |q| q.filter = (!v.is_empty()).then(|| (v.clone(), None))))
-                    }>
-                        <option value="" prop:selected=!has_filter>{ui.t("block-list-all")}</option>
-                        {move || fields().into_iter().filter(|(p, _)| p != "date").map(|(p, l)| {
-                            let on = p == ff;
-                            view! { <option value=p prop:selected=on>{l}</option> }
-                        }).collect_view()}
-                    </select>
-                </div>
-            </label>
-            {has_filter.then(|| {
+            {move || has_filter.then(|| {
                 let opts = cols.with(|cs| field_values(ui, cs, current().as_ref(), &filter_field));
                 view! {
                 <div class="field">

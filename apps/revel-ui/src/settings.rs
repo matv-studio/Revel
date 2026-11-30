@@ -105,7 +105,8 @@ pub fn Settings() -> impl IntoView {
                         </div>
                     </section>
                 }.into_any())}
-                {part("editor", view! { <crate::prefs::EditorPrefs/><EditorOptions/> }.into_any())}
+                // Options d'abord, la forme des liens entre variantes ensuite (audit § 7, D-210).
+                {part("editor", view! { <EditorOptions/><crate::prefs::EditorPrefs/> }.into_any())}
                 {part("colors", view! { <crate::prefs::UiColors/> }.into_any())}
                 {part("shortcuts", view! { <crate::prefs::Shortcuts/> }.into_any())}
                 {part("translate", view! { <TranslatePacks/> }.into_any())}

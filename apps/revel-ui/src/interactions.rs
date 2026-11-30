@@ -455,7 +455,6 @@ const TRIGGERS: &[(&str, &str)] = &[
     ("load", "act-trigger-load"),
 ];
 const ACTS: &[(&str, &str)] = &[
-    ("class", "act-class"),
     ("toggle", "act-toggle"),
     ("show", "act-show"),
     ("hide", "act-hide"),
@@ -468,6 +467,8 @@ const ACTS: &[(&str, &str)] = &[
     ("spin", "act-spin"),
     ("sound", "act-sound"),
     ("music", "act-music"),
+    // Ajouter une classe : en dernier, pas proposé d'abord (audit § 3, D-210).
+    ("class", "act-class"),
 ];
 
 /// Classes et identifiants du site (éléments visés).
@@ -574,9 +575,10 @@ fn ActionsSection(at: StoredValue<Target>) -> impl IntoView {
     };
     let add = move |_| {
         let mut l = rules.get_untracked().flatten().unwrap_or_default();
+        // Nouvelle action : montrer ou cacher (sans classe à écrire, audit § 3, D-210).
         l.push(Rule {
             trigger: Trigger::Click,
-            act: Act::Class("is-open".into()),
+            act: Act::Toggle,
             target: "self".into(),
         });
         write(l);
@@ -1276,8 +1278,11 @@ fn FamilySection(f: Family, at: StoredValue<Target>) -> impl IntoView {
                     {f.presets().iter().map(|p| {
                         let p: &'static str = p;
                         let on = move || anim.with(|a| a.as_ref().is_some_and(|a| a.preset == p));
+                        // Boucle « Bandeau » : l'outil Ticker la remplace ; gardée si elle est réglée
+                        // (audit § 7, D-210).
+                        let shown = move || !(f == Family::Loop && p == "ticker") || on();
                         view! {
-                            <button class="anim-tile" role="radio" class:is-on=on aria-checked=move || on().to_string()
+                            <button class="anim-tile" class:is-hidden=move || !shown() role="radio" class:is-on=on aria-checked=move || on().to_string()
                                 data-preset=p title=move || ui.tx(&format!("anim-d-{}-{p}", f.id()), &[])
                                 on:click=move |_| {
                                     let a = anim.get_untracked().unwrap_or_default();

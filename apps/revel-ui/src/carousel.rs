@@ -161,15 +161,17 @@ fn select_row(
     .into_any()
 }
 
+/// Proportions des diapositives : la liste de Styles › Taille (audit § 5, D-210), mêmes noms ;
+/// `1` et `3 / 4` des réglages écrits avant restent reconnus.
 const RATIOS: &[(&str, &str)] = &[
-    ("auto", ""),
-    ("1", "1:1"),
-    ("4 / 3", "4:3"),
-    ("3 / 2", "3:2"),
-    ("16 / 9", "16:9"),
-    ("3 / 4", "3:4"),
+    ("auto", "ratio-auto"),
+    ("1 / 1", "ratio-square"),
+    ("16 / 9", "ratio-wide"),
+    ("4 / 3", "ratio-classic"),
+    ("3 / 2", "ratio-landscape"),
+    ("2 / 3", "ratio-portrait"),
+    ("9 / 16", "ratio-tall"),
 ];
-
 /// Réglages du carrousel sélectionné (élément `data-revel-slider`).
 pub fn settings(ui: Ui, ed: Ed, at: &Target, node: &Node) -> Option<AnyView> {
     let Node::Element { attrs, .. } = node else {
@@ -347,25 +349,23 @@ pub fn settings(ui: Ui, ed: Ed, at: &Target, node: &Node) -> Option<AnyView> {
         .then(|| view! { <crate::items::ItemsList at=track.clone()/> });
 
     // ---- affichage
-    let ratio = style_get(&style, "--rv-ratio").unwrap_or_default();
-    let ratios: Vec<(String, String)> = RATIOS
+    let ratio = match style_get(&style, "--rv-ratio").unwrap_or_default().as_str() {
+        "1" => "1 / 1".to_string(),
+        r => r.to_string(),
+    };
+    let mut ratios: Vec<(String, String)> = RATIOS
         .iter()
-        .map(|(v, l)| {
-            (
-                v.to_string(),
-                if l.is_empty() {
-                    ui.now("carousel-ratio-free", &[])
-                } else {
-                    l.to_string()
-                },
-            )
-        })
+        .map(|(v, k)| (v.to_string(), ui.now(k, &[])))
         .collect();
+    // Proportion écrite hors de la liste (3 / 4, réglage d'avant) : gardée telle quelle.
+    if !ratio.is_empty() && !RATIOS.iter().any(|(v, _)| *v == ratio) {
+        ratios.push((ratio.clone(), ratio.replace(" / ", ":")));
+    }
     let ratio_row = (mode != CarouselMode::Content).then(|| {
-        let cur = if RATIOS.iter().any(|(v, _)| *v == ratio) {
+        let cur = if !ratio.is_empty() {
             ratio.clone()
         } else if mode == CarouselMode::Mosaic {
-            "1".to_string()
+            "1 / 1".to_string()
         } else {
             "4 / 3".to_string()
         };

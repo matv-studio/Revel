@@ -92,6 +92,8 @@ Le CMS sert aux contenus qui ont leur propre page (projets, articles) ; les bloc
 
 Une liste longue peut n'**afficher d'abord** que quelques contenus (réglage de la liste) : la suite apparaît quand le visiteur arrive en bas.
 
+Une liste se filtre par un champ : **Filtre**, puis **Est** (valeur exacte) ou **Contient**, puis la valeur. Les champs avancés (**Code**, **Groupe de champs**, **Blocs**) sont sous **Avancé** dans le menu d'ajout d'un champ.
+
 Une date reliée s'écrit comme vous le voulez (16 octobre 2026, 16.10.2026…) ; un élément peut n'être affiché que si un champ est rempli.
 
 ## Animations et actions
@@ -109,6 +111,8 @@ Une date reliée s'écrit comme vous le voulez (16 octobre 2026, 16.10.2026…) 
 **Localisation** ajoute une langue au site. Les textes se traduisent à la main ou automatiquement, sur votre ordinateur (langue téléchargée dans **Réglages › Traduction automatique**). Une traduction automatique est marquée en violet tant qu'elle n'est pas relue.
 
 ## Publier
+
+**Paramètres › Général** : le nom, la description, l'adresse et la langue du site s'écrivent là, une seule fois. Les **Informations du site** et le **Référencement** les reprennent (bouton de lien pour revenir au champ) ; **Nom du site dans les titres** l'ajoute au titre des pages. Le **Code personnalisé** ajouté à toutes les pages est aussi dans Général. Les liens d'un menu se modifient dans **Paramètres › Navigation** ou directement dans **Styles**, la barre de navigation sélectionnée.
 
 1. **Paramètres › Publication** : ajoutez un hébergement (OVH, o2switch, Netlify, GitHub Pages…). Revel guide chaque étape.
 2. **Publier** en haut à droite envoie les pages modifiées. Une version de test peut précéder le site public.

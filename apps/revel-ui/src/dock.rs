@@ -426,7 +426,7 @@ impl Layout {
         // Quatre onglets en haut à gauche (Pages, Composants, Ressources, Styles) : colonne assez
         // large pour les montrer tous.
         if on {
-            self.left_w = self.left_w.max(INDIVIDUAL_W).min(MAX_COL);
+            self.left_w = self.left_w.clamp(INDIVIDUAL_W, MAX_COL);
         }
         let shown: Vec<(u32, PanelId)> = self.groups().map(|g| (g.id, g.active)).collect();
         for p in [PanelId::Components, PanelId::SiteStyles] {

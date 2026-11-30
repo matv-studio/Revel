@@ -105,6 +105,39 @@ fn write(s: DocSession, path: Vec<String>, value: Option<Value>) {
     }
 }
 
+/// Valeur reprise d'un réglage de Général : affichée, non modifiable ici ; le bouton mène au
+/// champ de Général (audit § 5, D-210).
+fn linked_control(ui: Ui, field: si::General, value: &str) -> impl IntoView {
+    let id = match field {
+        si::General::Name => "site-name",
+        si::General::Description => "site-description",
+        si::General::Address => "site-url",
+        si::General::Language => "site-lang",
+    };
+    let text = value.to_string();
+    let go = move |_| {
+        crate::site::scroll_to_part("general");
+        set_timeout(
+            move || {
+                if let Some(el) = document()
+                    .get_element_by_id(id)
+                    .and_then(|e| wasm_bindgen::JsCast::dyn_into::<web_sys::HtmlElement>(e).ok())
+                {
+                    let _ = el.focus();
+                }
+            },
+            std::time::Duration::from_millis(400),
+        );
+    };
+    view! {
+        <span class="siteinfo-linked" title=ui.t("siteinfo-linked-help")>
+            <input class="input siteinfo-value" readonly=true tabindex="-1" prop:value=text aria-label=ui.t("siteinfo-linked-help")/>
+            <button type="button" class="icon-btn icon-btn--small" data-action="siteinfo-general"
+                title=ui.t("siteinfo-linked-go") aria-label=ui.t("siteinfo-linked-go") on:click=go>{icons::link()}</button>
+        </span>
+    }
+}
+
 /// Paramètres › Général › Informations du site.
 #[component]
 pub fn SiteInfo(s: DocSession, path: String) -> impl IntoView {
@@ -198,7 +231,12 @@ pub fn SiteInfo(s: DocSession, path: String) -> impl IntoView {
                                                 </span>
                                             }.into_any()
                                         }}
-                                        {value_control(ui, kind, name.clone(), v.value.clone(), Callback::new(commit))}
+                                        // Nom, description, adresse, langue : repris de Général, réglés là
+                                        // seulement (audit § 5, D-210).
+                                        {match (v.path.len() == 1).then(|| si::linked(&v.path[0])).flatten() {
+                                            Some(field) => linked_control(ui, field, &v.value).into_any(),
+                                            None => value_control(ui, kind, name.clone(), v.value.clone(), Callback::new(commit)).into_any(),
+                                        }}
                                         <span class="siteinfo-uses muted small" title=ui.t("siteinfo-uses-help")>
                                             {ui.now("siteinfo-uses", &[("count", uses.to_string())])}
                                         </span>
@@ -399,7 +437,6 @@ pub fn SiteMenus(s: DocSession, path: String) -> impl IntoView {
                 }
                 menus.into_iter().enumerate().map(|(n, (name, links))| {
                     let key = StoredValue::new(name.clone());
-                    let list = StoredValue::new(links.clone());
                     let write_links = move |links: Vec<MenuLink>| {
                         write(s, vec![si::MENUS.to_string(), key.get_value()], Some(si::menu_value(&links)))
                     };
@@ -422,39 +459,7 @@ pub fn SiteMenus(s: DocSession, path: String) -> impl IntoView {
                             <datalist id=dl.clone()>
                                 {move || pages.get().into_iter().map(|p| view! { <option value=p></option> }).collect_view()}
                             </datalist>
-                            <ul class="navlist-links" data-sort-list>
-                                {links.into_iter().enumerate().map(|(i, link)| {
-                                    let edit = move |f: &dyn Fn(&mut MenuLink)| {
-                                        let mut all = list.get_value();
-                                        if let Some(x) = all.get_mut(i) {
-                                            f(x);
-                                        }
-                                        write_links(all);
-                                    };
-                                    view! {
-                                        <li class="navlist-link" data-sort-row>
-                                            {crate::sortable::grip(ui, Callback::new(move |(from, to): (usize, usize)| write_links(crate::sortable::moved(list.get_value(), from, to))))}
-                                            <input class="input navlist-label" aria-label=ui.t("menus-label") placeholder=ui.t("menus-label")
-                                                prop:value=link.label.clone()
-                                                on:change=move |e| { let v = event_target_value(&e); edit(&|x| x.label = v.trim().to_string()) }/>
-                                            <input class="input input--mono navlist-url" aria-label=ui.t("menus-url") placeholder="/page/" list=dl.clone()
-                                                prop:value=link.url.clone()
-                                                on:change=move |e| { let v = event_target_value(&e); edit(&|x| x.url = v.trim().to_string()) }/>
-                                            <button class="icon-btn icon-btn--small" title=ui.t("action-remove") aria-label=ui.t("action-remove")
-                                                on:click=move |_| {
-                                                    let mut all = list.get_value();
-                                                    all.remove(i);
-                                                    write_links(all);
-                                                }>{icons::trash()}</button>
-                                        </li>
-                                    }
-                                }).collect_view()}
-                            </ul>
-                            <button class="btn btn--small navlist-add" on:click=move |_| {
-                                let mut all = list.get_value();
-                                all.push(MenuLink { label: ui.now("menus-new", &[]), url: "/".into() });
-                                write_links(all);
-                            }>{icons::plus()}{ui.t("menus-add")}</button>
+                            {links_editor(ui, links, dl.clone(), Callback::new(write_links))}
                         </div>
                     }
                 }).collect_view().into_any()
@@ -471,6 +476,54 @@ pub fn SiteMenus(s: DocSession, path: String) -> impl IntoView {
 }
 
 // ------------------------------------------------------------------ éléments
+
+/// Liens d'un menu du site : poignée (ordre), texte, adresse (pages proposées par `datalist`),
+/// retrait, ajout. Même éditeur dans Paramètres › Navigation et dans les réglages de la liste
+/// qui parcourt le menu (audit § 5, D-210).
+fn links_editor(
+    ui: Ui,
+    links: Vec<MenuLink>,
+    datalist: String,
+    write: Callback<Vec<MenuLink>>,
+) -> impl IntoView {
+    let list = StoredValue::new(links.clone());
+    view! {
+        <ul class="navlist-links" data-sort-list>
+            {links.into_iter().enumerate().map(|(i, link)| {
+                let edit = move |f: &dyn Fn(&mut MenuLink)| {
+                    let mut all = list.get_value();
+                    if let Some(x) = all.get_mut(i) {
+                        f(x);
+                    }
+                    write.run(all);
+                };
+                let dl = datalist.clone();
+                view! {
+                    <li class="navlist-link" data-sort-row>
+                        {crate::sortable::grip(ui, Callback::new(move |(from, to): (usize, usize)| write.run(crate::sortable::moved(list.get_value(), from, to))))}
+                        <input class="input navlist-label" aria-label=ui.t("menus-label") placeholder=ui.t("menus-label")
+                            prop:value=link.label.clone()
+                            on:change=move |e| { let v = event_target_value(&e); edit(&|x| x.label = v.trim().to_string()) }/>
+                        <input class="input input--mono navlist-url" aria-label=ui.t("menus-url") placeholder="/page/" list=dl
+                            prop:value=link.url.clone()
+                            on:change=move |e| { let v = event_target_value(&e); edit(&|x| x.url = v.trim().to_string()) }/>
+                        <button class="icon-btn icon-btn--small" title=ui.t("action-remove") aria-label=ui.t("action-remove")
+                            on:click=move |_| {
+                                let mut all = list.get_value();
+                                all.remove(i);
+                                write.run(all);
+                            }>{icons::trash()}</button>
+                    </li>
+                }
+            }).collect_view()}
+        </ul>
+        <button class="btn btn--small navlist-add" on:click=move |_| {
+            let mut all = list.get_value();
+            all.push(MenuLink { label: ui.now("menus-new", &[]), url: "/".into() });
+            write.run(all);
+        }>{icons::plus()}{ui.t("menus-add")}</button>
+    }
+}
 
 fn attr<'a>(attrs: &'a [Attr], name: &str) -> Option<&'a str> {
     attrs
@@ -682,6 +735,7 @@ fn menu_list_settings(ui: Ui, ed: Ed, at: &Target, node: &Node) -> Option<AnyVie
         })
     };
     let cur = current.clone().unwrap_or_default();
+    let cur2 = cur.clone();
     Some(
         view! {
             <div class="insp-group" data-menu-list="">
@@ -699,6 +753,22 @@ fn menu_list_settings(ui: Ui, ed: Ed, at: &Target, node: &Node) -> Option<AnyVie
                                 </select>
                             </div>
                         </label>
+                        // Liens du menu modifiés ici comme dans Paramètres › Navigation : la même
+                        // liste, les deux endroits suivent (audit § 5, D-210).
+                        {move || {
+                            let links = obj.with(|o| o.as_ref().map(si::menus).and_then(|ms| ms.into_iter().find(|(n, _)| *n == cur2).map(|(_, l)| l))).unwrap_or_default();
+                            let name = cur2.clone();
+                            let write = Callback::new(move |links: Vec<MenuLink>| {
+                                let cmd = ed.doc.with_untracked(|d| d.as_ref().map(|d| si::set_value(d, &[si::MENUS.to_string(), name.clone()], Some(si::menu_value(&links)))));
+                                if let Some(cmd) = cmd { ed.apply(ui, cmd, false) }
+                            });
+                            view! {
+                                <datalist id="menu-pages-styles">
+                                    {ed.doc.with_untracked(|d| d.as_ref().map(|d| d.pages.iter().filter(|p| !p.path.contains('{') && !p.draft && p.path.ends_with('/')).map(|p| view! { <option value=p.path.clone()></option> }).collect_view()))}
+                                </datalist>
+                                <div class="navlist navlist--panel" data-menu-links="">{links_editor(ui, links, "menu-pages-styles".into(), write)}</div>
+                            }
+                        }}
                         <button type="button" class="link-btn" on:click=move |_| ui.tab(Tab::Settings(Section::Menus))>
                             {ui.t("sitemenus-edit")}
                         </button>

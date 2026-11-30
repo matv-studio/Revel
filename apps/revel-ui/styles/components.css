@@ -775,6 +775,9 @@ tr.is-archived .cms-thumb, tr.is-archived img { opacity: .55; }
 .new-field { position: relative; }
 .new-field-menu { left: auto; right: 0; }
 .new-field-menu .menu-item:disabled { opacity: .45; }
+/* « Advanced » : chevron à la place d'une icône (16 px), libellé aligné sur les autres (D-210). */
+.new-field-menu .style-fold-icon { width: 16px; margin-left: 0; color: var(--text-muted); }
+.new-field-menu .style-fold-icon.is-open { transform: rotate(90deg); }
 
 @keyframes slide-in { from { opacity: 0; transform: translateX(8px); } }
 
@@ -1916,3 +1919,8 @@ textarea.loc-input { resize: vertical; min-height: 64px; }
 .import-actions { align-items: center; }
 .import-summary { flex: 1; min-width: 0; font-size: var(--text-xs); font-variant-numeric: tabular-nums;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Description du site (Paramètres › Général, D-210) : deux lignes, hauteur réglable. */
+textarea.input--area { height: auto; min-height: 52px; padding: 6px 8px; resize: vertical; --lh: calc(18 / 13); }
+/* Information reprise de Général (D-210) : valeur en gris, non modifiable ici ; lien vers le réglage. */
+.siteinfo-linked { display: flex; align-items: center; gap: var(--s-1); min-width: 0; }
+.siteinfo-linked .input { flex: 1; min-width: 0; color: var(--text-muted); background: transparent; border-style: dashed; cursor: default; }

@@ -489,8 +489,11 @@ pub fn navbar(ui: Ui, ed: Ed, at: &Target, node: &Node) -> Option<AnyView> {
     });
     // Largeur d'écran sous laquelle le menu se replie derrière son bouton.
     let collapse = attr_of(attrs, "data-revel-collapse").unwrap_or_else(|| "phone".into());
+    // Largeurs des points de rupture du site ; « petit téléphone » (479 px) seulement s'il est
+    // déjà réglé (audit § 5, D-210 : absent des points de rupture).
     let widths = ["tablet", "phone", "small", "always", "never"]
         .into_iter()
+        .filter(|w| *w != "small" || collapse == "small")
         .map(|w| (w.to_string(), ui.now(&format!("navbar-collapse-{w}"), &[])))
         .collect();
     let root = StoredValue::new(at.clone());
@@ -570,6 +573,12 @@ fn text_parts(n: &Node, root: bool, out: &mut Vec<(String, String, String, Strin
     let part = attr_of(attrs, PART_ATTR);
     // Contenu accueilli (calque ordinaire) : ses textes se règlent sur lui.
     if !root && part.is_none() {
+        return;
+    }
+    // État d'un interrupteur (« On » / « Off ») : réglé dans le groupe de l'interrupteur, un
+    // seul endroit (audit § 5, D-210).
+    if part.as_deref() == Some("state") && attrs.iter().any(|a| a.name == "data-revel-switch-text")
+    {
         return;
     }
     if let (Some(id), Some(part)) = (id, &part)

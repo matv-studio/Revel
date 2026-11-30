@@ -3356,4 +3356,48 @@ séparées).**
   ou « texte différent » ; le bilan le dit, et rappelle que le balisage ne dit rien de l'apparence.
 
 En suspens : le reste du § 5 (nom du site, description et langue en deux ou trois endroits, liens du menu,
-texte de l'interrupteur, filtre de liste), décisions à prendre avec l'utilisateur.
+texte de l'interrupteur, filtre de liste), décisions à prendre avec l'utilisateur. Pris dans D-210.
+
+## D-210 — Audit 1.0, lot B : réglages saisis une fois, liens du menu, filtre unique, plis (30/11/2026)
+
+**Prise (réponses de l'utilisateur du 30/11 : « 1. Je te laisse décider. 2. Je te laisse décider 3. Dans les
+deux 4. OK »).**
+
+- **Nom, description, adresse et langue du site** (§ 5, points 1 et 2, choix laissé à Claude) : saisis à un
+  seul endroit, Paramètres › Général (champ « Description » ajouté). Les informations du site qui les
+  reprennent (`title`/`name`, `description`, `url`, `lang`/`locale`/`language` de l'objet `site`) les
+  montrent en lecture seule avec un bouton qui mène au champ de Général ; chaque changement de Général les
+  réécrit dans la même étape d'annulation (`revel_edit::siteinfo::sync_general` ; une `locale` garde sa
+  région quand la langue ne change pas). Référencement : la description par défaut est celle de Général ;
+  « Site display name » devient l'interrupteur « Site name in page titles » (allumé : nom de Général).
+  Pourquoi : une valeur saisie en trois endroits diverge ; un seul champ, repris partout, ne peut pas.
+  Contrepartie : un site importé dont le titre SEO différait volontairement du nom le garde tant que
+  l'interrupteur reste allumé, mais il suit désormais le nom.
+- **Code du site** : partie déplacée de Publier vers Général (réglage du site, pas de la publication).
+- **Liens du menu** (point 3, « dans les deux ») : modifiables dans Styles (groupe du menu de la barre de
+  navigation) comme dans Paramètres › Navigation, par le même éditeur (`links_editor`), écrits dans
+  `site.menus.<nom>` ; les deux endroits suivent.
+- **Texte de l'interrupteur et filtre de liste** (point 4) : l'état de l'interrupteur n'est plus proposé
+  comme texte à modifier (`data-revel-switch-text`) ; la liste n'a plus qu'un « Filter » (champ), puis
+  « Is / Contains » sur le même filtre, puis la valeur ; changer d'opérateur garde le champ.
+- **§ 7, réglages avancés repliés** : CMS, types Code, Field group et Blocks sous « Advanced » dans le menu
+  d'ajout d'un champ ; Effects : curseur, événements du pointeur et isolation sous un pli (3) ; onglets :
+  liste des onglets d'abord, survol, touches et son sous un pli ; rôle de consentement proposé seulement dans
+  le bandeau (ou déjà posé) ; emplacement de contenu d'un composant proposé seulement sur une boîte (ou déjà
+  posé) ; tuile « ticker » des boucles masquée sauf si posée ; « small » de la barre de navigation repliée
+  seulement si posé ; « class » en dernier dans les actions, « Toggle » par défaut.
+- **§ 3, restes du mode par calque** : « Classes selon le contenu » n'est plus proposé sans les classes,
+  sauf sur un élément qui en porte déjà (comme la classe du corps de page, D-207). Le reste du § 3 était
+  traité par D-193 et D-207 (calques nommés, cibles des actions et zone du sommaire par calque).
+- **Vocabulaire** (§ 3) : jargon restant renommé dans quinze langues (Stack pour flex, Variables, champs du
+  CMS, type de partage, paramètre du filtre) ; rapports du carrousel = liste de Styles (« 1 » lu « 1 / 1 »).
+- **Relevé pendant les essais** : chaque partie des paramètres a sa propre session de document ; un
+  changement dans Général n'était pas vu par Informations du site ni par Référencement (valeurs périmées,
+  nom ancien écrit dans le titre SEO). Toutes les sessions se relisent désormais à chaque changement
+  (`ui.doc_rev`). Réglages d'une liste filtrée : les valeurs proposées du filtre lisaient les collections dans le
+  corps du groupe ; leur arrivée redessinait le groupe, qui les relisait, sans fin (une centaine de
+  lectures par seconde, listes de champs vides) ; lues désormais dans un bloc réactif à part.
+
+En suspens : § 6 (modèle d'élément de liste unique, panneau « Variables », menu « Courbe », tuile de
+modèle fixe) et § 8 (animation au défilement, contraintes du glisser, types de champs couleur, lien,
+galerie, surimpressions dans Actions) : maquettes d'abord.

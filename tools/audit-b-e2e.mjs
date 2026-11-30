@@ -68,6 +68,9 @@ try {
     const frameOf = () => page.frames().find((f) => f.url().includes('rv='));
     await until(() => frameOf()?.evaluate(() => document.readyState === 'complete' && !!document.querySelector('[data-rv]')), 20000);
     await w(800);
+    // Proposition « Switch to per-layer styles » (site à classes, D-207) : pas l'objet de ces essais.
+    const later = page.locator('.dialog .btn', { hasText: /^Not now$/ });
+    if (await later.count()) { await later.first().click(); await w(300); }
   };
   await open();
   const settings = async (section) => {
@@ -130,19 +133,17 @@ try {
       await page.fill(`${STY} [data-menu="create"] input`, 'main');
       await page.click(`${STY} [data-menu="create"] button`); await w(1200);
     }
-    const before = await page.$$eval(`${STY} [data-menu-links] .navlist-link`, (l) => l.length);
-    await page.click(`${STY} [data-menu-links] .navlist-add`); await w(900);
-    const rows = page.locator(`${STY} [data-menu-links] .navlist-link`);
-    const n = await rows.count();
-    // La liste est redessinée après chaque écriture : attendre la nouvelle ligne avant la suivante.
-    await rows.nth(n - 1).evaluate((e) => e.setAttribute('data-old', ''));
-    await rows.nth(n - 1).locator('.navlist-label').fill('Journal');
-    await rows.nth(n - 1).locator('.navlist-label').dispatchEvent('change');
+    const L = `${STY} [data-menu-links]`;
+    const before = await page.$$eval(`${L} .items-row`, (l) => l.length);
+    // Liste d'éléments unique (D-211) : lien ajouté, son nom saisi aussitôt, adresse au double-clic.
+    await page.click(`${L} [data-action="menus-add"]`);
+    await page.waitForSelector(`${L} .items-rename`);
+    const n = await page.$$eval(`${L} .items-row`, (l) => l.length);
+    await page.fill(`${L} .items-rename`, 'Journal'); await page.press(`${L} .items-rename`, 'Enter');
     await until(async () => JSON.stringify((await site()).data?.site?.menus || {}).includes('Journal'));
-    await until(() => page.$eval(`${STY} [data-menu-links] .navlist-link:last-child`, (e) => !e.hasAttribute('data-old') && e.querySelector('.navlist-label').value === 'Journal'));
-    await w(300);
-    await page.locator(`${STY} [data-menu-links] .navlist-link`).nth(n - 1).locator('.navlist-url').fill('/journal/');
-    await page.locator(`${STY} [data-menu-links] .navlist-link`).nth(n - 1).locator('.navlist-url').dispatchEvent('change');
+    await until(() => page.$eval(`${L} .items-row:last-of-type .items-name`, (e) => e.textContent.trim() === 'Journal').catch(() => false));
+    await page.locator(`${L} .items-row`).last().locator('.items-target').dblclick();
+    await page.fill(`${L} .items-meta-edit`, '/journal/'); await page.press(`${L} .items-meta-edit`, 'Enter');
     await until(async () => JSON.stringify((await site()).data?.site?.menus || {}).includes('/journal/'));
     await w(600);
     await shot('menu-links-styles');
@@ -151,7 +152,7 @@ try {
     const flat = JSON.stringify(menus);
     check('menu links: edited in Styles (add, label, address), written to the site menu', n === before + 1 && flat.includes('Journal') && flat.includes('/journal/'), `${before}→${n} · ${JSON.stringify((menus.main || []).at(-1))}`);
     await settings('settings-navigation');
-    const there = await page.$$eval('.navlist-label', (l) => l.map((e) => e.value));
+    const there = await page.$$eval('[data-list="menu-links"] .items-name', (l) => l.map((e) => e.textContent.trim()));
     check('menu links: the same link in Settings › Navigation', there.includes('Journal'), there.join(','));
     await open();
   }
@@ -177,7 +178,7 @@ try {
     const closed = tf && (await tf.getAttribute('aria-expanded')) !== 'true';
     const order = await page.evaluate((sty) => {
       const f = document.querySelector(`${sty} .style-fold[data-fold="tabs-more"]`);
-      const list = document.querySelector(`${sty} .parts-list[data-list="items-tabs"]`);
+      const list = document.querySelector(`${sty} .items-list[data-list="items-tabs"]`);
       return !!(f && list && (list.compareDocumentPosition(f) & Node.DOCUMENT_POSITION_FOLLOWING));
     }, STY);
     await shot('tabs-fold');

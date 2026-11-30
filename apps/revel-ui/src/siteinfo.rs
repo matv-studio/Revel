@@ -477,52 +477,25 @@ pub fn SiteMenus(s: DocSession, path: String) -> impl IntoView {
 
 // ------------------------------------------------------------------ éléments
 
-/// Liens d'un menu du site : poignée (ordre), texte, adresse (pages proposées par `datalist`),
-/// retrait, ajout. Même éditeur dans Paramètres › Navigation et dans les réglages de la liste
-/// qui parcourt le menu (audit § 5, D-210).
+/// Liens d'un menu du site (D-210, D-211) : liste de liens commune (`itemlist::link_list`).
 fn links_editor(
     ui: Ui,
     links: Vec<MenuLink>,
     datalist: String,
     write: Callback<Vec<MenuLink>>,
 ) -> impl IntoView {
-    let list = StoredValue::new(links.clone());
-    view! {
-        <ul class="navlist-links" data-sort-list>
-            {links.into_iter().enumerate().map(|(i, link)| {
-                let edit = move |f: &dyn Fn(&mut MenuLink)| {
-                    let mut all = list.get_value();
-                    if let Some(x) = all.get_mut(i) {
-                        f(x);
-                    }
-                    write.run(all);
-                };
-                let dl = datalist.clone();
-                view! {
-                    <li class="navlist-link" data-sort-row>
-                        {crate::sortable::grip(ui, Callback::new(move |(from, to): (usize, usize)| write.run(crate::sortable::moved(list.get_value(), from, to))))}
-                        <input class="input navlist-label" aria-label=ui.t("menus-label") placeholder=ui.t("menus-label")
-                            prop:value=link.label.clone()
-                            on:change=move |e| { let v = event_target_value(&e); edit(&|x| x.label = v.trim().to_string()) }/>
-                        <input class="input input--mono navlist-url" aria-label=ui.t("menus-url") placeholder="/page/" list=dl
-                            prop:value=link.url.clone()
-                            on:change=move |e| { let v = event_target_value(&e); edit(&|x| x.url = v.trim().to_string()) }/>
-                        <button class="icon-btn icon-btn--small" title=ui.t("action-remove") aria-label=ui.t("action-remove")
-                            on:click=move |_| {
-                                let mut all = list.get_value();
-                                all.remove(i);
-                                write.run(all);
-                            }>{icons::trash()}</button>
-                    </li>
-                }
-            }).collect_view()}
-        </ul>
-        <button class="btn btn--small navlist-add" on:click=move |_| {
-            let mut all = list.get_value();
-            all.push(MenuLink { label: ui.now("menus-new", &[]), url: "/".into() });
-            write.run(all);
-        }>{icons::plus()}{ui.t("menus-add")}</button>
-    }
+    crate::itemlist::link_list(
+        ui,
+        links.into_iter().map(|l| (l.label, l.url)).collect(),
+        datalist,
+        Callback::new(move |v: Vec<(String, String)>| {
+            write.run(
+                v.into_iter()
+                    .map(|(label, url)| MenuLink { label, url })
+                    .collect(),
+            )
+        }),
+    )
 }
 
 fn attr<'a>(attrs: &'a [Attr], name: &str) -> Option<&'a str> {

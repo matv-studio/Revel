@@ -663,7 +663,18 @@ impl Fl<'_, '_> {
         let mut out = expr.to_string();
         for r in refs(expr).into_iter().rev() {
             if let Some((_, e)) = self.aliases.iter().rev().find(|(n, _)| *n == r.name) {
-                out.replace_range(r.start..r.end, &format!("({e})"));
+                // Sans parenthèses quand l'alias est toute l'expression ou le début d'une suite
+                // de filtres (`liste | length`) : forme reconnue par l'interface (D-211).
+                let after = expr[r.end..].trim_start();
+                let bare = r.end == r.path_end
+                    && plain_chain(e)
+                    && ((r.start == 0 || expr[..r.start].trim().is_empty())
+                        && (after.is_empty() || after.starts_with('|')));
+                if bare {
+                    out.replace_range(r.start..r.end, e.trim());
+                } else {
+                    out.replace_range(r.start..r.end, &format!("({e})"));
+                }
             } else if !KEEP.contains(&r.name.as_str())
                 && !self.is_dynamic(&r.name)
                 && self.known.contains(&r.name)
@@ -3772,6 +3783,9 @@ pub fn rebuild(input: &BuildInput) -> Result<Rebuilt, RenderError> {
     suggestion_lists(input, &mut site, &mut notes);
     // Contenus choisis ajoutés un à un (une ou plusieurs collections) : liste de collection.
     picked_lists(input, &mut site, &mut notes);
+    // Variables de calcul restantes (compteurs, premier contenu, liste à l'envers) : formes du
+    // panneau, gardées là où le site produit reste le même (D-211).
+    variable_forms(input, &mut site, &mut notes);
     // Contenu relié lu directement (`(collections.x | by_slug(champ)).data.nom`) : liste reliée.
     ref_lookups(input, &mut site, &mut notes);
     // Gardes redondantes (`x and x|trim`, `(x or "")`) : conditions et valeurs du panneau.
@@ -3879,8 +3893,400 @@ pub fn rebuild(input: &BuildInput) -> Result<Rebuilt, RenderError> {
     })
 }
 
+/// Expression faite d'un chemin suivi de filtres, sans opérateur hors des chaînes et des
+/// parenthèses : remplace un nom sans parenthèses en tête d'une autre suite de filtres.
+fn plain_chain(e: &str) -> bool {
+    let mut depth = 0i32;
+    let mut quote: Option<char> = None;
+    let mut top = String::new();
+    for c in e.chars() {
+        match quote {
+            Some(q) if c == q => quote = None,
+            Some(_) => {}
+            None => match c {
+                '"' | '\'' => quote = Some(c),
+                '(' | '[' => depth += 1,
+                ')' | ']' => depth -= 1,
+                _ if depth == 0 => top.push(c),
+                _ => {}
+            },
+        }
+    }
+    let t = format!(" {} ", top.trim());
+    ![" or ", " and ", " if ", " else ", " not ", " in ", " is "]
+        .iter()
+        .any(|w| t.contains(w))
+        && !top.contains(['=', '<', '>', '+', '-', '*', '/', '~', '%', '?', ':'])
+}
+
+/// Compteur écrit à la main (`set n = 0`, puis `n = n + 1` à chaque passage d'une liste, sous
+/// une condition sur l'élément ou non) : devient le nombre d'éléments de la liste filtrée
+/// (`liste | selectattr(…) | length`), forme que l'interface règle (D-211). La boucle, qui
+/// n'écrit rien d'autre, est retirée.
+fn fold_counters(nodes: &mut Vec<Node>, count: &mut usize) {
+    for n in nodes.iter_mut() {
+        for list in revel_model::ids::child_lists_mut(n) {
+            fold_counters(list, count);
+        }
+    }
+    let mut i = 0;
+    while i < nodes.len() {
+        let Node::Set { name, expr } = &nodes[i] else {
+            i += 1;
+            continue;
+        };
+        if expr.trim() != "0" {
+            i += 1;
+            continue;
+        }
+        let name = name.clone();
+        // Boucle qui suit (textes blancs admis entre les deux).
+        let mut j = i + 1;
+        while matches!(nodes.get(j), Some(Node::Text { text }) if text.trim().is_empty()) {
+            j += 1;
+        }
+        let folded = match nodes.get(j) {
+            Some(Node::Each {
+                expr: list,
+                item,
+                children,
+                empty,
+                ..
+            }) if empty.is_empty() => counter_filter(&name, item, children)
+                .map(|f| format!("{} {f}| length", list.trim()).replace("  ", " ")),
+            _ => None,
+        };
+        // Le compteur n'est réaffecté nulle part ailleurs.
+        let elsewhere = nodes.iter().enumerate().any(|(k, n)| {
+            k != i && k != j && {
+                let mut hit = false;
+                revel_model::ids::walk(std::slice::from_ref(n), &mut |x| {
+                    if matches!(x, Node::Set { name: m, .. } | Node::SetBlock { name: m, .. } if *m == name) {
+                        hit = true;
+                    }
+                });
+                hit
+            }
+        });
+        match folded {
+            Some(e) if !elsewhere => {
+                // Lectures du compteur : son expression ; la variable et la boucle retirées
+                // (textes entre les deux gardés : même site produit).
+                nodes.remove(j);
+                nodes.remove(i);
+                replace_var(&mut nodes[i..], &name, &e);
+                *count += 1;
+            }
+            _ => i += 1,
+        }
+    }
+}
+
+/// Lectures de la variable `name` remplacées par `e` dans les expressions des nœuds (sans
+/// parenthèses quand elle est toute l'expression ou le début d'une suite de filtres).
+fn replace_var(nodes: &mut [Node], name: &str, e: &str) {
+    let fix = |x: &str| -> String {
+        let mut out = x.to_string();
+        for r in refs(x).into_iter().rev() {
+            if r.name != name {
+                continue;
+            }
+            let after = x[r.end..].trim_start();
+            let bare = r.end == r.path_end
+                && plain_chain(e)
+                && x[..r.start].trim().is_empty()
+                && (after.is_empty() || after.starts_with('|'));
+            let with = if bare {
+                e.trim().to_string()
+            } else {
+                format!("({e})")
+            };
+            out.replace_range(r.start..r.end, &with);
+        }
+        out
+    };
+    walk_mut(nodes, &mut |n| map_exprs(n, &fix));
+}
+
+/// Variables de calcul en formes du panneau, chaque réécriture gardée si le site produit reste
+/// le même : compteurs (nombre d'éléments filtrés), premier contenu d'une liste lu directement
+/// (`(liste | first).data.x` : liste d'un seul contenu), liste de collection à l'envers
+/// (`| reverse` : tri par date décroissant).
+fn variable_forms(input: &BuildInput, site: &mut Site, notes: &mut Vec<String>) {
+    let (a, ra) = verified_pass(input, site, &|b, _| {
+        let mut n = 0;
+        fold_counters(b, &mut n);
+        n
+    });
+    let (c, rc) = verified_pass(input, site, &|b, taken| first_reads(b, taken));
+    let (d, rd) = verified_pass(input, site, &|b, _| reverse_lists(b));
+    let kept = a + c + d;
+    let refused = ra + rc + rd;
+    if kept > 0 {
+        notes.push(format!(
+            "{kept} variable(s) de calcul (compteur, premier contenu, ordre) : formes du panneau"
+        ));
+    }
+    if refused > 0 {
+        notes.push(format!(
+            "{refused} variable(s) de calcul laissée(s) écrite(s) : le site produit changerait"
+        ));
+    }
+}
+
+/// `(Q | first)` lu dans une expression (Q : liste de collection) : variable temporaire `Q`,
+/// lectures `V[0]`, puis [`rewrite_list_vars`] (élément enveloppé d'une liste d'un contenu).
+fn first_reads(nodes: &mut Vec<Node>, taken: &mut HashSet<String>) -> usize {
+    let re = regex::Regex::new(r"\(\s*([^()]*?)\s*\|\s*first\s*\)").expect("regex");
+    let mut found: Vec<String> = Vec::new();
+    walk_mut(nodes, &mut |n| {
+        for e in own_exprs(n) {
+            for c in re.captures_iter(&e) {
+                let q = c[1].trim().to_string();
+                if Query::parse(&q).is_some() && !found.contains(&q) {
+                    found.push(q);
+                }
+            }
+        }
+    });
+    if found.is_empty() {
+        return 0;
+    }
+    let mut sets = Vec::new();
+    for (k, q) in found.iter().enumerate() {
+        let v = format!("rv_first_{k}");
+        let pat = regex::Regex::new(&format!(r"\(\s*{}\s*\|\s*first\s*\)", regex::escape(q)))
+            .expect("regex");
+        let to = format!("{v}[0]");
+        walk_mut(nodes, &mut |n| {
+            map_exprs(n, &|e: &str| pat.replace_all(e, to.as_str()).into_owned())
+        });
+        sets.push(Node::Set {
+            name: v,
+            expr: q.clone(),
+        });
+    }
+    let n = sets.len();
+    // Variables vivantes `X = Q | first` gardées en place : leurs lectures sont déjà écrites
+    // avec leur expression, elles ne servent plus.
+    nodes.retain(|x| {
+        !matches!(x, Node::Set { expr, .. }
+            if re.is_match(&format!("({})", expr.trim()))
+                && found.iter().any(|q| squash(&format!("{q}|first")) == squash(expr)))
+    });
+    let mut all = sets;
+    all.append(nodes);
+    *nodes = all;
+    rewrite_list_vars(nodes, taken);
+    // Une variable temporaire restée (lecture non reconnue) : site laissé tel quel.
+    let left = nodes
+        .iter()
+        .any(|x| matches!(x, Node::Set { name, .. } if name.starts_with("rv_first_")));
+    if left { usize::MAX / 4 } else { n }
+}
+
+/// `collections.x | reverse` (liste d'une boucle) : tri par date décroissant.
+fn reverse_lists(nodes: &mut [Node]) -> usize {
+    let mut n = 0;
+    walk_mut(nodes, &mut |x| {
+        if let Node::Each { expr, .. } = x {
+            let e = expr.trim();
+            if let Some(head) = e
+                .strip_suffix("| reverse")
+                .or_else(|| e.strip_suffix("|reverse"))
+            {
+                let head = head.trim();
+                if Query::parse(head).is_some_and(|q| q.sort.is_none() && q.to_expr() == head) {
+                    let mut q = Query::parse(head).expect("vérifié");
+                    q.sort = Some(("date".into(), true));
+                    *expr = q.to_expr();
+                    n += 1;
+                }
+            }
+        }
+    });
+    n
+}
+
+/// Filtre d'un compteur : `None` si la boucle fait autre chose que compter ; sinon le filtre à
+/// ajouter à la liste (`| selectattr("data.tag", "equalto", "web") `, ou vide).
+fn counter_filter(name: &str, item: &str, children: &[Node]) -> Option<String> {
+    let kids: Vec<&Node> = children
+        .iter()
+        .filter(|n| !matches!(n, Node::Text { text } if text.trim().is_empty()))
+        .collect();
+    let incr = |n: &Node| {
+        matches!(n, Node::Set { name: m, expr } if m == name
+            && squash(expr) == format!("{name}+1"))
+    };
+    match kids.as_slice() {
+        [one] if incr(one) => Some(String::new()),
+        [
+            Node::If {
+                cond,
+                then,
+                otherwise,
+                ..
+            },
+        ] if otherwise
+            .iter()
+            .all(|n| matches!(n, Node::Text { text } if text.trim().is_empty())) =>
+        {
+            let inner: Vec<&Node> = then
+                .iter()
+                .filter(|n| !matches!(n, Node::Text { text } if text.trim().is_empty()))
+                .collect();
+            if inner.len() != 1 || !incr(inner[0]) {
+                return None;
+            }
+            let c = cond.trim();
+            let prefix = format!("{item}.");
+            // `x.champ == "valeur"` (ou à l'envers), sinon `x.champ` seul.
+            let (path, value) = match c.split_once("==") {
+                Some((a, b)) => {
+                    let (a, b) = (a.trim(), b.trim());
+                    if a.starts_with(&prefix) && literal_value(b) {
+                        (a, Some(b))
+                    } else if b.starts_with(&prefix) && literal_value(a) {
+                        (b, Some(a))
+                    } else {
+                        return None;
+                    }
+                }
+                None => (c, None),
+            };
+            let path = path.strip_prefix(&prefix)?;
+            if !path
+                .chars()
+                .all(|ch| ch.is_alphanumeric() || ch == '_' || ch == '.')
+            {
+                return None;
+            }
+            Some(match value {
+                Some(v) => format!("| selectattr(\"{path}\", \"equalto\", {v}) "),
+                None => format!("| selectattr(\"{path}\") "),
+            })
+        }
+        _ => None,
+    }
+}
+
+/// Valeur écrite : texte entre guillemets, nombre, vrai ou faux.
+fn literal_value(v: &str) -> bool {
+    let v = v.trim();
+    (v.len() >= 2
+        && ((v.starts_with('"') && v.ends_with('"')) || (v.starts_with('\'') && v.ends_with('\''))))
+        || v.parse::<f64>().is_ok()
+        || matches!(v, "true" | "false")
+}
+
+/// Expression sans espaces (comparaison de formes).
+fn squash(e: &str) -> String {
+    e.chars().filter(|c| !c.is_whitespace()).collect()
+}
+
+/// `f` appliqué à chaque expression du nœud (pas ses enfants) : valeur, condition, liste,
+/// attributs (y compris leurs morceaux `{{ … }}`), image, arguments d'un composant.
+fn map_exprs(n: &mut Node, f: &dyn Fn(&str) -> String) {
+    match n {
+        Node::Out { expr } | Node::Set { expr, .. } | Node::Each { expr, .. } => *expr = f(expr),
+        Node::If { cond, .. } => *cond = f(cond),
+        Node::Element { attrs, .. } | Node::Use { attrs, .. } => {
+            for a in attrs.iter_mut() {
+                if let Some(w) = a.when.as_mut() {
+                    *w = f(w);
+                }
+                if let Some(val) = a.value.as_mut()
+                    && val.contains("{{")
+                {
+                    *val = rewrite_template(val, &mut |e, _| Some(f(e)));
+                }
+            }
+        }
+        Node::Image(img) => {
+            img.src = f(&img.src);
+            if let Some(alt) = img.alt.as_mut() {
+                *alt = f(alt);
+            }
+        }
+        _ => {}
+    }
+    if let Node::Use { args, .. } = n {
+        for e in args.values_mut() {
+            *e = f(e);
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn compteur_devient_nombre_filtre() {
+        let set = |n: &str, e: &str| Node::Set {
+            name: n.into(),
+            expr: e.into(),
+        };
+        let mut nodes = vec![
+            set("n", "0"),
+            Node::Text { text: "\n".into() },
+            Node::Each {
+                id: None,
+                expr: "collections.projects".into(),
+                item: "p".into(),
+                children: vec![Node::If {
+                    id: None,
+                    cond: "p.data.tag == \"web\"".into(),
+                    then: vec![set("n", "n + 1")],
+                    otherwise: Vec::new(),
+                }],
+                empty: Vec::new(),
+            },
+            Node::Out { expr: "n".into() },
+        ];
+        let mut count = 0;
+        fold_counters(&mut nodes, &mut count);
+        assert_eq!(count, 1);
+        assert_eq!(nodes.len(), 2, "texte gardé, variable et boucle retirées");
+        assert!(matches!(&nodes[1], Node::Out { expr }
+            if expr == "collections.projects | selectattr(\"data.tag\", \"equalto\", \"web\") | length"));
+    }
+
+    #[test]
+    fn compteur_qui_fait_autre_chose_garde() {
+        let set = |n: &str, e: &str| Node::Set {
+            name: n.into(),
+            expr: e.into(),
+        };
+        let mut nodes = vec![
+            set("n", "0"),
+            Node::Each {
+                id: None,
+                expr: "collections.projects".into(),
+                item: "p".into(),
+                children: vec![
+                    set("n", "n + 1"),
+                    Node::Out {
+                        expr: "p.url".into(),
+                    },
+                ],
+                empty: Vec::new(),
+            },
+        ];
+        let mut count = 0;
+        fold_counters(&mut nodes, &mut count);
+        assert_eq!((count, nodes.len()), (0, 2));
+    }
+
+    #[test]
+    fn suite_de_filtres_sans_parentheses() {
+        assert!(plain_chain("collections.projects | reverse"));
+        assert!(plain_chain(
+            "collections.x | selectattr(\"data.a\", \"equalto\", \"b\")"
+        ));
+        assert!(!plain_chain("hero or \"/img/a.jpg\""));
+        assert!(!plain_chain("a + 1"));
+    }
     use super::*;
 
     #[test]

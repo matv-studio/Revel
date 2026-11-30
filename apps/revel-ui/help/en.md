@@ -96,10 +96,16 @@ A list is filtered by a field: **Filter**, then **Is** (exact value) or **Contai
 
 A linked date is written the way you want (October 16, 2026, 16.10.2026…); an element can be shown only when a field is set.
 
+**Color** (swatch or hex code), **Link** (address, text, new tab) and **Gallery** (several images) fields: written in a form Pages CMS reads too. A Link field linked on the page becomes a link.
+
 ## Animations and actions
 
 - **Effects › Animations**: pick a moment (appear, text, hover, press, loop, scroll), then an animation. Set duration and delay; the ▶ button replays it.
+- **Curve**: a ready-made curve, a custom curve (handles or four numbers) or a **spring** (time and bounce; the duration comes from the spring).
+- **Scroll › Custom**: each property (opacity, scale, X, Y, rotation, blur) goes from one value to another while scrolling, following the element, its section or the page; **Smoothing** softens it, **Speed** scrolls it slower or faster than the page.
+- **Drag**: **Zone** (container, section or page) the element stays in, **elastic edge**, **back to its place** on release.
 - **Effects › Actions**: a press, a hover or scrolling acts on an element (open a menu, make the header opaque, close a banner).
+- **Open as overlay**: the chosen element opens over the page, centered (window, form) or next to what is pressed (menu, tooltip), with a backdrop and an animation; closed by Escape, an outside click or a button set to **Close the overlay**.
 - **Settings › General › Page transition**: fade or slide from one page to the next.
 - **Settings › General › Smooth scrolling**: the page, or the column under the pointer, glides to its destination with the wheel.
 - **Insert › Progress bar**: fills as the column that contains it, or the page, scrolls (“Follows” setting).

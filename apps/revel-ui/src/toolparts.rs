@@ -1,10 +1,10 @@
-//! Parties répétées d'un outil fermé (D-176) : onglets, volets d'un accordéon, liens d'une barre
-//! de navigation. Chaque ligne se renomme sur place (le texte de la partie), monte, descend, se
-//! retire ; « Ajouter » copie la dernière. Le champ « Texte » générique n'est pas montré pour un
+//! Parties répétées d'un outil fermé (D-176) : onglets, volets d'un accordéon, boutons d'un
+//! filtre, dans la liste d'éléments unique (D-211) : chaque ligne se renomme sur place (le texte
+//! de la partie), se glisse, se duplique, se retire ; « Ajouter » copie la dernière. Le champ « Texte » générique n'est pas montré pour un
 //! outil : ses textes se règlent ici, avec leur nom.
 
+use crate::Ui;
 use crate::editor::{Ed, Selection};
-use crate::{Ui, icons};
 use leptos::prelude::*;
 use revel_edit::canvas::Slot;
 use revel_edit::{Branch, Command, Owner, Parent, Target};
@@ -159,7 +159,7 @@ pub fn PartsList(
         owner: owner.get_value(),
         node: id.to_string(),
     };
-    let add = move |_| match on_add {
+    let add = move |_: leptos::ev::MouseEvent| match on_add {
         Some(f) => f.run(()),
         None => {
             if let Some(last) = parts.with_untracked(|l| l.last().map(|p| p.id.clone())) {
@@ -198,50 +198,58 @@ pub fn PartsList(
             }
         }
     };
-    view! {
-        <div class="items-list parts-list" data-sort-list role="list" aria-label=ui.t(title) data-list=title>
-            <div class="items-head">
-                <span class="label">{ui.t(title)}</span>
-                <span class="muted items-count">{move || parts.with(Vec::len)}</span>
-            </div>
-            <For each={move || { let l: Vec<(usize, Part)> = parts.get().into_iter().enumerate().collect(); l }}
-                key=|(i, p)| (*i, p.id.clone(), p.name.clone(), p.extra.clone()) let:row>
-                {
-                    let (i, p) = row;
-                    let n = move || parts.with(Vec::len);
-                    let (id, label) = (StoredValue::new(p.id.clone()), StoredValue::new(p.label.clone()));
-                    let (sel_tag, sel_name) = (p.tag.clone(), p.name.clone());
-                    let on = move || ed.selected.with(|s| s.as_ref().is_some_and(|s| id.with_value(|i| s.id == *i)));
-                    view! {
-                        <div class="items-row parts-row" role="listitem" class:is-on=on data-item=p.id.clone() data-sort-row>
-                            {crate::sortable::grip(ui, Callback::new(move |(i, j)| step(i, j)))}
-                            <button class="items-thumb items-thumb--icon parts-pick" title=ui.t("parts-select") aria-label=ui.t("parts-select")
-                                on:click=move |_| {
-                                    ed.selected.set(Some(Selection { id: id.get_value(), tag: sel_tag.clone(), label: sel_name.clone() }));
-                                    ed.select_and_reveal(&id.get_value());
-                                }>{icon()}</button>
-                            <input class="parts-name" type="text" prop:value=p.name.clone() aria-label=ui.t("parts-name")
-                                on:change=move |e| rename(ui, ed, &owner.get_value(), &label.get_value(), event_target_value(&e))/>
-                            {extra.map(|(attr, key)| {
-                                let value = p.extra.clone().unwrap_or_default();
-                                view! {
-                                    <input class="parts-extra mono" type="text" prop:value=value placeholder=ui.t(key)
-                                        title=ui.t(key) aria-label=ui.t(key)
-                                        on:change=move |e| {
-                                            let v = event_target_value(&e).trim().to_string();
-                                            ed.apply(ui, Command::SetAttr { at: target(&label.get_value()), name: attr.into(), value: Some(v) }, false);
-                                        }/>
-                                }
-                            })}
-                            <span class="items-actions">
-                                <button class="icon-btn icon-btn--small" title=ui.t("action-remove") aria-label=ui.t("action-remove")
-                                    prop:disabled={move || n() <= min} on:click=move |_| remove(i)>{icons::trash()}</button>
-                            </span>
-                        </div>
-                    }
-                }
-            </For>
-            <button class="btn btn--small items-add" data-action=add_key on:click=add>{icons::plus()}<span>{ui.t(add_key)}</span></button>
-        </div>
+    let active = Signal::derive(move || ed.selected.with(|s| s.as_ref().map(|s| s.id.clone())));
+    let rows = Signal::derive(move || {
+        parts
+            .get()
+            .into_iter()
+            .map(|p| {
+                crate::itemlist::Row::new(p.id.clone(), p.name.clone(), icon)
+                    .meta(p.extra.clone().unwrap_or_default())
+                    .mono()
+            })
+            .collect::<Vec<_>>()
+    });
+    let pick = Callback::new(move |i: usize| {
+        if let Some(p) = parts.with_untracked(|l| l.get(i).cloned()) {
+            ed.selected.set(Some(Selection {
+                id: p.id.clone(),
+                tag: p.tag.clone(),
+                label: p.name.clone(),
+            }));
+            ed.select_and_reveal(&p.id);
+        }
+    });
+    let label_at = move |i: usize| parts.with_untracked(|l| l.get(i).map(|p| p.label.clone()));
+    let on_rename = Callback::new(move |(i, v): (usize, String)| {
+        if let Some(l) = label_at(i) {
+            rename(ui, ed, &owner.get_value(), &l, v);
+        }
+    });
+    let dup = Callback::new(move |i: usize| {
+        if let Some(id) = parts.with_untracked(|l| l.get(i).map(|p| p.id.clone())) {
+            ed.apply_keep(ui, Command::Duplicate { at: target(&id) });
+        }
+    });
+    let moved = Callback::new(move |(i, j): (usize, usize)| step(i, j));
+    let removed = Callback::new(move |i: usize| remove(i));
+    let on_add = Callback::new(add);
+    match extra {
+        Some((attr, key)) => view! {
+            <crate::itemlist::ItemList list=title title=title rows=rows active=active min=min
+                on_pick=pick on_select=pick on_rename=on_rename
+                on_meta=Callback::new(move |(i, v): (usize, String)| if let Some(l) = label_at(i) {
+                    ed.apply(ui, Command::SetAttr { at: target(&l), name: attr.into(), value: Some(v) }, false);
+                })
+                meta_key=key
+                on_duplicate=dup on_remove=removed on_move=moved add_key=add_key on_add=on_add/>
+        }
+        .into_any(),
+        None => view! {
+            <crate::itemlist::ItemList list=title title=title rows=rows active=active min=min
+                on_pick=pick on_select=pick on_rename=on_rename
+                on_duplicate=dup on_remove=removed on_move=moved add_key=add_key on_add=on_add/>
+        }
+        .into_any(),
     }
 }

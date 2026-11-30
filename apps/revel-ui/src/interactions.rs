@@ -129,6 +129,7 @@ impl Family {
             ],
             Family::Scroll => &[
                 "parallax", "fade-in", "zoom-in", "rotate", "slide-x", "fade-out", "drops",
+                "custom",
             ],
             Family::Active => &["pop", "jump", "shake", "flash", "spin"],
         }
@@ -158,6 +159,8 @@ impl Family {
                 _ => vec![Dur, Delay, Amount],
             },
             Family::Scroll if preset == "drops" => vec![Dur],
+            // Défilement libre : réglages propres (`custom_scroll`, D-212).
+            Family::Scroll if preset == "custom" => Vec::new(),
             Family::Scroll => vec![Amount],
             Family::Active => vec![Dur, Ease, Amount],
         }
@@ -458,6 +461,9 @@ const ACTS: &[(&str, &str)] = &[
     ("toggle", "act-toggle"),
     ("show", "act-show"),
     ("hide", "act-hide"),
+    // Surimpression (D-212) : fenêtre, menu, info-bulle.
+    ("overlay", "act-overlay"),
+    ("close", "act-close"),
     ("play", "act-play"),
     ("dismiss", "act-dismiss"),
     ("more", "act-more"),
@@ -640,7 +646,10 @@ fn ActionsSection(at: StoredValue<Target>) -> impl IntoView {
                         Act::Spin(_) => ("spin", None),
                         Act::Sound(_) => ("sound", None),
                         Act::Music(_) => ("music", None),
+                        Act::Overlay(_) => ("overlay", None),
+                        Act::Close => ("close", None),
                     };
+                    let overlay = match &r.act { Act::Overlay(o) => Some(o.clone()), _ => None };
                     // Sons : fichiers (un pris au hasard) et volume.
                     let sounds = match &r.act {
                         Act::Sound(a) | Act::Music(a) => Some(a.clone()),
@@ -689,6 +698,12 @@ fn ActionsSection(at: StoredValue<Target>) -> impl IntoView {
                                 <select class="input" aria-label=ui.t("act-action") title=ui.t("act-action") on:change=move |e| {
                                     let v = event_target_value(&e);
                                     edit(i, Box::new(move |r| r.act = match v.as_str() {
+                                        "overlay" => {
+                                            // Pas l'élément lui-même : le suivant (bouton puis son panneau).
+                                            if r.target == "self" { r.target = "next".into(); }
+                                            Act::Overlay(revel_edit::actions::Overlay::new(revel_edit::actions::Place::Center))
+                                        }
+                                        "close" => Act::Close,
                                         "toggle" => Act::Toggle,
                                         "show" => Act::Show,
                                         "hide" => Act::Hide,
@@ -736,6 +751,7 @@ fn ActionsSection(at: StoredValue<Target>) -> impl IntoView {
                                 </label>
                             })}
                             {sounds.map(|a| audio_settings(ui, ed, i, a, edit))}
+                            {overlay.map(|o| overlay_settings(ui, ed, i, o, edit))}
                             {class.map(|c| {
                                 // Classes du site proposées (états `is-…` d'abord) ; nom refusé : dit pourquoi.
                                 let bad = RwSignal::new(false);
@@ -836,6 +852,111 @@ fn ActionsSection(at: StoredValue<Target>) -> impl IntoView {
             }}
         </section>
     }
+}
+
+/// Réglages d'une surimpression (D-212) : place, fond, animation, fermeture par un clic à côté,
+/// page figée.
+fn overlay_settings(
+    ui: Ui,
+    ed: Ed,
+    i: usize,
+    o: revel_edit::actions::Overlay,
+    edit: impl Fn(usize, Box<dyn Fn(&mut revel_edit::actions::Rule)>) + Copy + Send + Sync + 'static,
+) -> AnyView {
+    use revel_edit::actions::{Act, OVERLAY_ANIMS, Overlay, Place};
+    use revel_style::values::Rgba;
+    let change = move |f: Box<dyn Fn(&mut Overlay)>| {
+        edit(
+            i,
+            Box::new(move |r| {
+                if let Act::Overlay(x) = &mut r.act {
+                    f(x)
+                }
+            }),
+        )
+    };
+    let sx = crate::styles::Sx::new(ui, ed);
+    // Fond écrit en hexadécimal à huit chiffres (couleur puis opacité) : tient dans le champ, l'opacité
+    // en % à côté.
+    let back = o
+        .backdrop
+        .as_ref()
+        .map(|(c, n)| format!("#{c}{:02x}", ((*n as f64) * 255.0 / 100.0).round() as u8));
+    let back2 = back.clone();
+    let place = o.place;
+    let anim = o.anim.clone();
+    let switch = move |key: &'static str,
+                       help: &'static str,
+                       on: bool,
+                       f: fn(&mut Overlay, bool)| {
+        view! {
+            <label class="view-line" title=ui.t(help)>
+                <span>{ui.t(key)}</span>
+                <span class="switch">
+                    <input type="checkbox" data-overlay=key prop:checked=on
+                        on:change=move |e| { let v = event_target_checked(&e); change(Box::new(move |x| f(x, v))) }/>
+                    <span class="switch-track"></span>
+                </span>
+            </label>
+        }
+    };
+    view! {
+        <div class="act-overlay">
+            <div class="style-row">
+                <span class="style-label" title=ui.t("ov-place-help")><span class="style-label-text">{ui.t("ov-place")}</span></span>
+                <div class="style-control">
+                    <div class="seg seg--small" role="radiogroup" aria-label=ui.t("ov-place") data-overlay="place">
+                        {[(Place::Center, "center", "ov-center"), (Place::Next, "next", "ov-next")].into_iter().map(|(p, v, k)| {
+                            let on = p == place;
+                            view! {
+                                <button role="radio" data-place=v class:is-on=on aria-checked=on.to_string()
+                                    on:click=move |_| if !on {
+                                        // Autre place : réglages de cette place (fond, page figée), animation gardée.
+                                        change(Box::new(move |x| { let a = x.anim.clone(); *x = Overlay::new(p); x.anim = a; }))
+                                    }>
+                                    <span>{ui.t(k)}</span>
+                                </button>
+                            }
+                        }).collect_view()}
+                    </div>
+                </div>
+            </div>
+            <div class="style-row" data-overlay="backdrop">
+                <span class="style-label" title=ui.t("ov-backdrop-help")><span class="style-label-text">{ui.t("ov-backdrop")}</span></span>
+                <div class="style-control">
+                    <crate::styles::ColorInput sx
+                        value=Signal::derive(move || back.clone())
+                        hint=Signal::derive(|| "transparent".to_string())
+                        resolved=Signal::derive(move || back2.clone().unwrap_or_else(|| "transparent".into()))
+                        on_preview=Callback::new(|_: String| {})
+                        on_commit=Callback::new(move |v: Option<String>| {
+                            let b = v.as_deref().and_then(Rgba::parse).filter(|c| c.a > 0.0)
+                                .map(|c| (c.hex6().trim_start_matches('#').to_string(), (c.a * 100.0).round() as u32));
+                            change(Box::new(move |x| x.backdrop = b.clone()))
+                        })
+                        label="ov-backdrop"/>
+                </div>
+            </div>
+            <div class="style-row">
+                <span class="style-label"><span class="style-label-text">{ui.t("ov-anim")}</span></span>
+                <div class="style-control">
+                    <div class="select">
+                        <select class="input" data-overlay="anim" aria-label=ui.t("ov-anim") on:change=move |e| {
+                            let v = event_target_value(&e);
+                            change(Box::new(move |x| x.anim = v.clone()))
+                        }>
+                            {OVERLAY_ANIMS.iter().map(|a| view! {
+                                <option value=*a selected=*a == anim>{ui.tx(&format!("ov-anim-{a}"), &[])}</option>
+                            }).collect_view()}
+                        </select>
+                    </div>
+                </div>
+            </div>
+            {switch("ov-outside", "ov-outside-help", o.outside, |x, v| x.outside = v)}
+            {switch("ov-lock", "ov-lock-help", o.lock, |x, v| x.lock = v)}
+        </div>
+    }
+    .into_any()
 }
 
 /// Sons d'une action « Son » ou « Musique » : fichiers (un pris au hasard à chaque fois) et
@@ -944,35 +1065,59 @@ fn DragSection(at: StoredValue<Target>) -> impl IntoView {
         };
         ed.apply(ui, cmd, false);
     };
-    // Réglages réécrits dans un ordre fixe.
-    let set = move |axis_v: Option<String>, flag: Option<(&'static str, bool)>| {
+    // Réglage `k` (valeur ; drapeau seul : `Some("")`) ; `None` : retiré. Réglages réécrits
+    // dans un ordre fixe.
+    let set_opt = move |k: &'static str, v: Option<String>| {
         let cur = value.get_untracked().unwrap_or_default();
-        let mut flags: Vec<&str> = ["bounds", "momentum", "collide"]
-            .into_iter()
-            .filter(|k| cur.split_whitespace().any(|o| o == *k))
+        let mut opts: Vec<(String, String)> = cur
+            .split_whitespace()
+            .map(|o| match o.split_once('=') {
+                Some((a, b)) => (a.to_string(), b.to_string()),
+                None => (o.to_string(), String::new()),
+            })
+            .filter(|(a, _)| a != k)
             .collect();
-        if let Some((k, on)) = flag {
-            flags.retain(|x| *x != k);
-            if on {
-                flags.push(k);
-            }
+        if let Some(v) = v {
+            opts.push((k.to_string(), v));
         }
-        let ax = axis_v.unwrap_or_else(|| {
-            cur.split_whitespace()
-                .find_map(|o| o.strip_prefix("axis="))
-                .unwrap_or("")
-                .to_string()
-        });
-        let mut parts: Vec<String> = Vec::new();
-        if !ax.is_empty() {
-            parts.push(format!("axis={ax}"));
+        // Sans zone, pas de bord élastique.
+        if !opts.iter().any(|(a, _)| a == "bounds") {
+            opts.retain(|(a, _)| a != "elastic");
         }
-        for k in ["bounds", "momentum", "collide"] {
-            if flags.contains(&k) {
-                parts.push(k.into());
-            }
-        }
+        const ORDER: [&str; 6] = ["axis", "bounds", "elastic", "back", "momentum", "collide"];
+        opts.sort_by_key(|(a, _)| ORDER.iter().position(|o| o == a).unwrap_or(ORDER.len()));
+        let parts: Vec<String> = opts
+            .into_iter()
+            .map(|(a, b)| if b.is_empty() { a } else { format!("{a}={b}") })
+            .collect();
         write(Some(parts.join(" ")));
+    };
+    let set = move |axis_v: Option<String>, flag: Option<(&'static str, bool)>| {
+        if let Some(ax) = axis_v {
+            set_opt("axis", (!ax.is_empty()).then_some(ax));
+        }
+        if let Some((k, on)) = flag {
+            set_opt(k, on.then(String::new));
+        }
+    };
+    let opt = move |k: &str| {
+        value.with(|v| {
+            v.as_deref().and_then(|v| {
+                v.split_whitespace().find_map(|o| {
+                    if o == k {
+                        Some(String::new())
+                    } else {
+                        o.strip_prefix(&format!("{k}=")).map(str::to_string)
+                    }
+                })
+            })
+        })
+    };
+    // Zone : aucune, le conteneur (`bounds`, D-154), la section, la page (D-212).
+    let zone = move || match opt("bounds").as_deref() {
+        None => "none".to_string(),
+        Some("") | Some("parent") => "parent".to_string(),
+        Some(z) => z.to_string(),
     };
     let toggle_row = move |k: &'static str, label: &'static str, help: &'static str| {
         view! {
@@ -1013,7 +1158,40 @@ fn DragSection(at: StoredValue<Target>) -> impl IntoView {
                         }
                     }).collect_view()}
                 </div>
-                {toggle_row("bounds", "drag-bounds", "drag-bounds-help")}
+                <div class="style-row drag-row" data-drag-row="bounds">
+                    <span class="style-label" class:is-here=move || zone() != "none" title=ui.t("drag-bounds-help")><span class="style-label-text">{ui.t("drag-zone")}</span></span>
+                    <div class="style-control">
+                        <div class="select">
+                            <select class="input" data-drag="bounds" aria-label=ui.t("drag-zone")
+                                on:change=move |e| {
+                                    let v = event_target_value(&e);
+                                    set_opt("bounds", match v.as_str() { "none" => None, "parent" => Some(String::new()), z => Some(z.to_string()) });
+                                }>
+                                {[("none", "drag-zone-none"), ("parent", "drag-zone-parent"), ("section", "drag-zone-section"), ("page", "drag-zone-page")].into_iter().map(|(v, k)| {
+                                    view! { <option value=v selected=move || zone() == v>{ui.t(k)}</option> }
+                                }).collect_view()}
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                {toggle_row("back", "drag-back", "drag-back-help")}
+                <Show when=move || zone() != "none">
+                    <div class="style-row drag-row" data-drag-row="elastic">
+                        <span class="style-label" class:is-here=move || opt("elastic").is_some() title=ui.t("drag-elastic-help")><span class="style-label-text">{ui.t("drag-elastic")}</span></span>
+                        <div class="style-control">
+                            <div class="nbox has-units">
+                                <input class="nbox-input" inputmode="numeric" data-drag="elastic" placeholder="0" aria-label=ui.t("drag-elastic")
+                                    prop:value=move || opt("elastic").unwrap_or_default()
+                                    on:change=move |e| {
+                                        let v = event_target_value(&e).trim().to_string();
+                                        let n = v.parse::<f64>().ok().map(|n| n.clamp(0.0, 100.0).round() as i64);
+                                        set_opt("elastic", n.filter(|n| *n > 0).map(|n| n.to_string()));
+                                    }/>
+                                <span class="nbox-suffix">"%"</span>
+                            </div>
+                        </div>
+                    </div>
+                </Show>
                 {toggle_row("momentum", "drag-momentum", "drag-momentum-help")}
                 {toggle_row("collide", "drag-collide", "drag-collide-help")}
             </Show>
@@ -1287,7 +1465,12 @@ fn FamilySection(f: Family, at: StoredValue<Target>) -> impl IntoView {
                                 on:click=move |_| {
                                     let a = anim.get_untracked().unwrap_or_default();
                                     if a.preset != p {
-                                        write.with_value(|w| w(Some(a.with_preset(f, p))));
+                                        let mut next = a.with_preset(f, p);
+                                        // Défilement libre : apparaît en montant (valeurs à changer).
+                                        if f == Family::Scroll && p == "custom" {
+                                            next.opts = vec![("opacity".into(), Some("0:100".into())), ("y".into(), Some("60:0".into()))];
+                                        }
+                                        write.with_value(|w| w(Some(next)));
                                     } else {
                                         preview();
                                     }
@@ -1301,12 +1484,175 @@ fn FamilySection(f: Family, at: StoredValue<Target>) -> impl IntoView {
                 </div>
                 <div class="anim-settings">
                     {move || anim.get().map(|a| {
-                        f.settings(&a.preset).into_iter().map(|s| setting_row(ui, f, s, anim, write)).collect_view()
+                        // Ressort : sa durée se règle dans la courbe (D-211).
+                        let spring = a.get("ease").is_some_and(|e| e.starts_with("spring("));
+                        if f == Family::Scroll && a.preset == "custom" {
+                            return custom_scroll(ui, anim, write).into_any();
+                        }
+                        f.settings(&a.preset).into_iter().filter(|s| !(spring && *s == Setting::Dur)).map(|s| setting_row(ui, f, s, anim, write)).collect_view().into_any()
                     })}
                 </div>
             </Show>
         </section>
     }
+}
+
+/// Propriétés d'un défilement libre : clé, libellé, unité, valeurs à l'ajout (D-212).
+const SCROLL_PROPS: &[(&str, &str, &str, &str)] = &[
+    ("opacity", "scroll-prop-opacity", "%", "0:100"),
+    ("scale", "scroll-prop-scale", "×", "0.8:1"),
+    ("x", "scroll-prop-x", "px", "60:0"),
+    ("y", "scroll-prop-y", "px", "60:0"),
+    ("rotate", "scroll-prop-rotate", "°", "-10:0"),
+    ("blur", "scroll-prop-blur", "px", "8:0"),
+];
+
+/// Repères de début et de fin : bord du calque, bord de la fenêtre.
+const SCROLL_EDGES: &[(&str, &str)] = &[
+    ("top-bottom", "scroll-edge-top-bottom"),
+    ("center-bottom", "scroll-edge-center-bottom"),
+    ("bottom-bottom", "scroll-edge-bottom-bottom"),
+    ("center-center", "scroll-edge-center-center"),
+    ("top-top", "scroll-edge-top-top"),
+    ("bottom-top", "scroll-edge-bottom-top"),
+];
+
+/// Défilement libre (audit § 8, D-212, maquette validée le 30/11/2026) : ce que l'effet suit
+/// (calque, section, page), début et fin, valeurs de départ et d'arrivée de chaque propriété,
+/// lissage, vitesse.
+fn custom_scroll(
+    ui: Ui,
+    anim: Memo<Option<Anim>>,
+    write: StoredValue<impl Fn(Option<Anim>) + Send + Sync + 'static>,
+) -> impl IntoView {
+    let f = Family::Scroll;
+    let get = move |k: &str| anim.with(|a| a.as_ref().and_then(|a| a.get(k).map(str::to_string)));
+    let put = move |k: &str, v: Option<String>| {
+        let mut a = anim.get_untracked().unwrap_or_default();
+        a.set(f, k, v);
+        write.with_value(|w| w(Some(a)));
+    };
+    let follow = move || get("follow").unwrap_or_else(|| "layer".into());
+    let edge_row = move |key: &'static str, label: &'static str, dflt: &'static str| {
+        view! {
+            <div class="style-row" data-scroll=key>
+                <span class="style-label" class:is-here=move || get(key).is_some() title=ui.tx(&format!("{label}-help"), &[])><span class="style-label-text">{ui.t(label)}</span></span>
+                <div class="style-control">
+                    <div class="select">
+                        <select class="input" aria-label=ui.t(label)
+                            on:change=move |e| { let v = event_target_value(&e); put(key, (v != dflt).then_some(v)) }>
+                            {SCROLL_EDGES.iter().map(|(v, k)| {
+                                view! { <option value=*v selected=move || get(key).as_deref().unwrap_or(dflt) == *v>{ui.t(k)}</option> }
+                            }).collect_view()}
+                        </select>
+                    </div>
+                </div>
+            </div>
+        }
+    };
+    let num = move |key: &'static str,
+                    label: &'static str,
+                    unit: &'static str,
+                    placeholder: &'static str| {
+        view! {
+            <div class="style-row" data-scroll=key>
+                <span class="style-label" class:is-here=move || get(key).is_some() title=ui.tx(&format!("{label}-help"), &[])><span class="style-label-text">{ui.t(label)}</span></span>
+                <div class="style-control">
+                    <div class="nbox has-units">
+                        <input class="nbox-input" inputmode="decimal" placeholder=placeholder aria-label=ui.t(label)
+                            prop:value=move || get(key).unwrap_or_default()
+                            on:change=move |e| {
+                                let v = event_target_value(&e).trim().replace(',', ".");
+                                put(key, v.parse::<f64>().ok().map(fmt_num));
+                            }/>
+                        <span class="nbox-suffix">{unit}</span>
+                    </div>
+                </div>
+            </div>
+        }
+    };
+    // Valeurs « départ:arrivée » d'une propriété.
+    let pair = move |k: &str| -> Option<(String, String)> {
+        get(k).and_then(|v| {
+            v.split_once(':')
+                .map(|(a, b)| (a.to_string(), b.to_string()))
+        })
+    };
+    let set_end = move |k: &'static str, from: bool, v: String| {
+        let Ok(n) = v.trim().replace(',', ".").parse::<f64>() else {
+            return;
+        };
+        let (a, b) = pair(k).unwrap_or_default();
+        let s = if from {
+            format!("{}:{b}", fmt_num(n))
+        } else {
+            format!("{a}:{}", fmt_num(n))
+        };
+        put(k, Some(s));
+    };
+    let add = move |e: leptos::ev::MouseEvent| {
+        use crate::ctxmenu::{CtxItem, open};
+        let items: Vec<CtxItem> = SCROLL_PROPS
+            .iter()
+            .filter(|(k, ..)| pair(k).is_none())
+            .map(|(k, label, _, d)| {
+                let (k, d) = (*k, *d);
+                CtxItem::new(ui.now(label, &[]), move || put(k, Some(d.to_string())))
+            })
+            .collect();
+        open(ui, &e, items);
+    };
+    view! {
+        <div class="scroll-custom">
+            <div class="style-row" data-scroll="follow">
+                <span class="style-label" class:is-here=move || get("follow").is_some() title=ui.t("scroll-follow-help")><span class="style-label-text">{ui.t("scroll-follow")}</span></span>
+                <div class="style-control">
+                    <div class="seg seg--small" role="radiogroup" aria-label=ui.t("scroll-follow")>
+                        {[("layer", "scroll-follow-layer"), ("section", "scroll-follow-section"), ("page", "scroll-follow-page")].into_iter().map(|(v, k)| {
+                            let on = move || follow() == v;
+                            view! {
+                                <button role="radio" data-follow=v class:is-on=on aria-checked=move || on().to_string() title=ui.tx(&format!("{k}-help"), &[])
+                                    on:click=move |_| put("follow", (v != "layer").then(|| v.to_string()))>{ui.t(k)}</button>
+                            }
+                        }).collect_view()}
+                    </div>
+                </div>
+            </div>
+            <Show when=move || follow() != "page">
+                {edge_row("start", "scroll-start", "top-bottom")}
+                {edge_row("end", "scroll-end", "bottom-top")}
+            </Show>
+            <div class="scroll-kf-head" aria-hidden="true"><span></span><span>{ui.t("scroll-from")}</span><span></span><span>{ui.t("scroll-to")}</span><span></span></div>
+            {move || SCROLL_PROPS.iter().filter_map(|(k, label, unit, _)| {
+                let (a, b) = pair(k)?;
+                let k: &'static str = k;
+                Some(view! {
+                    <div class="scroll-kf" data-prop=k>
+                        <span>{ui.t(label)}</span>
+                        <div class="nbox has-units"><input class="nbox-input is-set" inputmode="decimal" data-end="from" prop:value=a aria-label=ui.tx("scroll-from-of", &[("name", ui.tx(label, &[]))])
+                            on:change=move |e| set_end(k, true, event_target_value(&e))/><span class="nbox-suffix">{*unit}</span></div>
+                        <span class="scroll-arrow" aria-hidden="true">"→"</span>
+                        <div class="nbox has-units"><input class="nbox-input" inputmode="decimal" data-end="to" prop:value=b aria-label=ui.tx("scroll-to-of", &[("name", ui.tx(label, &[]))])
+                            on:change=move |e| set_end(k, false, event_target_value(&e))/><span class="nbox-suffix">{*unit}</span></div>
+                        <button class="icon-btn icon-btn--small" data-action="scroll-prop-remove" title=ui.t("action-remove") aria-label=ui.t("action-remove")
+                            on:click=move |_| put(k, None)>{icons::close()}</button>
+                    </div>
+                })
+            }).collect_view()}
+            <button class="btn btn--small scroll-add" data-action="scroll-prop-add"
+                prop:disabled=move || SCROLL_PROPS.iter().all(|(k, ..)| pair(k).is_some())
+                on:click=add>{icons::plus()}<span>{ui.t("scroll-add-prop")}</span></button>
+            {num("smooth", "scroll-smooth", "s", "0")}
+            {num("speed", "scroll-speed", "%", "100")}
+        </div>
+    }
+}
+
+/// Nombre écrit sans zéros inutiles (`0.8`, `60`).
+fn fmt_num(n: f64) -> String {
+    let s = format!("{:.2}", n);
+    let s = s.trim_end_matches('0').trim_end_matches('.');
+    if s == "-0" { "0".into() } else { s.to_string() }
 }
 
 /// Ligne d'un réglage : libellé (bleu si réglé ici), contrôle.
@@ -1418,20 +1764,31 @@ pub(crate) fn setting_row(
             }
             .into_any()
         }
-        Setting::Ease => view! {
-            <div class="select">
-                <select class="input" on:change=move |e| { let v = event_target_value(&e); update(&|a| a.set(f, key, Some(v.clone()))) }>
-                    {["smooth", "bounce", "ease", "linear"].into_iter().map(|v| {
-                        let selected = move || {
-                            let a = current();
-                            a.get(key).map(str::to_string).or_else(|| a.fallback(f, key)).as_deref() == Some(v)
-                        };
-                        view! { <option value=v selected=selected>{move || ui.tx(&format!("anim-ease-{v}"), &[])}</option> }
-                    }).collect_view()}
-                </select>
-            </div>
+        // Courbe : bouton et fenêtre Ease / Spring (D-211).
+        Setting::Ease => {
+            let value = Signal::derive(move || {
+                let a = current();
+                a.get(key)
+                    .map(str::to_string)
+                    .or_else(|| a.fallback(f, key))
+                    .unwrap_or_else(|| "smooth".into())
+            });
+            view! {
+                <crate::curve::CurveField value=value field_key=f.id()
+                    set=Callback::new(move |v: String| update(&|a| a.set(f, key, Some(v.clone()))))
+                    on_preview=Callback::new(move |_| {
+                        // Joue l'animation comme le bouton de lecture de son moment.
+                        let doc = web_sys::window().and_then(|w| w.document());
+                        if let Some(b) = doc.and_then(|d| d.query_selector(&format!(".dock-panel[data-panel=\"interactions\"] .anim-family[data-family=\"{}\"] .anim-play", f.id())).ok().flatten()) {
+                            use wasm_bindgen::JsCast;
+                            if let Ok(b) = b.dyn_into::<web_sys::HtmlElement>() {
+                                b.click();
+                            }
+                        }
+                    })/>
+            }
+            .into_any()
         }
-        .into_any(),
         Setting::Mirror => view! {
             <label class="switch">
                 <input type="checkbox"

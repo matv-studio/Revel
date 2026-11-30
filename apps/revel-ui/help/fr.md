@@ -96,10 +96,16 @@ Une liste se filtre par un champ : **Filtre**, puis **Est** (valeur exacte) ou *
 
 Une date reliée s'écrit comme vous le voulez (16 octobre 2026, 16.10.2026…) ; un élément peut n'être affiché que si un champ est rempli.
 
+Champs **Couleur** (pastille ou code hexadécimal), **Lien** (adresse, texte, nouvel onglet) et **Galerie** (plusieurs images) : écrits sous une forme que Pages CMS lit aussi. Un champ Lien relié à la page devient un lien.
+
 ## Animations et actions
 
 - **Effets › Animations** : choisissez un moment (apparition, texte, survol, appui, boucle, défilement), puis une animation. Réglez la durée et le délai ; le bouton ▶ la rejoue.
+- **Courbe** : une courbe prête, une courbe libre (poignées ou quatre nombres) ou un **ressort** (temps et rebond, la durée vient du ressort).
+- **Défilement › Libre** : chaque propriété (opacité, échelle, X, Y, rotation, flou) va d'une valeur à une autre pendant le défilement, en suivant l'élément, sa section ou la page ; **Lissage** adoucit, **Vitesse** fait défiler plus lentement ou plus vite que la page.
+- **Glisser** : **Zone** (conteneur, section ou page) où l'élément reste, **bord élastique**, **revient à sa place** au lâcher.
 - **Effets › Actions** : un appui, un survol ou le défilement agit sur un élément (ouvrir un menu, rendre l'en-tête opaque, fermer un bandeau).
+- **Ouvrir en surimpression** : l'élément visé s'ouvre au-dessus de la page, au centre (fenêtre, formulaire) ou à côté de ce qu'on appuie (menu, info-bulle), avec un fond, une animation, fermé par Échap, par un clic à côté ou par un bouton réglé sur **Fermer la surimpression**.
 - **Paramètres › Général › Transition entre les pages** : fondu ou glissement d'une page à l'autre.
 - **Paramètres › Général › Défilement doux** : la page, ou la colonne sous le pointeur, glisse vers sa destination à la molette.
 - **Insérer › Barre de progression** : se remplit avec le défilement de la colonne qui la contient, ou de la page (réglage « Suit »).

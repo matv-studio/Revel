@@ -19,6 +19,11 @@
 //!   copiée, classe `is-copied` sur l'élément visé pendant deux secondes : bouton « Copier le
 //!   lien ») ; `share:<réseau>` (page partagée : `linkedin`, `x`, `facebook`, `whatsapp`, `email`,
 //!   ou `native`, la feuille de partage du téléphone, sinon le lien copié) ;
+//!   `overlay:<place>:<animation>:<options>:<fond>` (élément visé ouvert en surimpression, D-212 :
+//!   `center` au centre de la page ou `next` à côté du déclencheur ; animation `fade`, `rise`,
+//!   `scale` ou `none` ; options `outside` (fermé par un clic à côté) et `lock` (page figée),
+//!   jointes par `+`, ou `-` ; fond `RRGGBB@<opacité %>` ou `none`), `close` (surimpression qui
+//!   contient l'élément visé refermée) ;
 //! - élément visé : `self`, `parent`, `next` (élément suivant), `body`, `.<classe>` (tous les
 //!   éléments de la classe), `closest:.<classe>` (l'élément de la classe qui contient le
 //!   déclencheur : la carte d'une liste de cartes semblables), `#<identifiant>`.
@@ -58,6 +63,131 @@ pub enum Act {
     Sound(Audio),
     /// Musique jouée en boucle (prise au hasard parmi les adresses).
     Music(Audio),
+    /// Élément visé ouvert en surimpression (D-212).
+    Overlay(Overlay),
+    /// Surimpression qui contient l'élément visé refermée (D-212).
+    Close,
+}
+
+/// Place d'une surimpression.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Place {
+    /// Au centre de la page (fenêtre, formulaire, image agrandie).
+    Center,
+    /// À côté du déclencheur (menu, info-bulle).
+    Next,
+}
+
+/// Animations d'ouverture d'une surimpression.
+pub const OVERLAY_ANIMS: &[&str] = &["fade", "rise", "scale", "none"];
+
+/// Réglages d'une surimpression (D-212).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Overlay {
+    pub place: Place,
+    /// Une de [`OVERLAY_ANIMS`].
+    pub anim: String,
+    /// Fermée par un clic à côté (Échap la ferme toujours).
+    pub outside: bool,
+    /// Page derrière figée (pas de défilement) tant qu'elle est ouverte.
+    pub lock: bool,
+    /// Fond posé sur la page : couleur (six chiffres hexadécimaux, sans `#`) et opacité (%).
+    pub backdrop: Option<(String, u32)>,
+}
+
+impl Overlay {
+    /// Réglages d'une surimpression au centre (fenêtre) ou à côté (menu).
+    pub fn new(place: Place) -> Overlay {
+        match place {
+            Place::Center => Overlay {
+                place,
+                anim: "rise".into(),
+                outside: true,
+                lock: true,
+                backdrop: Some(("000000".into(), 55)),
+            },
+            Place::Next => Overlay {
+                place,
+                anim: "fade".into(),
+                outside: true,
+                lock: false,
+                backdrop: None,
+            },
+        }
+    }
+
+    fn write(&self) -> String {
+        let place = match self.place {
+            Place::Center => "center",
+            Place::Next => "next",
+        };
+        let mut flags = Vec::new();
+        if self.outside {
+            flags.push("outside");
+        }
+        if self.lock {
+            flags.push("lock");
+        }
+        let flags = if flags.is_empty() {
+            "-".to_string()
+        } else {
+            flags.join("+")
+        };
+        let back = match &self.backdrop {
+            Some((c, o)) => format!("{c}@{o}"),
+            None => "none".into(),
+        };
+        format!("overlay:{place}:{}:{flags}:{back}", self.anim)
+    }
+
+    fn parse(v: &str) -> Option<Overlay> {
+        // `overlay` seul : réglages d'une fenêtre au centre.
+        if v.is_empty() {
+            return Some(Overlay::new(Place::Center));
+        }
+        let mut p = v.split(':');
+        let place = match p.next()? {
+            "center" => Place::Center,
+            "next" => Place::Next,
+            _ => return None,
+        };
+        let mut o = Overlay::new(place);
+        if let Some(a) = p.next() {
+            if !OVERLAY_ANIMS.contains(&a) {
+                return None;
+            }
+            o.anim = a.to_string();
+        }
+        if let Some(f) = p.next() {
+            o.outside = false;
+            o.lock = false;
+            if f != "-" {
+                for x in f.split('+') {
+                    match x {
+                        "outside" => o.outside = true,
+                        "lock" => o.lock = true,
+                        _ => return None,
+                    }
+                }
+            }
+        }
+        if let Some(b) = p.next() {
+            o.backdrop = if b == "none" {
+                None
+            } else {
+                let (c, n) = b.split_once('@')?;
+                let n = n.parse::<u32>().ok().filter(|n| *n <= 100)?;
+                if c.len() != 6 || !c.chars().all(|x| x.is_ascii_hexdigit()) {
+                    return None;
+                }
+                Some((c.to_ascii_lowercase(), n))
+            };
+        }
+        if p.next().is_some() {
+            return None;
+        }
+        Some(o)
+    }
 }
 
 /// Réseaux de l'action « Partager » (D-172).
@@ -165,6 +295,8 @@ impl Rule {
             Act::Spin(deg) => format!("spin:{deg}"),
             Act::Sound(a) => format!("sound:{}", a.write()),
             Act::Music(a) => format!("music:{}", a.write()),
+            Act::Overlay(o) => o.write(),
+            Act::Close => "close".to_string(),
         };
         format!("{t} {a} {}", self.target)
     }
@@ -190,6 +322,9 @@ impl Rule {
             "dismiss" => Act::Dismiss,
             "more" => Act::More,
             "copy" => Act::Copy,
+            "close" => Act::Close,
+            "overlay" => Act::Overlay(Overlay::parse("")?),
+            a if a.starts_with("overlay:") => Act::Overlay(Overlay::parse(&a[8..])?),
             a if a.starts_with("share:") => {
                 let n = &a[6..];
                 if !NETWORKS.contains(&n) {
@@ -282,8 +417,45 @@ mod tests {
             "click sound:/a.wav~150 self",
             "click class:is-active closest:card",
             "click class:is-active closest:.a.b",
+            "click overlay:middle #a",
+            "click overlay:center:spin #a",
+            "click overlay:center:fade:outside+blur #a",
+            "click overlay:center:fade:-:00000@40 #a",
+            "click overlay:center:fade:-:000000@140 #a",
+            "click overlay:center:fade:-:none:x #a",
         ] {
             assert_eq!(parse(bad), None, "{bad}");
         }
+    }
+
+    #[test]
+    fn surimpression() {
+        let r =
+            parse("click overlay:center:rise:outside+lock:000000@55 #contact; click close self")
+                .unwrap();
+        assert_eq!(r[0].act, Act::Overlay(Overlay::new(Place::Center)));
+        assert_eq!(r[1].act, Act::Close);
+        assert_eq!(
+            write(&r),
+            "click overlay:center:rise:outside+lock:000000@55 #contact; click close self"
+        );
+        // Forme courte : réglages par défaut ; couleur écrite en minuscules.
+        assert_eq!(
+            parse("click overlay #a").unwrap()[0].act,
+            Act::Overlay(Overlay::new(Place::Center))
+        );
+        let n = parse("hover overlay:next:scale:-:FFAA00@20 next").unwrap();
+        let Act::Overlay(o) = &n[0].act else { panic!() };
+        assert_eq!(o.place, Place::Next);
+        assert!(!o.outside && !o.lock);
+        assert_eq!(o.backdrop, Some(("ffaa00".into(), 20)));
+        assert_eq!(write(&n), "hover overlay:next:scale:-:ffaa00@20 next");
+        let m = Rule {
+            trigger: Trigger::Click,
+            act: Act::Overlay(Overlay::new(Place::Next)),
+            target: "next".into(),
+        };
+        assert_eq!(m.write(), "click overlay:next:fade:outside:none next");
+        assert_eq!(parse(&m.write()).unwrap()[0], m);
     }
 }

@@ -5005,13 +5005,29 @@ fn plain_collections(cols: &[CmsCollection]) -> Vec<CmsCollection> {
         .collect()
 }
 
-/// Champs proposés d'une collection : visibles, hors objets et blocs.
+/// Champs proposés d'une collection : visibles, hors objets et blocs ; un champ « Lien »
+/// propose son adresse et son texte (D-212).
 fn pickable_fields(c: &CmsCollection) -> Vec<revel_protocol::CmsField> {
-    c.fields
-        .iter()
-        .filter(|f| !f.hidden && !matches!(f.kind.as_deref(), Some("object" | "block" | "code")))
-        .cloned()
-        .collect()
+    let mut out = Vec::new();
+    for f in c.fields.iter().filter(|f| !f.hidden) {
+        if crate::cmsschema::display_type(f) == "link" {
+            let base = f.label.clone().unwrap_or_else(|| f.name.clone());
+            for sub in f.fields.iter().filter(|s| s.name != "new_tab") {
+                let mut x = sub.clone();
+                x.name = format!("{}.{}", f.name, sub.name);
+                x.label = Some(format!(
+                    "{base} › {}",
+                    sub.label.clone().unwrap_or_else(|| sub.name.clone())
+                ));
+                out.push(x);
+            }
+            continue;
+        }
+        if !matches!(f.kind.as_deref(), Some("object" | "block" | "code")) {
+            out.push(f.clone());
+        }
+    }
+    out
 }
 
 /// Élément relié au champ `field` de la collection `col` (`None` : adresse de la page du
@@ -5061,6 +5077,40 @@ fn standalone_node(
             children: vec![Node::Text { text: link_text }],
         };
     };
+    // Champ « Lien » (D-212) : lien vers son adresse, son texte, nouvel onglet s'il est coché.
+    if let Some(link) = f.name.strip_suffix(".url")
+        && col
+            .fields
+            .iter()
+            .any(|x| x.name == link && crate::cmsschema::display_type(x) == "link")
+    {
+        let d = format!("{base}.data.{link}");
+        attrs.push(Attr {
+            name: "href".into(),
+            value: Some(format!("{{{{ {d}.url }}}}")),
+            when: None,
+        });
+        attrs.retain(|a| a.name != "target" && a.name != "rel");
+        attrs.push(Attr {
+            name: "target".into(),
+            value: Some("_blank".into()),
+            when: Some(format!("{d}.new_tab")),
+        });
+        attrs.push(Attr {
+            name: "rel".into(),
+            value: Some("noopener".into()),
+            when: Some(format!("{d}.new_tab")),
+        });
+        let text = revel_edit::canvas::quote(&link_text);
+        return Node::Element {
+            id,
+            tag: "a".into(),
+            attrs,
+            children: vec![Node::Out {
+                expr: format!("({d}.text or {text})"),
+            }],
+        };
+    }
     if !f.list && matches!(f.kind.as_deref(), Some("image" | "file")) {
         return Node::Image(revel_model::ImageNode {
             id,

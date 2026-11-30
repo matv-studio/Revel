@@ -35,6 +35,19 @@ pub enum PanelId {
 }
 
 impl PanelId {
+    /// Panneaux avancés (code des gabarits, classes) : section à part du menu (D-211).
+    pub fn advanced(self) -> bool {
+        matches!(self, PanelId::Variables | PanelId::Classes)
+    }
+
+    /// Info-bulle du panneau dans le menu des panneaux.
+    pub fn help(self) -> Option<&'static str> {
+        match self {
+            PanelId::Variables => Some("panel-variables-help"),
+            _ => None,
+        }
+    }
+
     pub const ALL: [PanelId; 11] = [
         PanelId::Pages,
         PanelId::Layers,
@@ -1369,17 +1382,28 @@ pub fn PanelsMenu() -> impl IntoView {
         <details class="bp-menu panels-menu">
             <summary class="icon-btn" title=ui.t("dock-panels") aria-label=ui.t("dock-panels")>{icons::layout()}</summary>
             <div class="bp-pop bp-pop--right panels-pop">
-                {move || PanelId::ALL.into_iter().filter(|p| dock.layout.with(|l| l.available(*p))).map(|p| {
-                    let open = move || dock.layout.with(|l| l.group_of(p).is_some());
+                {move || {
+                    let item = move |p: PanelId| {
+                        let open = move || dock.layout.with(|l| l.group_of(p).is_some());
+                        view! {
+                            <button class="menu-item menu-item--check" class:is-on=open role="menuitemcheckbox" data-panel-item=p.name()
+                                aria-checked=move || open().to_string()
+                                title=p.help().map(|h| ui.t(h))
+                                on:click=move |_| dock.layout.update(|l| if l.group_of(p).is_some() { l.close(p) } else { l.open(p) })>
+                                <span class="menu-check">{move || open().then(icons::check)}</span>
+                                <span>{ui.t(p.key())}</span>
+                            </button>
+                        }
+                    };
+                    let shown: Vec<PanelId> = PanelId::ALL.into_iter().filter(|p| dock.layout.with(|l| l.available(*p))).collect();
                     view! {
-                        <button class="menu-item menu-item--check" class:is-on=open role="menuitemcheckbox" data-panel-item=p.name()
-                            aria-checked=move || open().to_string()
-                            on:click=move |_| dock.layout.update(|l| if l.group_of(p).is_some() { l.close(p) } else { l.open(p) })>
-                            <span class="menu-check">{move || open().then(icons::check)}</span>
-                            <span>{ui.t(p.key())}</span>
-                        </button>
+                        {shown.iter().copied().filter(|p| !p.advanced()).map(item).collect_view()}
+                        // Panneaux du code des gabarits et des classes : section « Advanced » (D-211).
+                        <hr class="menu-sep"/>
+                        <div class="menu-section" title=ui.t("dock-advanced-help")>{ui.t("dock-advanced")}</div>
+                        {shown.iter().copied().filter(|p| p.advanced()).map(item).collect_view()}
                     }
-                }).collect_view()}
+                }}
                 <hr class="menu-sep"/>
                 <button class="menu-item" on:click=move |_| dock.layout.update(|l| l.hidden = !l.hidden)>
                     <span class="menu-check"></span>

@@ -261,39 +261,10 @@ pub fn Menus(s: DocSession) -> impl IntoView {
                             <datalist id=dl.clone()>
                                 {move || pages.get().into_iter().map(|p| view! { <option value=p></option> }).collect_view()}
                             </datalist>
-                            <ul class="navlist-links" data-sort-list>
-                                {links.into_iter().enumerate().map(|(i, link)| {
-                                    let edit = move |f: &dyn Fn(&mut Link)| {
-                                        let mut all = list.with_value(|l| l.links.clone());
-                                        if let Some(x) = all.get_mut(i) {
-                                            f(x);
-                                        }
-                                        write(all);
-                                    };
-                                    view! {
-                                        <li class="navlist-link" data-sort-row>
-                                            {crate::sortable::grip(ui, Callback::new(move |(from, to): (usize, usize)| write(crate::sortable::moved(list.with_value(|l| l.links.clone()), from, to))))}
-                                            <input class="input navlist-label" aria-label=ui.t("menus-label") placeholder=ui.t("menus-label")
-                                                prop:value=link.label.clone()
-                                                on:change=move |e| { let v = event_target_value(&e); edit(&|x| x.label = v.trim().to_string()) }/>
-                                            <input class="input input--mono navlist-url" aria-label=ui.t("menus-url") placeholder="/page/" list=dl.clone()
-                                                prop:value=link.url.clone()
-                                                on:change=move |e| { let v = event_target_value(&e); edit(&|x| x.url = v.trim().to_string()) }/>
-                                            <button class="icon-btn icon-btn--small" title=ui.t("action-remove") aria-label=ui.t("action-remove")
-                                                on:click=move |_| {
-                                                    let mut all = list.with_value(|l| l.links.clone());
-                                                    all.remove(i);
-                                                    write(all);
-                                                }>{icons::trash()}</button>
-                                        </li>
-                                    }
-                                }).collect_view()}
-                            </ul>
-                            <button class="btn btn--small navlist-add" on:click=move |_| {
-                                let mut all = list.with_value(|l| l.links.clone());
-                                all.push(Link { label: ui.now("menus-new", &[]), url: "/".into() });
-                                write(all);
-                            }>{icons::plus()}{ui.t("menus-add")}</button>
+                            {crate::itemlist::link_list(ui,
+                                links.into_iter().map(|l| (l.label, l.url)).collect(),
+                                dl.clone(),
+                                Callback::new(move |v: Vec<(String, String)>| write(v.into_iter().map(|(label, url)| Link { label, url }).collect())))}
                         </div>
                     }
                 }).collect_view()

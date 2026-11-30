@@ -25,6 +25,24 @@
     ease: "cubic-bezier(.65,0,.35,1)",
     linear: "linear",
   };
+  // Courbe d'un ressort amorti (rebond 0 à 1 : facteur d'amortissement 1 - rebond), posé sur
+  // la durée : 48 points d'une fonction `linear()` (mêmes calculs que l'éditeur).
+  function spring(bounce) {
+    var z = Math.max(0.05, 1 - Math.min(Math.max(bounce, 0), 0.95));
+    var w = z < 1 ? 4.6 / z : 6.6;
+    var pts = [];
+    for (var i = 0; i <= 48; i++) {
+      var t = i / 48, y;
+      if (z < 1) {
+        var wd = w * Math.sqrt(1 - z * z);
+        y = 1 - Math.exp(-z * w * t) * (Math.cos(wd * t) + (z * w / wd) * Math.sin(wd * t));
+      } else {
+        y = 1 - Math.exp(-w * t) * (1 + w * t);
+      }
+      pts.push(i === 48 ? "1" : (Math.round(y * 1000) / 1000).toString());
+    }
+    return "linear(" + pts.join(", ") + ")";
+  }
   var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var manual = !!window.RevelAnimationsManual;
 
@@ -74,6 +92,12 @@
     }
     if (family === "text" && o.stagger === undefined) o.stagger = STAGGER[o.split] || 0.06;
     o.easing = EASE[o.ease] || o.ease || EASE.smooth;
+    // Ressort (D-211) : `spring(durée,rebond)` -> courbe `linear()` et durée du ressort.
+    var sp = /^spring\(([\d.]+),([\d.]+)\)$/.exec(String(o.ease));
+    if (sp) {
+      o.dur = Number(sp[1]);
+      o.easing = spring(Number(sp[2]) / 100);
+    }
     o.k = (typeof o.amount === "number" ? o.amount : 100) / 100;
     return o;
   }
@@ -179,7 +203,44 @@
   }
 
   // Défilement : de l'arrivée de l'élément en bas de la fenêtre à sa sortie en haut.
-  function travel(preset, k) {
+  // Défilement libre (D-212) : valeurs « départ:arrivée » de chaque propriété réglée
+  // (`opacity=0:100 scale=0.8:1 x= y=60:0 rotate= blur=`).
+  function custom(o) {
+    function pair(v, d) {
+      if (v === undefined || v === true || v === "") return null;
+      var p = String(v).split(":");
+      var a = Number(p[0]), b = p.length > 1 ? Number(p[1]) : d;
+      return isNaN(a) || isNaN(b) ? null : [a, b];
+    }
+    var props = [["opacity", 100], ["scale", 1], ["x", 0], ["y", 0], ["rotate", 0], ["blur", 0]];
+    var from = {}, to = {}, tf = [[], []], fl = [[], []], any = false;
+    props.forEach(function (pr) {
+      var v = pair(o[pr[0]], pr[1]);
+      if (!v) return;
+      any = true;
+      [0, 1].forEach(function (i) {
+        var n = v[i];
+        switch (pr[0]) {
+          case "opacity": (i ? to : from).opacity = Math.max(0, Math.min(1, n / 100)); break;
+          case "scale": tf[i].push("scale(" + n + ")"); break;
+          case "x": tf[i].push("translateX(" + n + "px)"); break;
+          case "y": tf[i].push("translateY(" + n + "px)"); break;
+          case "rotate": tf[i].push("rotate(" + n + "deg)"); break;
+          case "blur": fl[i].push("blur(" + Math.max(0, n) + "px)"); break;
+        }
+      });
+    });
+    if (!any) return null;
+    [0, 1].forEach(function (i) {
+      var f = i ? to : from;
+      if (tf[0].length) f.transform = tf[i].join(" ");
+      if (fl[0].length) f.filter = fl[i].join(" ");
+    });
+    return [from, to];
+  }
+
+  function travel(preset, k, o) {
+    if (preset === "custom") return custom(o || {});
     switch (preset) {
       case "parallax": return [tr("translateY(" + -80 * k + "px)"), tr("translateY(" + 80 * k + "px)")];
       case "fade-in": return [{ opacity: 0 }, { opacity: 1, offset: 0.4 }, { opacity: 1 }];
@@ -617,7 +678,7 @@
   }
 
   function scrollAnims(el, o) {
-    var frames = travel(o.preset, o.k);
+    var frames = travel(o.preset, o.k, o);
     if (!frames) return [];
     var anims = play(el, frames, { duration: 1000, fill: "both", easing: "linear" });
     anims.forEach(function (a) { a.pause(); });
@@ -634,19 +695,60 @@
   }
   var measured = false;
   function measure() {
-    scrolls.forEach(function (s) { s.top = docTop(s.el); s.h = s.el.offsetHeight || s.el.getBoundingClientRect().height; });
+    scrolls.forEach(function (s) {
+      // Suivi (D-212) : le calque, la section qui le contient, ou la page.
+      var o = s.o || {};
+      var ref = o.follow === "section" ? (s.el.closest("section") || s.el) : s.el;
+      s.top = docTop(ref); s.h = ref.offsetHeight || ref.getBoundingClientRect().height;
+      s.ctop = docTop(s.el); s.ch = s.el.offsetHeight || s.el.getBoundingClientRect().height;
+    });
     measured = true;
   }
-  var pending = false;
-  function update() {
+  // Repère « bord du calque - bord de la fenêtre » : top, center, bottom.
+  var EDGE = { top: 0, center: 0.5, bottom: 1 };
+  function anchor(v, d) {
+    var p = String(v || d).split("-");
+    var a = EDGE[p[0]], b = EDGE[p[1]];
+    return a === undefined || b === undefined ? anchor(d, d) : [a, b];
+  }
+  function progress(s, vh) {
+    var o = s.o || {};
+    if (o.follow === "page") {
+      var max = Math.max(1, (doc.scrollingElement || root).scrollHeight - vh);
+      return scrollY / max;
+    }
+    // Par défaut : du haut du calque au bas de la fenêtre au bas du calque au haut de la fenêtre.
+    var a = anchor(o.start, "top-bottom"), b = anchor(o.end, "bottom-top");
+    var s0 = s.top + a[0] * s.h - a[1] * vh, s1 = s.top + b[0] * s.h - b[1] * vh;
+    return s1 === s0 ? (scrollY >= s1 ? 1 : 0) : (scrollY - s0) / (s1 - s0);
+  }
+  var pending = false, lastT = 0;
+  function update(now) {
     pending = false;
     if (!measured) measure();
-    var vh = innerHeight;
+    var vh = innerHeight, dt = lastT ? Math.min(100, (now || 16) - lastT) : 16, again = false;
+    lastT = now || 0;
     scrolls.forEach(function (s) {
-      var p = (scrollY + vh - s.top) / (vh + s.h);
-      p = Math.min(1, Math.max(0, p));
-      s.anims.forEach(function (a) { a.currentTime = p * 999; });
+      var o = s.o || {};
+      var p = Math.min(1, Math.max(0, progress(s, vh)));
+      // Lissage : la valeur rejoint la cible en `smooth` secondes environ.
+      var sm = Number(o.smooth) || 0;
+      if (sm > 0 && s.cur !== undefined) {
+        var k = 1 - Math.exp(-dt / (sm * 1000 / 3));
+        s.cur += (p - s.cur) * k;
+        if (Math.abs(p - s.cur) > 0.0005) again = true; else s.cur = p;
+      } else {
+        s.cur = p;
+      }
+      s.anims.forEach(function (a) { a.currentTime = s.cur * 999; });
+      // Vitesse : plus lent (moins de 100 %) ou plus rapide que la page.
+      var sp = Number(o.speed);
+      if (o.speed !== undefined && !isNaN(sp) && sp !== 100) {
+        var d = scrollY + vh / 2 - (s.ctop + s.ch / 2);
+        s.el.style.translate = "0 " + Math.round(d * (1 - sp / 100) * 10) / 10 + "px";
+      }
     });
+    if (again) { pending = true; requestAnimationFrame(update); } else lastT = 0;
   }
   function onScroll() { if (!pending) { pending = true; requestAnimationFrame(update); } }
 
@@ -739,7 +841,7 @@
         drops(el, st.scroll);
       } else if (st.scroll) {
         var anims = scrollAnims(el, st.scroll);
-        if (anims.length) scrolls.push({ el: el, anims: anims });
+        if (anims.length || st.scroll.speed !== undefined) scrolls.push({ el: el, anims: anims, o: st.scroll });
       }
       inView.observe(el);
       if (st.appear || st.text) edge.observe(el);

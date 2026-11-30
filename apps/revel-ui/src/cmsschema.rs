@@ -55,6 +55,13 @@ pub const TYPES: &[FieldType] = &[
         icon: icons::image,
         create: true,
     },
+    // Galerie : liste d'images (`type: image`, `list: true`, D-212).
+    FieldType {
+        id: "gallery",
+        key: "type-gallery",
+        icon: icons::grid,
+        create: true,
+    },
     FieldType {
         id: "file",
         key: "type-file",
@@ -83,6 +90,20 @@ pub const TYPES: &[FieldType] = &[
         id: "select",
         key: "type-select",
         icon: icons::list,
+        create: true,
+    },
+    // Couleur et lien : types de Revel écrits avec ceux de Pages CMS (texte à motif, groupe de
+    // trois champs), relus d'après cette forme (D-212).
+    FieldType {
+        id: "color",
+        key: "type-color",
+        icon: icons::palette,
+        create: true,
+    },
+    FieldType {
+        id: "link",
+        key: "type-link",
+        icon: icons::external,
         create: true,
     },
     FieldType {
@@ -117,6 +138,57 @@ pub const TYPES: &[FieldType] = &[
     },
 ];
 
+/// Motif d'un champ « Couleur » : texte `#rgb`, `#rrggbb` ou `#rrggbbaa` (Pages CMS : champ
+/// `string` à motif ; Revel le reconnaît à ce motif).
+pub const COLOR_PATTERN: &str = "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$";
+
+/// Champs d'un champ « Lien » (Pages CMS : groupe de champs `object`).
+pub const LINK_FIELDS: [&str; 3] = ["url", "text", "new_tab"];
+
+/// Type montré par Revel : couleur, lien et galerie reconnus à leur forme, sinon le type écrit.
+pub fn display_type(f: &CmsField) -> String {
+    let t = yaml_type(f);
+    match t.as_str() {
+        "string" if f.pattern.as_deref() == Some(COLOR_PATTERN) => "color".into(),
+        "object" if f.fields.iter().map(|x| x.name.as_str()).eq(LINK_FIELDS) && !f.list => {
+            "link".into()
+        }
+        "image"
+            if f.list
+                || f.options
+                    .get("multiple")
+                    .is_some_and(|m| !m.is_null() && m != &Value::Bool(false)) =>
+        {
+            "gallery".into()
+        }
+        _ => t,
+    }
+}
+
+/// Définition d'un champ « Lien » : adresse, texte, nouvel onglet.
+pub fn link_fields(ui: Ui) -> Value {
+    json!([
+        { "name": "url", "label": ui.now("cms-link-url", &[]), "type": "string" },
+        { "name": "text", "label": ui.now("cms-link-text", &[]), "type": "string" },
+        { "name": "new_tab", "label": ui.now("cms-link-new-tab", &[]), "type": "boolean" }
+    ])
+}
+
+/// Clés d'un type de Revel écrites dans `.pages.yml` (changement de type, création).
+pub fn type_patch(ui: Ui, id: &str) -> Value {
+    match id {
+        "color" => json!({ "type": "string", "options": null, "list": null, "fields": null,
+            "pattern": { "regex": COLOR_PATTERN, "message": ui.now("cms-color-pattern", &[]) } }),
+        "link" => {
+            json!({ "type": "object", "options": null, "list": null, "pattern": null, "fields": link_fields(ui) })
+        }
+        "gallery" => {
+            json!({ "type": "image", "options": null, "pattern": null, "fields": null, "list": true })
+        }
+        t => json!({ "type": t, "options": null, "pattern": null }),
+    }
+}
+
 /// Type écrit dans `.pages.yml` (`rich_text` du protocole -> `rich-text`).
 pub fn yaml_type(f: &CmsField) -> String {
     match f.kind.as_deref() {
@@ -134,7 +206,7 @@ pub fn type_of(id: &str) -> &'static FieldType {
 fn family(id: &str) -> &str {
     match id {
         "string" | "text" | "rich-text" | "code" | "uuid" => "text",
-        "image" | "file" => "media",
+        "image" | "file" | "gallery" => "media",
         other => other,
     }
 }
@@ -328,7 +400,7 @@ pub fn SchemaList(
                     let at = d.as_ref().map(|(_, at)| *at);
                     all.into_iter().enumerate().map(|(i, f)| {
                         let (name, n2, n3) = (f.name.clone(), f.name.clone(), f.name.clone());
-                        let t = type_of(&yaml_type(&f));
+                        let t = type_of(&display_type(&f));
                         let is_primary = primary.as_deref() == Some(f.name.as_str());
                         let is_column = columns.contains(&f.name);
                         let moves = |a: usize| from.is_some_and(|fr| a != fr && a != fr + 1);
@@ -446,7 +518,7 @@ pub fn FieldSettings(
     };
     let kind = Memo::new(move |_| {
         field
-            .with(|f| f.as_ref().map(yaml_type))
+            .with(|f| f.as_ref().map(display_type))
             .unwrap_or_default()
     });
     let component =
@@ -522,8 +594,15 @@ pub fn FieldSettings(
                     .any(|e| e.data.get(name.get_value()).is_some_and(|v| !v.is_null()))
             })
         });
-        // Options propres à l'ancien type retirées.
-        let patch = json!({ "type": new, "options": null });
+        // Options propres à l'ancien type retirées ; couleur, lien, galerie : leur forme.
+        let mut patch = type_patch(ui, &new);
+        if matches!(old.as_str(), "color" | "link" | "gallery")
+            && !matches!(new.as_str(), "color" | "link" | "gallery")
+            && let Value::Object(o) = &mut patch
+        {
+            o.insert("fields".into(), Value::Null);
+            o.insert("list".into(), Value::Null);
+        }
         if used && family(&old) != family(&new) {
             ui.ask.set(Some(Ask::confirm(
                 ui.now("cms-field-retype-title", &[("name", label())]),
@@ -1035,6 +1114,18 @@ pub fn NewField(
                 let key = field_key(&label, &taken);
                 let mut def = json!({ "name": key, "label": label, "type": t.id });
                 match t.id {
+                    "color" => {
+                        def["type"] = json!("string");
+                        def["pattern"] = json!({ "regex": COLOR_PATTERN, "message": ui.now("cms-color-pattern", &[]) });
+                    }
+                    "link" => {
+                        def["type"] = json!("object");
+                        def["fields"] = link_fields(ui);
+                    }
+                    "gallery" => {
+                        def["type"] = json!("image");
+                        def["list"] = json!(true);
+                    }
                     "select" => def["options"] = json!({ "values": [] }),
                     // Groupe de champs : un premier champ texte ; blocs : un type « Texte ».
                     "object" => {

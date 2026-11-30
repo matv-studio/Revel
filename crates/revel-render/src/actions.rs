@@ -71,7 +71,41 @@ pub fn wire(html: String, scripts: bool) -> (String, bool) {
     if html.contains(" data-revel-consent=") || html.contains(" data-revel-consent>") {
         code.push_str("<style>[data-revel-consent]:not(.rv-open){display:none}</style>");
     }
+    // Surimpressions (D-212) visées par un identifiant ou une classe : cachées dès l'affichage,
+    // avant le script (sans JavaScript, la classe `rv-js` manque et elles restent lisibles).
+    let hidden = overlay_targets(&html);
+    if !hidden.is_empty() {
+        let sel = hidden
+            .iter()
+            .map(|t| format!(".rv-js {t}:not(.rv-ov-open)"))
+            .collect::<Vec<_>>()
+            .join(",");
+        code.push_str(&format!(
+            "<script>document.documentElement.classList.add(\"rv-js\")</script><style>{sel}{{display:none}}</style>"
+        ));
+    }
     (crate::insert_before(&html, "</head>", &code, false), true)
+}
+
+/// Éléments ouverts en surimpression visés par un identifiant ou une classe (`#contact`, `.menu`).
+fn overlay_targets(html: &str) -> Vec<String> {
+    let re = regex::Regex::new(r#"\bdata-revel-on="([^"]*)""#).expect("regex");
+    let rule =
+        regex::Regex::new(r"(?:^|;)\s*\S+\s+overlay(?::\S*)?\s+([#.][A-Za-z0-9_-]+)\s*(?:;|$)")
+            .expect("regex");
+    let mut out: Vec<String> = Vec::new();
+    for c in re.captures_iter(html) {
+        let v = c[1].to_string();
+        // Règles une à une (un `;` les sépare).
+        for part in v.split(';') {
+            if let Some(m) = rule.captures(part.trim())
+                && !out.iter().any(|x| x == &m[1])
+            {
+                out.push(m[1].to_string());
+            }
+        }
+    }
+    out
 }
 
 /// Script ajouté au site si une page au moins contient une interaction.
@@ -189,5 +223,16 @@ mod tests {
         let s = script();
         assert!(s.contains("data-revel-on") && !s.contains("Sans JavaScript, la page"));
         assert!(s.contains("rv-switch:") && s.contains("sound=") && s.contains("music:"));
+        // Surimpression : cachée avant le script, sauf sans JavaScript.
+        let ov = "<html><head></head><body><button data-revel-on=\"click overlay:center:rise:outside+lock:000000@55 #contact; click close self\">C</button><a data-revel-on=\"hover overlay:next:fade:-:none .aide\">?</a><b data-revel-on=\"click overlay next\">x</b></body></html>";
+        let (out, _) = wire(ov.to_string(), true);
+        assert!(
+            out.contains("classList.add(\"rv-js\")")
+                && out.contains(
+                    ".rv-js #contact:not(.rv-ov-open),.rv-js .aide:not(.rv-ov-open){display:none}"
+                ),
+            "{out}"
+        );
+        assert_eq!(overlay_targets(html), Vec::<String>::new());
     }
 }

@@ -685,3 +685,6 @@ input.colors-label { min-width: 0; }
 .asset-style .list-label, .asset-color .list-label { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .asset-meta { flex: none; color: var(--text-faint); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
 .asset-color .list-label::first-letter { text-transform: uppercase; }
+
+/* D-211 — titre de section d'un menu (panneaux avancés) */
+.menu-section { padding: 6px 8px 2px 32px; font-size: var(--text-xs); font-weight: var(--weight-medium); color: var(--text-faint); }

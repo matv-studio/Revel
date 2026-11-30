@@ -106,10 +106,15 @@ pub fn site_formats(site: &Site) -> Vec<String> {
         .collect()
 }
 
+/// Nom de champ, ou champ d'un groupe de champs (`site_web.url`, lien du CMS, D-212).
 fn is_field(f: &str) -> bool {
     !f.is_empty()
-        && f.chars()
-            .all(|c| c.is_alphanumeric() || c == '_' || c == '-')
+        && f.split('.').all(|seg| {
+            !seg.is_empty()
+                && seg
+                    .chars()
+                    .all(|c| c.is_alphanumeric() || c == '_' || c == '-')
+        })
 }
 
 impl Ctx {
@@ -155,6 +160,16 @@ impl Ctx {
             squash(e).as_str(),
             "now()|date(\"%Y\")" | "now()|date('%Y')"
         ) {
+            return true;
+        }
+        // Nombre de contenus d'une liste de collection réglée (filtre, tri…) : `<liste> | length`.
+        if let Some(list) = e
+            .strip_suffix("length")
+            .map(str::trim_end)
+            .and_then(|x| x.strip_suffix('|'))
+            .map(str::trim)
+            && Query::parse(list).is_some_and(|q| squash(&q.to_expr()) == squash(list))
+        {
             return true;
         }
         let (head, tail) = match e.split_once('|') {

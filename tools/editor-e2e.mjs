@@ -924,16 +924,25 @@ try {
     const inTool = (id, fn, arg) => frameOf().$eval(`[data-rv="${id}"]`, fn, arg);
     const toolIs = async (id, fn, what) => { for (let i = 0; i < 100; i++) { const v = await inTool(id, fn).catch(() => null); if (v) return v; await page.waitForTimeout(100); } throw new Error('outil : ' + what); };
     const rename = async (sel, text) => { await page.fill(sel, text); await page.locator(sel).blur(); };
+    // Liste d'éléments unique (D-211) : double-clic sur le nom ou le détail, saisie, Entrée.
+    const renameRow = async (list, i, text) => {
+      await page.locator(`${list} .items-row`).nth(i).locator('.items-name').dblclick();
+      await page.fill(`${list} .items-rename`, text); await page.press(`${list} .items-rename`, 'Enter');
+    };
+    const metaRow = async (list, i, text) => {
+      await page.locator(`${list} .items-row`).nth(i).locator('.items-target').dblclick();
+      await page.fill(`${list} .items-meta-edit`, text); await page.press(`${list} .items-meta-edit`, 'Enter');
+    };
     // Onglets : renommer, déplacer, onglet ouvert au départ.
     {
       const id = await insert('insert-tabs', '[data-revel-tabs]');
-      await page.waitForSelector(`${STY} .parts-list[data-list="items-tabs"] .parts-row >> nth=1`);
+      await page.waitForSelector(`${STY} .items-list[data-list="items-tabs"] .items-row >> nth=1`);
       const noText = (await page.$(`${STY} .text-fields`)) === null;
       let steps = 1;
-      await rename(`${STY} .parts-list[data-list="items-tabs"] .parts-row >> nth=0 >> .parts-name`, 'Tarifs');
+      await renameRow(`${STY} .items-list[data-list="items-tabs"]`, 0, 'Tarifs');
       await toolIs(id, (e) => e.querySelector('[data-revel-tab]').textContent.trim() === 'Tarifs', 'onglet renommé'); steps++;
       // Déplacé par la poignée (D-200), au clavier : flèche bas.
-      await page.focus(`${STY} .parts-list[data-list="items-tabs"] .parts-row >> nth=0 >> .sort-grip`);
+      await page.focus(`${STY} .items-list[data-list="items-tabs"] .items-row >> nth=0 >> .sort-grip`);
       await page.keyboard.press('ArrowDown');
       await toolIs(id, (e) => { const t = [...e.querySelectorAll('[data-revel-tab]')].map((x) => x.textContent.trim()); return t[1] === 'Tarifs' && e.querySelectorAll('[data-revel-panel]').length === 2; }, 'onglet déplacé'); steps++;
       await page.selectOption(`${STY} [data-row="tabs-start"] select`, '2');
@@ -944,10 +953,10 @@ try {
     // Accordéon : trois volets, renommer, un seul ouvert, ouvert au départ, ajouter.
     {
       const id = await insert('insert-accordion', '[data-revel-accordion]');
-      await page.waitForSelector(`${STY} .accordion-settings .parts-row >> nth=2`);
+      await page.waitForSelector(`${STY} .accordion-settings .items-row >> nth=2`);
       const noText = (await page.$(`${STY} .text-fields`)) === null;
       let steps = 1;
-      await rename(`${STY} .accordion-settings .parts-row >> nth=0 >> .parts-name`, 'Livraison');
+      await renameRow(`${STY} .accordion-settings .items-list`, 0, 'Livraison');
       await toolIs(id, (e) => e.querySelector('summary').textContent.trim() === 'Livraison', 'volet renommé'); steps++;
       await page.click(`${STY} .accordion-settings [data-row="accordion-single"] .switch`);
       await toolIs(id, (e) => [...e.querySelectorAll(':scope > details')].every((d) => d.getAttribute('name')), 'un seul ouvert'); steps++;
@@ -984,11 +993,11 @@ try {
     // Filtres de liste : boutons listés (texte, valeur), ordre.
     {
       const id = await insert('insert-filters', '[data-revel-filters]');
-      await page.waitForSelector(`${STY} .parts-list[data-list="filters-buttons"] .parts-row >> nth=2`);
+      await page.waitForSelector(`${STY} .items-list[data-list="filters-buttons"] .items-row >> nth=2`);
       let steps = 1;
-      await rename(`${STY} .parts-list[data-list="filters-buttons"] .parts-row >> nth=1 >> .parts-extra`, 'films');
+      await metaRow(`${STY} .items-list[data-list="filters-buttons"]`, 1, 'films');
       await toolIs(id, (e) => e.querySelectorAll('[data-revel-filter]')[1].getAttribute('data-revel-filter') === 'films', 'valeur du filtre'); steps++;
-      await page.focus(`${STY} .parts-list[data-list="filters-buttons"] .parts-row >> nth=1 >> .sort-grip`);
+      await page.focus(`${STY} .items-list[data-list="filters-buttons"] .items-row >> nth=1 >> .sort-grip`);
       await page.keyboard.press('ArrowDown');
       await toolIs(id, (e) => e.querySelectorAll('[data-revel-filter]')[2].getAttribute('data-revel-filter') === 'films', 'filtre déplacé'); steps++;
       check('filtres de liste : valeur réglée dans la liste, bouton déplacé', true);
@@ -2946,7 +2955,7 @@ try {
         right: Math.round(g.getBoundingClientRect().right),
       }));
       const content = await page.$eval('.settings-content', (c) => ({ bg: getComputedStyle(c).backgroundColor, left: Math.round(c.getBoundingClientRect().left) }));
-      const raw = await page.$$eval('.siteinfo-row, .navlist-head', (rs) => rs.some((r) => /on\s*:\s*click|move \||=>/.test(r.textContent)));
+      const raw = await page.$$eval('.siteinfo-row, .navlist-head, .items-list', (rs) => rs.some((r) => /on\s*:\s*click|move \||=>/.test(r.textContent)));
       const cols = await page.$$eval('.siteinfo-list .siteinfo-uses', (us) => new Set(us.map((u) => Math.round(u.getBoundingClientRect().right))).size);
       check('paramètres : rubrique raccordée à la page (parties), informations du site alignées, sans code affiché',
         tab.parts === 7 && tab.bg === content.bg && tab.right > content.left && !raw && cols === 1, `${tab.parts} parties, ${cols} colonne(s)`);
@@ -4592,9 +4601,10 @@ try {
       check('réglages lisibles : image de partage par défaut écrite dans les données (site.yml)', true);
       // Menu du site : texte d'un lien changé (affectation réécrite, canevas à jour).
       await page.click('.settings-nav-item[data-section="settings-navigation"]');
-      await page.waitForSelector('.navlist-link');
-      await page.fill('.navlist-link >> nth=0 >> .navlist-label', 'L’agence');
-      await page.press('.navlist-link >> nth=0 >> .navlist-label', 'Tab');
+      await page.waitForSelector('[data-list="menu-links"] .items-row');
+      await page.locator('[data-list="menu-links"] .items-row').first().locator('.items-name').dblclick();
+      await page.fill('[data-list="menu-links"] .items-rename', 'L’agence');
+      await page.press('[data-list="menu-links"] .items-rename', 'Enter');
       await until(() => docR().includes('L’agence'), 'lien renommé');
       // Monté par la poignée (D-200), au clavier.
       const navExpr = () => {
@@ -4611,10 +4621,10 @@ try {
       // La liste se redessine après le renommage : touche redonnée si la poignée a été remplacée.
       const navUp = () => /"label": "Projets"[^\]]*"label": "L’agence"/s.test(navExpr());
       // Touche redonnée seulement si la liste affichée n'a pas bougé (sinon elle remonterait l'autre).
-      const shownFirst = () => page.$eval('.navlist-link >> nth=0 >> .navlist-label', (e) => e.value).catch(() => '');
+      const shownFirst = () => page.$eval('[data-list="menu-links"] .items-row .items-name', (e) => e.textContent.trim()).catch(() => '');
       for (let i = 0; i < 4 && !navUp(); i++) {
         if ((await shownFirst()) === 'L’agence') {
-          await page.focus('.navlist-link >> nth=1 >> .sort-grip');
+          await page.focus('[data-list="menu-links"] .items-row >> nth=1 >> .sort-grip');
           await page.keyboard.press('ArrowUp');
         }
         for (let k = 0; k < 60 && !navUp(); k++) await page.waitForTimeout(100);

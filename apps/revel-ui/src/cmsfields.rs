@@ -59,6 +59,10 @@ pub enum Kind {
     Blocks,
     /// Valeur structurée sans contrôle dédié : texte JSON.
     Json,
+    /// Couleur (`#rrggbb`) : pastille et valeur (D-212).
+    Color,
+    /// Lien : adresse, texte, nouvel onglet (D-212).
+    Link,
 }
 
 fn multiple(f: &CmsField) -> bool {
@@ -79,6 +83,12 @@ pub fn kind_of(f: &CmsField, v: Option<&Value>) -> Kind {
         return infer(v);
     };
     let many = f.list || (matches!(t, "image" | "file") && multiple(f));
+    // Couleur et lien de Revel, écrits avec les types de Pages CMS (D-212).
+    match crate::cmsschema::display_type(f).as_str() {
+        "color" if v.is_none_or(|v| v.is_string() || v.is_null()) => return Kind::Color,
+        "link" if v.is_none_or(|v| v.is_object() || v.is_null()) => return Kind::Link,
+        _ => {}
+    }
     match t {
         "select" => Kind::Select {
             multiple: multiple(f),
@@ -729,6 +739,8 @@ pub fn field_row_pinned(
                 | Kind::Select { multiple: true }
                 | Kind::Reference { multiple: true }
                 | Kind::ValueList { .. }
+                | Kind::Color
+                | Kind::Link
         );
     // Actions à droite du libellé (valeur hors schéma : avertissement, ajout au schéma).
     let head = match aside {
@@ -803,6 +815,73 @@ fn control(
         .into_any();
     }
     match kind {
+        Kind::Color => {
+            let hex = move || match value.get() {
+                Some(Value::String(s)) => s,
+                _ => String::new(),
+            };
+            // Pastille : sélecteur de couleur du système (couleur sans transparence).
+            let six = move || {
+                let h = hex();
+                let h = h.trim_start_matches('#');
+                match h.len() {
+                    3 => h.chars().flat_map(|c| [c, c]).collect::<String>(),
+                    6 | 8 => h[..6].to_string(),
+                    _ => "000000".into(),
+                }
+            };
+            view! {
+                <div class="cms-color" data-kind="color">
+                    <label class="cms-color-swatch" style=move || format!("background: {}", if hex().is_empty() { "transparent".into() } else { hex() })
+                        title=ui.t("color-open")>
+                        <input type="color" aria-label=ui.t("color-open") prop:value=move || format!("#{}", six())
+                            on:change=move |e| commit.run(Some(Value::String(event_target_value(&e).to_uppercase())))/>
+                    </label>
+                    <input class="input input--mono" type="text" spellcheck="false" placeholder="#RRGGBB" prop:value=hex
+                        on:change=move |e| {
+                            let mut v = event_target_value(&e).trim().to_string();
+                            if !v.is_empty() && !v.starts_with('#') { v.insert(0, '#'); }
+                            commit.run(if v.is_empty() { None } else { Some(Value::String(v.to_uppercase())) })
+                        }/>
+                </div>
+            }
+            .into_any()
+        }
+        Kind::Link => {
+            let part = move |k: &str| value.with(|v| v.as_ref().and_then(|v| v.get(k)).cloned());
+            let write = move |k: &'static str, x: Value| {
+                let mut o = match value.get_untracked() {
+                    Some(Value::Object(o)) => o,
+                    _ => serde_json::Map::new(),
+                };
+                if x.is_null() || x == Value::String(String::new()) || x == Value::Bool(false) {
+                    o.remove(k);
+                } else {
+                    o.insert(k.into(), x);
+                }
+                commit.run(if o.is_empty() { None } else { Some(Value::Object(o)) });
+            };
+            let s = move |k: &str| part(k).and_then(|v| v.as_str().map(str::to_string)).unwrap_or_default();
+            view! {
+                <div class="cms-link" data-kind="link">
+                    <input class="input input--mono" type="text" spellcheck="false" placeholder="https://" data-part="url"
+                        aria-label=ui.t("cms-link-url") prop:value=move || s("url")
+                        on:change=move |e| write("url", Value::String(event_target_value(&e).trim().to_string()))/>
+                    <input class="input" type="text" data-part="text" placeholder=ui.t("cms-link-text")
+                        aria-label=ui.t("cms-link-text") prop:value=move || s("text")
+                        on:change=move |e| write("text", Value::String(event_target_value(&e).trim().to_string()))/>
+                    <label class="view-line cms-link-tab">
+                        <span>{ui.t("cms-link-new-tab")}</span>
+                        <span class="switch">
+                            <input type="checkbox" data-part="new_tab" prop:checked=move || matches!(part("new_tab"), Some(Value::Bool(true)))
+                                on:change=move |e| write("new_tab", Value::Bool(event_target_checked(&e)))/>
+                            <span class="switch-track"></span>
+                        </span>
+                    </label>
+                </div>
+            }
+            .into_any()
+        }
         Kind::Bool => view! {
             <span class="switch">
                 <input type="checkbox" prop:checked=move || matches!(value.get(), Some(Value::Bool(true)))

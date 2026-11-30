@@ -194,6 +194,12 @@ pub fn icon(family: &str, preset: &str) -> String {
             r#"<g class="s"><circle cx="3" cy="12" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="21" cy="12" r="1.6"/><circle cx="27" cy="12" r="1.6"/></g>"#,
             "ticker",
         ),
+        // Défilement libre (D-212) : courbe de valeurs entre deux points.
+        ("scroll", "custom") => (
+            r#"<path class="cue" d="M4 19C10 19 11 6 20 6"/><circle class="cue" cx="4" cy="19" r="1.6"/><circle class="cue" cx="20" cy="6" r="1.6"/>"#,
+            "",
+            "custom",
+        ),
         (_, "parallax") => (
             r#"<rect class="ghost" x="4" y="4" width="16" height="16" rx="3"/>"#,
             SQ,

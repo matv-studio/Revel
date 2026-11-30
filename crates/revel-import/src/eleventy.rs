@@ -187,14 +187,17 @@ pub fn import(root: &Path, profile: &Profile) -> Result<(Site, Report), ImportEr
     }
     site.passthrough.extend(profile.passthrough.iter().cloned());
 
-    // Gabarits et composants.
+    // Gabarits et composants. Un fichier de `_includes` est un gabarit quand il est rangé dans
+    // `layouts/` ou qu'une page, un dossier ou un autre gabarit le nomme comme `layout` (Eleventy
+    // admet tout fichier des inclusions comme gabarit).
     let includes = input_dir.join("_includes");
+    let named = referenced_layouts(&input_dir, &includes);
     for f in walk(&includes, &["njk", "html", "liquid"]) {
         let id = revel_markup::component_id(&rel_to(&f, &includes));
         let text = std::fs::read_to_string(&f).map_err(|e| ferr(&f, e))?;
         let (fm, body) = split_front_matter(&text, &f)?;
         let mut nodes = conv.parse(body, Mode::Html, &f, &mut report)?;
-        if id.starts_with("layouts/") {
+        if id.starts_with("layouts/") || named.contains(&id) {
             revel_model::content_to_slot(&mut nodes);
             let mut props = fm.clone();
             let parent = props
@@ -907,9 +910,77 @@ fn strip_strings(e: &str) -> String {
     out
 }
 
+/// Gabarits nommés par `layout` dans les pages, les données de dossier et les inclusions
+/// (identifiants comme [`revel_markup::component_id`]).
+fn referenced_layouts(input: &Path, includes: &Path) -> std::collections::HashSet<String> {
+    let mut out = std::collections::HashSet::new();
+    let mut take = |v: &str| {
+        let v = v.trim().trim_matches(|c| c == '"' || c == '\'');
+        if !v.is_empty() && !v.contains("{{") {
+            out.insert(revel_markup::component_id(v));
+        }
+    };
+    let data_re =
+        regex::Regex::new(r#"["']?\blayout["']?\s*:\s*["']([^"'\n]+)["']"#).expect("regex");
+    for f in walk(input, &["njk", "html", "liquid", "md", "json", "js"]) {
+        if f.components()
+            .any(|c| c.as_os_str() == "node_modules" || c.as_os_str() == "_site")
+        {
+            continue;
+        }
+        let Ok(text) = std::fs::read_to_string(&f) else {
+            continue;
+        };
+        let ext = f.extension().and_then(|e| e.to_str()).unwrap_or_default();
+        if matches!(ext, "json" | "js") {
+            // Données de dossier : `"layout": "base.njk"` ou `layout: "base.njk"`.
+            if !f.starts_with(includes) {
+                for c in data_re.captures_iter(&text) {
+                    take(&c[1]);
+                }
+            }
+            continue;
+        }
+        // En-tête YAML.
+        let Some(head) = text.strip_prefix("---") else {
+            continue;
+        };
+        let Some(end) = head.find("\n---") else {
+            continue;
+        };
+        for line in head[..end].lines() {
+            if let Some(v) = line.trim().strip_prefix("layout:") {
+                take(v);
+            }
+        }
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn gabarit_nomme_hors_de_layouts() {
+        let d = tempfile::tempdir().unwrap();
+        let src = d.path().join("src");
+        std::fs::create_dir_all(src.join("_includes/partials")).unwrap();
+        std::fs::create_dir_all(src.join("blog")).unwrap();
+        std::fs::write(src.join("index.njk"), "---\nlayout: base.njk\n---\nHi").unwrap();
+        std::fs::write(src.join("blog/blog.json"), "{ \"layout\": \"post.njk\" }").unwrap();
+        std::fs::write(
+            src.join("_includes/post.njk"),
+            "---\nlayout: base.njk\n---\n{{ content }}",
+        )
+        .unwrap();
+        let named = referenced_layouts(&src, &src.join("_includes"));
+        assert!(
+            named.contains("base") && named.contains("post"),
+            "{named:?}"
+        );
+        assert!(!named.contains("partials/nav"));
+    }
 
     #[test]
     fn detections() {

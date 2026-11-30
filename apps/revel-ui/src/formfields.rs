@@ -5,7 +5,7 @@
 use crate::editor::Ed;
 use crate::{Ui, icons};
 use leptos::prelude::*;
-use revel_edit::formfields::{self, Field, FieldKind};
+use revel_edit::formfields::{self, FieldKind};
 use revel_edit::{Command, Target};
 
 fn kind_label(ui: Ui, k: FieldKind) -> String {
@@ -20,10 +20,6 @@ fn kind_icon_fn(k: FieldKind) -> fn() -> AnyView {
         FieldKind::File => icons::upload,
         FieldKind::LongText | FieldKind::Email | FieldKind::Phone | FieldKind::Text => icons::text,
     }
-}
-
-fn kind_icon(k: FieldKind) -> AnyView {
-    kind_icon_fn(k)()
 }
 
 thread_local! {
@@ -111,96 +107,69 @@ pub fn fields(ui: Ui, ed: Ed, at: &Target) -> AnyView {
             .collect();
         show(ui, &e, items);
     };
+    let rows = Signal::derive(move || {
+        list.get()
+            .into_iter()
+            .map(|f| {
+                crate::itemlist::Row::new(f.id.clone(), f.label.clone(), kind_icon_fn(f.kind))
+                    .meta(kind_label(ui, f.kind))
+                    .mark(f.required.then_some(" *"))
+                    .kind(f.kind.key())
+            })
+            .collect::<Vec<_>>()
+    });
+    let at_i = move |i: usize| list.with_untracked(|l| l.get(i).cloned());
     view! {
         <div class="insp-group form-fields" data-tool="form-fields">
-            <div class="items-list items-list--fields" data-sort-list role="list" aria-label=ui.t("form-fields")>
-                <div class="items-head">
-                    <span class="label">{ui.t("form-fields")}</span>
-                    <span class="muted items-count">{move || list.with(Vec::len)}</span>
-                </div>
-                <For each=move || list.get() key=|f| f.clone() let:f>
-                    {
-                        let f: StoredValue<Field> = StoredValue::new(f);
-                        let id = f.with_value(|f| f.id.clone());
-                        let control = f.with_value(|f| f.control.clone());
-                        let kind = f.with_value(|f| f.kind);
-                        let required = f.with_value(|f| f.required);
-                        let (i3, i6) = (id.clone(), id.clone());
-                        let on = { let id = id.clone(); move || open.with(|o| o.as_deref() == Some(id.as_str())) };
-                        let c1 = control.clone();
-                        view! {
-                            <div class="items-row" role="listitem" class:is-on=on data-item=id.clone() data-kind=kind.key() data-sort-row>
-                                {crate::sortable::grip(ui, Callback::new(move |(i, j)| step(i, j)))}
-                                <button class="items-main" title=f.with_value(|f| f.name.clone())
-                                    on:click={ let id = id.clone(); move |_| {
-                                        // Le formulaire reste sélectionné (sa liste aussi) ; une liste
-                                        // déroulante montre ses valeurs.
-                                        open.update(|o| *o = if o.as_deref() == Some(id.as_str()) { None } else { Some(id.clone()) });
-                                    } }>
-                                    <span class="items-thumb">{kind_icon(kind)}</span>
-                                    <span class="items-name" title=ui.t("items-rename-help")
-                                        on:dblclick={ let id = id.clone(); move |e: leptos::ev::MouseEvent| { e.stop_propagation(); renaming.set(Some(id.clone())) } }>
-                                        {f.with_value(|f| f.label.clone())}
-                                        {required.then(|| view! { <span class="form-req-mark" title=ui.t("form-field-required")>" *"</span> })}
-                                    </span>
-                                    <span class="items-target">{kind_label(ui, kind)}</span>
-                                </button>
-                                {{
-                                    let id = id.clone();
-                                    move || (renaming.get().as_deref() == Some(id.as_str())).then(|| {
-                                        let (a, b) = (id.clone(), id.clone());
-                                        let field = NodeRef::<leptos::html::Input>::new();
-                                        request_animation_frame(move || {
-                                            if let Some(i) = field.try_get_untracked().flatten() {
-                                                let _ = i.focus();
-                                                i.select();
-                                            }
-                                        });
-                                        view! {
-                                            <input class="input items-rename" node_ref=field aria-label=ui.t("items-rename-help")
-                                                prop:value=f.with_value(|f| f.label.clone())
-                                                on:keydown=move |e: leptos::ev::KeyboardEvent| match e.key().as_str() {
-                                                    "Enter" => rename(a.clone(), event_target_value(&e)),
-                                                    "Escape" => { e.stop_propagation(); renaming.set(None) }
-                                                    _ => {}
-                                                }
-                                                on:blur=move |e| if renaming.get_untracked().is_some() { rename(b.clone(), event_target_value(&e)) }/>
-                                        }
-                                    })
-                                }}
-                                <span class="items-actions">
-                                    <button class="icon-btn icon-btn--small" title=ui.t("component-rename") aria-label=ui.t("component-rename")
-                                        on:click={ let id = id.clone(); move |_| renaming.set(Some(id.clone())) }>{icons::edit()}</button>
-                                    <button class="icon-btn icon-btn--small form-required" class:is-on=required
-                                        title=ui.t("form-field-required") aria-label=ui.t("form-field-required") aria-pressed=required.to_string()
-                                        on:click=move |_| ed.apply_keep(ui, formfields::set_required(&target(&c1), !required))>"*"</button>
-                                    <button class="icon-btn icon-btn--small" title=ui.t("action-remove") aria-label=ui.t("action-remove")
-                                        on:click=move |_| ed.apply(ui, Command::Remove { at: target(&i3) }, false)>{icons::trash()}</button>
-                                </span>
-                            </div>
-                            {(kind == FieldKind::Dropdown).then(|| {
-                                let control = control.clone();
-                                let options = Signal::stored(f.with_value(|f| f.options.clone()));
-                                view! {
-                                    <Show when={ let id = i6.clone(); move || open.get().as_deref() == Some(id.as_str()) }>
-                                        <div class="form-options" data-options=control.clone()>
-                                            <span class="label">{ui.t("form-field-options")}</span>
-                                            <crate::cmsfields::RowsEditor items=options set=Callback::new({ let control = control.clone(); move |v: Vec<String>| {
-                                                let v: Vec<String> = v.iter().map(|x| x.trim().to_string()).filter(|x| !x.is_empty()).collect();
-                                                let cmd = ed.doc.with_untracked(|d| formfields::set_options(d.as_ref()?, &target(&control), &v).ok());
-                                                if let Some(c) = cmd {
-                                                    ed.apply_keep(ui, c);
-                                                }
-                                            } })/>
-                                        </div>
-                                    </Show>
-                                }
-                            })}
-                        }
+            <crate::itemlist::ItemList list="form-fields" title="form-fields" rows=rows renaming=renaming
+                active=Signal::derive(move || open.get())
+                on_pick=Callback::new(move |i: usize| if let Some(f) = at_i(i) {
+                    // Le formulaire reste sélectionné ; une liste déroulante montre ses valeurs.
+                    open.update(|o| *o = if o.as_deref() == Some(f.id.as_str()) { None } else { Some(f.id.clone()) });
+                })
+                on_rename=Callback::new(move |(i, v): (usize, String)| if let Some(f) = at_i(i) { rename(f.id, v) })
+                on_duplicate=Callback::new(move |i: usize| if let Some(f) = at_i(i) { ed.apply_keep(ui, Command::Duplicate { at: target(&f.id) }) })
+                on_remove=Callback::new(move |i: usize| if let Some(f) = at_i(i) { ed.apply(ui, Command::Remove { at: target(&f.id) }, false) })
+                on_move=Callback::new(move |(i, j): (usize, usize)| step(i, j))
+                menu=Callback::new(move |i: usize| {
+                    let Some(f) = at_i(i) else { return Vec::new() };
+                    let c = f.control.clone();
+                    vec![crate::ctxmenu::CtxItem::new(ui.now("form-field-required", &[]), move || {
+                        ed.apply_keep(ui, formfields::set_required(&target(&c), !f.required))
+                    }).icon(if f.required { icons::check } else { icons::blank })]
+                })
+                actions=Callback::new(move |i: usize| {
+                    let Some(f) = at_i(i) else { return ().into_any() };
+                    let (c, req) = (f.control.clone(), f.required);
+                    view! {
+                        <button class="icon-btn icon-btn--small form-required" class:is-on=req data-action="form-required"
+                            title=ui.t("form-field-required") aria-label=ui.t("form-field-required") aria-pressed=req.to_string()
+                            on:click=move |_| ed.apply_keep(ui, formfields::set_required(&target(&c), !req))>"*"</button>
+                    }.into_any()
+                })
+                after=Callback::new(move |i: usize| {
+                    let Some(f) = at_i(i) else { return ().into_any() };
+                    if f.kind != FieldKind::Dropdown {
+                        return ().into_any();
                     }
-                </For>
-                <button class="btn btn--small items-add" data-action="form-field-add" on:click=add>{icons::plus()}<span>{ui.t("form-field-add")}</span></button>
-            </div>
+                    let (id, control) = (f.id.clone(), f.control.clone());
+                    let options = Signal::stored(f.options.clone());
+                    view! {
+                        <Show when=move || open.get().as_deref() == Some(id.as_str())>
+                            <div class="form-options" data-options=control.clone()>
+                                <span class="label">{ui.t("form-field-options")}</span>
+                                <crate::cmsfields::RowsEditor items=options set=Callback::new({ let control = control.clone(); move |v: Vec<String>| {
+                                    let v: Vec<String> = v.iter().map(|x| x.trim().to_string()).filter(|x| !x.is_empty()).collect();
+                                    let cmd = ed.doc.with_untracked(|d| formfields::set_options(d.as_ref()?, &target(&control), &v).ok());
+                                    if let Some(c) = cmd {
+                                        ed.apply_keep(ui, c);
+                                    }
+                                } })/>
+                            </div>
+                        </Show>
+                    }.into_any()
+                })
+                add_key="form-field-add" on_add=Callback::new(add)/>
         </div>
     }
     .into_any()

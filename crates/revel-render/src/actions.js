@@ -8,7 +8,7 @@
    Sans JavaScript, la page reste lisible : rien n'est masqué d'avance par le script. */
 (function () {
   var css = document.createElement("style");
-  css.textContent = ".rv-hide{display:none!important}.rv-video{display:block;width:100%;height:100%;border:0}[data-revel-consent]:not(.rv-open){display:none!important}";
+  css.textContent = ".rv-hide{display:none!important}.rv-video{display:block;width:100%;height:100%;border:0}[data-revel-consent]:not(.rv-open){display:none!important}[data-rv-ov]:not(.rv-ov-open){display:none!important}:where([data-rv-ov]){border:0;padding:0;color:inherit;background-color:transparent;max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain}.rv-ov-back{position:fixed;inset:0;width:auto;height:auto;max-width:none;max-height:none;margin:0;padding:0;border:0;z-index:2147483000}";
   document.head.appendChild(css);
   var store = {
     get: function (k) { try { return localStorage.getItem(k); } catch (_) { return null; } },
@@ -98,8 +98,206 @@
       if (shown(el)) el.classList.add("rv-hide");
     }
   }
-  // Action appliquée (`on`) ou défaite.
-  function run(a, el, on, key) {
+  // Surimpressions (action `overlay:<place>:<animation>:<options>:<fond>`, D-212) : élément visé
+  // posé au-dessus de la page, dans la couche supérieure (API popover ; sinon position fixe),
+  // au centre ou à côté du déclencheur. Fond qui capte les clics (le fond natif des popovers les
+  // laisse passer) ; Échap ferme la dernière ouverte ; clic à côté (option `outside`) ; page figée
+  // (option `lock`) ; focus gardé dans une fenêtre figée, rendu au déclencheur à la fermeture ;
+  // un lien suivi dans la surimpression la ferme. Sans couleur à elle, elle prend celle de la
+  // page derrière (le fond par défaut des popovers est celui du navigateur).
+  var ovStack = [], lockN = 0, lockSave = null;
+  var hasPop = typeof HTMLElement !== "undefined" && "showPopover" in HTMLElement.prototype;
+  function ovSpec(a) {
+    var p = a.split(":"), next = p[1] === "next", f = p[3] === undefined ? null : p[3].split("+");
+    return {
+      next: next,
+      anim: p[2] || (next ? "fade" : "rise"),
+      outside: f ? f.indexOf("outside") >= 0 : true,
+      lock: f ? f.indexOf("lock") >= 0 : !next,
+      back: p[4] === undefined ? (next ? "none" : "000000@55") : p[4]
+    };
+  }
+  function ovColor(b) {
+    var m = /^([0-9a-fA-F]{6})@(\d+)$/.exec(b || "");
+    if (!m) return "";
+    var n = parseInt(m[1], 16);
+    return "rgba(" + (n >> 16) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + Math.min(100, parseInt(m[2], 10)) / 100 + ")";
+  }
+  function ovPrep(t) {
+    if (t.hasAttribute("data-rv-ov")) return;
+    t.setAttribute("data-rv-ov", "");
+    if (hasPop && !t.hasAttribute("popover")) t.setAttribute("popover", "manual");
+  }
+  // Style posé pendant l'ouverture (valeur d'avant rendue à la fermeture).
+  function ovStyle(t, st, prop, v) {
+    if (!(prop in st.saved)) st.saved[prop] = t.style.getPropertyValue(prop);
+    t.style.setProperty(prop, v);
+  }
+  function opaque(c) { return c && c !== "transparent" && !/^rgba\(.*,\s*0\)$/.test(c); }
+  function pageBack(t) {
+    for (var p = t.parentElement; p; p = p.parentElement) {
+      var c = getComputedStyle(p).backgroundColor;
+      if (opaque(c)) return c;
+    }
+    return "Canvas";
+  }
+  function focusables(t) {
+    return Array.prototype.filter.call(
+      t.querySelectorAll("a[href],button,input,select,textarea,summary,[tabindex]:not([tabindex='-1']),[contenteditable='true']"),
+      function (x) { return !x.disabled && x.getClientRects().length > 0; }
+    );
+  }
+  function lockPage(on) {
+    var d = document.documentElement;
+    if (on) {
+      if (lockN++ > 0) return;
+      var sw = window.innerWidth - d.clientWidth;
+      lockSave = [d.style.overflow, d.style.paddingRight];
+      d.style.overflow = "hidden";
+      if (sw > 0) d.style.paddingRight = sw + "px";
+    } else if (lockN > 0 && --lockN === 0 && lockSave) {
+      d.style.overflow = lockSave[0];
+      d.style.paddingRight = lockSave[1];
+    }
+  }
+  // À côté du déclencheur : dessous, ou dessus s'il manque la place ; bord gauche aligné sur le
+  // déclencheur (bord droit s'il est dans la moitié droite), gardé dans la fenêtre.
+  function ovPlace(t) {
+    var st = t.__rvOv;
+    if (!st || !st.o.next) return;
+    var r = st.src.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = window.innerHeight, gap = 8;
+    var w = t.offsetWidth, h = t.offsetHeight;
+    var below = r.bottom + gap + h <= vh - gap || vh - r.bottom >= r.top;
+    var top = below ? r.bottom + gap : r.top - gap - h;
+    var left = r.left + r.width / 2 > vw / 2 ? r.right - w : r.left;
+    ovStyle(t, st, "left", Math.max(gap, Math.min(left, vw - w - gap)) + "px");
+    ovStyle(t, st, "top", Math.max(gap, Math.min(top, vh - h - gap)) + "px");
+    st.below = below;
+  }
+  function ovFrames(st) {
+    var d = st.o.next ? (st.below ? "0 -8px" : "0 8px") : "0 16px";
+    if (st.o.anim === "rise") return [{ opacity: 0, translate: d }, { opacity: 1, translate: "0 0" }];
+    if (st.o.anim === "scale") return [{ opacity: 0, scale: "0.95" }, { opacity: 1, scale: "1" }];
+    if (st.o.anim === "fade") return [{ opacity: 0 }, { opacity: 1 }];
+    return null;
+  }
+  function ovOpen(t, src, o, focus) {
+    var prev = t.__rvOv;
+    if (prev && prev.open) return;
+    if (prev && prev.done) prev.done();
+    ovPrep(t);
+    var st = t.__rvOv = { open: true, src: src, o: o, saved: {}, back: null, back0: null, focus: document.activeElement };
+    var col = ovColor(o.back);
+    // Fond : toujours derrière une fenêtre au centre (il capte les clics), derrière un menu
+    // seulement s'il a une couleur.
+    if (!o.next || col) {
+      var b = document.createElement("div");
+      b.className = "rv-ov-back";
+      b.style.background = col || "transparent";
+      document.body.appendChild(b);
+      if (hasPop) { b.setAttribute("popover", "manual"); try { b.showPopover(); } catch (_) { /* déjà ouvert */ } }
+      b.addEventListener("click", function () { if (o.outside) ovClose(t); });
+      st.back = b;
+      if (!still && col) b.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "ease-out" });
+    }
+    t.classList.add("rv-ov-open");
+    if (hasPop) { try { t.showPopover(); } catch (_) { /* hors du document */ } }
+    else ovStyle(t, st, "z-index", "2147483001");
+    ovStyle(t, st, "position", "fixed");
+    if (o.next) { ovStyle(t, st, "inset", "auto"); ovStyle(t, st, "margin", "0"); }
+    else { ovStyle(t, st, "inset", "0"); ovStyle(t, st, "margin", "auto"); }
+    var cs = getComputedStyle(t);
+    if (!opaque(cs.backgroundColor) && cs.backgroundImage === "none") ovStyle(t, st, "background-color", pageBack(t));
+    if (!o.next) {
+      if (!t.hasAttribute("role")) { t.setAttribute("role", "dialog"); st.role = true; }
+      if (o.lock) t.setAttribute("aria-modal", "true");
+    }
+    ovPlace(t);
+    st.move = function () { ovPlace(t); };
+    window.addEventListener("resize", st.move);
+    window.addEventListener("scroll", st.move, { passive: true });
+    if (o.lock) lockPage(true);
+    ovStack.push(t);
+    src.setAttribute("aria-expanded", "true");
+    var k = ovFrames(st);
+    if (k && !still) st.anim = t.animate(k, { duration: 240, easing: "cubic-bezier(.22,1,.36,1)" });
+    if (focus) {
+      var f = o.next ? [] : focusables(t);
+      var go = f[0] || t;
+      if (go === t && !t.hasAttribute("tabindex")) { t.setAttribute("tabindex", "-1"); st.tab = true; }
+      try { go.focus({ preventScroll: true }); } catch (_) { go.focus(); }
+    }
+  }
+  function ovClose(t) {
+    var st = t.__rvOv;
+    if (!st || !st.open) return;
+    st.open = false;
+    var at = ovStack.indexOf(t);
+    if (at >= 0) ovStack.splice(at, 1);
+    window.removeEventListener("resize", st.move);
+    window.removeEventListener("scroll", st.move);
+    if (st.o.lock) lockPage(false);
+    st.src.setAttribute("aria-expanded", "false");
+    // Focus rendu au déclencheur s'il était dans la surimpression (ou perdu).
+    var a = document.activeElement;
+    if (!a || a === document.body || t.contains(a)) {
+      var back = st.src.isConnected ? st.src : st.focus;
+      if (back && back.focus) { try { back.focus({ preventScroll: true }); } catch (_) { back.focus(); } }
+    }
+    st.done = function () {
+      st.done = null;
+      if (st.anim) st.anim.cancel();
+      if (st.back0) st.back0.cancel();
+      t.classList.remove("rv-ov-open");
+      if (hasPop) { try { t.hidePopover(); } catch (_) { /* déjà fermé */ } }
+      for (var p in st.saved) {
+        if (st.saved[p]) t.style.setProperty(p, st.saved[p]);
+        else t.style.removeProperty(p);
+      }
+      if (!t.getAttribute("style")) t.removeAttribute("style");
+      if (st.role) t.removeAttribute("role");
+      if (st.tab) t.removeAttribute("tabindex");
+      t.removeAttribute("aria-modal");
+      if (st.back) st.back.remove();
+    };
+    var k = ovFrames(st);
+    if (!k || still) { st.done(); return; }
+    if (st.anim) st.anim.cancel();
+    st.anim = t.animate(k.slice().reverse(), { duration: 160, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" });
+    if (st.back && st.back.style.background !== "transparent") st.back0 = st.back.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: "forwards" });
+    st.anim.onfinish = function () { if (st.done) st.done(); };
+  }
+  function ovTop() { return ovStack[ovStack.length - 1]; }
+  document.addEventListener("keydown", function (e) {
+    var t = ovTop();
+    if (!t) return;
+    if (e.key === "Escape") { e.preventDefault(); ovClose(t); return; }
+    // Fenêtre qui fige la page : la touche Tab tourne dans ses éléments.
+    if (e.key !== "Tab" || !t.__rvOv.o.lock) return;
+    var f = focusables(t);
+    if (!f.length) { e.preventDefault(); return; }
+    var first = f[0], last = f[f.length - 1], a = document.activeElement;
+    if (e.shiftKey && (a === first || !t.contains(a))) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && (a === last || !t.contains(a))) { e.preventDefault(); first.focus(); }
+  });
+  // Clic à côté : ferme les surimpressions ouvertes au-dessus de l'endroit cliqué (le fond d'une
+  // fenêtre a son propre clic).
+  document.addEventListener("pointerdown", function (e) {
+    var x = e.target;
+    if (x && x.classList && x.classList.contains("rv-ov-back")) return;
+    for (var i = ovStack.length - 1; i >= 0; i--) {
+      var t = ovStack[i], st = t.__rvOv;
+      if (t.contains(x) || st.src.contains(x)) break;
+      if (st.o.outside) ovClose(t);
+    }
+  }, true);
+  document.addEventListener("click", function (e) {
+    var l = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+    var t = l && l.closest(".rv-ov-open");
+    if (t && !(l.getAttribute("href") || "").match(/^#?$/)) ovClose(t);
+  });
+  // Action appliquée (`on`) ou défaite (`src` : déclencheur).
+  function run(a, el, on, key, src) {
     // Bascule : inversée à chaque appel (survol : à l'entrée puis à la sortie).
     if (a === "toggle") show(el, !shown(el));
     else if (a === "show") show(el, on);
@@ -162,6 +360,11 @@
       if (on) playMusic(a.slice(6));
     } else if (a === "dismiss") {
       if (on) { el.classList.add("rv-hide"); store.set("rv-dismiss:" + key, "1"); }
+    } else if (a.indexOf("overlay") === 0) {
+      // Ouverte par l'arrivée à l'écran, au chargement, au défilement ; fermée par l'utilisateur.
+      if (on) ovOpen(el, src || el, ovSpec(a), false);
+    } else if (a === "close") {
+      if (on) { var ov = el.closest(".rv-ov-open") || ovTop(); if (ov) ovClose(ov); }
     } else if (a === "more") {
       // Suite d'une liste à affichage progressif (script de `data-revel-more`).
       el.dispatchEvent(new CustomEvent("rv-more"));
@@ -173,7 +376,40 @@
     var p = rule.split(/\s+/);
     if (p.length !== 3) return;
     var trig = p[0], act = p[1], key = p[2];
-    var each = function (on) { targets(src, key).forEach(function (t) { run(act, t, on, key); }); };
+    var each = function (on) { targets(src, key).forEach(function (t) { run(act, t, on, key, src); }); };
+    if (act.indexOf("overlay") === 0) {
+      // Surimpression : cachée d'avance ; à l'appui, ouverte ou refermée ; au survol, ouverte
+      // tant que le pointeur est sur le déclencheur ou sur elle.
+      var spec = ovSpec(act);
+      targets(src, key).forEach(ovPrep);
+      src.setAttribute("aria-haspopup", spec.next ? "true" : "dialog");
+      src.setAttribute("aria-expanded", "false");
+      if (trig === "click") {
+        src.addEventListener("click", function (e) {
+          if (src.tagName === "A" && (src.getAttribute("href") || "#").charAt(0) === "#") e.preventDefault();
+          targets(src, key).forEach(function (t) {
+            if (t.__rvOv && t.__rvOv.open) ovClose(t); else ovOpen(t, src, spec, true);
+          });
+        });
+        return;
+      }
+      if (trig === "hover") {
+        var timer = 0;
+        var enter = function () { clearTimeout(timer); targets(src, key).forEach(function (t) { ovOpen(t, src, spec, false); }); };
+        var leave = function () {
+          clearTimeout(timer);
+          timer = setTimeout(function () { targets(src, key).forEach(ovClose); }, 150);
+        };
+        src.addEventListener("mouseenter", enter);
+        src.addEventListener("mouseleave", leave);
+        src.addEventListener("focusin", enter);
+        targets(src, key).forEach(function (t) {
+          t.addEventListener("mouseenter", function () { clearTimeout(timer); });
+          t.addEventListener("mouseleave", leave);
+        });
+        return;
+      }
+    }
     if (act === "dismiss" && store.get("rv-dismiss:" + key)) {
       targets(src, key).forEach(function (t) { t.classList.add("rv-hide"); });
     }
@@ -935,7 +1171,8 @@
     window.addEventListener("storage", function (e) { if (e.key === CART) cartRender(); });
   }
   // Élément à glisser (`data-revel-drag`, D-154) : déplacé au pointeur (souris, doigt, stylet).
-  // Réglages : `axis=x|y` (un seul sens), `bounds` (reste dans son conteneur), `momentum` (élan au
+  // Réglages : `axis=x|y` (un seul sens), `bounds[=parent|section|page]` (zone où il reste),
+  // `elastic=0..100` (bord élastique), `back` (revient à sa place au lâcher), `momentum` (élan au
   // lâcher, freiné), `collide` (les éléments à glisser d'un même conteneur se poussent au lieu de
   // se chevaucher). Le déplacement passe par la propriété `translate`, qui s'ajoute à la
   // transformation réglée dans Styles.
@@ -949,20 +1186,53 @@
     });
     return o;
   }
-  function dragSet(st, x, y) {
-    if (st.o.bounds) {
-      var box = st.el.parentElement;
-      if (box) {
-        var r = st.el.getBoundingClientRect(), b = box.getBoundingClientRect();
-        var bx = r.left - st.x, by = r.top - st.y;
-        x = Math.max(b.left - bx, Math.min(b.right - r.width - bx, x));
-        y = Math.max(b.top - by, Math.min(b.bottom - r.height - by, y));
-      }
+  // Zone où l'élément reste (D-212) : `bounds` ou `bounds=parent` (son conteneur),
+  // `bounds=section` (la section qui le contient), `bounds=page` (la page).
+  function dragBox(st) {
+    var b = st.o.bounds;
+    if (!b) return null;
+    if (b === "page") {
+      var se = document.scrollingElement || document.documentElement;
+      return { left: -scrollX, top: -scrollY, right: se.scrollWidth - scrollX, bottom: se.scrollHeight - scrollY };
     }
+    var box = b === "section" ? (st.el.parentElement && st.el.parentElement.closest("section")) || st.el.parentElement : st.el.parentElement;
+    return box ? box.getBoundingClientRect() : null;
+  }
+  // Position permise ; `elastic` (0 à 100) : au-delà du bord pendant le geste, l'élément suit
+  // de moins en moins, puis revient au bord au lâcher.
+  function dragLimit(st, x, y, soft) {
+    var b = dragBox(st);
+    if (!b) return [x, y];
+    var r = st.el.getBoundingClientRect();
+    var bx = r.left - st.x, by = r.top - st.y;
+    var lim = [[b.left - bx, b.right - r.width - bx], [b.top - by, b.bottom - r.height - by]];
+    var e = soft ? Math.max(0, Math.min(100, Number(st.o.elastic) || 0)) / 100 : 0;
+    return [x, y].map(function (v, i) {
+      var lo = lim[i][0], hi = Math.max(lo, lim[i][1]);
+      if (v < lo) return lo - (lo - v) * e;
+      if (v > hi) return hi + (v - hi) * e;
+      return v;
+    });
+  }
+  function dragSet(st, x, y, soft) {
+    var p = dragLimit(st, x, y, soft);
+    x = p[0]; y = p[1];
     if (st.o.axis === "x") y = st.y;
     if (st.o.axis === "y") x = st.x;
     st.x = x; st.y = y;
     st.el.style.translate = x + "px " + y + "px";
+  }
+  // Retour animé vers (tx, ty) : bord après un dépassement élastique, ou place d'origine.
+  function dragTo(st, tx, ty) {
+    var x0 = st.x, y0 = st.y, t0 = performance.now(), d = 320;
+    cancelAnimationFrame(st.raf);
+    var step = function (now) {
+      var k = Math.min(1, (now - t0) / d), e = 1 - Math.pow(1 - k, 3);
+      st.x = x0 + (tx - x0) * e; st.y = y0 + (ty - y0) * e;
+      st.el.style.translate = st.x + "px " + st.y + "px";
+      if (k < 1) st.raf = requestAnimationFrame(step);
+    };
+    st.raf = requestAnimationFrame(step);
   }
   function dragCollide(st) {
     for (var pass = 0; pass < 3; pass++) {
@@ -1006,7 +1276,7 @@
     });
     el.addEventListener("pointermove", function (e) {
       if (!st.active) return;
-      dragSet(st, sx + e.clientX - px, sy + e.clientY - py);
+      dragSet(st, sx + e.clientX - px, sy + e.clientY - py, true);
       trail.push([e.clientX, e.clientY, Date.now()]);
       if (trail.length > 6) trail.shift();
       if (st.o.collide) dragCollide(st);
@@ -1016,6 +1286,14 @@
       st.active = false;
       el.style.cursor = "grab";
       el.classList.remove("is-active");
+      // Retour à sa place au lâcher (D-212).
+      if (st.o.back) { dragTo(st, 0, 0); return; }
+      // Hors de sa zone après un geste élastique : ramené au bord.
+      var lim = dragLimit(st, st.x, st.y, false);
+      if (lim[0] !== st.x || lim[1] !== st.y) {
+        if (still) dragSet(st, lim[0], lim[1]); else dragTo(st, lim[0], lim[1]);
+        return;
+      }
       if (!st.o.momentum || still || trail.length < 2) return;
       var a = trail[0], b = trail[trail.length - 1], dt = Math.max(16, b[2] - a[2]);
       var vx = (b[0] - a[0]) / dt, vy = (b[1] - a[1]) / dt, t = Date.now();

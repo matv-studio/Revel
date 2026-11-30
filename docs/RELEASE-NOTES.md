@@ -60,6 +60,13 @@ installers are built; the draft is published by the maintainer.
 - Less used settings folded: Code, Field group and Blocks under "Advanced" when adding a CMS field;
   cursor, pointer events and isolation in Effects; hover, keys and sound of Tabs. Settings that only apply
   in one context (consent role, component content slot, ticker loop) are offered only there.
+- **One list model** everywhere (slideshow and carousel images, navigation and menu links, tool parts,
+  form fields): 32 px rows with thumbnail, name and detail; Duplicate and Remove on hover; right-click
+  menu (Rename F2, Address, Replace and Crop for images, Duplicate Ctrl+D, Select on the page, Remove);
+  Delete and Enter keys; name and link address edited in place with a double-click. Image sizes shown.
+- The Variables panel is now **Template code**, in an "Advanced" section of the panels menu.
+- **Curve** menu for animations: ready-made curves, a custom curve (drag the handles or type four
+  numbers) and a **spring** (time and bounce).
 
 ### Imports and icons
 - Import pages from another Revel site or from HTML files; import components from a Revel site, a
@@ -68,6 +75,20 @@ installers are built; the draft is published by the maintainer.
   repository; search, pages of results, chosen icons copied into the site.
 
 ### Tools and content
+- **Custom scroll animation**: opacity, scale, X, Y, rotation and blur go from one value to another while
+  scrolling; follows the element, its section or the page; start and end points, smoothing, speed.
+- **Drag**: keep the element in its container, its section or the page; elastic edge; back to its place
+  on release.
+- **Overlays** in Actions: "Open as overlay" (centered or next to the trigger, backdrop color and opacity,
+  fade / rise / zoom, close on outside click, lock page scroll) and "Close the overlay". Built on the
+  browser's top layer; Escape, focus kept inside and returned, reduced motion respected; readable without
+  JavaScript.
+- CMS **Color**, **Link** and **Gallery** fields, written in a form Pages CMS reads and edits too
+  (pattern-checked text, group of URL / text / new tab, list of images). A Link field placed on the page
+  becomes a link.
+- Imports convert more template code into Revel settings: counters become filtered counts, "first item"
+  variables become one-item lists, reversed lists become a date sort. Eleventy layouts outside
+  `_includes/layouts` are found.
 - Forms: message or page shown after sending, and recipient, per form.
 - List filters bound to a collection field (buttons built from its values).
 - Archive / unarchive a CMS entry; "Published" state shown in lists.

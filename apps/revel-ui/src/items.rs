@@ -1,7 +1,8 @@
-//! Éléments d'un défilement, d'un carrousel ou d'un diaporama (D-123), réglés depuis l'onglet
-//! Styles de l'élément qui les contient : vignette et nom de chaque élément ; remplacer son
-//! image, monter, descendre, dupliquer, retirer ; « Ajouter une image » copie le dernier élément
-//! avec l'image choisie. Clic sur un élément : il est choisi dans la page.
+//! Éléments d'un défilement, d'un carrousel ou d'un diaporama (D-123), liens d'une barre de
+//! navigation, réglés depuis l'onglet Styles de l'élément qui les contient, dans la liste
+//! d'éléments unique (D-211) : vignette, nom et dimensions de chaque image (adresse d'un lien,
+//! modifiable sur place) ; remplacer l'image, dupliquer, retirer, glisser ; « Ajouter une image »
+//! copie le dernier élément avec l'image choisie. Clic sur un élément : il est choisi dans la page.
 
 use crate::editor::{Ed, Selection};
 use crate::{Ui, icons};
@@ -22,6 +23,19 @@ struct Item {
     name: String,
     /// Destination du lien (liste de liens) : adresse écrite, sinon vide.
     href: String,
+}
+
+/// Identifiant du premier lien d'un élément (lui-même compris).
+fn first_link_id(n: &Node) -> Option<String> {
+    if let Node::Element { tag, id, .. } = n
+        && tag == "a"
+    {
+        return id.clone();
+    }
+    revel_model::ids::child_lists(n)
+        .into_iter()
+        .flat_map(|l| l.iter())
+        .find_map(first_link_id)
 }
 
 /// Destination du premier lien d'un élément (lui-même compris).
@@ -90,9 +104,6 @@ pub fn ItemsList(
     /// Nombre d'éléments fixe (image révélée : dessous et dessus) : ni ajout, ni retrait.
     #[prop(optional)]
     fixed: bool,
-    /// Vignettes en grille (images d'un carrousel, D-174) : image seule, actions au survol.
-    #[prop(optional)]
-    grid: bool,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let ed = expect_context::<Ed>();
@@ -275,12 +286,10 @@ pub fn ItemsList(
         );
         open(ui, &e, list);
     };
-    // Lien en cours de renommage (double-clic sur son nom).
-    let renaming = RwSignal::new(None::<String>);
     let rename = move |id: String, text: String| {
-        renaming.set(None);
-        let text = text.trim().to_string();
-        if text.is_empty() {
+        if !links {
+            // Image d'un diaporama : nom du calque.
+            crate::layers::rename_layer(ui, ed, target(&id), &text);
             return;
         }
         let cmd = ed.doc.with_untracked(|d| {
@@ -288,6 +297,23 @@ pub fn ItemsList(
         });
         if let Some(c) = cmd {
             ed.apply_keep(ui, c);
+        }
+    };
+    // Adresse d'un lien changée sur place.
+    let set_href = move |id: String, href: String| {
+        let link = ed.doc.with_untracked(|d| {
+            let n = revel_edit::address::node(d.as_ref()?, &target(&id)).ok()?;
+            first_link_id(n)
+        });
+        if let Some(l) = link {
+            ed.apply_keep(
+                ui,
+                Command::SetAttr {
+                    at: target(&l),
+                    name: "href".into(),
+                    value: Some(href),
+                },
+            );
         }
     };
     let add = move |_| {
@@ -302,99 +328,141 @@ pub fn ItemsList(
             }
         });
     };
-    view! {
-        <div class="items-list" class:items-list--grid=grid class:items-list--links=links data-sort-list role="list" aria-label=ui.t(if links { "items-links" } else { "items-title" })>
-            <div class="items-head">
-                <span class="label">{ui.t(if links { "items-links" } else { "items-title" })}</span>
-                <span class="muted items-count">{move || items.with(Vec::len)}</span>
-            </div>
-            <For each=move || named.get() key=|it| (it.id.clone(), it.src.clone(), it.name.clone(), it.href.clone()) let:it>
-                {
-                    let it = StoredValue::new(it);
-                    let id = it.with_value(|i| i.id.clone());
-                    let i1 = id.clone();
-                    let has_img = it.with_value(|i| i.img);
-                    let on = { let id = id.clone(); move || ed.selected.with(|s| s.as_ref().is_some_and(|s| s.id == id)) };
-                    view! {
-                        <div class="items-row" role="listitem" class:is-on=on data-item=id.clone() data-sort-row>
-                            {(!fixed).then(|| crate::sortable::grip(ui, Callback::new(move |(i, j)| step(i, j))))}
-                            <button class="items-main" on:click=move |_| select(&it.get_value())
-                                title=it.with_value(|i| i.name.clone())>
-                                <span class="items-thumb" title=ui.t("crop-thumb-help")
-                                    on:dblclick={ let id = id.clone(); move |e: leptos::ev::MouseEvent| {
-                                        // Image de l'élément : fenêtre de recadrage (D-180).
-                                        e.stop_propagation();
-                                        let img = ed.doc.with_untracked(|d| {
-                                            let d = d.as_ref()?;
-                                            let n = revel_edit::address::node(d, &target(&id)).ok()?;
-                                            crate::crop::img_in(n)
-                                        });
-                                        if let Some(img) = img {
-                                            let t = target(&img);
-                                            ed.crop.set(Some(t));
-                                        }
-                                    } }>
-                                    {move || match it.with_value(|i| i.src.clone()) {
-                                        Some(src) => view! { <img alt="" src=crate::library::thumb_src(&base(), &src)/> }.into_any(),
-                                        None if links => icons::link(),
-                                        None if grid || has_img => icons::image(),
-                                        None => icons::box_(),
-                                    }}
-                                </span>
-                                <span class="items-name">{it.with_value(|i| i.name.clone())}</span>
-                                {links.then(|| view! { <span class="items-target mono">{it.with_value(|i| i.href.clone())}</span> })}
-                            </button>
-                            {{
-                                let id = id.clone();
-                                move || (renaming.get().as_deref() == Some(id.as_str())).then(|| {
-                                    let (a, b) = (id.clone(), id.clone());
-                                    let field = NodeRef::<leptos::html::Input>::new();
-                                    request_animation_frame(move || {
-                                        if let Some(i) = field.try_get_untracked().flatten() {
-                                            let _ = i.focus();
-                                            i.select();
-                                        }
-                                    });
-                                    view! {
-                                        <input class="input items-rename" node_ref=field aria-label=ui.t("items-rename-help")
-                                            prop:value=it.with_value(|i| i.name.clone())
-                                            on:keydown=move |e: leptos::ev::KeyboardEvent| match e.key().as_str() {
-                                                "Enter" => rename(a.clone(), event_target_value(&e)),
-                                                "Escape" => { e.stop_propagation(); renaming.set(None) }
-                                                _ => {}
-                                            }
-                                            on:blur=move |e| if renaming.get_untracked().is_some() { rename(b.clone(), event_target_value(&e)) }/>
-                                    }
-                                })
-                            }}
-                            <span class="items-actions">
-                                {has_img.then(|| view! {
-                                    <button class="icon-btn icon-btn--small" title=ui.t("items-replace") aria-label=ui.t("items-replace")
-                                        on:click=move |_| replace(i1.clone())>{icons::image()}</button>
-                                })}
-                                {links.then(|| view! {
-                                    <button class="icon-btn icon-btn--small" data-action="items-rename" title=ui.t("component-rename") aria-label=ui.t("component-rename")
-                                        on:click={ let id = id.clone(); move |_| renaming.set(Some(id.clone())) }>{icons::edit()}</button>
-                                })}
-                                {(!fixed).then(|| view! {
-                                    <button class="icon-btn icon-btn--small" title=ui.t("layers-duplicate") aria-label=ui.t("layers-duplicate")
-                                        on:click={ let id = id.clone(); move |_| ed.apply_keep(ui, Command::Duplicate { at: target(&id) }) }>{icons::copy()}</button>
-                                    <button class="icon-btn icon-btn--small" title=ui.t("action-remove") aria-label=ui.t("action-remove")
-                                        on:click={ let id = id.clone(); move |_| ed.apply(ui, Command::Remove { at: target(&id) }, false) }>{icons::trash()}</button>
-                                })}
-                            </span>
-                        </div>
-                    }
+    // Dimensions des images, lues à leur chargement (détail de chaque ligne).
+    let dims = RwSignal::new(std::collections::HashMap::<String, (u32, u32)>::new());
+    Effect::new(move |_| {
+        let b = base();
+        for it in items.get() {
+            let Some(src) = it.src else { continue };
+            if dims.with_untracked(|d| d.contains_key(&src)) {
+                continue;
+            }
+            let Ok(img) = web_sys::HtmlImageElement::new() else {
+                continue;
+            };
+            let (i2, s2) = (img.clone(), src.clone());
+            let done = wasm_bindgen::closure::Closure::once_into_js(move || {
+                let (w, h) = (i2.natural_width(), i2.natural_height());
+                if w > 0 {
+                    let _ = dims.try_update(|d| d.insert(s2, (w, h)));
                 }
-            </For>
-            {if fixed {
-                ().into_any()
-            } else if links {
-                view! { <button class="btn btn--small items-add" data-action="items-add-link" on:click=add_link>{icons::plus()}<span>{ui.t("items-add-link")}</span></button> }.into_any()
-            } else {
-                view! { <button class="btn btn--small items-add" data-action="items-add" on:click=add>{icons::plus()}<span>{ui.t("items-add-image")}</span></button> }.into_any()
-            }}
-        </div>
+            });
+            img.set_onload(Some(wasm_bindgen::JsCast::unchecked_ref(&done)));
+            img.set_src(&crate::library::thumb_src(&b, &src));
+        }
+    });
+    let rows = Signal::derive(move || {
+        let b = base();
+        named
+            .get()
+            .into_iter()
+            .map(|it| {
+                let icon: fn() -> AnyView = if links {
+                    icons::link
+                } else if it.img {
+                    icons::image
+                } else {
+                    icons::box_
+                };
+                let meta = if links {
+                    it.href.clone()
+                } else {
+                    it.src
+                        .as_ref()
+                        .and_then(|s| dims.with(|d| d.get(s).copied()))
+                        .map(|(w, h)| format!("{w} × {h}"))
+                        .unwrap_or_default()
+                };
+                let row = crate::itemlist::Row::new(it.id.clone(), it.name.clone(), icon)
+                    .meta(meta)
+                    .thumb(it.src.as_ref().map(|s| crate::library::thumb_src(&b, s)));
+                if links { row.mono() } else { row }
+            })
+            .collect::<Vec<_>>()
+    });
+    let active = Signal::derive(move || ed.selected.with(|s| s.as_ref().map(|s| s.id.clone())));
+    let id_at = move |i: usize| items.with_untracked(|l| l.get(i).map(|x| x.id.clone()));
+    let pick = Callback::new(move |i: usize| {
+        if let Some(it) = named.with_untracked(|l| l.get(i).cloned()) {
+            select(&it);
+        }
+    });
+    let crop = Callback::new(move |i: usize| {
+        let Some(id) = id_at(i) else { return };
+        let img = ed.doc.with_untracked(|d| {
+            let d = d.as_ref()?;
+            let n = revel_edit::address::node(d, &target(&id)).ok()?;
+            crate::crop::img_in(n)
+        });
+        if let Some(img) = img {
+            ed.crop.set(Some(target(&img)));
+        }
+    });
+    let menu = Callback::new(move |i: usize| {
+        let Some(id) = id_at(i) else {
+            return Vec::new();
+        };
+        let has_img = items.with_untracked(|l| l.get(i).is_some_and(|x| x.img));
+        if !has_img {
+            return Vec::new();
+        }
+        let id2 = id.clone();
+        vec![
+            crate::ctxmenu::CtxItem::new(ui.now("items-replace", &[]), move || replace(id.clone()))
+                .icon(icons::image),
+            crate::ctxmenu::CtxItem::new(ui.now("crop-title", &[]), move || {
+                let img = ed.doc.with_untracked(|d| {
+                    let d = d.as_ref()?;
+                    crate::crop::img_in(revel_edit::address::node(d, &target(&id2)).ok()?)
+                });
+                if let Some(img) = img {
+                    ed.crop.set(Some(target(&img)));
+                }
+            })
+            .icon(icons::crop),
+        ]
+    });
+    let rename_cb = Callback::new(move |(i, v): (usize, String)| {
+        if let Some(id) = id_at(i) {
+            rename(id, v)
+        }
+    });
+    let dup = Callback::new(move |i: usize| {
+        if let Some(id) = id_at(i) {
+            ed.apply_keep(ui, Command::Duplicate { at: target(&id) })
+        }
+    });
+    let remove = Callback::new(move |i: usize| {
+        if let Some(id) = id_at(i) {
+            ed.apply(ui, Command::Remove { at: target(&id) }, false)
+        }
+    });
+    let moved = Callback::new(move |(i, j): (usize, usize)| step(i, j));
+    if fixed {
+        // Image révélée : dessous et dessus, ni ajout, ni retrait, ni ordre.
+        view! {
+            <crate::itemlist::ItemList list="items" title="items-title" rows=rows active=active
+                on_pick=pick on_select=pick on_thumb=crop menu=menu/>
+        }
+        .into_any()
+    } else if links {
+        view! {
+            <crate::itemlist::ItemList list="items-links" title="items-links" rows=rows active=active
+                on_pick=pick on_select=pick on_rename=rename_cb
+                on_meta=Callback::new(move |(i, v): (usize, String)| if let Some(id) = id_at(i) { set_href(id, v) })
+                meta_key="items-link-address"
+                on_duplicate=dup on_remove=remove on_move=moved
+                add_key="items-add-link" on_add=Callback::new(add_link)/>
+        }
+        .into_any()
+    } else {
+        view! {
+            <crate::itemlist::ItemList list="items" title="items-title" rows=rows active=active
+                on_pick=pick on_select=pick on_thumb=crop menu=menu on_rename=rename_cb
+                on_duplicate=dup on_remove=remove on_move=moved
+                add_key="items-add-image" on_add=Callback::new(add)/>
+        }
+        .into_any()
     }
 }
 

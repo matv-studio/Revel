@@ -1,0 +1,234 @@
+// Essais des scripts du site ajoutés au lot D-212, sans serveur : surimpressions et glisser
+// (`revel-actions.js`), défilement libre et ressort (`revel-animations.js`). Page servie en
+// mémoire avec les scripts et en-têtes produits par Revel.
+// Usage : node tools/runtime-e2e.mjs [dossier des captures]
+import { createRequire } from 'node:module';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const here = path.dirname(fileURLToPath(import.meta.url));
+const { chromium } = createRequire(here + '/')('playwright');
+const dir = path.join(here, '../crates/revel-render/src');
+const shots = process.argv[2] || '';
+const actions = fs.readFileSync(path.join(dir, 'actions.js'), 'utf8');
+const anims = fs.readFileSync(path.join(dir, 'animations.js'), 'utf8');
+const rs = fs.readFileSync(path.join(dir, 'animations.rs'), 'utf8');
+const headSrc = rs.slice(rs.indexOf('const HEAD: &str = concat!('), rs.indexOf('\n);', rs.indexOf('const HEAD')));
+const animHead = [...headSrc.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((m) => m[1].replace(/\\"/g, '"')).join('');
+// En-tête des surimpressions : celui de `wire` (actions.rs) pour `#contact`, `#strict` et `.aide`.
+const ovHead = '<script>document.documentElement.classList.add("rv-js")</script><style>.rv-js #contact:not(.rv-ov-open),.rv-js #strict:not(.rv-ov-open),.rv-js .aide:not(.rv-ov-open){display:none}</style>';
+const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Runtime</title>${animHead}${ovHead}
+<script src="/assets/revel-animations.js" defer></script><script src="/assets/revel-actions.js" defer></script>
+<style>
+body{margin:0;font:16px system-ui;background:#111;color:#eee}
+section{padding:40px;min-height:600px;border-bottom:1px solid #333}
+button{font:inherit;padding:8px 14px}
+#contact{width:420px;padding:24px;border-radius:12px}
+#strict{padding:24px;background:#234}
+#menu{display:flex;flex-direction:column;gap:6px;padding:10px;background:#222;border:1px solid #444;border-radius:8px}
+.aide{padding:6px 10px;background:#333;border-radius:6px}
+.zone{position:relative;width:400px;height:200px;background:#1b1b1b;margin-top:20px}
+.pion{width:50px;height:50px;background:#3d7eff}
+.bloc{width:200px;height:120px;background:#3d7eff;margin:40px}
+</style></head><body>
+<section id="s1">
+  <button id="open" data-revel-on="click overlay:center:rise:outside+lock:000000@55 #contact">Contact</button>
+  <button id="open-strict" data-revel-on="click overlay:center:scale:lock:3d7eff@30 #strict">Strict</button>
+  <button id="menu-btn" data-revel-on="click overlay:next:fade:outside:none #menu">Menu</button>
+  <a id="tip" href="#" data-revel-on="hover overlay:next:fade:-:none .aide">?</a>
+  <button id="under" onclick="window.underClicks=(window.underClicks||0)+1">Under</button>
+  <div id="contact"><h2>Write to us</h2><input id="f1" placeholder="Name"><textarea id="f2"></textarea>
+    <button id="x" data-revel-on="click close self">Close</button></div>
+  <div id="strict"><p>No outside close</p><button id="x2" data-revel-on="click close self">OK</button></div>
+  <nav id="menu"><a id="m1" href="#s2">Two</a><a href="#s3">Three</a></nav>
+  <span class="aide">Help text</span>
+  <div class="zone" id="zone"><div class="pion" id="pion" data-revel-drag="bounds=parent elastic=40"></div></div>
+  <div class="zone"><div class="pion" id="retour" data-revel-drag="back"></div></div>
+</section>
+<section id="s2"><div class="bloc" id="libre" data-revel-scroll="custom opacity=0:100 y=60:0"></div>
+  <div class="bloc" id="ressort" data-revel-appear="up ease=spring(0.6,40)"></div></section>
+<section id="s3"><div class="bloc" id="page" data-revel-scroll="custom follow=page scale=0.5:1"></div></section>
+<section id="s4"></section>
+</body></html>`;
+const URL = 'http://revel.test/';
+const serve = async (page) => {
+  await page.route('http://revel.test/**', (r) => {
+    const u = r.request().url();
+    if (u.endsWith('/assets/revel-actions.js')) return r.fulfill({ contentType: 'text/javascript', body: actions });
+    if (u.endsWith('/assets/revel-animations.js')) return r.fulfill({ contentType: 'text/javascript', body: anims });
+    return r.fulfill({ contentType: 'text/html; charset=utf-8', body: html });
+  });
+};
+const browser = await chromium.launch();
+const results = [];
+const check = (name, ok, info = '') => { results.push(ok); console.log(`${ok ? 'ok ' : 'ÉCHEC'} ${name}${info ? ' — ' + info : ''}`); };
+const wait = (p, ms) => p.waitForTimeout(ms);
+const state = (page, sel) => page.evaluate((s) => {
+  const e = document.querySelector(s);
+  const r = e.getBoundingClientRect();
+  return {
+    shown: getComputedStyle(e).display !== 'none',
+    pop: e.matches(':popover-open'),
+    x: r.x, y: r.y, w: r.width, h: r.height, cx: r.x + r.width / 2, cy: r.y + r.height / 2,
+    back: document.querySelectorAll('.rv-ov-back').length,
+    backColor: document.querySelector('.rv-ov-back') ? getComputedStyle(document.querySelector('.rv-ov-back')).backgroundColor : '',
+    bg: getComputedStyle(e).backgroundColor,
+    lock: document.documentElement.style.overflow,
+    focus: document.activeElement && (document.activeElement.id || document.activeElement.tagName),
+    inside: e.contains(document.activeElement),
+    role: e.getAttribute('role'),
+  };
+}, sel);
+
+{
+  const page = await browser.newPage({ viewport: { width: 1200, height: 800 } });
+  await serve(page);
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  // Réglages de chaque animation lancée, notés (le ressort se joue quand le lien du menu y mène).
+  await page.addInitScript(() => {
+    window.__timings = [];
+    const a = Element.prototype.animate;
+    Element.prototype.animate = function (k, t) { window.__timings.push([this.id, t && t.easing, t && t.duration]); return a.call(this, k, t); };
+  });
+  await page.goto(URL);
+  await page.waitForFunction(() => !!window.RevelAnimations);
+  await wait(page, 200);
+
+  // Surimpression au centre.
+  let s = await state(page, '#contact');
+  check('surimpression cachée au chargement', !s.shown);
+  await page.click('#open');
+  await wait(page, 350);
+  s = await state(page, '#contact');
+  const exp = await page.getAttribute('#open', 'aria-expanded');
+  check('ouverte à l\'appui, dans la couche supérieure', s.shown && s.pop, JSON.stringify(s));
+  check('au centre de la fenêtre', Math.abs(s.cx - 600) < 2 && Math.abs(s.cy - 400) < 2, `${s.cx},${s.cy}`);
+  check('largeur réglée gardée (420 + marges intérieures)', Math.abs(s.w - 468) < 1, String(s.w));
+  check('fond 55 %, un seul', s.back === 1 && s.backColor === 'rgba(0, 0, 0, 0.55)', s.backColor);
+  check('sans couleur : celle de la page', s.bg === 'rgb(17, 17, 17)', s.bg);
+  check('page figée', s.lock === 'hidden', s.lock);
+  check('focus sur le premier champ, rôle dialog, aria-expanded', s.focus === 'f1' && s.role === 'dialog' && exp === 'true', `${s.focus} ${s.role} ${exp}`);
+  if (shots) await page.screenshot({ path: path.join(shots, 'runtime-overlay-center.png') });
+  for (let i = 0; i < 5; i++) await page.keyboard.press('Tab');
+  s = await state(page, '#contact');
+  check('Tab reste dans la fenêtre', s.inside, s.focus);
+  await page.keyboard.press('Escape');
+  await wait(page, 300);
+  s = await state(page, '#contact');
+  check('Échap la ferme, focus rendu, page libérée, fond retiré', !s.shown && s.focus === 'open' && s.lock === '' && s.back === 0, JSON.stringify(s));
+  check('rôle retiré à la fermeture', s.role === null, String(s.role));
+
+  await page.click('#open'); await wait(page, 300);
+  await page.mouse.click(20, 20); await wait(page, 300);
+  s = await state(page, '#contact');
+  const under0 = await page.evaluate(() => window.underClicks || 0);
+  check('clic sur le fond : fermée', !s.shown);
+  await page.click('#open'); await wait(page, 300);
+  await page.click('#x'); await wait(page, 300);
+  s = await state(page, '#contact');
+  check('bouton « Fermer la surimpression » : fermée', !s.shown);
+
+  // Sans fermeture à côté.
+  await page.click('#open-strict'); await wait(page, 300);
+  await page.mouse.click(20, 20); await wait(page, 300);
+  s = await state(page, '#strict');
+  check('sans « clic à côté » : reste ouverte', s.shown && s.backColor === 'rgba(61, 126, 255, 0.3)', s.backColor);
+  await page.click('#x2'); await wait(page, 300);
+  check('fermée par son bouton', !(await state(page, '#strict')).shown);
+
+  // Menu à côté.
+  await page.click('#menu-btn'); await wait(page, 300);
+  s = await state(page, '#menu');
+  const b = await page.evaluate(() => { const r = document.querySelector('#menu-btn').getBoundingClientRect(); return { x: r.x, b: r.bottom }; });
+  check('menu sous le bouton, aligné à gauche, sans fond ni page figée', s.shown && Math.abs(s.y - (b.b + 8)) < 1.5 && Math.abs(s.x - b.x) < 1.5 && s.back === 0 && s.lock === '', JSON.stringify({ s, b }));
+  if (shots) await page.screenshot({ path: path.join(shots, 'runtime-overlay-next.png'), clip: { x: 0, y: 0, width: 600, height: 260 } });
+  const underBox = await page.$eval('#under', (e) => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
+  await page.mouse.click(underBox[0], underBox[1]); await wait(page, 300);
+  s = await state(page, '#menu');
+  const under1 = await page.evaluate(() => window.underClicks || 0);
+  check('clic à côté du menu : fermé, et le clic agit', !s.shown && under1 === under0 + 1, `${under0} → ${under1}`);
+  await page.click('#menu-btn'); await wait(page, 300);
+  await page.click('#m1'); await wait(page, 300);
+  check('lien suivi dans le menu : fermé', !(await state(page, '#menu')).shown);
+  await page.evaluate(() => scrollTo(0, 0)); await wait(page, 100);
+
+  // Info-bulle au survol.
+  await page.hover('#tip'); await wait(page, 300);
+  s = await state(page, '.aide');
+  check('survol : info-bulle ouverte', s.shown);
+  await page.hover('.aide'); await wait(page, 300);
+  check('pointeur sur l\'info-bulle : reste ouverte', (await state(page, '.aide')).shown);
+  await page.mouse.move(900, 700); await wait(page, 400);
+  check('survol quitté : fermée', !(await state(page, '.aide')).shown);
+
+  // Glisser : zone du conteneur, bord élastique, retour.
+  const z = await page.$eval('#zone', (e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y }; });
+  await page.mouse.move(z.x + 25, z.y + 25);
+  await page.mouse.down();
+  await page.mouse.move(z.x + 525, z.y + 25, { steps: 10 });
+  const during = await page.$eval('#pion', (e) => e.getBoundingClientRect().x);
+  await page.mouse.up(); await wait(page, 500);
+  const after = await page.$eval('#pion', (e) => e.getBoundingClientRect().x);
+  check('bord élastique : dépasse pendant le geste', during > z.x + 350 + 10 && during < z.x + 525 - 25, String(during - z.x));
+  check('au lâcher : ramené au bord', Math.abs(after - (z.x + 350)) < 1, String(after - z.x));
+  const r0 = await page.$eval('#retour', (e) => e.getBoundingClientRect().x);
+  const rb = await page.$eval('#retour', (e) => { const r = e.getBoundingClientRect(); return [r.x + 25, r.y + 25]; });
+  await page.mouse.move(rb[0], rb[1]); await page.mouse.down();
+  await page.mouse.move(rb[0] + 200, rb[1] + 40, { steps: 6 });
+  const moved = await page.$eval('#retour', (e) => e.getBoundingClientRect().x);
+  await page.mouse.up(); await wait(page, 500);
+  const r1 = await page.$eval('#retour', (e) => e.getBoundingClientRect().x);
+  check('« revient à sa place » : déplacé puis revenu', moved - r0 > 150 && Math.abs(r1 - r0) < 0.5, `${moved - r0} puis ${r1 - r0}`);
+
+  // Ressort.
+  const sp = await page.evaluate(() => window.__timings.filter((t) => t[0] === 'ressort'));
+  check('ressort : courbe linear() et durée 0,6 s', sp.length > 0 && /^linear\(/.test(sp[0][1]) && sp[0][2] === 600, JSON.stringify(sp).slice(0, 80));
+  // Défilement libre.
+  const op = async () => page.$eval('#libre', (e) => Number(getComputedStyle(e).opacity));
+  await page.evaluate(() => scrollTo(0, document.querySelector('#libre').offsetTop - innerHeight + 10)); await wait(page, 200);
+  const o1 = await op();
+  await page.evaluate(() => scrollTo(0, document.querySelector('#libre').offsetTop - innerHeight / 2)); await wait(page, 200);
+  const o2 = await op();
+  check('défilement libre : opacité suit le défilement', o1 < 0.2 && o2 > o1 + 0.2, `${o1} → ${o2}`);
+  const pg = async () => page.$eval('#page', (e) => getComputedStyle(e).transform);
+  await page.evaluate(() => scrollTo(0, 0)); await wait(page, 200);
+  const p0 = await pg();
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await wait(page, 200);
+  const p1 = await pg();
+  check('suivi « page » : du haut au bas de la page', /matrix\(0\.5,/.test(p0) && (p1 === 'none' || Number((p1.match(/matrix\(([\d.]+)/) || [])[1]) > 0.99), `${p0} → ${p1}`);
+
+  check('aucune erreur', errors.length === 0, errors.join(' | '));
+  await page.close();
+}
+
+// Mouvement réduit : surimpression ouverte sans animation.
+{
+  const ctx = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1200, height: 800 } });
+  const page = await ctx.newPage();
+  await serve(page);
+  await page.goto(URL);
+  await page.waitForFunction(() => !!document.querySelector('[data-rv-ov]'));
+  await page.click('#open');
+  const n = await page.$eval('#contact', (e) => e.getAnimations().length);
+  check('mouvement réduit : ouverte sans animation', n === 0 && (await state(page, '#contact')).shown, String(n));
+  await page.keyboard.press('Escape');
+  check('mouvement réduit : fermée tout de suite', !(await state(page, '#contact')).shown);
+  await ctx.close();
+}
+
+// Sans JavaScript : contenu des surimpressions lisible dans la page.
+{
+  const ctx = await browser.newContext({ javaScriptEnabled: false });
+  const page = await ctx.newPage();
+  await serve(page);
+  await page.goto(URL);
+  const vis = await page.$eval('#contact', (e) => getComputedStyle(e).display !== 'none');
+  check('sans JavaScript : surimpression lisible dans la page', vis);
+  await ctx.close();
+}
+
+await browser.close();
+const bad = results.filter((x) => !x).length;
+console.log(`\n${results.length - bad}/${results.length} essais réussis`);
+process.exit(bad ? 1 : 0);

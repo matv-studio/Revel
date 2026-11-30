@@ -339,7 +339,7 @@ pub fn settings(ui: Ui, ed: Ed, at: &Target, node: &Node) -> Option<AnyView> {
         };
         let list = field
             .is_none()
-            .then(|| view! { <crate::items::ItemsList at=track.clone() grid=true/> });
+            .then(|| view! { <crate::items::ItemsList at=track.clone()/> });
         view! {
             {(sources.len() > 1).then(|| select_row(ui, "carousel-source", sources, current, choose))}
             {list}

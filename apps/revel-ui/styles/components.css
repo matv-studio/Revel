@@ -1214,9 +1214,6 @@ textarea.loc-input { resize: vertical; min-height: 64px; }
 .navlist { display: flex; flex-direction: column; gap: var(--s-2); }
 .navlist-head { display: flex; align-items: center; gap: var(--s-2); margin: 0; }
 .navlist-head .navlist-name { flex: 1; font-weight: var(--weight-medium); }
-.navlist-links { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-1); }
-.navlist-link { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.2fr) auto; gap: var(--s-1); align-items: center; }
-.navlist-add { align-self: flex-start; }
 .picks .pick { display: flex; flex-direction: column; gap: var(--s-1); min-width: 0; }
 .pick-add { width: 100%; }
 .pick-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
@@ -1924,3 +1921,13 @@ textarea.input--area { height: auto; min-height: 52px; padding: 6px 8px; resize:
 /* Information reprise de Général (D-210) : valeur en gris, non modifiable ici ; lien vers le réglage. */
 .siteinfo-linked { display: flex; align-items: center; gap: var(--s-1); min-width: 0; }
 .siteinfo-linked .input { flex: 1; min-width: 0; color: var(--text-muted); background: transparent; border-style: dashed; cursor: default; }
+
+/* D-212 — champs Couleur et Lien d'un contenu du CMS. */
+.cms-color { display: flex; align-items: center; gap: 6px; height: var(--control-md); padding: 0 4px;
+  border: var(--border) solid var(--line-strong); border-radius: var(--radius-md); background: var(--bg); }
+.cms-color > .input { flex: 1; min-width: 0; height: 26px; border: 0; background: none; padding: 0 4px; }
+.cms-color-swatch { position: relative; flex: none; width: 20px; height: 20px; border-radius: var(--radius-sm);
+  box-shadow: inset 0 0 0 1px var(--line-strong); background-image: none; overflow: hidden; }
+.cms-color-swatch input[type="color"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
+.cms-link { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+.cms-link .cms-link-tab { grid-column: 1 / -1; height: 24px; font-size: var(--text-sm); color: var(--text-muted); }

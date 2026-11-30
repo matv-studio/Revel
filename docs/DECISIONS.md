@@ -3401,3 +3401,66 @@ deux 4. OK »).**
 En suspens : § 6 (modèle d'élément de liste unique, panneau « Variables », menu « Courbe », tuile de
 modèle fixe) et § 8 (animation au défilement, contraintes du glisser, types de champs couleur, lien,
 galerie, surimpressions dans Actions) : maquettes d'abord.
+
+## D-211 — Audit 1.0, § 6 : liste d'éléments unique, « Template code », courbe, conversions à l'import (30/11/2026, maquettes validées le 30/11)
+
+**Prise (réponses de l'utilisateur du 30/11 : « Je valide tes mockups. 2. Option a. Si possible lors de
+l'import traduit ses variables pour les convertir dans ce qui existe actuellement dans Revel. 4. Add the
+random template back »).**
+
+- **Un seul modèle de liste** (`itemlist.rs`, composant `ItemList`) pour les images d'un diaporama ou d'un
+  carrousel, les liens d'une barre de navigation et du menu du site, les parties d'un outil, les champs
+  d'un formulaire : lignes de 32 px (vignette ou icône, nom, détail en chasse fixe), Dupliquer et Retirer
+  au survol à la place du détail, clic droit (Renommer F2, Adresse, actions propres à la liste,
+  Dupliquer Ctrl+D, Sélectionner sur la page, Retirer), Suppr et Entrée au clavier, nom et détail modifiés
+  sur place par un double-clic. Remplace les quatre listes encadrées d'avant (corbeille toujours visible).
+  Pourquoi : quatre manières de faire la même chose ; une seule, au niveau des listes de calques de Figma
+  et de Framer. Image : dimensions lues dans le fichier ; menu Remplacer et Recadrer.
+- **« Template code »** (ancien panneau « Variables ») : rangé dans une section « Advanced » du menu des
+  panneaux, avec « Classes ». Pourquoi (option a) : ce panneau montre du code de gabarit importé, pas un
+  réglage courant.
+- **Import : variables converties** (`flatten::variable_forms`, passes vérifiées : une réécriture n'est
+  gardée que si les fichiers produits restent identiques) : compteur `{% set n = 0 %}` + boucle qui
+  l'incrémente → `liste | selectattr(…) | length` ; `{% set x = liste | first %}` → liste d'un élément
+  (réglable dans Styles) ; `liste | reverse` → tri par date décroissant. Alias en chaîne simple remplacés
+  sans parenthèses. Essai : 22 points de code restants → 5. Import Eleventy : gabarit nommé hors de
+  `layouts/` (en-tête `layout:` ou fichier de données) reconnu.
+- **Menu « Courbe »** (`curve.rs`) à la place du choix d'easing : courbes prêtes (Smooth, Ease out, Ease in
+  out, Ease in, Bounce, Linear), courbe libre (graphe à deux poignées et quatre nombres,
+  `cubic-bezier()`), ressort (temps et rebond, `spring(t,b)` lu par le script en `linear()` de 48 points ;
+  la ligne Durée disparaît). `linear()` est Baseline : aucun repli nécessaire.
+- **Point 4** : la tuile du modèle tiré au hasard reste dans « Nouveau site » (aucun changement).
+
+## D-212 — Audit 1.0, § 8 : défilement libre, zone du glisser, champs Couleur / Lien / Galerie, surimpressions (30/11/2026, maquettes validées le 30/11)
+
+**Prise (réponse de l'utilisateur du 30/11 au point 7 : « Use the most user friendly approach that
+doesn't limit to using only in one way. If that involves rebuilding a compatibility pass for the CMS
+then that's what we do. You decide »).**
+
+- **Défilement libre** (tuile « Custom » des animations au défilement) : propriétés départ → arrivée
+  (opacité, échelle, X, Y, rotation, flou), suivi du calque, de sa section ou de la page, repères de
+  début et de fin (bord du calque / bord de la fenêtre), lissage (s) et vitesse (%). Écrit
+  `custom opacity=0:100 y=60:0 follow=section start=top-bottom smooth=0.4 speed=80`. Le moteur reste la
+  boucle du script (les animations liées au défilement CSS ne sont Baseline que depuis octobre 2026).
+- **Glisser** : zone (aucune, conteneur, section, page), bord élastique (0–100 %, proposé seulement avec une
+  zone ; au lâcher l'élément revient au bord), retour à sa place au lâcher.
+- **Champs du CMS Couleur, Lien, Galerie** (point 7) : Pages CMS n'a pas de type couleur ni lien. Revel
+  les propose comme types à part entière et les écrit dans `.pages.yml` sous une forme que Pages CMS lit
+  et édite sans perte : couleur = `string` avec `pattern` (hexadécimal), lien = `object` (`url`, `text`,
+  `new_tab`), galerie = `image` avec `list: true`. Revel reconnaît ces formes à la relecture
+  (`display_type`) et montre ses propres contrôles (pastille et saisie hexadécimale ; adresse, texte,
+  nouvel onglet). Pourquoi : aucun enfermement — le site reste modifiable dans Pages CMS, dans Revel, ou à
+  la main. Un lien posé sur la page devient `<a>` (adresse, texte, `target="_blank" rel="noopener"` si
+  nouvel onglet).
+- **Surimpression dans les actions** : « Open as overlay » (au centre ou à côté du déclencheur, fond
+  couleur + opacité, animation Fondu / Fondu et montée / Fondu et zoom / Aucune, fermeture par un clic à
+  côté, page figée) et « Close the overlay ». Écrit `click overlay:center:rise:outside+lock:000000@55 #x`
+  et `click close self`. Au chargement de la page publiée, un en-tête cache d'avance les surimpressions
+  visées par un identifiant ou une classe, seulement si JavaScript tourne (classe `rv-js`) : sans script,
+  le contenu reste lisible. Moteur : API popover (couche supérieure, Baseline 2025) avec un fond à soi —
+  le `::backdrop` des popovers laisse passer les clics — et repli en position fixe. Échap, focus gardé
+  dans une fenêtre qui fige la page, focus rendu au déclencheur, lien suivi = fermeture, mouvement réduit
+  respecté. Placement « à côté » calculé par le script (positionnement par ancre pas encore Baseline).
+
+En suspens : aucun point de l'audit 1.0 ; captures à 125 et 150 % faites pour les écrans touchés.
+

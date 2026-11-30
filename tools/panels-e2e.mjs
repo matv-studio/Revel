@@ -406,7 +406,7 @@ try {
     await page.locator(`${STY} .form-fields .items-row[data-kind="dropdown"]`).hover();
     await page.locator(`${STY} .form-fields .items-row[data-kind="dropdown"] .form-required`).click();
     const required = await until(async () => /"tag":"select","attrs":\[[^\]]*"name":"required"/.test(JSON.stringify((await home()).body)));
-    await page.locator(`${STY} .form-fields .items-row[data-kind="dropdown"] .items-main`).click(); await w(400);
+    await page.locator(`${STY} .form-fields .items-row[data-kind="dropdown"] .items-name`).click(); await w(400);
     const options = await page.$$eval(`${STY} .form-options input`, (l) => l.map((e) => e.value).filter(Boolean));
     check('tools: form fields listed; a dropdown added, named, made required, its options shown',
       start.length >= 3 && ['Text', 'Email', 'Phone', 'Long text', 'Dropdown', 'Checkbox', 'Radio buttons', 'Date', 'File'].every((k) => kinds.includes(k)) && added && required && options.join('|') === 'Option 1|Option 2',
@@ -438,8 +438,8 @@ try {
     const target = choices.find((i) => i.note && i.note !== '/');
     await pick(target.label);
     const l1 = await until(async () => { const l = await links(); return l.length === l0.length + 1 && l.at(-1) === `${target.label}→${target.note}` ? l : false; });
-    await page.locator(`${STY} .items-row`).last().hover();
-    await page.locator(`${STY} .items-row`).last().locator('[data-action="items-rename"]').click();
+    // Liste d'éléments unique (D-211) : double-clic sur le nom.
+    await page.locator(`${STY} .items-row`).last().locator('.items-name').dblclick();
     // Saisie écrite dans le champ lui-même : le curseur y arrive une image plus tard.
     await page.locator(`${STY} .items-rename`).fill('Shop'); await page.locator(`${STY} .items-rename`).press('Enter');
     const renamed = await until(async () => (await links()).at(-1) === `Shop→${target.note}`);
@@ -447,7 +447,7 @@ try {
       !!l1 && renamed && choices.some((i) => i.label === 'Web address…') && choices.some((i) => i.label === 'New page…'), JSON.stringify({ l0, target, renamed }));
     await shot('navbar-links');
     // Poignée de glisser (D-200) : dernier lien glissé en tête ; puis remis par le clavier.
-    const rowsSel = `${STY} .items-list--links [data-sort-row]`;
+    const rowsSel = `${STY} .items-list[data-list="items-links"] [data-sort-row]`;
     const grip = page.locator(`${rowsSel} .sort-grip`).last();
     const g = await grip.boundingBox();
     const top = await page.locator(rowsSel).first().boundingBox();

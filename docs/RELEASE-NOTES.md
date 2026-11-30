@@ -48,7 +48,10 @@ installers are built; the draft is published by the maintainer.
 ### Fixes
 - Interactions no longer crash after an animation; missing tooltips added.
 - Dialogs stay above floating panels in narrow windows.
-- Several minor issues from the 1.0 audit (P6–P15).
+- Several minor issues from the 1.0 audit (P6–P16): the top bar keeps the view tabs centered when
+  undo/redo are hidden; text in buttons, tabs and fields sits on whole pixels at every zoom level;
+  Framer imports keep variable fallbacks and the values read by kept rules (text sizes match the
+  original); the canvas sends the page texts again after a refresh.
 
 ### License
 - Revel is released under the MIT license.

@@ -2312,6 +2312,9 @@
       selectedInst = again.inst;
       redraw();
       sendPreviews();
+      // Textes de la sélection relus après la mise à jour (champ CMS remplacé sur une utilisation :
+      // sa marque « remplacé » venait sinon au prochain clic, audit P16).
+      if (!editing) sendTexts();
       post({ type: "refreshed", vars, branches, rev });
     } catch (_) {
       location.reload();

@@ -3258,3 +3258,48 @@ section.**
   visionneuse 3D au chargement.
 - **En suspens** : glisser pour réordonner les styles de texte ; règles de site nommées en `@supports`
   gardées telles quelles ; regroupement en classes limité aux calques dont toutes les règles sont simples.
+
+## D-208 — Défauts relevés après D-207 et pannes P11, P14, P16 (30/11/2026)
+
+**Prise (demande de l'utilisateur du 30/11 : « corrige les défauts, et continue le reste de l'audit »).**
+
+- **Barre supérieure** : colonnes `minmax(0, 1fr) auto minmax(max-content, 1fr)`. Les vues restent
+  centrées tant que la place le permet ; sinon les actions gardent leur largeur et les vues se décalent
+  vers la gauche. Avant, sous 1100 px environ, « Undo » et « Redo » passaient sous le rouage de Settings
+  (vu à 150 % sur un écran de 1440). La place d'Annuler / Rétablir est gardée dans l'éditeur et le CMS,
+  pour que les vues ne bougent pas d'un onglet à l'autre.
+- **Hauteurs de ligne arrondies au pixel** (charte § 10.5.1) : `:where(*) { line-height:
+  round(calc(var(--lh, 1.45) * 1em), 1px) }` ; une rubrique qui veut d'autres lignes règle `--lh`
+  (facteur hérité), jamais `line-height` en nombre (24 déclarations converties). Avant, les lignes de
+  18,85 px décalaient d'un demi-pixel tout ce qui suivait dans un panneau ; les contrôles du panneau
+  Styles sont maintenant à des positions entières. Jetons `--line-sm` (16 px), `--line-md` (18 px) et
+  leurs facteurs `--lh-sm`, `--lh-md` (onglets du dock, onglets de vue, boutons).
+- **Texte centré dans les contrôles**, mesuré à l'encre des lettres à 100, 125 et 150 % (écart haut moins
+  écart bas, en pixels d'écran) : onglets du dock −3/−2/−3 → −1/0/+1 ; onglets de vue −2/−2/−2 → 0/0/+2 ;
+  choix exclusifs du panneau −2 → 0/0/0 ; couleur et style de texte −3 → −1 ; champs texte de Settings
+  jusqu'à +4 → au plus +2 (`input.input, select.input { padding-bottom: 1px }`). **Limite** : Chromium
+  place le texte au pixel CSS ; pour un bouton de 28 px en 13 px, le centre exact tombe entre deux
+  positions, d'où un écart d'un pixel d'écran à 125 ou 150 % quelle que soit la hauteur de ligne
+  (0/+2/+2 retenu : centré à 100 %).
+- **P11** (poignée de largeur de l'image du bloc « Texte et image ») : chaque élément réglé d'un bloc
+  porte sa classe et ses règles n'ont plus de sélecteur de balise (`.bloc-avantage h3` →
+  `.bloc-avantage__titre`, `.bloc-faq details p` → `.bloc-faq__reponse`, `.bloc-hero .bloc-titre` →
+  `.bloc-hero__titre`, `.formulaire .bloc-bouton` → `.formulaire__envoyer`…). Une icône posée par un bloc
+  garde sa classe à côté de `icone`. Vérifié dans les deux modes : 448 → 305 px au glisser.
+- **P14** (import d'un site Framer : textes à 12 px au lieu de 14 à 24 px) : `var(--x, repli)` d'une
+  variable réglée par certains éléments seulement gardait la variable sans son repli
+  (`var(--framer-font-size-scale)`), et la taille ne valait plus rien. Repli gardé (`Keep::Fallback`) ;
+  les couleurs du site restent sans repli. Mise à plat : une variable déclarée par une règle mise à plat
+  et lue par une règle gardée (`--framer-text-wrap-override`) est reportée sur l'élément. Site
+  matv.framer.website : 83 textes sur 83 à la même taille qu'en ligne, `text-wrap: balance` gardé. Reste
+  un écart voulu : `-webkit-font-smoothing` retiré (D-155).
+- **P16** (marque « remplacé » d'un champ CMS) : le canevas renvoie les textes de la sélection après
+  chaque mise à jour, pas seulement au clic ; l'essai de `tools/editor-e2e.mjs` ne resélectionne plus le
+  calque.
+- **Essais** : `tous_les_blocs_par_calque` (modifié), `variable_lue_par_une_regle_gardee` (mise à plat),
+  `variables_resolues` (repli), `modeles_de_site` ; P11 de bout en bout dans les deux modes ; P14 par
+  comparaison du site en ligne et de son import dans Chromium.
+- **En suspens** : `tools/editor-e2e.mjs` dépend toujours du site cobaye supprimé ; le champ choisi
+  dans le panneau Styles en mode à classes peut encore être battu par une règle plus forte d'un site
+  importé (le panneau ne le signale pas).
+

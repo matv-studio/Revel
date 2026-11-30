@@ -1736,9 +1736,9 @@ fn blocs_prets_a_l_emploi() {
     for sel in [
         ".bloc {",
         ".bloc-bouton--secondaire {",
-        ".bloc-avantage .icone {",
-        ".bloc-faq details p {",
-        ".bloc-contact__liste li {",
+        ".bloc-avantage__icone {",
+        ".bloc-faq__reponse {",
+        ".bloc-contact__ligne {",
     ] {
         assert!(c.contains(sel), "{sel}\n{c}");
     }

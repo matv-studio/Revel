@@ -62,11 +62,23 @@ fn parse_style(v: &str) -> Vec<(String, String)> {
     out
 }
 
-/// Remplace chaque `var(--x[, repli])` : `keep(x)` vrai → gardé (sans repli) ; sinon valeur de
-/// `lookup(x)`, sinon le repli (lui-même résolu), sinon rien.
+/// Sort d'une variable lue par une valeur.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Keep {
+    /// Remplacée (valeur trouvée, sinon repli).
+    No,
+    /// Gardée sans repli : déclarée partout où elle est lue (couleur du site, sur `:root`).
+    Bare,
+    /// Gardée avec son repli : déclarée par certains éléments seulement ; ailleurs, sans repli,
+    /// la déclaration qui la lit ne vaudrait plus rien (taille de texte de Framer, audit P14).
+    Fallback,
+}
+
+/// Remplace chaque `var(--x[, repli])` selon `keep(x)` : gardé (avec ou sans repli), sinon valeur
+/// de `lookup(x)`, sinon le repli (lui-même résolu), sinon rien.
 fn resolve(
     v: &str,
-    keep: &dyn Fn(&str) -> bool,
+    keep: &dyn Fn(&str) -> Keep,
     lookup: &dyn Fn(&str) -> Option<String>,
 ) -> String {
     let mut out = String::new();
@@ -91,12 +103,23 @@ fn resolve(
             None => (body.trim(), None),
         };
         let name = name.trim_start_matches("--");
-        if keep(name) {
-            out.push_str(&format!("var(--{name})"));
-        } else if let Some(v) = lookup(name) {
-            out.push_str(&resolve(&v, keep, lookup));
-        } else if let Some(f) = fallback {
-            out.push_str(&resolve(f, keep, lookup));
+        match (keep(name), fallback) {
+            (Keep::Fallback, Some(f)) => {
+                let f = resolve(f, keep, lookup);
+                if f.is_empty() {
+                    out.push_str(&format!("var(--{name})"));
+                } else {
+                    out.push_str(&format!("var(--{name}, {f})"));
+                }
+            }
+            (Keep::Bare | Keep::Fallback, _) => out.push_str(&format!("var(--{name})")),
+            (Keep::No, f) => {
+                if let Some(v) = lookup(name) {
+                    out.push_str(&resolve(&v, keep, lookup));
+                } else if let Some(f) = f {
+                    out.push_str(&resolve(f, keep, lookup));
+                }
+            }
         }
         rest = &rest[j.min(rest.len())..];
     }
@@ -280,7 +303,7 @@ pub fn clean(site: &mut Site, report: &mut Report) -> Cleaned {
             continue;
         }
         let fb = theme.get(id).unwrap_or(fb);
-        let fb = resolve(fb, &|_| false, &|_| None);
+        let fb = resolve(fb, &|_| Keep::No, &|_| None);
         if revel_style::values::color::Rgba::parse(&fb).is_none() {
             continue;
         }
@@ -292,7 +315,7 @@ pub fn clean(site: &mut Site, report: &mut Report) -> Cleaned {
             important: false,
         });
         if let Some(dv) = theme_dark.get(id) {
-            let dv = resolve(dv, &|_| false, &|_| None);
+            let dv = resolve(dv, &|_| Keep::No, &|_| None);
             if revel_style::values::color::Rgba::parse(&dv).is_some() {
                 dark_decls.push(Decl {
                     prop: format!("--{name}"),
@@ -313,11 +336,17 @@ pub fn clean(site: &mut Site, report: &mut Report) -> Cleaned {
             v,
             // Jeton devenu couleur du site : remplacé même s'il était déclaré (thème).
             &|n| {
-                (declared.contains(n)
+                if names.values().any(|x| x == n) {
+                    Keep::Bare
+                } else if declared.contains(n)
                     && !n
                         .strip_prefix("token-")
-                        .is_some_and(|id| names.contains_key(id)))
-                    || names.values().any(|x| x == n)
+                        .is_some_and(|id| names.contains_key(id))
+                {
+                    Keep::Fallback
+                } else {
+                    Keep::No
+                }
             },
             &|n| {
                 n.strip_prefix("token-")
@@ -541,7 +570,11 @@ mod tests {
 
     #[test]
     fn variables_resolues() {
-        let keep = |n: &str| n == "couleur-1";
+        let keep = |n: &str| match n {
+            "couleur-1" => Keep::Bare,
+            "framer-font-size-scale" => Keep::Fallback,
+            _ => Keep::No,
+        };
         let ctx: HashMap<String, String> =
             [("framer-font-size".to_string(), "24px".to_string())].into();
         let look = |n: &str| ctx.get(n).cloned();
@@ -556,6 +589,15 @@ mod tests {
         assert_eq!(
             resolve("var(--x, var(--couleur-1, #fff))", &keep, &look),
             "var(--couleur-1)"
+        );
+        // Variable réglée par certains éléments seulement : repli gardé (P14).
+        assert_eq!(
+            resolve(
+                "calc(var(--framer-font-size, 16px) * var(--framer-font-size-scale, 1))",
+                &keep,
+                &look
+            ),
+            "calc(24px * var(--framer-font-size-scale, 1))"
         );
         assert_eq!(
             parse_style("a:b;c:url(\"x;y\");d:rgb(1, 2, 3)"),

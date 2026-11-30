@@ -113,7 +113,7 @@
 .style-section > summary .dot { visibility: hidden; }
 .style-section:not([open]) > summary .dot.is-on { visibility: visible; background: var(--set-text); }
 .style-section-body { display: flex; flex-direction: column; gap: 6px; padding-bottom: var(--s-3); }
-.style-help { font-size: var(--text-xs); color: var(--text-faint); line-height: 1.45; }
+.style-help { font-size: var(--text-xs); color: var(--text-faint); --lh: 1.45; }
 
 /* --- Lignes ---------------------------------------------------------------- */
 .style-row {
@@ -126,7 +126,7 @@
 .style-row--align > .style-label { margin-top: 4px; }
 .style-control { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .style-control > .select, .style-control > .input { width: 100%; }
-.style-control .input, .style-control select.input { height: var(--control-sm); font-size: var(--text-sm); }
+.style-control .input, .style-control select.input { height: var(--control-sm); font-size: var(--text-sm); padding-bottom: 0; }
 
 /* Libellé : pastille colorée quand la valeur est réglée ici (bleu) ou héritée (orange). */
 .style-label {
@@ -213,7 +213,7 @@
 .pop--wide { width: 232px; }
 .pop--narrow { width: auto; min-width: 76px; padding: 4px; }
 .pop-origin { display: flex; align-items: flex-start; gap: var(--s-2); }
-.pop-text { flex: 1; font-size: var(--text-xs); color: var(--text); line-height: 1.5; word-break: break-word; padding-top: 3px; }
+.pop-text { flex: 1; font-size: var(--text-xs); color: var(--text); --lh: 1.5; word-break: break-word; padding-top: 3px; }
 .btn--small { height: var(--control-sm); padding: 0 var(--s-2); font-size: var(--text-sm); align-self: flex-start; }
 .menu-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .menu-item {
@@ -457,7 +457,7 @@
 .icon-choice:hover { color: var(--text); background: var(--surface-hover); }
 .icon-choice.is-on { color: var(--set-text); background: var(--set-bg); border-color: color-mix(in srgb, var(--set-text) 40%, transparent); }
 .icon-choice svg { width: 18px; height: 18px; }
-.embed-code { font-family: var(--font-mono); font-size: var(--text-xs); resize: vertical; min-height: 96px; padding: 6px 8px; line-height: 1.5; }
+.embed-code { font-family: var(--font-mono); font-size: var(--text-xs); resize: vertical; min-height: 96px; padding: 6px 8px; --lh: 1.5; }
 .field-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
 .collection-list .field, .insp-group > .field { display: flex; flex-direction: column; gap: 4px; }
 /* Autres attributs : repliés quand ils sont nombreux (icône, vidéo…). */
@@ -589,7 +589,7 @@
 @keyframes ico-type { 0%, 10% { clip-path: inset(0 100% 0 0); } 70%, 100% { clip-path: inset(0); } }
 @media (prefers-reduced-motion: reduce) { .anim-tile:hover .anim-ico .s { animation-duration: 6s; } }
 .anim-thumb { display: block; width: 14px; height: 14px; border-radius: var(--radius-sm); background: currentColor; }
-.anim-thumb.is-text { width: auto; height: auto; background: none; font-size: var(--text-md); font-weight: var(--weight-strong); line-height: 1.1; }
+.anim-thumb.is-text { width: auto; height: auto; background: none; font-size: var(--text-md); font-weight: var(--weight-strong); --lh: 1.1; }
 .anim-thumb.is-ticker { display: flex; align-items: center; gap: 6px; width: 100%; height: 14px; background: none; border-radius: 0; }
 .anim-thumb.is-ticker i { flex: none; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .anim-tile-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -609,7 +609,7 @@
 .text-field-head { display: flex; align-items: center; gap: 4px; }
 .text-field-bound { display: grid; place-items: center; color: var(--text-faint); }
 .text-field-bound svg.icon { width: 12px; height: 12px; }
-.text-field-input { height: auto; min-height: var(--control-sm); padding: 5px 8px; resize: vertical; font: inherit; font-size: var(--text-sm); line-height: 1.4; }
+.text-field-input { height: auto; min-height: var(--control-sm); padding: 5px 8px; resize: vertical; font: inherit; font-size: var(--text-sm); --lh: 1.4; }
 /* Texte mis en forme modifié d'un bloc (D-72) : span stylé repérable. */
 .text-field-rich { cursor: text; overflow-wrap: anywhere; max-height: 180px; overflow: auto; }
 .text-field-rich:focus { outline: 2px solid var(--focus); outline-offset: -1px; border-color: transparent; }

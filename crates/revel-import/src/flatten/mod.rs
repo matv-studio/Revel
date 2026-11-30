@@ -823,6 +823,21 @@ pub fn flatten_with(
         let flat: HashSet<usize> = (0..rules.len())
             .filter(|&i| flat_candidate(&rules[i]))
             .collect();
+        // Variables lues par les règles gardées (`.framer-text { text-wrap:
+        // var(--framer-text-wrap-override) }`) : leur déclaration sur un élément mis à plat est
+        // reportée avec ses autres valeurs, sinon ses descendants ne la lisent plus (audit P14).
+        let kept_reads: HashSet<String> = (0..rules.len())
+            .filter(|i| !flat.contains(i))
+            .flat_map(|i| {
+                rules[i]
+                    .decls
+                    .iter()
+                    .flat_map(|d| styleaudit::var_refs(&d.value))
+                    .map(|v| format!("--{v}"))
+                    .collect::<Vec<_>>()
+            })
+            .collect();
+        let custom_kept = |k: &str| !k.starts_with("--") || kept_reads.contains(k);
         let mut affected: BTreeSet<String> = BTreeSet::new();
         for &ri in &flat {
             for &(p, e) in &rules[ri].matches {
@@ -846,14 +861,14 @@ pub fn flatten_with(
                     for ch in &channels {
                         let resolve = |w: BTreeMap<String, Win>| -> BTreeMap<String, String> {
                             w.into_iter()
-                                .filter(|(k, _)| !k.starts_with("--"))
+                                .filter(|(k, _)| custom_kept(k))
                                 .map(|(k, (v, _))| {
                                     let v = resolve_value(&k, &v, cp, &site_var_kept);
                                     (k, v)
                                 })
                                 .collect()
                         };
-                        let before = resolve(winners(
+                        let mut before = resolve(winners(
                             &rules,
                             &occ_rules[p][e],
                             l,
@@ -871,6 +886,17 @@ pub fn flatten_with(
                             &applies,
                             false,
                         );
+                        // Variables lues par une règle gardée : reportées comme les autres valeurs
+                        // (canal de base), telles qu'écrites.
+                        if *ch == Channel::default() && !kept_reads.is_empty() {
+                            let custom = |keep: &dyn Fn(usize) -> bool| {
+                                winners(&rules, &occ_rules[p][e], l, ch, keep, &applies, true)
+                                    .into_iter()
+                                    .filter(|(k, _)| kept_reads.contains(k))
+                            };
+                            before.extend(custom(&|_| true).map(|(k, (v, _))| (k, v)));
+                            after_w.extend(custom(&|ri| !flat.contains(&ri)));
+                        }
                         if ch.pseudo.is_some() {
                             // L'élément ajouté n'a que son report.
                             after_w.clear();
@@ -905,7 +931,7 @@ pub fn flatten_with(
                         // Valeurs du report déjà résolues : pas de nouvelle substitution.
                         let after: BTreeMap<String, String> = after_w
                             .into_iter()
-                            .filter(|(k, _)| !k.starts_with("--"))
+                            .filter(|(k, _)| custom_kept(k))
                             .map(|(k, (v, key))| {
                                 if key.2 >= usize::MAX - levels.len() {
                                     (k, v)

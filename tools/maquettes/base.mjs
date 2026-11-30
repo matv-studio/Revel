@@ -10,7 +10,7 @@ export async function open(browser, theme = 'dark', size = { width: 1440, height
   const page = await browser.newPage({ viewport: size, deviceScaleFactor: 1 });
   page.on('pageerror', (e) => console.log('pageerror', e.message.slice(0, 200)));
   await page.addInitScript(mock);
-  await page.goto(`${UI}/#lang=fr&theme=${theme}&accent=8b5cf6&scope=full&bridge=${encodeURIComponent(BRIDGE)}`);
+  await page.goto(`${UI}/#lang=en&theme=${theme}&accent=8b5cf6&scope=full&bridge=${encodeURIComponent(BRIDGE)}`);
   await page.click('.site-open');
   await page.waitForSelector('iframe.canvas-frame');
   const frameOf = () => page.frames().find((f) => f.url().includes('rv='));

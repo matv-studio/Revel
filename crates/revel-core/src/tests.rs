@@ -1871,7 +1871,7 @@ fn modeles_de_site() {
     let contact = std::fs::read_to_string(out.join("contact/index.html")).unwrap();
     assert!(contact.contains("Questions fréquentes"));
     let css = std::fs::read_to_string(out.join("assets/site.css")).unwrap();
-    assert!(css.contains(".bloc-hero .bloc-titre") && css.contains(".entete__nav"));
+    assert!(css.contains(".bloc-hero__titre") && css.contains(".entete__nav"));
     // Blog : collection d'articles (fichiers et .pages.yml), liste des trois plus récents.
     let b = d.path().join("blog");
     c.new_site_from(&b, "Carnet", "fr", SiteTemplate::Blog, false)

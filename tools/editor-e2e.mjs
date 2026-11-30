@@ -1053,12 +1053,10 @@ try {
     await page.fill('.cms-field textarea', 'Remplacé e2e');
     await page.press('.cms-field textarea', 'Enter');
     const replaced = await until(async () => (await texts()).every((t) => t === 'Remplacé e2e'));
-    // Marque « remplacé » : le panneau suit parfois la page avant le canevas (audit P16, à corriger) ;
-    // calque resélectionné si la marque tarde.
-    if (!(await page.waitForSelector('.cms-field.is-overridden', { timeout: 8000 }).catch(() => null))) {
-      await page.locator('.layers .layer', { hasText: 'Carte e2e' }).first().click();
-      await page.waitForSelector('.cms-field.is-overridden');
-    }
+    // Marque « remplacé » sans resélection : le canevas renvoie les textes de la sélection après
+    // chaque mise à jour (audit P16).
+    const marked = !!(await page.waitForSelector('.cms-field.is-overridden', { timeout: 8000 }).catch(() => null));
+    check('champs CMS : marque « remplacé » dès la mise à jour du canevas (P16)', marked);
     const entryKept = (await invoke('edit_open')).site.components.find((c) => c.id === 'carte-e2e').props.length === 2;
     check('champs CMS : valeur remplacée sur l\'utilisation (toutes ses sorties), contenu inchangé', replaced && entryKept);
     if (shots) {

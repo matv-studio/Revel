@@ -3,6 +3,11 @@
 *, *::before, *::after { box-sizing: border-box; }
 
 html, body { height: 100%; }
+/* Hauteurs de ligne arrondies au pixel (charte § 10.5) : chaque élément calcule la sienne d'après sa
+   taille de texte et le facteur `--lh` (hérité ; une rubrique qui veut des lignes plus hautes règle
+   `--lh`, jamais `line-height` en nombre). Sans arrondi, des lignes de 18,85 px décalaient d'un
+   demi-pixel tout ce qui suit dans un panneau, et le texte des contrôles n'y était plus centré. */
+:where(*) { line-height: round(calc(var(--lh, 1.45) * 1em), 1px); }
 
 body {
   margin: 0;
@@ -11,7 +16,7 @@ body {
   font-family: var(--font);
   font-size: var(--text-md);
   font-weight: var(--weight-regular);
-  line-height: var(--leading);
+  --lh: var(--leading);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   font-feature-settings: "ss01", "cv11";
@@ -19,7 +24,7 @@ body {
 }
 
 h1, h2, h3, p, dl, dd, ul { margin: 0; }
-h1 { font-size: var(--text-xl); font-weight: var(--weight-strong); letter-spacing: -0.015em; line-height: 1.2; }
+h1 { font-size: var(--text-xl); font-weight: var(--weight-strong); letter-spacing: -0.015em; --lh: 1.2; }
 h2 { font-size: var(--text-lg); font-weight: var(--weight-medium); letter-spacing: -0.005em; }
 h3 { font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--text-muted); }
 

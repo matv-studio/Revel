@@ -62,6 +62,13 @@
   --text-lg: 15px;   /* titres de section */
   --text-xl: 20px;   /* titre de page */
   --leading: 1.45;
+  /* Hauteurs de ligne en pixels entiers pour les contrôles (charte § 10.5) ; choisies à la mesure de
+     l'encre des lettres à 100, 125 et 150 %. */
+  --line-sm: 16px;   /* texte 12 px */
+  --line-md: 18px;   /* texte 13 px */
+  /* Les mêmes en facteur (`--lh`), pour que les textes posés dans un contrôle les reprennent. */
+  --lh-sm: calc(16 / 12);
+  --lh-md: calc(18 / 13);
   --weight-regular: 420;
   --weight-medium: 530;
   --weight-strong: 620;

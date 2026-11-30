@@ -817,7 +817,10 @@ fn TopBar() -> impl IntoView {
                 })}
                 // Annuler, rétablir dans les vues sans barre d'outils propre (Paramètres,
                 // Localisation, Plan du site) ; l'éditeur et le CMS ont les leurs.
-                <Show when=move || matches!(tab(), Some(Tab::Settings(_) | Tab::Locales | Tab::Map))>
+                // Place gardée dans les autres vues : les vues du centre ne bougent pas d'un
+                // onglet à l'autre quand la fenêtre est étroite.
+                <Show when=move || matches!(tab(), Some(Tab::Settings(_) | Tab::Locales | Tab::Map))
+                    fallback=|| view! { <div class="topbar-undo topbar-undo--space" aria-hidden="true"></div> }>
                     <UndoButtons/>
                 </Show>
                 <Show when=site_open>

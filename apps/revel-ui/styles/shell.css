@@ -28,7 +28,10 @@
   z-index: 4;                       /* l'onglet actif recouvre le contour du plateau ; ses menus
                                        (profil, publication) passent devant le contenu */
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  /* Vues au centre tant que la place le permet ; sinon les actions gardent leur largeur et les vues
+     se décalent vers la gauche, sans jamais passer sous elles (fenêtre de 960 px : « Undo »
+     couvrait le rouage). */
+  grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr);
   align-items: center;
   gap: var(--s-3);
   padding: 0 var(--s-3) 0 var(--s-2);
@@ -59,6 +62,7 @@
   border: var(--border) solid transparent; border-bottom: 0;
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   background: none; color: var(--text-muted); font-weight: var(--weight-medium); white-space: nowrap;
+  --lh: var(--lh-md);
   transition: color var(--fast) var(--ease), background var(--fast) var(--ease);
 }
 .view-tab:not(.is-on):hover { color: var(--text); background: color-mix(in srgb, var(--surface) 45%, transparent); }
@@ -372,6 +376,7 @@
 .drop-veil-card svg.icon { width: 28px; height: 28px; color: var(--text-muted); }
 /* Annuler, rétablir dans la barre du haut (Paramètres, Localisation, Plan du site). */
 .topbar-undo { display: flex; align-items: center; gap: 2px; margin-right: 4px; }
+.topbar-undo--space { width: calc(2 * var(--control-md) + 2px); height: var(--control-md); }
 /* Aperçu d'un composant (D-143) : comme sur son canevas, centré, à la même échelle. */
 .preview-stage.is-comp { align-items: center; overflow: auto; padding: var(--s-6); }
 .preview-comp { position: relative; flex: none; margin: auto; border-radius: var(--radius-md); box-shadow: var(--shadow-dialog); overflow: hidden; }

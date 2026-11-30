@@ -187,7 +187,7 @@
 .map-url-head { display: flex; align-items: center; gap: var(--s-1); min-width: 0; }
 .map-url-text { flex: 1; min-width: 0; font-family: var(--font-mono); font-size: var(--text-xs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .map-url-head .map-url-text {
-  white-space: normal; word-break: break-all; line-height: 1.35;
+  white-space: normal; word-break: break-all; --lh: 1.35;
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
 }
 .map-url-via { flex: none; white-space: nowrap; }

@@ -284,7 +284,7 @@ button.layer-mark:hover { color: var(--text); background: var(--surface-active);
 }
 /* Libellé sur deux lignes au plus (« Liste de collection », « Animation Lottie ») plutôt que coupé. */
 .insert-item span {
-  max-width: 100%; text-align: center; line-height: 1.25; overflow: hidden;
+  max-width: 100%; text-align: center; --lh: 1.25; overflow: hidden;
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
 }
 .insert-item:hover:not(:disabled) { background: var(--surface-hover); border-color: var(--line-strong); }

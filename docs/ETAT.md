@@ -6,8 +6,24 @@ solutions, méthodes et pièges. Les emplacements propres à l'ordinateur de l'u
 `<dossier Revel du PC>` ; l'adresse du chat en cours est donnée par le rappel système de chaque nouveau chat.
 Produite par `tools/etat-public.py`, mise à jour en même temps que la note (règle de la section « Reprise »).
 
-Mis à jour le 29/11/2026 (audit 1.0 : styles par calque, D-207). Section « Reprise » ajoutée le 21/10/2026 pour continuer
+Mis à jour le 30/11/2026 (audit 1.0 : défauts et pannes P11, P14, P16, D-208). Section « Reprise » ajoutée le 21/10/2026 pour continuer
 dans un nouveau chat du projet « Sites Webs » sans perdre la façon de travailler.
+
+## 30/11/2026 : défauts et pannes P11, P14, P16 (D-208)
+
+- **Barre du haut** : actions jamais sous les vues (colonnes `minmax(0,1fr) auto minmax(max-content,1fr)`),
+  place d'Annuler / Rétablir gardée hors des vues qui l'affichent.
+- **Hauteurs de ligne au pixel** : règle `:where(*)` dans `base.css` avec le facteur `--lh` ; ne plus
+  écrire `line-height: <nombre>` dans les styles de l'interface, écrire `--lh: <nombre>`.
+- **Mesure à l'encre** (centrage du texte dans les contrôles) : scripts du bloc-notes de session
+  `ink2.mjs` (interface réelle), `ink3.mjs` + `ink-page.html` (page fixe), `ink2.py` (analyse) ; copier
+  une feuille modifiée dans `dist` demande de refaire les empreintes SRI de `index.html` (`sri.py`).
+- **P11** : classes propres aux éléments des blocs (`ready.rs`) ; **P14** : `framer_clean::Keep`,
+  `kept_reads` dans la mise à plat ; comparaison au site en ligne : `p14.mjs` (proxy de Chromium avec
+  `bypass: '127.0.0.1'`) ; **P16** : `sendTexts()` après la mise à jour du canevas.
+- **Essais** : panels 46/46, templates 24/24, canevas 10/10 sur 2 pages, blocs, P16 5/5.
+- **Pièges** : ne pas lancer `cargo test` pendant `trunk build --release` (wasm tué faute de mémoire) ;
+  `tools/editor-e2e.mjs` ne tourne pas sans le site cobaye.
 
 ## 29/11/2026 : styles par calque (D-207)
 
@@ -41,8 +57,6 @@ dans un nouveau chat du projet « Sites Webs » sans perdre la façon de travail
   `Enter` dans un champ de la fenêtre « New theme » enverrait le formulaire : retenu.
 - **Notes de version** (anglais) : `docs/RELEASE-NOTES.md`, section « Unreleased (since v0.8.1) », à
   recopier dans la description du prochain brouillon (le flux `release.yml` écrit un texte fixe).
-- **Vu, non traité** : fenêtre de 960 px de large (150 % sur un écran de 1440) : le rouage de Settings
-  touche le coin incurvé de l'onglet actif « Settings ».
 - **Prochaine étape de l'audit** : passe de vocabulaire ; puis CI Windows et installateur d'essai quand
   l'utilisateur le demande.
 

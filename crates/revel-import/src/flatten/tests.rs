@@ -301,3 +301,17 @@ fn classes_ecrites_sans_morceau_de_classe_calculee() {
     );
     assert_eq!(super::static_classes("{{ classe }}"), Vec::<String>::new());
 }
+
+/// Variable déclarée par une règle mise à plat et lue par une règle gardée (texte de Framer :
+/// `--framer-text-wrap-override`) : reportée sur l'élément (audit P14).
+#[test]
+fn variable_lue_par_une_regle_gardee() {
+    let (_, _, css) = run(
+        r#"<div class="boite"><div class="carte"><p class="texte">A</p></div></div>"#,
+        ".boite .carte { --habillage: balance; padding: 4px; }\n.carte > p + p, p:only-child { text-wrap: var(--habillage, wrap); }",
+    );
+    assert!(!css.contains(".boite .carte"), "{css}");
+    // Règle lue gardée telle quelle, variable reportée sur l'élément qui la déclarait.
+    assert!(css.contains("text-wrap: var(--habillage, wrap)"), "{css}");
+    assert!(css.contains("--habillage: balance"), "{css}");
+}

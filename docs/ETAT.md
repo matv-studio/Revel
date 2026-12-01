@@ -42,6 +42,11 @@ dans un nouveau chat du projet « Sites Webs » sans perdre la façon de travail
   (procédure dans `CLAUDE.md`). Fait dans la foulée : `tag.yml` vérifie version et `main` puis lance
   `release.yml` sur l'étiquette ; `release.yml` recopie `docs/notes/vX.Y.Z.md` dans le brouillon ;
   nouveau flux `notes.yml` ; notes de la 0.9.0 dans `docs/notes/v0.9.0.md`.
+- **Version 0.9.0** : CI entièrement réussie sur 823dc5e (flux 46596063604, lancé par l'utilisateur).
+  Étiquette `v0.9.0` sur a5eb7ed par `tag.yml` lancé par l'API depuis la session (flux 46602852776,
+  accepté), qui a lancé « Installateurs » (flux 46602897261, toutes plateformes) : brouillon « Revel
+  v0.9.0 » (préversion, id 464474957, 17 fichiers, notes de `docs/notes/v0.9.0.md`), **à publier par
+  l'utilisateur**.
 
 ## 30/11/2026 (suite 3) : audit 1.0, § 6 et § 8 (D-211, D-212) ; nouveaux logos (D-213)
 

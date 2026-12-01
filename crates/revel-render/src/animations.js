@@ -204,13 +204,17 @@
 
   // Défilement : de l'arrivée de l'élément en bas de la fenêtre à sa sortie en haut.
   // Défilement libre (D-212) : valeurs « départ:arrivée » de chaque propriété réglée
-  // (`opacity=0:100 scale=0.8:1 x= y=60:0 rotate= blur=`).
+  // (`opacity=0:100 scale=0.8:1 x=0:-75% y=60:0 rotate= blur=` ; x et y en px, ou en % de la
+  // taille du calque, D-215).
   function custom(o) {
+    // Valeur avec son unité : `-75%` (déplacement en part de la taille du calque, x et y), sinon
+    // l'unité de la propriété.
+    function unit(v) { return /%$/.test(v) ? "%" : ""; }
     function pair(v, d) {
       if (v === undefined || v === true || v === "") return null;
       var p = String(v).split(":");
-      var a = Number(p[0]), b = p.length > 1 ? Number(p[1]) : d;
-      return isNaN(a) || isNaN(b) ? null : [a, b];
+      var a = parseFloat(p[0]), b = p.length > 1 ? parseFloat(p[1]) : d;
+      return isNaN(a) || isNaN(b) ? null : [a, b, unit(p[0]), unit(p[1] || "")];
     }
     var props = [["opacity", 100], ["scale", 1], ["x", 0], ["y", 0], ["rotate", 0], ["blur", 0]];
     var from = {}, to = {}, tf = [[], []], fl = [[], []], any = false;
@@ -223,8 +227,8 @@
         switch (pr[0]) {
           case "opacity": (i ? to : from).opacity = Math.max(0, Math.min(1, n / 100)); break;
           case "scale": tf[i].push("scale(" + n + ")"); break;
-          case "x": tf[i].push("translateX(" + n + "px)"); break;
-          case "y": tf[i].push("translateY(" + n + "px)"); break;
+          case "x": tf[i].push("translateX(" + n + (v[i + 2] || "px") + ")"); break;
+          case "y": tf[i].push("translateY(" + n + (v[i + 2] || "px") + ")"); break;
           case "rotate": tf[i].push("rotate(" + n + "deg)"); break;
           case "blur": fl[i].push("blur(" + Math.max(0, n) + "px)"); break;
         }

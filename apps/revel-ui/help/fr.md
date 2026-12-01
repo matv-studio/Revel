@@ -5,8 +5,10 @@ Revel construit un site sans écrire de code : vous placez des éléments sur la
 ## Créer ou ouvrir un site
 
 1. Sur l'accueil de Revel, choisissez **Nouveau site**.
-2. Donnez-lui un nom et choisissez un modèle : **Vide**, **Vitrine** ou **Blog**.
+2. Donnez-lui un nom et choisissez un modèle : **Vide**, ou l'un des modèles de Revel (vitrine, blog, boutique, portfolio…), écrits par calque, en clair et en sombre.
 3. Revel ouvre l'**Éditeur**. Vos sites récents restent sur l'accueil.
+
+À la première installation, Revel crée **Eyecandy Demo** dans le dossier des projets : un site de démonstration (animations au défilement, glisser, 3D, surimpressions, CMS) à ouvrir, démonter et réutiliser.
 
 Un site Revel s'ouvre avec **Ouvrir un site**, ou en déposant son dossier sur l'accueil. Un site existant se reprend avec **Importer** :
 
@@ -102,7 +104,7 @@ Champs **Couleur** (pastille ou code hexadécimal), **Lien** (adresse, texte, no
 
 - **Effets › Animations** : choisissez un moment (apparition, texte, survol, appui, boucle, défilement), puis une animation. Réglez la durée et le délai ; le bouton ▶ la rejoue.
 - **Courbe** : une courbe prête, une courbe libre (poignées ou quatre nombres) ou un **ressort** (temps et rebond, la durée vient du ressort).
-- **Défilement › Libre** : chaque propriété (opacité, échelle, X, Y, rotation, flou) va d'une valeur à une autre pendant le défilement, en suivant l'élément, sa section ou la page ; **Lissage** adoucit, **Vitesse** fait défiler plus lentement ou plus vite que la page.
+- **Défilement › Libre** : chaque propriété (opacité, échelle, X, Y, rotation, flou) va d'une valeur à une autre pendant le défilement, en suivant l'élément, sa section ou la page ; X et Y se règlent en pixels ou en pourcentage de la taille de l'élément (tapez `%`, par exemple `-75%`) ; **Lissage** adoucit, **Vitesse** fait défiler plus lentement ou plus vite que la page.
 - **Glisser** : **Zone** (conteneur, section ou page) où l'élément reste, **bord élastique**, **revient à sa place** au lâcher.
 - **Effets › Actions** : un appui, un survol ou le défilement agit sur un élément (ouvrir un menu, rendre l'en-tête opaque, fermer un bandeau).
 - **Ouvrir en surimpression** : l'élément visé s'ouvre au-dessus de la page, au centre (fenêtre, formulaire) ou à côté de ce qu'on appuie (menu, info-bulle), avec un fond, une animation, fermé par Échap, par un clic à côté ou par un bouton réglé sur **Fermer la surimpression**.

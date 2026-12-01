@@ -1308,5 +1308,271 @@
    "author": "Khronos glTF Sample Assets (rendu Revel)",
    "page": "https://github.com/KhronosGroup/glTF-Sample-Assets"
   }
+ ],
+ "eyecandy": [
+  {
+   "role": "aurora",
+   "url": "https://raw.githubusercontent.com/matv-studio/Revel/main/docs/templates/eyecandy/aurora.webp",
+   "alt_fr": "Champ de couleurs liquides violet, orange et vert acide",
+   "alt_en": "Liquid field of violet, orange and acid green colour",
+   "author": "Revel (rendu génératif)",
+   "page": "https://github.com/matv-studio/Revel"
+  },
+  {
+   "role": "aurora-wide",
+   "url": "https://raw.githubusercontent.com/matv-studio/Revel/main/docs/templates/eyecandy/aurora-wide.webp",
+   "alt_fr": "Champ de couleurs liquides violet, orange et vert acide, vue large",
+   "alt_en": "Liquid field of violet, orange and acid green colour, wide view",
+   "author": "Revel (rendu génératif)",
+   "page": "https://github.com/matv-studio/Revel"
+  },
+  {
+   "role": "aurora-detail",
+   "url": "https://raw.githubusercontent.com/matv-studio/Revel/main/docs/templates/eyecandy/aurora-detail.webp",
+   "alt_fr": "Champ de couleurs liquides violet, orange et vert acide, détail",
+   "alt_en": "Liquid field of violet, orange and acid green colour, detail",
+   "author": "Revel (rendu génératif)",
+   "page": "https://github.com/matv-studio/Revel"
+  },
+  {
+   "role": "contour",
+   "url": "https://raw.githubusercontent.com/matv-studio/Revel/main/docs/templates/eyecandy/contour.webp",
+   "alt_fr": "Courbes de niveau fines violettes et vertes sur fond noir",
+   "alt_en": "Thin violet and green contour lines on black",
+   "author": "Revel (rendu génératif)",
+   "page": "https://github.com/matv-studio/Revel"
+  },
+  {
+   "role": "contour-wide",
+   "url": "https://raw.githubusercontent.com/matv-studio/Revel/main/docs/templates/eyecandy/contour-wide.webp",
+   "alt_fr": "Courbes de niveau fines violettes et vertes sur fond noir, vue large",
+   "alt_en": "Thin violet and green contour lines on black, wide view",
+   "author": "Revel (rendu génératif)",
+   "page": "https://github.com/matv-studio/Revel"
+  },
+  {
+   "role": "contour-detail",
+   "url": "https://raw.githubusercontent.com/matv-studio/Revel/main/docs/templates/eyecandy/contour-detail.webp",
+   "alt_fr": "Courbes de niveau fines violettes et vertes sur fond noir, détail",
+   "alt_en": "Thin violet and green contour lines on black, detail",
+   "author": "Revel (rendu génératif)",
+   "page": "https://github.com/matv-studio/Revel"
+  },
+  {
+   "role": "halftone",
+   "url": "https://raw.githubusercontent.com/matv-studio/Revel/main/docs/templates/eyecandy/halftone.webp",
+   "alt_fr": "Trame de points orange et violets formant un nuage",
+   "alt_en": "Orange and violet halftone dots forming a cloud",
+   "author": "Revel (rendu génératif)",
+   "page": "https://github.com/matv-studio/Revel"
+  },
+  {
+   "role": "halftone-wide",
+   "url": "https://raw.githubusercontent.com/matv-studio/Revel/main/docs/templates/eyecandy/halftone-wide.webp",
+   "alt_fr": "Trame de points orange et violets formant un nuage, vue large",
+   "alt_en": "Orange and violet halftone dots forming a cloud, wide view",
+   "author": "Revel (rendu génératif)",
+   "page": "https://github.com/matv-studio/Revel"
+  },
+  {
+   "role": "halftone-detail",
+   "url": "https://raw.githubusercontent.com/matv-studio/Revel/main/docs/templates/eyecandy/halftone-detail.webp",
+   "alt_fr": "Trame de points orange et violets formant un nuage, détail",
+   "alt_en": "Orange and violet halftone dots forming a cloud, detail",
+   "author": "Revel (rendu génératif)",
+   "page": "https://github.com/matv-studio/Revel"
+  },
+  {
+   "role": "swarm",
+   "url": "https://raw.githubusercontent.com/matv-studio/Revel/main/docs/templates/eyecandy/swarm.webp",
+   "alt_fr": "Attracteur de Clifford : millions de points en volutes lumineuses",
+   "alt_en": "Clifford attractor: millions of points in glowing swirls",
+   "author": "Revel (rendu génératif)",
+   "page": "https://github.com/matv-studio/Revel"
+  },
+  {
+   "role": "swarm-wide",
+   "url": "https://raw.githubusercontent.com/matv-studio/Revel/main/docs/templates/eyecandy/swarm-wide.webp",
+   "alt_fr": "Attracteur de Clifford : millions de points en volutes lumineuses, vue large",
+   "alt_en": "Clifford attractor: millions of points in glowing swirls, wide view",
+   "author": "Revel (rendu génératif)",
+   "page": "https://github.com/matv-studio/Revel"
+  },
+  {
+   "role": "swarm-detail",
+   "url": "https://raw.githubusercontent.com/matv-studio/Revel/main/docs/templates/eyecandy/swarm-detail.webp",
+   "alt_fr": "Attracteur de Clifford : millions de points en volutes lumineuses, détail",
+   "alt_en": "Clifford attractor: millions of points in glowing swirls, detail",
+   "author": "Revel (rendu génératif)",
+   "page": "https://github.com/matv-studio/Revel"
+  },
+  {
+   "role": "liquid-chrome",
+   "url": "https://raw.githubusercontent.com/matv-studio/Revel/main/docs/templates/eyecandy/liquid-chrome.webp",
+   "alt_fr": "Goutte de chrome liquide aux reflets irisés",
+   "alt_en": "Drop of liquid chrome with iridescent reflections",
+   "author": "Revel (rendu génératif)",
+   "page": "https://github.com/matv-studio/Revel"
+  },
+  {
+   "role": "liquid-chrome-wide",
+   "url": "https://raw.githubusercontent.com/matv-studio/Revel/main/docs/templates/eyecandy/liquid-chrome-wide.webp",
+   "alt_fr": "Goutte de chrome liquide aux reflets irisés, vue large",
+   "alt_en": "Drop of liquid chrome with iridescent reflections, wide view",
+   "author": "Revel (rendu génératif)",
+   "page": "https://github.com/matv-studio/Revel"
+  },
+  {
+   "role": "liquid-chrome-detail",
+   "url": "https://raw.githubusercontent.com/matv-studio/Revel/main/docs/templates/eyecandy/liquid-chrome-detail.webp",
+   "alt_fr": "Goutte de chrome liquide aux reflets irisés, détail",
+   "alt_en": "Drop of liquid chrome with iridescent reflections, detail",
+   "author": "Revel (rendu génératif)",
+   "page": "https://github.com/matv-studio/Revel"
+  },
+  {
+   "role": "velvet-knot",
+   "url": "https://raw.githubusercontent.com/matv-studio/Revel/main/docs/templates/eyecandy/velvet-knot.webp",
+   "alt_fr": "Nœud torique en velours violet",
+   "alt_en": "Violet velvet torus knot",
+   "author": "Revel (rendu génératif)",
+   "page": "https://github.com/matv-studio/Revel"
+  },
+  {
+   "role": "velvet-knot-wide",
+   "url": "https://raw.githubusercontent.com/matv-studio/Revel/main/docs/templates/eyecandy/velvet-knot-wide.webp",
+   "alt_fr": "Nœud torique en velours violet, vue large",
+   "alt_en": "Violet velvet torus knot, wide view",
+   "author": "Revel (rendu génératif)",
+   "page": "https://github.com/matv-studio/Revel"
+  },
+  {
+   "role": "velvet-knot-detail",
+   "url": "https://raw.githubusercontent.com/matv-studio/Revel/main/docs/templates/eyecandy/velvet-knot-detail.webp",
+   "alt_fr": "Nœud torique en velours violet, détail",
+   "alt_en": "Violet velvet torus knot, detail",
+   "author": "Revel (rendu génératif)",
+   "page": "https://github.com/matv-studio/Revel"
+  },
+  {
+   "role": "glass-bloom",
+   "url": "https://raw.githubusercontent.com/matv-studio/Revel/main/docs/templates/eyecandy/glass-bloom.webp",
+   "alt_fr": "Formes de verre qui réfractent des halos de couleur",
+   "alt_en": "Glass shapes refracting coloured glows",
+   "author": "Revel (rendu génératif)",
+   "page": "https://github.com/matv-studio/Revel"
+  },
+  {
+   "role": "glass-bloom-wide",
+   "url": "https://raw.githubusercontent.com/matv-studio/Revel/main/docs/templates/eyecandy/glass-bloom-wide.webp",
+   "alt_fr": "Formes de verre qui réfractent des halos de couleur, vue large",
+   "alt_en": "Glass shapes refracting coloured glows, wide view",
+   "author": "Revel (rendu génératif)",
+   "page": "https://github.com/matv-studio/Revel"
+  },
+  {
+   "role": "glass-bloom-detail",
+   "url": "https://raw.githubusercontent.com/matv-studio/Revel/main/docs/templates/eyecandy/glass-bloom-detail.webp",
+   "alt_fr": "Formes de verre qui réfractent des halos de couleur, détail",
+   "alt_en": "Glass shapes refracting coloured glows, detail",
+   "author": "Revel (rendu génératif)",
+   "page": "https://github.com/matv-studio/Revel"
+  },
+  {
+   "role": "ribbon",
+   "url": "https://raw.githubusercontent.com/matv-studio/Revel/main/docs/templates/eyecandy/ribbon.webp",
+   "alt_fr": "Ruban torsadé aux couleurs pastel",
+   "alt_en": "Twisted ribbon in pastel colours",
+   "author": "Revel (rendu génératif)",
+   "page": "https://github.com/matv-studio/Revel"
+  },
+  {
+   "role": "ribbon-wide",
+   "url": "https://raw.githubusercontent.com/matv-studio/Revel/main/docs/templates/eyecandy/ribbon-wide.webp",
+   "alt_fr": "Ruban torsadé aux couleurs pastel, vue large",
+   "alt_en": "Twisted ribbon in pastel colours, wide view",
+   "author": "Revel (rendu génératif)",
+   "page": "https://github.com/matv-studio/Revel"
+  },
+  {
+   "role": "ribbon-detail",
+   "url": "https://raw.githubusercontent.com/matv-studio/Revel/main/docs/templates/eyecandy/ribbon-detail.webp",
+   "alt_fr": "Ruban torsadé aux couleurs pastel, détail",
+   "alt_en": "Twisted ribbon in pastel colours, detail",
+   "author": "Revel (rendu génératif)",
+   "page": "https://github.com/matv-studio/Revel"
+  },
+  {
+   "role": "dish",
+   "url": "https://raw.githubusercontent.com/matv-studio/Revel/main/docs/templates/eyecandy/dish.webp",
+   "alt_fr": "Plat de verre irisé garni d'olives",
+   "alt_en": "Iridescent glass dish with olives",
+   "author": "Khronos glTF Sample Assets (rendu Revel)",
+   "page": "https://github.com/KhronosGroup/glTF-Sample-Assets"
+  },
+  {
+   "role": "dish-wide",
+   "url": "https://raw.githubusercontent.com/matv-studio/Revel/main/docs/templates/eyecandy/dish-wide.webp",
+   "alt_fr": "Plat de verre irisé garni d'olives, vue large",
+   "alt_en": "Iridescent glass dish with olives, wide view",
+   "author": "Khronos glTF Sample Assets (rendu Revel)",
+   "page": "https://github.com/KhronosGroup/glTF-Sample-Assets"
+  },
+  {
+   "role": "dish-detail",
+   "url": "https://raw.githubusercontent.com/matv-studio/Revel/main/docs/templates/eyecandy/dish-detail.webp",
+   "alt_fr": "Plat de verre irisé garni d'olives, détail",
+   "alt_en": "Iridescent glass dish with olives, detail",
+   "author": "Khronos glTF Sample Assets (rendu Revel)",
+   "page": "https://github.com/KhronosGroup/glTF-Sample-Assets"
+  },
+  {
+   "role": "sofa",
+   "url": "https://raw.githubusercontent.com/matv-studio/Revel/main/docs/templates/eyecandy/sofa.webp",
+   "alt_fr": "Canapé courbe en velours bleu",
+   "alt_en": "Curved blue velvet sofa",
+   "author": "Khronos glTF Sample Assets (rendu Revel)",
+   "page": "https://github.com/KhronosGroup/glTF-Sample-Assets"
+  },
+  {
+   "role": "sofa-wide",
+   "url": "https://raw.githubusercontent.com/matv-studio/Revel/main/docs/templates/eyecandy/sofa-wide.webp",
+   "alt_fr": "Canapé courbe en velours bleu, vue large",
+   "alt_en": "Curved blue velvet sofa, wide view",
+   "author": "Khronos glTF Sample Assets (rendu Revel)",
+   "page": "https://github.com/KhronosGroup/glTF-Sample-Assets"
+  },
+  {
+   "role": "sofa-detail",
+   "url": "https://raw.githubusercontent.com/matv-studio/Revel/main/docs/templates/eyecandy/sofa-detail.webp",
+   "alt_fr": "Canapé courbe en velours bleu, détail",
+   "alt_en": "Curved blue velvet sofa, detail",
+   "author": "Khronos glTF Sample Assets (rendu Revel)",
+   "page": "https://github.com/KhronosGroup/glTF-Sample-Assets"
+  },
+  {
+   "role": "drop",
+   "url": "https://raw.githubusercontent.com/matv-studio/Revel/main/docs/templates/eyecandy/drop.webp",
+   "alt_fr": "Goutte de chrome liquide détourée",
+   "alt_en": "Cut-out drop of liquid chrome",
+   "author": "Revel (rendu génératif)",
+   "page": "https://github.com/matv-studio/Revel"
+  },
+  {
+   "role": "ribbon-cut",
+   "url": "https://raw.githubusercontent.com/matv-studio/Revel/main/docs/templates/eyecandy/ribbon-cut.webp",
+   "alt_fr": "Ruban torsadé détouré",
+   "alt_en": "Cut-out twisted ribbon",
+   "author": "Revel (rendu génératif)",
+   "page": "https://github.com/matv-studio/Revel"
+  },
+  {
+   "role": "knot-cut",
+   "url": "https://raw.githubusercontent.com/matv-studio/Revel/main/docs/templates/eyecandy/knot-cut.webp",
+   "alt_fr": "Nœud en velours détouré",
+   "alt_en": "Cut-out velvet knot",
+   "author": "Revel (rendu génératif)",
+   "page": "https://github.com/matv-studio/Revel"
+  }
  ]
 }

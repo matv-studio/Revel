@@ -4542,3 +4542,4 @@ ov-lock = Lock page scroll
 ov-lock-help = The page behind doesn't scroll while the overlay is open; Tab stays inside it
 settings-logo = Logo
 settings-logo-help = Revel logo shown in the top bar, in both themes
+scroll-move-help = Pixels, or a percentage of the layer's size (type %, e.g. -75%)

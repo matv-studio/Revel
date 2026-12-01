@@ -4542,3 +4542,4 @@ ov-lock = Seitenscrollen sperren
 ov-lock-help = Die Seite dahinter scrollt nicht, solange es offen ist; Tab bleibt darin
 settings-logo = Logo
 settings-logo-help = Revel-Logo in der oberen Leiste, in beiden Designs
+scroll-move-help = Pixel oder Prozent der Ebenengröße (% eingeben, z. B. -75%)

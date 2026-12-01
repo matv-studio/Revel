@@ -4484,3 +4484,4 @@ ov-lock = ページのスクロールを固定
 ov-lock-help = 開いている間は後ろのページがスクロールせず、Tab キーは中にとどまります
 settings-logo = ロゴ
 settings-logo-help = 上部バーに表示する Revel のロゴ（両方のテーマ）
+scroll-move-help = ピクセル、またはレイヤーサイズに対する割合（% を入力、例 -75%）

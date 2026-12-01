@@ -1,290 +1,281 @@
-# Revel
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="apps/revel-app/logo/revel-sombre.svg">
+    <img src="apps/revel-app/logo/revel-clair.svg" width="104" height="104" alt="Revel">
+  </picture>
+</p>
 
-**Créez votre site web sans écrire de code, puis mettez-le en ligne chez l'hébergeur de votre choix.**
-Revel est une application gratuite pour Windows, macOS et Linux, dans 15 langues. Tout se fait sur votre
-ordinateur : pas de compte à créer, pas d'abonnement, et votre site reste à vous.
+<h1 align="center">Revel</h1>
 
-> Version actuelle : **0.8.1**, en **préversion**. Revel est en cours de développement : l'essentiel fonctionne,
-> mais attendez-vous à des défauts. Gardez une copie de vos sites importants.
+<p align="center">
+  <b>Design, animate and publish real websites.</b><br>
+  No code, no account, no subscription. Your site is plain HTML that you own and host anywhere.
+</p>
 
-![L'éditeur de Revel : les pages et les calques à gauche, la page au centre, les réglages de l'élément choisi à droite](docs/captures/editeur.png)
+<p align="center">
+  <a href="https://github.com/matv-studio/Revel/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/matv-studio/Revel?include_prereleases&label=release&color=7c5cff&style=flat-square"></a>
+  <img alt="Windows, macOS, Linux" src="https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-desktop-0b0a0f?style=flat-square">
+  <img alt="15 languages" src="https://img.shields.io/badge/interface-15%20languages-ff5a36?style=flat-square">
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-c6ff3d?style=flat-square&labelColor=0b0a0f"></a>
+</p>
 
-**[Télécharger Revel](https://github.com/matv-studio/Revel/releases)** · [Installer](#installer-revel) ·
-[Premiers pas](#premiers-pas) · [In English](#in-english) · [Pour les développeurs](#pour-les-développeurs)
+<p align="center">
+  <a href="https://github.com/matv-studio/Revel/releases"><b>Download</b></a> ·
+  <a href="#meet-eyecandy">Eyecandy demo</a> ·
+  <a href="#what-you-can-do">Features</a> ·
+  <a href="#install">Install</a> ·
+  <a href="#first-steps">First steps</a> ·
+  <a href="#for-developers">Developers</a>
+</p>
 
-## À quoi sert Revel
+<p align="center">
+  <img src="docs/readme/eyecandy.webp" width="880" alt="Eyecandy Demo, the site Revel installs on first launch: a giant split-letter headline over a liquid chrome drop, then a pinned horizontal gallery of generative pieces">
+</p>
 
-Revel s'adresse à celles et ceux qui veulent un site soigné sans passer par un développeur ni par un service en
-ligne payant au mois. Si vous connaissez Webflow, Framer ou Figma, vous retrouverez la même façon de travailler.
-Le site produit est fait de fichiers standards (pages HTML, feuilles de style, images) : vous pouvez l'héberger où
-vous voulez, et il continue de fonctionner sans Revel.
+> **Version 0.9.0, pre-release.** Revel is under active development: the essentials work, but expect rough edges.
+> Keep a copy of important sites.
+
+## Why Revel
+
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <h3>🎨 Visual, for real</h3>
+      Layers, styles, breakpoints, components and a CMS, edited on the page itself. If you know Webflow,
+      Framer or Figma, you already know how it works.
+    </td>
+    <td width="33%" valign="top">
+      <h3>✺ Motion without code</h3>
+      Appear, text, hover, press, loop and scroll animations, springs, drag, overlays, 3D objects,
+      page transitions. Set on any layer, played by a few kilobytes of script.
+    </td>
+    <td width="33%" valign="top">
+      <h3>📦 Yours, everywhere</h3>
+      Everything runs on your computer. The site is standard files: publish to any SFTP host or GitHub
+      Pages, or copy the folder wherever you like. It keeps working without Revel.
+    </td>
+  </tr>
+</table>
+
+## Meet Eyecandy
+
+The first time Revel starts, it creates **Eyecandy Demo** in your projects folder: an exhibition in seven
+rooms about motion, made only with Revel's tools. Open it, take it apart, reuse anything.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/readme/eyecandy-hero.png" alt="Eyecandy hero in the dark theme: EYE CANDY in huge letters over a chrome drop"></td>
+    <td width="50%"><img src="docs/readme/eyecandy-gallery.png" alt="Pinned horizontal gallery of generative pieces, driven by the page scroll"></td>
+  </tr>
+  <tr>
+    <td><sub><b>Arrival.</b> Split letters on a spring, a pixel trail, glows that follow the cursor, a liquid navigation bar.</sub></td>
+    <td><sub><b>Pieces.</b> A pinned horizontal gallery fed by the CMS: add a piece and it joins the line.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/readme/eyecandy-touch.png" alt="Stickers to throw around a desk, next to an image that reveals another one under the pointer"></td>
+    <td width="50%"><img src="docs/readme/eyecandy-light.png" alt="The same site in the light theme"></td>
+  </tr>
+  <tr>
+    <td><sub><b>Touch.</b> Stickers to throw (momentum, collisions, elastic edges) and a map that hides an aurora.</sub></td>
+    <td><sub><b>Light and dark.</b> Every color follows the theme; visitors switch with one tap.</sub></td>
+  </tr>
+</table>
+
+## What you can do
+
+<table>
+  <tr>
+    <td width="55%"><img src="docs/readme/editor.png" alt="Revel's editor: pages and layers on the left, the page in the middle, the selected layer's styles on the right"></td>
+    <td valign="top">
+      <h3>Build on the page</h3>
+      Place sections, text, images, buttons and ready-made blocks; write directly in the page. Each layer
+      carries its own styles, shared on purpose through text styles, site colors and components (classes
+      stay available as an advanced mode). Every screen size is set separately.
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <h3>Animate everything</h3>
+      Four moments on any layer (appear, hover, press, scroll) plus loops and text effects, with ready-made
+      curves, custom curves and springs. Custom scroll animations follow an element, its section or the page.
+      Overlays, drag, tabs, accordions, carousels, Lottie, 3D models and pixel canvases are tools, not code.
+    </td>
+    <td width="55%"><img src="docs/readme/motion.png" alt="The Effects panel: a custom scroll animation moving a track from 0 to minus 100 percent"></td>
+  </tr>
+  <tr>
+    <td width="55%"><img src="docs/readme/templates.png" alt="The New site gallery: templates by trade, with their palettes"></td>
+    <td valign="top">
+      <h3>Start from 28 templates</h3>
+      Agency, restaurant, shop, clinic, event, portfolio, 3D gallery and more, written per layer, in light and
+      dark, in English and French. Share your own as a file or a GitHub catalog.
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <h3>Content, languages, shop</h3>
+      A CMS compatible with Pages CMS (text, images, galleries, colors, links), a site map with broken-link
+      checks, multilingual sites with on-device machine translation, a cart with Stripe or PayPal links,
+      forms received by email.
+    </td>
+    <td width="55%"><img src="docs/readme/cms.png" alt="The CMS: the Pieces collection of Eyecandy Demo with its fields"></td>
+  </tr>
+</table>
 
 <details>
-<summary><b>Partir d'un modèle</b></summary>
+<summary><b>Publish, import, work with others</b></summary>
 
-27 modèles de site par métier (agence, restaurant, boutique, cabinet, événement, portfolio, galerie 3D…), prêts à
-personnaliser. Vous pouvez partager les vôtres sous forme de fichier ou de catalogue GitHub, et ouvrir ceux des
-autres depuis « Nouveau site ».
-
-![La galerie « Nouveau site » : modèles par métier, catalogues, fichier de modèle](docs/captures/modeles.png)
+- **Publish.** A guided first publication to your host (OVHcloud, o2switch, Infomaniak, Hostinger, IONOS or any
+  SFTP host) or to GitHub Pages; then one click. Checks before each publication, rollback, domain and form help.
+- **Import.** A folder of HTML pages, a live site from its address (Framer included), a Webflow export and its CMS,
+  a Figma file, a WordPress export, a Git repository or an Eleventy project. Sites that need building (SvelteKit,
+  Next.js, Astro, Hugo, Jekyll…) are built by Revel. Imported sites become editable in the panels.
+- **AI assistants.** Claude, ChatGPT, LM Studio, Open WebUI and others can edit your site through a local connector
+  (MCP), at your request.
+- **Versions and teams.** Save versions, compare them in plain words, go back. Work together through a shared
+  network folder or an online repository; changes in different places merge, conflicts are a click.
 
 </details>
 
-<details>
-<summary><b>Construire et adapter les pages</b></summary>
+## Install
 
-- **À l'écran.** Vous placez des éléments (titres, textes, images, boutons, blocs), vous les déplacez, vous
-  écrivez directement dans la page. Les réglages (couleurs, polices, espacements, disposition) se font dans des
-  panneaux, avec des contrôles visuels plutôt que du code. Tout reste modifiable depuis l'interface, y compris
-  un site importé.
-- **Pour chaque écran.** Ordinateur, tablette, téléphone : chaque taille d'écran se règle à part ; un titre peut
-  s'ajuster à la taille de l'écran.
-- **En clair et en sombre.** Couleurs du site pour les deux modes, avec un interrupteur pour vos visiteurs.
-- **Réutiliser.** Composants (un en-tête, une carte, un pied de page) modifiés une fois pour toutes les pages,
-  médias rangés en dossiers, images allégées automatiquement pour un site rapide.
+1. Open the [releases page](https://github.com/matv-studio/Revel/releases) and take the most recent one.
+2. Under "Assets", download **one** file, the one for your computer:
 
-</details>
-
-<details>
-<summary><b>Gérer des contenus et voir le site d'un coup d'œil</b></summary>
-
-- **CMS.** Articles, projets, membres d'une équipe… sont rangés dans le CMS (gestion des contenus), chacun avec
-  ses champs ; leurs pages se créent toutes seules à partir d'un modèle.
-- **Plan du site.** Les pages, les collections et les menus reliés par leurs liens ; on y crée, renomme ou
-  redirige une page, et les pages sans lien ou les liens cassés y sont signalés.
-
-![Le plan du site : pages, collections et parties communes reliées par leurs liens](docs/captures/plan.png)
-
-</details>
-
-<details>
-<summary><b>Animer, vendre, traduire</b></summary>
-
-- **Animer.** Une quarantaine d'animations prêtes à l'emploi (apparitions, effets de texte, survol,
-  défilement), animations Lottie exportées d'After Effects, menus qui s'ouvrent, onglets, accordéons,
-  carrousels, éléments à glisser, horloge, toile de pixels à dessiner, transitions entre les pages.
-- **Vendre.** Un panier et un bouton « Ajouter au panier », commande reçue par courriel, paiement par vos liens
-  Stripe ou PayPal.
-- **Traduire.** Un site en plusieurs langues ; la traduction automatique se fait sur votre ordinateur, sans
-  envoyer vos textes à un service extérieur.
-
-</details>
-
-<details>
-<summary><b>Mettre en ligne</b></summary>
-
-La première fois, Revel vous guide pas à pas chez votre hébergeur (OVHcloud, o2switch, Infomaniak, Hostinger,
-IONOS, ou tout autre hébergement qui accepte SFTP) ou sur GitHub Pages ; ensuite, un clic suffit. Il vérifie le
-site avant chaque publication et peut revenir à la publication précédente. Il vous aide aussi à relier votre nom
-de domaine et à recevoir par courriel les messages des formulaires du site.
-
-</details>
-
-<details>
-<summary><b>Reprendre un site existant</b></summary>
-
-Un dossier de pages HTML, un site en ligne à partir de son adresse (y compris un site Framer), un export Webflow
-et les contenus de son CMS, un fichier Figma, un export WordPress, un dépôt Git ou un projet Eleventy. Un site à
-construire (SvelteKit, Next.js, Astro, Hugo, Jekyll…) peut être construit par Revel, qui télécharge alors
-lui-même les outils nécessaires. Le site repris est remis dans la forme de l'éditeur : calques, classes et
-réglages des panneaux, sans code à reprendre à la main.
-
-![La fenêtre « Importer un site » : Dossier, Lien, Dépôt Git, Figma, WordPress](docs/captures/importer.png)
-
-</details>
-
-<details>
-<summary><b>Travailler avec un assistant IA, garder l'historique, travailler à plusieurs</b></summary>
-
-- **Assistant IA.** Claude, ChatGPT, LM Studio, Open WebUI… peuvent modifier votre site à votre demande, par la
-  conversation, depuis votre ordinateur.
-- **Historique.** Enregistrez des versions de votre site, comparez-les, revenez en arrière.
-- **À plusieurs.** Chacun modifie sa copie du site puis synchronise, par un dossier partagé de votre réseau (NAS,
-  serveur, sans compte) ou par un dépôt en ligne (GitHub, GitLab). Les modifications faites à des endroits
-  différents se combinent ; un même endroit modifié par deux personnes se choisit en un clic.
-
-</details>
-
-## Installer Revel
-
-1. Ouvrez la page des [versions de Revel](https://github.com/matv-studio/Revel/releases) et prenez la plus récente.
-2. Dans « Assets », téléchargez **un seul** fichier, celui de votre ordinateur :
-
-| Votre ordinateur | Fichier à télécharger |
+| Your computer | File |
 |---|---|
-| Windows 10 ou 11 | `Revel_…_x64-setup.exe` |
-| Mac avec puce Apple (M1, M2, M3, M4…) | `Revel_…_aarch64.dmg` |
-| Mac avec processeur Intel | `Revel_…_x64.dmg` |
-| Linux (toutes distributions récentes) | `Revel_…_amd64.AppImage` |
-| Linux Debian, Ubuntu | `Revel_…_amd64.deb` (au choix, à la place de l'AppImage) |
+| Windows 10 or 11 | `Revel_…_x64-setup.exe` |
+| Mac with Apple silicon (M1, M2, M3, M4…) | `Revel_…_aarch64.dmg` |
+| Mac with an Intel processor | `Revel_…_x64.dmg` |
+| Linux (any recent distribution) | `Revel_…_amd64.AppImage` |
+| Linux Debian, Ubuntu | `Revel_…_amd64.deb` (instead of the AppImage, if you prefer) |
 
 <details>
-<summary>Quel Mac ai-je ? À quoi servent les autres fichiers ?</summary>
+<summary>Which Mac do I have? What are the other files for?</summary>
 
-Menu Apple › « À propos de ce Mac » indique « Puce Apple M… » ou « Processeur Intel ».
+Apple menu › "About This Mac" shows "Chip Apple M…" or "Processor Intel".
 
-Les autres fichiers servent à des cas particuliers : `.msi` pour un déploiement par un service informatique sous
-Windows, `.rpm` pour Fedora et openSUSE. Ceux en `.sig`, `.app.tar.gz` et `latest.json` sont utilisés par les
-mises à jour automatiques : inutile de les télécharger.
+The other files are for special cases: `.msi` for deployment by an IT department on Windows, `.rpm` for Fedora
+and openSUSE. The `.sig`, `.app.tar.gz` and `latest.json` files are used by automatic updates: no need to
+download them.
 
 </details>
 
 <details>
-<summary><b>Premier lancement : l'avertissement de votre système</b></summary>
+<summary><b>First launch: your system's warning</b></summary>
 
-Revel n'est pas encore signé par un certificat d'éditeur (un service payant, prévu plus tard). Votre système vous
-prévient donc la première fois :
+Revel is not yet signed with a publisher certificate, so your system warns you the first time:
 
-- **Windows** : à l'écran « Windows a protégé votre ordinateur », cliquez sur « Informations complémentaires »,
-  puis « Exécuter quand même ». L'installation se fait ensuite normalement.
-- **macOS** : ouvrez le fichier `.dmg` et glissez Revel dans le dossier Applications. Au premier lancement, macOS
-  refuse de l'ouvrir : allez dans Réglages Système › Confidentialité et sécurité, descendez jusqu'au message sur
-  Revel et cliquez sur « Ouvrir quand même ». Sur macOS 14 ou plus ancien, un clic droit sur Revel › « Ouvrir »
-  suffit.
-- **Linux (AppImage)** : rendez le fichier exécutable (clic droit › Propriétés › « Autoriser l'exécution », ou
-  `chmod +x Revel_*.AppImage`), puis double-cliquez. Sur Ubuntu, si rien ne se passe, installez la bibliothèque
-  FUSE 2 : `sudo apt install libfuse2t64` (Ubuntu 24.04 et plus récent) ou `sudo apt install libfuse2`
-  (Ubuntu 22.04).
+- **Windows**: on "Windows protected your PC", click "More info", then "Run anyway".
+- **macOS**: open the `.dmg` and drag Revel to Applications. On first launch macOS refuses to open it: go to
+  System Settings › Privacy & Security, scroll to the message about Revel and click "Open Anyway". On macOS 14
+  or older, right-click Revel › "Open" is enough.
+- **Linux (AppImage)**: make the file executable (right-click › Properties › "Allow executing", or
+  `chmod +x Revel_*.AppImage`), then double-click it. On Ubuntu, if nothing happens, install FUSE 2:
+  `sudo apt install libfuse2t64` (Ubuntu 24.04 and later) or `sudo apt install libfuse2` (Ubuntu 22.04).
 
 </details>
 
-## Premiers pas
+## First steps
 
-1. **Créez ou reprenez un site.** Sur l'écran d'accueil, « Nouveau site » part d'une page vide ou d'un des
-   modèles (« Plus » ouvre la galerie, les catalogues et les fichiers de modèle) ; « Importer » reprend un site
-   existant ; « Ouvrir un site » rouvre un site Revel.
-2. **Modifiez-le.** À gauche, les pages, les composants, les médias et la structure de la page (les calques) ;
-   au centre, la page telle qu'elle s'affichera ; à droite, les styles et les interactions de l'élément choisi.
-   Double-cliquez sur un texte pour l'écrire. L'onglet « Ajouter » propose les éléments à placer.
-3. **Regardez le résultat.** « Aperçu » montre le site tel que vos visiteurs le verront, avant toute mise en
-   ligne.
-4. **Publiez.** « Publier » vous guide la première fois, puis met le site à jour en un clic.
+1. **Open Eyecandy Demo, create or bring a site.** The home screen lists your sites. "New site" starts from a
+   blank page or a template; "Import" brings an existing site; "Open a site" reopens a Revel site.
+2. **Edit.** Pages, components, media and layers on the left; the page in the middle; the selected layer's
+   styles and effects on the right. Double-click a text to write. "Insert" offers the elements to place.
+3. **Preview.** "Preview" shows the site as visitors will see it, before anything goes online.
+4. **Publish.** "Publish" guides you the first time, then updates the site in one click.
 
-Un guide intégré, « Premiers pas », s'ouvre depuis le bouton « ? » de l'éditeur. Chaque réglage est décrit quand
-vous laissez la souris dessus.
+The built-in guide opens from the "?" button in the editor, and every setting explains itself when you hover it.
+The interface speaks 15 languages (Settings › General).
 
 <details>
-<summary><b>Mises à jour</b></summary>
+<summary><b>Updates</b></summary>
 
-À partir de la version 0.6.0, Revel cherche une nouvelle version à chaque lancement. Quand il en trouve une, un
-bouton « Version x.y.z » apparaît en haut à droite ; Réglages › Mises à jour l'installe et relance Revel. Chaque
-mise à jour est vérifiée par sa signature avant d'être installée.
-
-Les versions d'essai (préversions) ne sont proposées que si vous cochez « Recevoir les préversions » dans
-Réglages › Mises à jour. Les versions antérieures à la 0.6.0 ne se mettent pas à jour seules : installez la
-nouvelle version par-dessus.
+Revel looks for a new version at each launch (since 0.6.0). When one is found, a "Version x.y.z" button appears
+at the top right; Settings › Updates installs it and restarts Revel. Each update is checked against its signature
+before it is installed. Pre-releases are offered only if "Receive pre-releases" is checked in Settings › Updates.
 
 </details>
 
 <details>
-<summary><b>Vos données</b></summary>
+<summary><b>Your data</b></summary>
 
-Vos sites restent dans des dossiers de votre ordinateur, que vous choisissez. Revel n'a pas de compte, ne mesure
-pas votre utilisation et n'envoie rien de lui-même, en dehors de la recherche de mise à jour (sur GitHub). Il ne
-se connecte ailleurs que lorsque vous le demandez : publier chez votre hébergeur, télécharger une langue de
-traduction ou une police Google, importer un site depuis un lien, Figma ou Webflow, vérifier votre nom de
-domaine, utiliser votre compte GitHub. Vos mots de passe et jetons d'accès sont gardés dans le trousseau sécurisé
-de votre système, jamais dans un fichier.
+Your sites stay in folders you choose on your computer. Revel has no account, measures nothing and sends nothing
+on its own, apart from looking for updates and reading the template catalog (on GitHub). It connects elsewhere
+only when you ask: publishing to your host, downloading a translation language or a Google font, importing from a
+link, Figma or Webflow, checking your domain, using your GitHub account. Passwords and access tokens are kept in
+your system's secure keychain, never in a file.
 
 </details>
 
 <details>
-<summary><b>Où en est le projet</b></summary>
+<summary><b>Project status</b></summary>
 
-Revel avance par étapes ; les sept premières sont terminées : socle, ouverture et publication d'un site, éditeur
-visuel, contenus et site complet, assistants IA, mise en ligne directe, finition (animations, mises à jour, aide,
-installateurs), import depuis d'autres outils. L'étape en cours ajoute des outils au fil des besoins (plan du
-site, modèles, panier, langues de l'interface, imports entièrement modifiables…). La signature de l'application,
-qui supprimera les avertissements du premier lancement, est prévue en option. Le détail est dans
-[docs/PLAN.md](docs/PLAN.md), et les choix faits en chemin dans [docs/DECISIONS.md](docs/DECISIONS.md).
-
-</details>
-
-Un problème, une idée ? Ouvrez un ticket dans l'onglet [Issues](https://github.com/matv-studio/Revel/issues).
-
-## In English
-
-Revel is a free desktop app (Windows, macOS, Linux) to build a website visually, without code, and publish it to
-the host of your choice. It works offline on your computer, with no account or subscription; the result is plain
-HTML, CSS and images that you own.
-
-<details>
-<summary>What it does</summary>
-
-The interface is available in 15 languages (Settings › General). Revel includes 27 site templates, a visual
-editor, a CMS, components, animations, a site map, a cart with Stripe or PayPal payment links, multilingual sites
-with on-device machine translation, one-click publishing (SFTP hosts or GitHub Pages), imports from Webflow,
-Framer, Figma, WordPress, static HTML, Eleventy and Git repositories (sites that need building are built by Revel
-on request; imported sites become fully editable in the panels, without code), team work through a shared network
-folder or an online repository, and a local connector for AI assistants. Download the installer for your system
-from the [releases page](https://github.com/matv-studio/Revel/releases). Revel is a pre-release (0.8.1): expect
-rough edges, and keep a copy of important sites.
+Revel moves forward in steps; the first seven are done (foundations, opening and publishing a site, visual editor,
+content and complete sites, AI assistants, direct publishing, finishing touches, imports). The current step adds
+tools as needs arise and polishes the interface toward 1.0. Code signing, which will remove the first-launch
+warnings, is planned. Details in [docs/PLAN.md](docs/PLAN.md) and the decisions in
+[docs/DECISIONS.md](docs/DECISIONS.md) (in French), release notes in [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md).
 
 </details>
 
----
+A problem, an idea? Open an [issue](https://github.com/matv-studio/Revel/issues).
 
-## Pour les développeurs
+## For developers
 
 <details>
-<summary>Architecture, modules, essais</summary>
+<summary>Architecture, crates, tests</summary>
 
-Revel est écrit en Rust : une application de bureau [Tauri 2](https://tauri.app), une interface en
-[Leptos](https://leptos.dev) compilée en WebAssembly, et un cœur découpé en bibliothèques indépendantes.
+Revel is written in Rust: a [Tauri 2](https://tauri.app) desktop app, a [Leptos](https://leptos.dev) interface
+compiled to WebAssembly, and a core split into independent libraries.
 
-| Dossier | Rôle |
+| Folder | Role |
 |---|---|
-| `crates/revel-model` | Document de site (schéma versionné, migrations) |
-| `crates/revel-edit` | Commandes d'édition réversibles, historique annuler/rétablir |
-| `crates/revel-render` | Génération HTML du site statique, rendu des pages pour l'éditeur |
-| `crates/revel-style` | Feuille de style : lecture, génération, points de rupture |
-| `crates/revel-markup` | Lecture des gabarits (Nunjucks/Jinja) vers l'arbre de Revel |
-| `crates/revel-project` | Projet sur disque : document de site, contenus, données, génération |
-| `crates/revel-cms` | Contenus Markdown/YAML compatibles Pages CMS |
-| `crates/revel-assets` | Images (AVIF, WebP, JPEG, PNG), images de partage |
-| `crates/revel-import` | Import : Eleventy, HTML statique, site en ligne, Webflow, Figma, WordPress ; mise à plat des styles |
-| `crates/revel-deploy` | Publication : hébergeurs, capacités, avertissements |
-| `crates/revel-dns` | Noms de domaine |
-| `crates/revel-git` | Git et GitHub : versions, travail à plusieurs, publication sur une branche, connexion, GitHub Pages |
-| `crates/revel-build` | Construction des sites à construire (Node.js, Hugo, Jekyll) avant leur import |
-| `crates/revel-translate` | Traduction automatique hors ligne (modèles OPUS-MT) |
-| `crates/revel-mcp` | Serveur MCP pour les assistants IA |
-| `crates/revel-i18n` | Textes de l'interface en 15 langues (Fluent) |
-| `crates/revel-protocol` | Messages entre l'interface et le cœur |
-| `crates/revel-core` | Services communs à l'application, à la ligne de commande et au serveur MCP ; modèles de site |
-| `apps/revel-app` | Application de bureau (Tauri 2) |
-| `apps/revel-ui` | Interface (Leptos, WebAssembly) ; système de design : [docs/DESIGN.md](docs/DESIGN.md) |
-| `apps/revel-cli` | Ligne de commande `revel` (import, génération, diagnostic) |
-| `docs/` | Architecture, plan, décisions, détail de chaque étape |
+| `crates/revel-model` | Site document (versioned schema, migrations) |
+| `crates/revel-edit` | Reversible editing commands, undo/redo history |
+| `crates/revel-render` | Static site generation, page rendering for the editor, site runtime scripts |
+| `crates/revel-style` | Style sheets: parsing, writing, breakpoints |
+| `crates/revel-markup` | Template reading (Nunjucks/Jinja) into Revel's tree |
+| `crates/revel-project` | Project on disk: site document, content, data, build |
+| `crates/revel-cms` | Markdown/YAML content compatible with Pages CMS |
+| `crates/revel-assets` | Images (AVIF, WebP, JPEG, PNG), social images |
+| `crates/revel-import` | Imports: Eleventy, static HTML, live sites, Webflow, Figma, WordPress; style flattening |
+| `crates/revel-deploy` | Publishing: hosts, capabilities, warnings |
+| `crates/revel-dns` | Domain names |
+| `crates/revel-git` | Git and GitHub: versions, teamwork, branch publishing, sign-in, GitHub Pages |
+| `crates/revel-build` | Building sites that need it (Node.js, Hugo, Jekyll) before import |
+| `crates/revel-translate` | Offline machine translation (OPUS-MT models) |
+| `crates/revel-mcp` | MCP server for AI assistants |
+| `crates/revel-i18n` | Interface text in 15 languages (Fluent) |
+| `crates/revel-protocol` | Messages between the interface and the core |
+| `crates/revel-core` | Services shared by the app, the CLI and the MCP server; site templates |
+| `apps/revel-app` | Desktop app (Tauri 2) |
+| `apps/revel-ui` | Interface (Leptos, WebAssembly); design system: [docs/DESIGN.md](docs/DESIGN.md) |
+| `apps/revel-cli` | `revel` command line (import, build, audit, templates) |
+| `templates/`, `catalog/` | Template sources (Nunjucks) and the compiled catalog the app reads |
+| `docs/` | Architecture, plan, decisions, step details |
 
-Détails : [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ```sh
-cargo test --workspace          # tous les tests
-cargo run -p revel-cli -- info  # ligne de commande
-cargo tauri dev                 # application (depuis apps/revel-app ; tauri-cli et trunk requis)
+cargo test --workspace                          # all tests
+cargo run -p revel-cli -- info                  # command line
+cargo tauri dev                                 # the app (from apps/revel-app; tauri-cli and trunk required)
+revel templates-compile templates catalog       # rebuild the template catalog
 ```
 
-La version de Rust est fixée par `rust-toolchain.toml` (installée automatiquement par rustup). Essais de bout en
-bout (Linux) : `tools/editor-e2e.mjs` (interface dans Chromium reliée à un vrai cœur par
-`revel canvas-serve --bridge`) et `tools/app-e2e.mjs` (application elle-même, par `tauri-driver`) ; les commandes
-exactes sont dans `.github/workflows/ci.yml`. L'intégration continue tourne sous Linux, Windows et macOS à chaque
-envoi. Les installateurs sont construits par le workflow *Installateurs* (lancé à la main) ; les étiquettes par le
-workflow *Étiquette*.
-
-Chaque étape terminée reçoit une étiquette Git `step-N` (`git checkout step-5` restaure l'état exact), et chaque
-module peut revenir seul à une étape tant que son interface publique n'a pas changé
-(`git checkout step-5 -- crates/revel-deploy`).
+The Rust version is pinned by `rust-toolchain.toml`. End-to-end tests (Linux): `tools/editor-e2e.mjs` (the
+interface in Chromium, connected to a real core by `revel canvas-serve --bridge`) and `tools/app-e2e.mjs` (the
+app itself, through `tauri-driver`); exact commands are in `.github/workflows/ci.yml`. Installers are built by
+the *Installateurs* workflow, tags by the *Étiquette* workflow. Each finished step has a `step-N` tag.
 
 </details>
 
-## Licence
+## License
 
-Revel est un logiciel libre sous [licence MIT](LICENSE) : il peut être utilisé, copié, modifié et redistribué,
-y compris à des fins commerciales, à condition de conserver la mention de droit d'auteur et le texte de la
-licence. Les composants tiers gardent leurs propres licences : [docs/LICENCES-TIERCES.md](docs/LICENCES-TIERCES.md).
+Revel is free software under the [MIT license](LICENSE): use, copy, modify and redistribute it, commercial use
+included, as long as the copyright notice and the license text are kept. Third-party components keep their own
+licenses: [docs/LICENCES-TIERCES.md](docs/LICENCES-TIERCES.md).
 
 ## Code signing policy
 
-Signature des installateurs Windows, rôles de l'équipe et confidentialité :
-[Code signing policy](docs/CODE-SIGNING-POLICY.md).
+Windows installer signing, team roles and privacy: [Code signing policy](docs/CODE-SIGNING-POLICY.md).

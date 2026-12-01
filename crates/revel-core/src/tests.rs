@@ -4170,7 +4170,7 @@ fn imports_de_pages_et_composants() {
 #[test]
 fn modele_cree_deja_par_calque() {
     let mut problems = Vec::new();
-    for id in ["showcase", "blog", "portfolio", "shop"] {
+    for id in ["showcase", "blog", "portfolio", "shop", "eyecandy"] {
         let dir = std::env::temp_dir().join(format!("revel-calque-{id}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let c = core(&dir);
@@ -4214,5 +4214,40 @@ fn modele_cree_avec_les_classes() {
         .filter(|c| c.uses.len() >= 2)
         .count();
     assert!(shared > 5, "classes partagées : {shared}");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// Site de démonstration (D-215) : créé à la première installation seulement, une fois ; Revel
+/// déjà utilisé (sites récents) : jamais.
+#[test]
+fn site_de_demonstration() {
+    let dir = std::env::temp_dir().join(format!("revel-demo-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let c = core(&dir.join("config"));
+    let sites = dir.join("sites");
+    let made = c.demo_install(&sites, "fr-FR").unwrap().expect("site créé");
+    assert_eq!(made.name, crate::DEMO_NAME);
+    assert!(
+        sites
+            .join("eyecandy-demo")
+            .join(revel_project::SITE_FILE)
+            .is_file()
+    );
+    let p = revel_project::Project::open(sites.join("eyecandy-demo")).unwrap();
+    assert_eq!(p.site.default_locale, "fr");
+    assert_eq!(c.recent_sites().len(), 1);
+    // Une seule fois, même supprimé ensuite.
+    assert!(c.demo_install(&sites, "fr").unwrap().is_none());
+    // Revel déjà utilisé : aucun site créé.
+    let other = dir.join("autre");
+    let c2 = core(&other.join("config"));
+    c2.new_site(&other.join("mon-site"), "Mon site", "en")
+        .unwrap();
+    assert!(
+        c2.demo_install(&other.join("sites"), "en")
+            .unwrap()
+            .is_none()
+    );
+    assert!(!other.join("sites").join("eyecandy-demo").exists());
     let _ = std::fs::remove_dir_all(&dir);
 }

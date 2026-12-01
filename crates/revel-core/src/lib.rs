@@ -376,6 +376,10 @@ pub fn secret_key(target: &HostingTarget) -> Option<String> {
     }
 }
 
+/// Modèle et nom du site de démonstration créé à la première installation (D-215).
+pub const DEMO_TEMPLATE: &str = "eyecandy";
+pub const DEMO_NAME: &str = "Eyecandy Demo";
+
 impl Core {
     /// `config_dir` : dossier de réglages de l'application (ex. `%APPDATA%/Revel`).
     pub fn new(config_dir: &Path, secrets: Box<dyn SecretStore>) -> Self {
@@ -664,6 +668,42 @@ impl Core {
         let summary = summarize(&revel_project::Project::open(path).unwrap_or(p))?;
         self.touch_recent(&summary);
         Ok(summary)
+    }
+
+    /// Site de démonstration (D-215) : à la première installation (aucun site récent), le site
+    /// « Eyecandy Demo » est créé dans `parent` d'après le modèle `eyecandy`, en français si
+    /// l'application l'est, sinon en anglais. Revel déjà utilisé : rien, définitivement. Modèle
+    /// absent (hors ligne au premier lancement) : rien, réessayé au lancement suivant.
+    pub fn demo_install(&self, parent: &Path, lang: &str) -> Result<Option<SiteSummary>> {
+        let (done, used) = self.with_state(|s| (s.demo_done, !s.recents.is_empty()));
+        if done || std::env::var_os("REVEL_NO_DEMO").is_some() {
+            return Ok(None);
+        }
+        if used {
+            self.with_state(|s| s.demo_done = true);
+            return Ok(None);
+        }
+        self.templates_ready();
+        if !templates::ids().iter().any(|i| i == DEMO_TEMPLATE) {
+            self.templates_sync();
+        }
+        if !templates::ids().iter().any(|i| i == DEMO_TEMPLATE) {
+            return Ok(None);
+        }
+        let path = site_folder(parent, DEMO_NAME);
+        let lang = if lang.to_ascii_lowercase().starts_with("fr") {
+            "fr"
+        } else {
+            "en"
+        };
+        let summary = if path.join(revel_project::SITE_FILE).exists() {
+            self.open_site(&path)?
+        } else {
+            std::fs::create_dir_all(parent)?;
+            self.new_site_template(&path, DEMO_NAME, lang, DEMO_TEMPLATE, "auto")?
+        };
+        self.with_state(|s| s.demo_done = true);
+        Ok(Some(summary))
     }
 
     /// Crée un site vide.

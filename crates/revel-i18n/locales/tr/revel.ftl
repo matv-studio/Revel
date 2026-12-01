@@ -4521,3 +4521,4 @@ ov-lock = Sayfa kaydırmayı kilitle
 ov-lock-help = Açıkken arkadaki sayfa kaymaz; Tab içinde kalır
 settings-logo = Logo
 settings-logo-help = Üst çubukta, iki temada da gösterilen Revel logosu
+scroll-move-help = Piksel veya katman boyutunun yüzdesi (% yazın, örn. -75%)

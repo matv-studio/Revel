@@ -232,6 +232,11 @@ pub struct TemplatesState {
     pub saved: Option<String>,
 }
 
+/// Site de démonstration créé à la première installation (D-215).
+pub async fn demo_install() -> Res<Option<SiteSummary>> {
+    call("demo_install", &NoArgs {}).await
+}
+
 /// Lit le catalogue des modèles de Revel en ligne et télécharge ce qui a changé.
 pub async fn templates_sync() -> Res<TemplatesState> {
     call("templates_sync", &serde_json::json!({})).await

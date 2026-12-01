@@ -5,8 +5,10 @@ Revel builds a website without writing code: you place elements on the page, set
 ## Create or open a site
 
 1. On Revel's home screen, choose **New site**.
-2. Name it and pick a template: **Blank**, **Showcase** or **Blog**.
+2. Name it and pick a template: **Blank**, or one of Revel's templates (showcase, blog, shop, portfolio…), written per layer, in light and dark.
 3. Revel opens the **Editor**. Your recent sites stay on the home screen.
+
+On first install, Revel creates **Eyecandy Demo** in the projects folder: a demo site (scroll animations, dragging, 3D, overlays, CMS) to open, take apart and reuse.
 
 A Revel site opens with **Open a site**, or by dropping its folder on the home screen. An existing site comes in with **Import**:
 
@@ -102,7 +104,7 @@ A linked date is written the way you want (October 16, 2026, 16.10.2026…); an 
 
 - **Effects › Animations**: pick a moment (appear, text, hover, press, loop, scroll), then an animation. Set duration and delay; the ▶ button replays it.
 - **Curve**: a ready-made curve, a custom curve (handles or four numbers) or a **spring** (time and bounce; the duration comes from the spring).
-- **Scroll › Custom**: each property (opacity, scale, X, Y, rotation, blur) goes from one value to another while scrolling, following the element, its section or the page; **Smoothing** softens it, **Speed** scrolls it slower or faster than the page.
+- **Scroll › Custom**: each property (opacity, scale, X, Y, rotation, blur) goes from one value to another while scrolling, following the element, its section or the page; X and Y take pixels or a percentage of the element's size (type `%`, for example `-75%`); **Smoothing** softens it, **Speed** scrolls it slower or faster than the page.
 - **Drag**: **Zone** (container, section or page) the element stays in, **elastic edge**, **back to its place** on release.
 - **Effects › Actions**: a press, a hover or scrolling acts on an element (open a menu, make the header opaque, close a banner).
 - **Open as overlay**: the chosen element opens over the page, centered (window, form) or next to what is pressed (menu, tooltip), with a backdrop and an animation; closed by Escape, an outside click or a button set to **Close the overlay**.

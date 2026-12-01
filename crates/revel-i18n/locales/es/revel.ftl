@@ -4542,3 +4542,4 @@ ov-lock = Bloquear el desplazamiento
 ov-lock-help = La página de detrás no se desplaza mientras está abierta; Tab se queda dentro
 settings-logo = Logotipo
 settings-logo-help = Logotipo de Revel en la barra superior, en ambos temas
+scroll-move-help = Píxeles, o porcentaje del tamaño de la capa (escribe %, p. ej. -75%)

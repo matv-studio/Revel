@@ -4545,3 +4545,4 @@ ov-lock = Figer la page
 ov-lock-help = La page derrière ne défile pas tant qu’elle est ouverte ; la touche Tab reste dedans
 settings-logo = Logo
 settings-logo-help = Logo de Revel montré dans la barre du haut, dans les deux thèmes
+scroll-move-help = Pixels, ou pourcentage de la taille du calque (taper %, ex. -75%)

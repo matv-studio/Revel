@@ -402,6 +402,18 @@ async fn create_site(
     .map_err(err)
 }
 
+/// Site de démonstration créé à la première installation (D-215), `None` sinon.
+#[tauri::command]
+async fn demo_install(app: tauri::AppHandle, s: State<'_, AppState>) -> Res<Option<SiteSummary>> {
+    let core = s.core.clone();
+    let parent = PathBuf::from(sites_dir(&app, &core));
+    let lang = core.settings().lang;
+    tauri::async_runtime::spawn_blocking(move || core.demo_install(&parent, &lang))
+        .await
+        .map_err(sys)?
+        .map_err(err)
+}
+
 /// Modèles proposés à la création d'un site (D-128).
 #[tauri::command]
 fn site_templates(s: State<AppState>, lang: String) -> Vec<revel_protocol::TemplateInfo> {
@@ -1842,6 +1854,7 @@ pub fn run() {
             default_sites_dir,
             site_folder,
             create_site,
+            demo_install,
             cms_collections,
             cms_folders,
             feed_sync,

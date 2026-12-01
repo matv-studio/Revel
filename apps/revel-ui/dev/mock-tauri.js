@@ -189,6 +189,14 @@
           t("portfolio", "creative", "Portfolio", "Portfolio", ["#efeeea", "#111111", "#ff4f1f"], 2),
         ];
       }
+      // Site de démonstration (D-215) : `demo=1` : créé au lancement (ajouté aux sites récents).
+      case "demo_install": {
+        if (!params.get("demo") || state.demoDone) return null;
+        state.demoDone = true;
+        const path = (state.settings.projects_dir || "C:\\Program Files\\Revel\\Projects") + "\\eyecandy-demo";
+        state.recents = [{ path, name: "Eyecandy Demo", opened_at: new Date().toISOString() }, ...state.recents];
+        return { ...site, name: "Eyecandy Demo", path };
+      }
       case "create_site": window.__revelCreated = args; return { ...site, name: args.name, path: args.parent + "\\" + slug(args.name), pages: 0, layouts: 0, components: 0, collections: [], redirects: [] };
       case "cms_collections": return cms;
       case "cms_folders": return [];

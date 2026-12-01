@@ -4484,3 +4484,4 @@ ov-lock = Kunci gulir halaman
 ov-lock-help = Halaman di belakang tidak bergulir selama terbuka; Tab tetap di dalamnya
 settings-logo = Logo
 settings-logo-help = Logo Revel di bilah atas, di kedua tema
+scroll-move-help = Piksel, atau persentase ukuran lapisan (ketik %, mis. -75%)

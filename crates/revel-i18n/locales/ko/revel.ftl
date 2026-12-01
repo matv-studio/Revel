@@ -4484,3 +4484,4 @@ ov-lock = 페이지 스크롤 잠금
 ov-lock-help = 열려 있는 동안 뒤 페이지가 스크롤되지 않고 Tab은 안에 머뭅니다
 settings-logo = 로고
 settings-logo-help = 상단 막대에 표시되는 Revel 로고(두 테마 모두)
+scroll-move-help = 픽셀 또는 레이어 크기의 백분율(% 입력, 예: -75%)

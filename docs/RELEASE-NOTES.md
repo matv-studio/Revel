@@ -3,7 +3,22 @@
 Notes for the next draft release, in English. Copy the section into the draft's description when the
 installers are built; the draft is published by the maintainer.
 
-## Unreleased (since v0.8.1)
+## v0.9.0
+
+### Eyecandy Demo
+- New **Eyecandy Demo** template: an exhibition in seven rooms about motion, built only with Revel's
+  tools. Split-letter headline on a spring, liquid-chrome drop, pixel trail and cursor-following glows,
+  liquid "drops" navigation bar, marquee bands, word-by-word manifesto, split-flap numbers, a pinned
+  horizontal gallery fed by the CMS, stickers to throw (momentum, collisions, elastic edges), a map that
+  reveals an aurora under the pointer, a real-time glTF object with material layers, a specimen of the
+  four motion moments, a departure board with a live clock, a full-screen menu and a contact form opened
+  as overlays, light and dark themes.
+- Pieces collection (10 entries, Color field for the tint, optional 3D object), filterable pieces page,
+  piece layout with an unveiled cover, 3D viewer, carousel, next piece and more pieces.
+- 33 generative renders made for the template (shaders, Clifford attractor, chrome, velvet, glass with
+  dispersion) and two Khronos glTF objects (CC BY 4.0).
+- **Pre-installed on first install**: Revel creates Eyecandy Demo in the projects folder the first time it
+  starts with no site (French if Revel is in French, English otherwise). Existing users are not affected.
 
 ### Per-layer styles (new default)
 - Each layer now carries its own settings: changing an element changes only that element. Sharing is
@@ -25,8 +40,13 @@ installers are built; the draft is published by the maintainer.
   as site CSS, and a check that the site looks the same. One undo step.
 - **Group into classes**: the reverse conversion, with exact or close values.
 - Ready-made blocks arrive without shared classes; their texts take the site's text styles.
-- Templates are converted to per-layer styles when a site is created (`revel new --classes` keeps the
+- **Templates written per layer**: the catalog (`catalog/`) holds each template as a Revel document
+  written per layer, in both languages and both color themes, editable in Revel like any site. With
+  classes enabled, a new site from a template is grouped into classes (same rendering). All 27 templates
+  were rebuilt and checked against their sources (computed styles at two widths, French, light, dark,
   classes).
+- `revel layers <dir> [--dry-run]`: switch a site to per-layer styles from the command line;
+  `revel templates-compile <sources> <catalog>`: build the catalog from the Nunjucks sources.
 - Component variants no longer affect other elements that share the root class.
 
 ### Interface (1.0 audit)
@@ -78,7 +98,8 @@ installers are built; the draft is published by the maintainer.
 
 ### Tools and content
 - **Custom scroll animation**: opacity, scale, X, Y, rotation and blur go from one value to another while
-  scrolling; follows the element, its section or the page; start and end points, smoothing, speed.
+  scrolling; follows the element, its section or the page; start and end points, smoothing, speed. X and
+  Y take pixels or a percentage of the element's size (type `%`).
 - **Drag**: keep the element in its container, its section or the page; elastic edge; back to its place
   on release.
 - **Overlays** in Actions: "Open as overlay" (centered or next to the trigger, backdrop color and opacity,
@@ -101,6 +122,8 @@ installers are built; the draft is published by the maintainer.
 - Templates are read from the Revel repository online.
 
 ### Fixes
+- Switching to per-layer styles keeps the rules that style a collection entry's body (rich text placed by
+  a layout); grouping into classes no longer fails on sites with several groups.
 - Interactions no longer crash after an animation; missing tooltips added.
 - Dialogs stay above floating panels in narrow windows.
 - Settings pages: a change in one part (General) is seen at once by the other parts (Site information,

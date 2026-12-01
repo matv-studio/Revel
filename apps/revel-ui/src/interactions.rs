@@ -1578,18 +1578,32 @@ fn custom_scroll(
                 .map(|(a, b)| (a.to_string(), b.to_string()))
         })
     };
+    // Déplacements (x, y) : en px, ou en % de la taille du calque (D-215). Un nombre seul garde
+    // l'unité affichée ; « % » ou « px » tapé la change.
     let set_end = move |k: &'static str, from: bool, v: String| {
-        let Ok(n) = v.trim().replace(',', ".").parse::<f64>() else {
+        let v = v.trim().replace(',', ".").to_lowercase();
+        let (a, b) = pair(k).unwrap_or_default();
+        let was = if from { &a } else { &b }.ends_with('%');
+        let pct = matches!(k, "x" | "y") && (v.ends_with('%') || (was && !v.ends_with("px")));
+        let Ok(n) = v
+            .trim_end_matches('%')
+            .trim_end_matches("px")
+            .trim()
+            .parse::<f64>()
+        else {
             return;
         };
-        let (a, b) = pair(k).unwrap_or_default();
+        let n = format!("{}{}", fmt_num(n), if pct { "%" } else { "" });
         let s = if from {
-            format!("{}:{b}", fmt_num(n))
+            format!("{n}:{b}")
         } else {
-            format!("{a}:{}", fmt_num(n))
+            format!("{a}:{n}")
         };
         put(k, Some(s));
     };
+    // Unité affichée d'une valeur : % tapé, sinon celle de la propriété.
+    let unit_of =
+        |v: &str, dflt: &'static str| -> &'static str { if v.ends_with('%') { "%" } else { dflt } };
     let add = move |e: leptos::ev::MouseEvent| {
         use crate::ctxmenu::{CtxItem, open};
         let items: Vec<CtxItem> = SCROLL_PROPS
@@ -1629,11 +1643,13 @@ fn custom_scroll(
                 Some(view! {
                     <div class="scroll-kf" data-prop=k>
                         <span>{ui.t(label)}</span>
-                        <div class="nbox has-units"><input class="nbox-input is-set" inputmode="decimal" data-end="from" prop:value=a aria-label=ui.tx("scroll-from-of", &[("name", ui.tx(label, &[]))])
-                            on:change=move |e| set_end(k, true, event_target_value(&e))/><span class="nbox-suffix">{*unit}</span></div>
+                        <div class="nbox has-units"><input class="nbox-input is-set" inputmode="decimal" data-end="from" prop:value=a.trim_end_matches('%').to_string() aria-label=ui.tx("scroll-from-of", &[("name", ui.tx(label, &[]))])
+                            title=matches!(k, "x" | "y").then(|| ui.tx("scroll-move-help", &[]))
+                            on:change=move |e| set_end(k, true, event_target_value(&e))/><span class="nbox-suffix">{unit_of(&a, unit)}</span></div>
                         <span class="scroll-arrow" aria-hidden="true">"→"</span>
-                        <div class="nbox has-units"><input class="nbox-input" inputmode="decimal" data-end="to" prop:value=b aria-label=ui.tx("scroll-to-of", &[("name", ui.tx(label, &[]))])
-                            on:change=move |e| set_end(k, false, event_target_value(&e))/><span class="nbox-suffix">{*unit}</span></div>
+                        <div class="nbox has-units"><input class="nbox-input" inputmode="decimal" data-end="to" prop:value=b.trim_end_matches('%').to_string() aria-label=ui.tx("scroll-to-of", &[("name", ui.tx(label, &[]))])
+                            title=matches!(k, "x" | "y").then(|| ui.tx("scroll-move-help", &[]))
+                            on:change=move |e| set_end(k, false, event_target_value(&e))/><span class="nbox-suffix">{unit_of(&b, unit)}</span></div>
                         <button class="icon-btn icon-btn--small" data-action="scroll-prop-remove" title=ui.t("action-remove") aria-label=ui.t("action-remove")
                             on:click=move |_| put(k, None)>{icons::close()}</button>
                     </div>

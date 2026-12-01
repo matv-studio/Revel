@@ -6,8 +6,30 @@ solutions, méthodes et pièges. Les emplacements propres à l'ordinateur de l'u
 `<dossier Revel du PC>` ; l'adresse du chat en cours est donnée par le rappel système de chaque nouveau chat.
 Produite par `tools/etat-public.py`, mise à jour en même temps que la note (règle de la section « Reprise »).
 
-Mis à jour le 30/11/2026 (audit 1.0 : § 6 et § 8, D-211 et D-212 ; nouveaux logos, D-213). Section « Reprise » ajoutée le 21/10/2026 pour continuer
+Mis à jour le 01/12/2026 (modèles par calque, D-214 ; Eyecandy Demo et site de démonstration, D-215 ; version 0.9.0). Section « Reprise » ajoutée le 21/10/2026 pour continuer
 dans un nouveau chat du projet « Sites Webs » sans perdre la façon de travailler.
+
+## 01/12/2026 : modèles par calque (D-214), Eyecandy Demo (D-215), version 0.9.0
+
+- **Demandes** : modèles écrits sans classes par défaut, reconstruits ; site matv mis à jour (poussé sur
+  `main` de `matv-studio/portfolio-matv`, comparatifs verts) ; nouveau modèle « Eyecandy Demo », vitrine de
+  Revel « qui fasse trembler les Awwwards », préinstallé à la première installation ; puis notes de version,
+  README en anglais refait, brouillon de la version.
+- **Code** : `catalog/` (modèles compilés, `revel templates-compile`), `revel layers` ;
+  `templates/eyecandy/` (sources), `docs/templates/eyecandy/` (33 rendus WebP) ; `animations.js`
+  (`custom()` : `x`/`y` en `%`), `interactions.rs` (`set_end`, `unit_of`, info-bulle `scroll-move-help`) ;
+  `Core::demo_install` (`state.demo_done`, `DEMO_TEMPLATE`, `DEMO_NAME`, `REVEL_NO_DEMO`), commande Tauri
+  `demo_install`, appel au lancement dans `main.rs`, pont (`null`), simulateur (`demo=1`).
+- **Rendus** : scripts dans le dossier de travail (`eye/art.js` : three.js 0.170 dans Chromium, SwiftShader
+  `--enable-unsafe-swiftshader --use-angle=swiftshader` ; `render.mjs nom:variante:l:h[:1 détouré]`).
+- **Vérification du modèle** : `ec-build.sh [fr]` (compile, crée, construit), `ec-shots.mjs`,
+  `ec-states.mjs` (menu, fenêtre, œuvres filtrées, pages d'œuvre), images servies en local par
+  interception des adresses `raw.githubusercontent.com` (les rendus n'existent en ligne qu'après l'envoi).
+  `revel audit` : 0.
+- **Pièges** (détail dans D-215) : couleur écrite égale à une couleur du thème clair remplacée par sa
+  variable à la compilation ; règle non colorée du bloc sombre perdue ; variable non couleur/taille
+  remplacée par sa valeur ; classes de `_kit/base.css` (`.contact`, `.link-arrow`) ; `mix-blend-mode`
+  sans effet dans un parent animé (groupe isolé) ; Unsplash derrière une vérification anti-robot.
 
 ## 30/11/2026 (suite 3) : audit 1.0, § 6 et § 8 (D-211, D-212) ; nouveaux logos (D-213)
 

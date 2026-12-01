@@ -3511,3 +3511,52 @@ par défaut. Tu peux aussi les reconstruire et les update »).**
 - **`revel layers <dossier> [--dry-run]`** : passage aux calques en ligne de commande, avec son bilan.
 - Site matv (`matv-studio/portfolio-matv`) mis à jour (remise en forme, mise à plat, calques) : rendu
   identique sur 26 pages × 3 largeurs × 2 préférences de mouvement.
+
+## D-215 — Modèle « Eyecandy Demo », site de démonstration à la première installation, défilement libre en % (01/12/2026)
+
+**Prise (demande de l'utilisateur du 01/12 : « un nouveau template "Eyecandy Demo" qui est une showcase de
+tout ce que peut faire revel, n'en fait pas un simple fourre tout […] Ce site sera pré-installé lors de la
+première installation de revel »).**
+
+- **Concept** : une exposition en sept salles sur le mouvement (« a study in motion »), pas un catalogue
+  d'outils. Chaque salle montre un outil dans un usage réel : arrivée (titre découpé en lettres sur
+  ressort, goutte de chrome, traînée de pixels, halos qui suivent le pointeur, sortie au défilement),
+  rythme (bandeaux défilants, manifeste qui se dévoile mot à mot, chiffres en palettes), œuvres (galerie
+  horizontale épinglée, tirée du CMS), toucher (autocollants à lancer, élan, collisions, bord élastique ;
+  carte qui révèle une aurore), matière (objet glTF en temps réel, vues en calques), quatre moments
+  (onglets : apparaître, survoler, appuyer, boucler), séances (tableau à palettes, horloge), coulisses
+  (questions), sortie (fenêtre de contact en surimpression, lien copié). Menu plein écran en
+  surimpression, barre de navigation en « gouttes », barre de progression, thème clair et sombre
+  (sombre à la première visite).
+- **CMS** : collection « Œuvres » (10 contenus : titre, technique en liste, année, teinte en champ
+  Couleur, trois images, objet 3D facultatif, crédit, résumé, texte). Page des œuvres filtrable par
+  technique ; gabarit d'œuvre avec couverture qui se dévoile, visionneuse 3D si un objet est donné,
+  carrousel, lien vers l'œuvre suivante, trois autres œuvres.
+- **Images** : rendus génératifs faits pour le modèle (three.js et shaders : domain warping, courbes de
+  niveau, trame, attracteur de Clifford, chrome liquide, velours, verre avec dispersion, ruban), plus
+  deux objets des exemples glTF de Khronos (Eric Chadwick, CC BY 4.0) ; 33 fichiers WebP dans
+  `docs/templates/eyecandy/`. Pourquoi pas Unsplash : les pages d'Unsplash sont derrière une vérification
+  anti-robot (crédits impossibles à relever) et des rendus propres au modèle donnent une identité
+  cohérente. DamagedHelmet écarté (première version sous licence non commerciale).
+- **Écrit pour l'audit** : 0 point (`revel audit`) ; ce qui ne se règle pas dans les panneaux a été
+  remplacé (décalage des cartes par `:nth-child`, sélecteurs descendants dans un composant, requête
+  « moins de mouvement », propriétés sans réglage). Le titre de l'œuvre suivante n'est pas affiché (seule
+  l'adresse du voisin est une forme reconnue) : « Suivante » et trois autres œuvres à la place.
+- **Pièges relevés** : la mise en variables du catalogue remplace une couleur écrite égale à une couleur
+  du thème clair par cette variable (un fond `#0b0a0f` devenait clair en sombre) : couleurs fixes en
+  variables propres (`--ink`, `--paper`) ; une règle autre qu'une couleur dans le bloc sombre est perdue,
+  et une variable autre qu'une couleur ou une taille est remplacée par sa valeur claire (pas de
+  `mix-blend-mode` propre au thème) ; noms de classes de `_kit/base.css` à éviter (`.contact`,
+  `.link-arrow`).
+- **Défilement libre en %** : X et Y acceptent un pourcentage de la taille du calque (`x=0:-100%`) ;
+  un nombre tapé garde l'unité affichée, `%` ou `px` tapé la change ; info-bulle. Sert à la galerie
+  horizontale : piste décalée de −100 % de sa largeur dans un cadre décalé de +100 % de la largeur
+  de l'écran, donc juste assez quel que soit le nombre d'œuvres.
+- **Première installation** : au lancement, si l'état de Revel n'a ni site récent ni marque
+  `demo_done`, le site « Eyecandy Demo » est créé dans le dossier des projets (français si l'application
+  l'est, sinon anglais), puis la marque est posée ; Revel déjà utilisé (sites récents) : marque posée,
+  aucun site. Modèle absent (hors ligne au premier lancement) : rien, réessayé au lancement suivant.
+  `REVEL_NO_DEMO` coupe la création (essais). Commande `demo_install` (application, pont : `null`).
+- En suspens : afficher le titre et l'image du contenu voisin (outil « contenu voisin » à créer) ; mode
+  « moins de mouvement » de la galerie épinglée (sans animation, la piste se fait défiler à la main dans
+  le cadre).

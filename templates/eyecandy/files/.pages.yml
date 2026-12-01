@@ -1,0 +1,35 @@
+media:
+  input: media
+  output: /media
+content:
+  - name: pieces
+    label: "[[Œuvres||Pieces]]"
+    type: collection
+    path: content/pieces
+    filename: "{fields.slug}.md"
+    view:
+      fields: [title, medium, year]
+      primary: title
+    fields:
+      - { name: title, label: "[[Titre||Title]]", type: string, required: true }
+      - { name: slug, label: "[[Adresse de la page||Page address]]", type: string, required: true }
+      - { name: order, label: "[[Ordre||Order]]", type: number }
+      - name: medium
+        label: "[[Technique||Medium]]"
+        type: select
+        options:
+          values: ["[[Rendu 3D||3D render]]", "[[Shader||Shader]]", "[[Particules||Particles]]", "[[Objet||Object]]"]
+      - { name: year, label: "[[Année||Year]]", type: string }
+      - name: tint
+        label: "[[Teinte||Tint]]"
+        type: string
+        pattern:
+          regex: "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+          message: "[[Une couleur comme #1A2B3C||A color such as #1A2B3C]]"
+      - { name: image, label: "[[Image (portrait)||Image (portrait)]]", type: image }
+      - { name: wide, label: "[[Image large||Wide image]]", type: image }
+      - { name: detail, label: "[[Détail||Detail]]", type: image }
+      - { name: model, label: "[[Objet 3D (GLB, glTF)||3D object (GLB, glTF)]]", type: file }
+      - { name: credit, label: "[[Crédit||Credit]]", type: string }
+      - { name: description, label: "[[Résumé||Summary]]", type: text }
+      - { name: body, label: "[[Texte||Text]]", type: rich-text }

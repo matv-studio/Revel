@@ -4484,3 +4484,4 @@ ov-lock = 锁定页面滚动
 ov-lock-help = 打开时后方页面不滚动；Tab 键停留在其中
 settings-logo = 标志
 settings-logo-help = 顶部栏显示的 Revel 标志（两种主题通用）
+scroll-move-help = 像素，或图层尺寸的百分比（输入 %，如 -75%）

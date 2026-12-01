@@ -573,6 +573,13 @@ fn App() -> impl IntoView {
         }
     });
     ui.reload_recents();
+    // Site de démonstration à la première installation (D-215) : liste des sites relue s'il vient
+    // d'être créé.
+    spawn_local(async move {
+        if let Ok(Some(_)) = api::demo_install().await {
+            ui.reload_recents();
+        }
+    });
     // Ouverture directe dans l'éditeur (`--open` ou `REVEL_OPEN` : essais de l'application).
     spawn_local(async move {
         if let Ok(Some(path)) = api::startup_site().await {

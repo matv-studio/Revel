@@ -28,6 +28,9 @@ pub struct State {
     /// Chemin du site -> hébergement -> dernière publication (5.1).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub published: BTreeMap<String, BTreeMap<String, PublishRecord>>,
+    /// Site de démonstration déjà créé, ou à ne pas créer (Revel déjà utilisé, D-215).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub demo_done: bool,
 }
 
 /// Dernière publication sur un hébergement : date, adresse, empreinte de ce qui a été publié.

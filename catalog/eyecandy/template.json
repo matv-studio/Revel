@@ -1,0 +1,56 @@
+{
+  "name": "Eyecandy Demo",
+  "category": "creative",
+  "order": 1,
+  "description": "[[Site de démonstration de Revel : une exposition en sept salles sur le mouvement. Animations au défilement, glisser, ressorts, 3D, pixels, surimpressions, CMS, thème clair et sombre.||Revel's demo site: an exhibition in seven rooms about motion. Scroll animations, dragging, springs, 3D, pixels, overlays, CMS, light and dark themes.]]",
+  "preview": "liquid-chrome",
+  "palette": [
+    "#07070a",
+    "#f4efe6",
+    "#c6ff3d",
+    "#7c5cff",
+    "#ff5a36"
+  ],
+  "features": [
+    "cms",
+    "3d",
+    "filters",
+    "drag",
+    "reveal",
+    "pixels",
+    "overlay",
+    "ticker",
+    "carousel",
+    "tabs",
+    "faq",
+    "form",
+    "dark",
+    "smooth"
+  ],
+  "fonts": [
+    {
+      "family": "Syne",
+      "variants": [
+        "600",
+        "700",
+        "800"
+      ]
+    },
+    {
+      "family": "Instrument Serif",
+      "variants": [
+        "400",
+        "400i"
+      ]
+    },
+    {
+      "family": "Inter",
+      "variants": [
+        "400",
+        "500",
+        "600"
+      ]
+    }
+  ],
+  "page_count": 2
+}

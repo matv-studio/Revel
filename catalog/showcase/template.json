@@ -1,0 +1,41 @@
+{
+  "name": "[[Vitrine||Showcase]]",
+  "category": "business",
+  "order": 10,
+  "description": "[[Site d'une petite entreprise ou d'un studio : services, références, offres, questions et contact.||Site for a small business or studio: services, references, plans, questions and contact.]]",
+  "preview": "hero",
+  "palette": [
+    "#f6f4ef",
+    "#14130f",
+    "#3048d4"
+  ],
+  "features": [
+    "components",
+    "ticker",
+    "carousel",
+    "tabs",
+    "faq",
+    "form",
+    "dark",
+    "smooth"
+  ],
+  "fonts": [
+    {
+      "family": "Manrope",
+      "variants": [
+        "600",
+        "700",
+        "800"
+      ]
+    },
+    {
+      "family": "Inter",
+      "variants": [
+        "400",
+        "500",
+        "600"
+      ]
+    }
+  ],
+  "page_count": 4
+}

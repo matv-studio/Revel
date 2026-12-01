@@ -136,13 +136,20 @@ pub fn load_dir(dir: &std::path::Path) -> bool {
     true
 }
 
-/// Dossier local des modèles : `REVEL_TEMPLATES_DIR`, sinon le dossier `templates/` des sources
+/// Dossier local des modèles : `REVEL_TEMPLATES_DIR`, sinon le catalogue compilé `catalog/` du dépôt
+/// (ou, à défaut, le dossier `templates/` des sources)
 /// quand le programme tourne à côté d'elles (développement, essais, intégration continue).
 pub fn local_dir() -> Option<std::path::PathBuf> {
     if let Some(d) = std::env::var_os(DIR_ENV).filter(|d| !d.is_empty()) {
         return Some(d.into());
     }
-    let src = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../templates");
+    // Catalogue compilé (D-214), sinon les sources.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let catalog = root.join("catalog");
+    if catalog.join(INDEX).is_file() {
+        return Some(catalog);
+    }
+    let src = root.join("templates");
     src.join("_kit").is_dir().then_some(src)
 }
 
@@ -235,6 +242,9 @@ struct Def {
     /// Valeurs de la barre de navigation du gabarit commun (`cta`, `cta_link`, `show_cta`).
     #[serde(default)]
     navbar: BTreeMap<String, Value>,
+    /// Modèle compilé (`site.revel.json`, D-214) : nombre de pages.
+    #[serde(default)]
+    page_count: Option<usize>,
 }
 
 /// Police de Google Fonts copiée dans le site à sa création (si la connexion le permet).
@@ -317,8 +327,12 @@ pub fn ids() -> Vec<String> {
     out
 }
 
-/// Choix de la langue : `[[français||English]]`.
-fn localize(text: &str, fr: bool) -> String {
+/// Choix de la langue : `[[français||English]]` ; `None` : les deux gardées (modèle compilé,
+/// langue choisie à la création).
+fn localize(text: &str, fr: Option<bool>) -> String {
+    let Some(fr) = fr else {
+        return text.to_string();
+    };
     let mut out = String::with_capacity(text.len());
     let mut rest = text;
     while let Some(i) = rest.find("[[") {
@@ -371,7 +385,7 @@ pub fn photo_url(base: &str, width: u32) -> String {
 }
 
 /// `@@rôle:largeur@@` et `@@alt:rôle@@` remplacés (photos du modèle `id`, sinon communes).
-fn with_photos(text: &str, id: &str, fr: bool, all: &PhotoMap) -> Result<String, String> {
+fn with_photos(text: &str, id: &str, fr: Option<bool>, all: &PhotoMap) -> Result<String, String> {
     let mut out = String::with_capacity(text.len());
     let mut rest = text;
     while let Some(i) = rest.find("@@") {
@@ -399,7 +413,12 @@ fn with_photos(text: &str, id: &str, fr: bool, all: &PhotoMap) -> Result<String,
             ));
         } else if let Some(role) = key.strip_prefix("alt:") {
             let (_, a_fr, a_en) = find(role)?;
-            out.push_str(if fr { a_fr } else { a_en });
+            match fr {
+                Some(true) => out.push_str(a_fr),
+                Some(false) => out.push_str(a_en),
+                None if a_fr == a_en => out.push_str(a_en),
+                None => out.push_str(&format!("[[{a_fr}||{a_en}]]")),
+            }
         } else {
             let (role, width) = key.split_once(':').unwrap_or((key, "1600"));
             let (url, _, _) = find(role)?;
@@ -413,7 +432,7 @@ fn with_photos(text: &str, id: &str, fr: bool, all: &PhotoMap) -> Result<String,
 
 type PhotoMap = BTreeMap<String, BTreeMap<String, (String, String, String)>>;
 
-fn def(id: &str, fr: bool, all: &PhotoMap) -> Result<Def, String> {
+fn def(id: &str, fr: Option<bool>, all: &PhotoMap) -> Result<Def, String> {
     let raw = file(&format!("{id}/template.json")).ok_or(format!("modèle inconnu : {id}"))?;
     let text = with_photos(&localize(raw, fr), id, fr, all)?;
     serde_json::from_str(&text).map_err(|e| format!("{id}/template.json : {e}"))
@@ -426,7 +445,7 @@ pub fn catalogue(lang: &str) -> Vec<Info> {
     let mut out: Vec<Info> = ids()
         .iter()
         .filter_map(|id| {
-            let d = def(id, fr, &all).ok()?;
+            let d = def(id, Some(fr), &all).ok()?;
             let preview = d.preview.as_deref().and_then(|role| {
                 all.get(id.as_str())
                     .and_then(|m| m.get(role))
@@ -440,7 +459,7 @@ pub fn catalogue(lang: &str) -> Vec<Info> {
                 preview,
                 palette: d.palette,
                 features: d.features,
-                pages: d.pages.len(),
+                pages: d.page_count.unwrap_or(d.pages.len()),
                 order: d.order,
             })
         })
@@ -450,7 +469,7 @@ pub fn catalogue(lang: &str) -> Vec<Info> {
 }
 
 /// Texte d'un fichier du modèle `id` (ou commun, `_kit/…`), langue et photos résolues.
-fn text(path: &str, id: &str, fr: bool, all: &PhotoMap) -> Result<Option<String>, String> {
+fn text(path: &str, id: &str, fr: Option<bool>, all: &PhotoMap) -> Result<Option<String>, String> {
     match file(path) {
         Some(t) => with_photos(&localize(t, fr), id, fr, all).map(Some),
         None => Ok(None),
@@ -522,8 +541,159 @@ fn apply_scheme(css: &str, scheme: Scheme) -> String {
 }
 
 /// Construit le site du modèle `id` nommé `name`, en langue `lang`.
+/// Document d'un modèle compilé (D-214) : styles par calque, textes dans les deux langues.
+pub const COMPILED: &str = "site.revel.json";
+
+/// Site construit d'après un modèle : modèle compilé (`<id>/site.revel.json`, styles par calque)
+/// s'il existe, sinon ses sources (Nunjucks, feuille de style).
 pub fn build(id: &str, name: &str, lang: &str, scheme: Scheme) -> Result<Built, String> {
     let fr = lang.to_ascii_lowercase().starts_with("fr");
+    match file(&format!("{id}/{COMPILED}")) {
+        Some(raw) => load_compiled(id, raw, name, lang, fr, scheme),
+        None => assemble(id, name, lang, Some(fr), scheme),
+    }
+}
+
+/// Modèle construit depuis ses sources avec les deux langues gardées (`[[fr||en]]`), à compiler.
+pub fn assemble_both(id: &str) -> Result<Built, String> {
+    assemble(id, "Revel", "en", None, Scheme::Auto)
+}
+
+/// Modèle compilé : langue choisie, couleurs selon le thème, nom et langue du site.
+fn load_compiled(
+    id: &str,
+    raw: &str,
+    name: &str,
+    lang: &str,
+    fr: bool,
+    scheme: Scheme,
+) -> Result<Built, String> {
+    let all = photos();
+    let mut s: Site = serde_json::from_str(&localize(raw, Some(fr)))
+        .map_err(|e| format!("{id}/{COMPILED} : {e}"))?;
+    s.name = name.to_string();
+    s.default_locale = lang.to_string();
+    if let Some(Value::Object(info)) = s.data.get_mut("site") {
+        info.insert("title".into(), json!(name));
+        info.insert("lang".into(), json!(lang));
+    }
+    if let Some(sheet) = s.stylesheet.as_mut() {
+        sheet.items = scheme_items(std::mem::take(&mut sheet.items), scheme);
+    }
+    let mut out_files = Vec::new();
+    for (rel, _) in files_under(&format!("{id}/files")) {
+        if let Some(t) = text(&format!("{id}/files/{rel}"), id, Some(fr), &all)? {
+            out_files.push((rel.to_string(), t));
+        }
+    }
+    let fonts = def(id, Some(fr), &all).map(|d| d.fonts).unwrap_or_default();
+    Ok(Built {
+        site: s,
+        files: out_files,
+        fonts,
+    })
+}
+
+/// Couleurs d'un modèle compilé selon le thème : règles du bloc
+/// `@media (prefers-color-scheme: dark)` retirées (clair) ou appliquées sans condition (sombre).
+fn scheme_items(items: Vec<revel_model::StyleItem>, scheme: Scheme) -> Vec<revel_model::StyleItem> {
+    use revel_model::StyleItem;
+    const DARK: &str = "(prefers-color-scheme: dark)";
+    let strip = |m: &str| -> Option<String> {
+        let rest = m.replace(DARK, "");
+        let rest = rest
+            .trim()
+            .trim_start_matches("and")
+            .trim_end_matches("and")
+            .trim();
+        (!rest.is_empty()).then(|| rest.to_string())
+    };
+    if scheme == Scheme::Auto {
+        return items;
+    }
+    let mut dark_marks: Vec<bool> = Vec::new();
+    let mut items: Vec<StyleItem> = items
+        .into_iter()
+        .filter_map(|it| {
+            let media = match &it {
+                StyleItem::Rule(r) => r.media.clone(),
+                StyleItem::Comment { media, .. } => media.clone(),
+                _ => None,
+            };
+            let Some(m) = media.filter(|m| m.contains(DARK)) else {
+                dark_marks.push(false);
+                return Some(it);
+            };
+            if scheme == Scheme::Light {
+                return None;
+            }
+            dark_marks.push(true);
+            Some(match it {
+                StyleItem::Rule(mut r) => {
+                    r.media = strip(&m);
+                    StyleItem::Rule(r)
+                }
+                StyleItem::Comment { text, .. } => StyleItem::Comment {
+                    text,
+                    media: strip(&m),
+                },
+                other => other,
+            })
+        })
+        .collect();
+    let mut was_dark: Vec<usize> = dark_marks
+        .iter()
+        .enumerate()
+        .filter_map(|(i, d)| d.then_some(i))
+        .collect();
+    // Sombre : valeurs du bloc sombre reportées dans la règle sans condition du même sélecteur
+    // (`:root`), comme le fait la construction depuis les sources.
+    if scheme == Scheme::Dark {
+        let mut i = 0;
+        while i < items.len() {
+            let target = match &items[i] {
+                StyleItem::Rule(r) if r.media.is_none() => items[..i].iter().position(
+                    |x| matches!(x, StyleItem::Rule(b) if b.media.is_none() && b.selector == r.selector),
+                ),
+                _ => None,
+            };
+            let dark_from = |it: &StyleItem| match it {
+                StyleItem::Rule(r) => r.decls.clone(),
+                _ => Vec::new(),
+            };
+            match target {
+                Some(t) if was_dark.contains(&i) => {
+                    let decls = dark_from(&items[i]);
+                    if let StyleItem::Rule(base) = &mut items[t] {
+                        for d in decls {
+                            match base.decls.iter_mut().find(|x| x.prop == d.prop) {
+                                Some(x) => *x = d,
+                                None => base.decls.push(d),
+                            }
+                        }
+                    }
+                    items.remove(i);
+                    was_dark = was_dark
+                        .into_iter()
+                        .filter(|&k| k != i)
+                        .map(|k| if k > i { k - 1 } else { k })
+                        .collect();
+                }
+                _ => i += 1,
+            }
+        }
+    }
+    items
+}
+
+/// Construction depuis les sources (`fr` : `None` garde les deux langues).
+fn assemble(
+    id: &str,
+    name: &str,
+    lang: &str,
+    fr: Option<bool>,
+    scheme: Scheme,
+) -> Result<Built, String> {
     let all = photos();
     let d = def(id, fr, &all)?;
     let mut s = Site::new(name, lang);

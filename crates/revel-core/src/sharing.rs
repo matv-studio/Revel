@@ -26,11 +26,12 @@ use std::sync::Mutex;
 
 /// Extension des fichiers de modèle.
 pub const EXT: &str = "revel-template";
-/// Dépôt dont le dossier `templates/` fournit les modèles de Revel (D-194) : lu en ligne, gardé
-/// sur l'ordinateur ; un modèle s'ajoute ou se retire sans nouvelle version de Revel.
+/// Dépôt dont le dossier `catalog/` fournit les modèles de Revel (D-194, compilés par calque
+/// depuis D-214 ; `templates/` reste pour les versions précédentes) : lu en ligne, gardé sur
+/// l'ordinateur ; un modèle s'ajoute ou se retire sans nouvelle version de Revel.
 pub const TEMPLATES_REPO: &str = "matv-studio/Revel";
 /// Dossier des modèles dans ce dépôt.
-pub const TEMPLATES_DIR: &str = "templates";
+pub const TEMPLATES_DIR: &str = "catalog";
 /// Taille totale lue au plus pour les modèles de Revel (textes seuls).
 const TEMPLATES_MAX: u64 = 64 * 1024 * 1024;
 const FORMAT: u32 = 1;

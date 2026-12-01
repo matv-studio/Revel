@@ -350,6 +350,7 @@ fn elements(site: &Site) -> Vec<El> {
         owner: &Owner,
         bases: &[Ctx],
         comp_slots: &dyn Fn(&str) -> Option<Vec<Vec<Up>>>,
+        entries: bool,
         up: &mut Vec<Up>,
         out: &mut Vec<El>,
     ) {
@@ -367,7 +368,9 @@ fn elements(site: &Site) -> Vec<El> {
                 .collect()
         };
         for n in nodes {
-            if opaque(n, up.last()) {
+            // Place du corps d'un contenu (gabarit d'une collection) : HTML écrit dans le
+            // contenu, dont les éléments ne sont pas des calques (`.texte h3` doit rester).
+            if opaque(n, up.last()) || (entries && is_slot(n)) {
                 out.push(El {
                     at: Target {
                         owner: owner.clone(),
@@ -412,7 +415,15 @@ fn elements(site: &Site) -> Vec<El> {
                             open: true,
                         }],
                     };
-                    walk(children, owner, &inner, comp_slots, &mut Vec::new(), out);
+                    walk(
+                        children,
+                        owner,
+                        &inner,
+                        comp_slots,
+                        entries,
+                        &mut Vec::new(),
+                        out,
+                    );
                 }
                 continue;
             }
@@ -451,7 +462,7 @@ fn elements(site: &Site) -> Vec<El> {
                 up.push(up_of(n));
             }
             for list in revel_model::ids::child_lists(n) {
-                walk(list, owner, bases, comp_slots, up, out);
+                walk(list, owner, bases, comp_slots, entries, up, out);
             }
             if element {
                 up.pop();
@@ -469,7 +480,20 @@ fn elements(site: &Site) -> Vec<El> {
     for (i, (kind, id, body)) in owners.iter().enumerate() {
         let owner = owner_of(kind, id);
         let bases = places_of(i, &trees, &mut Vec::new(), &mut memo);
-        walk(body, &owner, &bases, &comp_slots, &mut Vec::new(), &mut out);
+        let entries = matches!(kind, revel_model::ids::OwnerKind::Layout)
+            && site
+                .collections
+                .iter()
+                .any(|c| c.layout.as_deref() == Some(*id));
+        walk(
+            body,
+            &owner,
+            &bases,
+            &comp_slots,
+            entries,
+            &mut Vec::new(),
+            &mut out,
+        );
     }
     out
 }
@@ -2031,6 +2055,7 @@ pub fn to_classes(site: &Site, t: Tolerance, names: &[Option<String>]) -> Vec<Co
         .map(|c| c.name)
         .collect();
     let mut cmds = Vec::new();
+    let mut inserts: Vec<(usize, Command)> = Vec::new();
     let mut ids = site.node_ids();
     for (gi, g) in groups.iter().enumerate() {
         let fallback = || class_base(&els[own[g[0]].el], &own[g[0]].class);
@@ -2074,15 +2099,18 @@ pub fn to_classes(site: &Site, t: Tolerance, names: &[Option<String>]) -> Vec<Co
             };
             let id = revel_model::ids::fresh(&ids);
             ids.insert(id.clone());
-            cmds.push(Command::InsertStyle {
+            inserts.push((
                 index,
-                item: StyleItem::Rule(StyleRule {
-                    id: Some(id),
-                    selector: sel,
-                    media: m.clone(),
-                    decls: decls.clone(),
-                }),
-            });
+                Command::InsertStyle {
+                    index,
+                    item: StyleItem::Rule(StyleRule {
+                        id: Some(id),
+                        selector: sel,
+                        media: m.clone(),
+                        decls: decls.clone(),
+                    }),
+                },
+            ));
         }
         for i in g {
             let o = &own[*i];
@@ -2113,7 +2141,18 @@ pub fn to_classes(site: &Site, t: Tolerance, names: &[Option<String>]) -> Vec<Co
             }
         }
     }
-    cmds
+    // Places lues sur la feuille d'origine : ajouts du dernier au premier (une insertion ne
+    // décale pas les places d'avant ; à place égale, l'ordre d'écriture est gardé), puis retraits
+    // et classes, qui visent des identifiants.
+    let mut ordered: Vec<(usize, usize, Command)> = inserts
+        .into_iter()
+        .enumerate()
+        .map(|(k, (i, c))| (i, k, c))
+        .collect();
+    ordered.sort_by_key(|o| std::cmp::Reverse((o.0, o.1)));
+    let mut out: Vec<Command> = ordered.into_iter().map(|(_, _, c)| c).collect();
+    out.extend(cmds);
+    out
 }
 
 #[cfg(test)]
@@ -2265,6 +2304,36 @@ mod tests {
         // `.prose p` peut viser le contenu écrit en balisage : gardée, `.prose` aussi.
         assert!(sels.iter().any(|x| x == ".prose p"), "{sels:?}");
         assert!(classes(&s, "art").contains(&"prose".to_string()));
+    }
+
+    /// Corps d'un contenu de collection placé dans son gabarit : son HTML n'a pas de calques, la
+    /// règle `.texte h3` reste (site matv, page d'un projet).
+    #[test]
+    fn corps_d_un_contenu_garde() {
+        let mut s = Site::new("a", "fr");
+        let json = serde_json::json!({
+            "layouts": [{"id": "projet", "body": [
+                {"node": "element", "id": "t", "tag": "div", "attrs": [{"name": "class", "value": "texte"}], "children": [
+                    {"node": "element", "id": "h", "tag": "h3", "children": []},
+                    {"node": "slot"}
+                ]}
+            ]}],
+            "collections": [{"id": "projets", "folder": "content/projets", "path": "/p/{{ slug }}/", "layout": "projet"}]
+        });
+        s.layouts = serde_json::from_value(json["layouts"].clone()).unwrap();
+        s.collections = serde_json::from_value(json["collections"].clone()).unwrap();
+        s.stylesheet = Some(Stylesheet {
+            url: "/s.css".into(),
+            source: None,
+            items: vec![
+                rule("r1", ".texte", None, &[("color", "gray")]),
+                rule("r2", ".texte h3", None, &[("color", "black")]),
+            ],
+        });
+        let cmds = to_layers(&s, &[]);
+        run(&mut s, cmds);
+        let sels: Vec<String> = s.style_rules().map(|r| r.selector.clone()).collect();
+        assert!(sels.iter().any(|x| x == ".texte h3"), "{sels:?}");
     }
 
     #[test]

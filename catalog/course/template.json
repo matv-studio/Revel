@@ -1,0 +1,29 @@
+{
+  "name": "[[Formation en ligne||Online course]]",
+  "category": "education",
+  "order": 130,
+  "description": "[[Vente d'une formation : programme en accordéon, formateur, témoignages, tarifs avec lien de paiement, questions.||Course sales page: curriculum accordion, instructor, testimonials, pricing with payment link, questions.]]",
+  "preview": "hero",
+  "palette": [
+    "#fffaf0",
+    "#1e1b4b",
+    "#f97316"
+  ],
+  "features": [
+    "components",
+    "faq",
+    "stripe",
+    "dark"
+  ],
+  "fonts": [
+    {
+      "family": "Lexend",
+      "variants": [
+        "400",
+        "500",
+        "700"
+      ]
+    }
+  ],
+  "page_count": 1
+}

@@ -1,0 +1,35 @@
+{
+  "name": "[[Institut de beauté / spa||Beauty salon / spa]]",
+  "category": "services",
+  "order": 165,
+  "description": "[[Institut, salon ou spa : soins et tarifs en onglets, ambiance, coffrets cadeaux avec lien de paiement, réservation.||Salon or spa: treatments and prices in tabs, atmosphere, gift vouchers with payment link, booking.]]",
+  "preview": "hero",
+  "palette": [
+    "#f7f1ec",
+    "#3d2c2a",
+    "#b07d62"
+  ],
+  "features": [
+    "tabs",
+    "components",
+    "stripe",
+    "form",
+    "dark"
+  ],
+  "fonts": [
+    {
+      "family": "Gilda Display",
+      "variants": [
+        "400"
+      ]
+    },
+    {
+      "family": "Mulish",
+      "variants": [
+        "400",
+        "600"
+      ]
+    }
+  ],
+  "page_count": 1
+}

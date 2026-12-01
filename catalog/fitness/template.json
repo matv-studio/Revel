@@ -1,0 +1,35 @@
+{
+  "name": "[[Salle de sport / coach||Gym / coach]]",
+  "category": "services",
+  "order": 160,
+  "description": "[[Salle de sport ou coach : cours de la semaine en onglets, coachs, abonnements, séance d'essai.||Gym or personal coach: weekly classes in tabs, coaches, memberships, free trial.]]",
+  "preview": "hero",
+  "palette": [
+    "#0c0c0c",
+    "#f4f4f4",
+    "#d7ff3c"
+  ],
+  "features": [
+    "tabs",
+    "components",
+    "stripe",
+    "form",
+    "dark"
+  ],
+  "fonts": [
+    {
+      "family": "Anton",
+      "variants": [
+        "400"
+      ]
+    },
+    {
+      "family": "Inter",
+      "variants": [
+        "400",
+        "600"
+      ]
+    }
+  ],
+  "page_count": 1
+}

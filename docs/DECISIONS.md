@@ -3481,3 +3481,33 @@ installateurs). Dès le prochain build »).**
   chaque nom), qui change la marque de la barre du haut (`AppSettings::logo`, `data-logo` sur `<html>`).
   L'icône du système ne suit pas ce réglage (fixée à la compilation).
 - Le fond de l'image du DMG (flèche) ne porte pas de logo : inchangé.
+
+## D-214 — Modèles écrits par calque ; passage aux calques corrigé ; commande `revel layers` (01/12/2026)
+
+**Prise (demande de l'utilisateur du 01/12 : « pour les template je veux l'inverse, écrites sans classes
+par défaut. Tu peux aussi les reconstruire et les update »).**
+
+- **Catalogue compilé `catalog/`** : chaque modèle y est un document Revel (`site.revel.json`) écrit par
+  calque, avec les deux langues gardées (`[[français||English]]`, résolues à la création) et les deux
+  thèmes de couleurs (bloc `prefers-color-scheme: dark` retiré pour Clair, reporté dans `:root` pour
+  Sombre). Il se retouche dans Revel comme un site. `revel templates-compile templates catalog` le
+  produit depuis les sources Nunjucks de `templates/` : construction dans les deux langues, mise à plat,
+  passage aux calques répété jusqu'à ce qu'il ne reste rien, couleurs et tailles répétées en variables
+  (sans regrouper les calques). L'application lit `catalog/` ; `templates/` reste pour les versions
+  précédentes.
+- **Classes activées** : le modèle passe aux classes à la création (calques aux mêmes valeurs regroupés,
+  écart nul). Contrepartie : les noms de classes viennent des noms de calques, pas des noms écrits à la
+  main dans les sources.
+- **Vérification** : les 27 modèles créés depuis le catalogue rendent comme depuis les sources (styles
+  calculés à 1280 et 375 px, avec et sans mouvement ; seuls écarts : largeur de texte au centième de
+  pixel quand Google Fonts sert une autre version du fichier de police, et nombre d'éléments de la
+  visionneuse 3D, qui varie d'un chargement à l'autre) ; français, thèmes clair et sombre, mode classes
+  vérifiés de même.
+- **Passage aux calques corrigé** : le corps d'un contenu de collection (HTML écrit dans le contenu,
+  placé dans le gabarit) n'a pas de calques ; une règle qui peut le viser (`.rich-text h3`) est gardée.
+  Avant, elle était retirée et les intertitres d'un projet de matv passaient du noir au gris.
+- **Passage aux classes corrigé** : places des règles ajoutées lues sur la feuille d'origine et appliquées
+  de la dernière à la première ; avant, un site à plusieurs groupes échouait (« position invalide »).
+- **`revel layers <dossier> [--dry-run]`** : passage aux calques en ligne de commande, avec son bilan.
+- Site matv (`matv-studio/portfolio-matv`) mis à jour (remise en forme, mise à plat, calques) : rendu
+  identique sur 26 pages × 3 largeurs × 2 préférences de mouvement.

@@ -1,0 +1,29 @@
+{
+  "name": "[[Cabinet de santé||Health practice]]",
+  "category": "services",
+  "order": 140,
+  "description": "[[Cabinet médical, kinésithérapie ou bien-être : soins, équipe, horaires, prise de rendez-vous par formulaire.||Medical, physiotherapy or wellness practice: treatments, team, hours, appointment request form.]]",
+  "preview": "hero",
+  "palette": [
+    "#f3f8f8",
+    "#103b40",
+    "#1f9a8a"
+  ],
+  "features": [
+    "components",
+    "faq",
+    "form",
+    "dark"
+  ],
+  "fonts": [
+    {
+      "family": "Outfit",
+      "variants": [
+        "400",
+        "500",
+        "700"
+      ]
+    }
+  ],
+  "page_count": 1
+}

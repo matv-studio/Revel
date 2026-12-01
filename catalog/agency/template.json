@@ -1,0 +1,31 @@
+{
+  "name": "[[Agence||Agency]]",
+  "category": "business",
+  "order": 15,
+  "description": "[[Agence créative ou numérique : services numérotés, études de cas, méthode, équipe, logos clients qui défilent.||Creative or digital agency: numbered services, case studies, process, team, scrolling client logos.]]",
+  "preview": "hero",
+  "palette": [
+    "#0e0e10",
+    "#f4f4f0",
+    "#c6f432"
+  ],
+  "features": [
+    "components",
+    "ticker",
+    "carousel",
+    "form",
+    "dark",
+    "smooth"
+  ],
+  "fonts": [
+    {
+      "family": "Sora",
+      "variants": [
+        "400",
+        "600",
+        "700"
+      ]
+    }
+  ],
+  "page_count": 2
+}

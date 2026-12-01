@@ -37,6 +37,14 @@ enum Command {
         #[arg(long)]
         dry_run: bool,
     },
+    /// Passe un site aux styles par calque (D-207, comme « Switch to per-layer styles » dans
+    /// l'interface) : règles des classes recopiées sur les calques, styles de texte tirés des
+    /// classes de texte partagées ; `--dry-run` : bilan sans enregistrer.
+    Layers {
+        dir: PathBuf,
+        #[arg(long)]
+        dry_run: bool,
+    },
     /// Remet un site dans la forme d'un site construit dans Revel (D-178) : constructions
     /// reconnues refaites avec les outils (`--no-tools` : laissées), éléments répétés devenus des
     /// composants, couleurs et tailles répétées devenues des variables, classes de mêmes valeurs
@@ -75,6 +83,15 @@ enum Command {
     },
     /// Liste les modèles de site (identifiant, catégorie, nom).
     Templates,
+    /// Compile les modèles (D-214) : sources de `src` (Nunjucks, classes) construites avec les deux
+    /// langues, mises à plat et passées aux styles par calque, écrites dans `out` (`<id>/site.revel.json`,
+    /// description, fichiers, photos, index). `--only` : un modèle.
+    TemplatesCompile {
+        src: PathBuf,
+        out: PathBuf,
+        #[arg(long)]
+        only: Option<String>,
+    },
     /// Refait `index.json` d'un dossier de modèles (`templates/` du dépôt de Revel), lu par
     /// l'application pour savoir quels fichiers télécharger.
     TemplatesIndex {
@@ -326,7 +343,10 @@ fn main() -> Result<()> {
             let summary = if dry_run {
                 let report = revel_import::refine::refine(
                     &mut p.site,
-                    &revel_import::refine::Options { tools: !no_tools },
+                    &revel_import::refine::Options {
+                        tools: !no_tools,
+                        classes: true,
+                    },
                 );
                 revel_import::refine::summary(&report)
             } else {
@@ -357,6 +377,38 @@ fn main() -> Result<()> {
             }
             println!("relevé des styles : {before} -> {after}");
         }
+        Command::Layers { dir, dry_run } => {
+            let mut p = Project::open(&dir)?;
+            p.site.ensure_ids();
+            let plan = revel_edit::convert::plan_layers(&p.site);
+            println!(
+                "règles recopiées : {} · calques : {} · styles de texte : {} · comparés : {} éléments × {} largeurs · écarts : {}",
+                plan.rules,
+                plan.layers,
+                plan.text_styles.len(),
+                plan.checked,
+                plan.widths,
+                plan.differences
+            );
+            for t in &plan.text_styles {
+                println!(
+                    "style de texte : {} ({} calques ; {})",
+                    t.name,
+                    t.layers,
+                    t.sources.join(", ")
+                );
+            }
+            for k in &plan.kept {
+                println!("gardée : {} — {:?}", k.selector, k.why);
+            }
+            if !dry_run && !plan.is_empty() {
+                let commands = revel_edit::convert::to_layers(&p.site, &[]);
+                revel_edit::apply(&mut p.site, &revel_edit::Command::Batch { commands })?;
+                p.save()?;
+                let again = revel_edit::convert::plan_layers(&p.site);
+                println!("enregistré ; encore à convertir : {} règles", again.rules);
+            }
+        }
         Command::Rebuild { dir, dry_run } => {
             let mut p = Project::open(&dir)?;
             let before = revel_edit::editable::audit(&p.site).len();
@@ -372,6 +424,59 @@ fn main() -> Result<()> {
             if !dry_run {
                 p.save_rebuilt(r)?;
             }
+        }
+        Command::TemplatesCompile { src, out, only } => {
+            use revel_core::templates as tpl;
+            if !tpl::load_dir(&src) {
+                anyhow::bail!("{} : aucun modèle", src.display());
+            }
+            const META: &[&str] = &[
+                "name",
+                "category",
+                "order",
+                "description",
+                "preview",
+                "palette",
+                "features",
+                "fonts",
+            ];
+            let work = std::env::temp_dir().join(format!("revel-compile-{}", std::process::id()));
+            for id in tpl::ids() {
+                if only.as_ref().is_some_and(|o| o != &id) {
+                    continue;
+                }
+                let site = revel_core::compile_template(&id, &work)
+                    .map_err(|e| anyhow::anyhow!("{id} : {e}"))?;
+                let dir = out.join(&id);
+                let _ = std::fs::remove_dir_all(&dir);
+                std::fs::create_dir_all(&dir)?;
+                std::fs::write(
+                    dir.join(tpl::COMPILED),
+                    serde_json::to_string_pretty(&site)? + "\n",
+                )?;
+                let raw: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(
+                    src.join(&id).join("template.json"),
+                )?)?;
+                let mut meta = serde_json::Map::new();
+                for k in META {
+                    if let Some(v) = raw.get(*k) {
+                        meta.insert((*k).into(), v.clone());
+                    }
+                }
+                meta.insert("page_count".into(), site.pages.len().into());
+                std::fs::write(
+                    dir.join("template.json"),
+                    serde_json::to_string_pretty(&serde_json::Value::Object(meta))? + "\n",
+                )?;
+                let files = src.join(&id).join("files");
+                if files.is_dir() {
+                    copy_dir(&files, &dir.join("files"))?;
+                }
+                println!("{id} : {} pages", site.pages.len());
+            }
+            std::fs::copy(src.join("photos.json"), out.join("photos.json"))?;
+            let n = tpl::write_index(&out)?;
+            println!("{} : {n} fichiers", out.join(tpl::INDEX).display());
         }
         Command::TemplatesIndex { dir } => {
             let n = revel_core::templates::write_index(&dir)?;
@@ -1089,4 +1194,19 @@ fn visible_text(html: &str) -> String {
         .split_whitespace()
         .collect::<Vec<_>>()
         .join(" ")
+}
+
+/// Copie récursive d'un dossier.
+fn copy_dir(from: &std::path::Path, to: &std::path::Path) -> std::io::Result<()> {
+    std::fs::create_dir_all(to)?;
+    for e in std::fs::read_dir(from)? {
+        let p = e?.path();
+        let t = to.join(p.file_name().unwrap_or_default());
+        if p.is_dir() {
+            copy_dir(&p, &t)?;
+        } else {
+            std::fs::copy(&p, &t)?;
+        }
+    }
+    Ok(())
 }

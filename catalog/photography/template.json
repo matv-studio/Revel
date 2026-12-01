@@ -1,0 +1,30 @@
+{
+  "name": "[[Photographe||Photographer]]",
+  "category": "creative",
+  "order": 55,
+  "description": "[[Galerie en maçonnerie filtrable, image révélée au survol, tarifs des séances et formulaire de demande.||Filterable masonry gallery, hover reveal, session prices and enquiry form.]]",
+  "preview": "p1",
+  "palette": [
+    "#0b0b0c",
+    "#f2f0ec",
+    "#c8b48a"
+  ],
+  "features": [
+    "masonry",
+    "filters",
+    "reveal",
+    "form",
+    "dark"
+  ],
+  "fonts": [
+    {
+      "family": "Inter Tight",
+      "variants": [
+        "300",
+        "400",
+        "600"
+      ]
+    }
+  ],
+  "page_count": 1
+}

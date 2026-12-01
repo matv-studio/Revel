@@ -1,0 +1,36 @@
+{
+  "name": "[[Agence immobilière||Real estate]]",
+  "category": "business",
+  "order": 90,
+  "description": "[[Annonces dans le CMS (prix, surface, pièces, galerie), filtres par type, page d'annonce commune, demande de visite et d'estimation.||Listings in the CMS (price, area, rooms, gallery), type filters, shared listing page, viewing and valuation requests.]]",
+  "preview": "home5",
+  "palette": [
+    "#f7f5f2",
+    "#1f2a2e",
+    "#b08d57"
+  ],
+  "features": [
+    "cms",
+    "filters",
+    "more",
+    "form",
+    "dark"
+  ],
+  "fonts": [
+    {
+      "family": "Marcellus",
+      "variants": [
+        "400"
+      ]
+    },
+    {
+      "family": "Manrope",
+      "variants": [
+        "400",
+        "500",
+        "700"
+      ]
+    }
+  ],
+  "page_count": 2
+}

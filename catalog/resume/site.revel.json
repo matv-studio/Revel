@@ -1,0 +1,5846 @@
+{
+  "schema_version": 3,
+  "name": "Revel",
+  "default_locale": "en",
+  "settings": {
+    "smooth_scroll": true,
+    "text_styles": [
+      {
+        "class": "ts-lead-1",
+        "name": "Lead"
+      },
+      {
+        "class": "ts-btn-1",
+        "name": "Btn"
+      },
+      {
+        "class": "ts-heading-2-1",
+        "name": "Heading 2"
+      },
+      {
+        "class": "ts-tag-1",
+        "name": "Tag"
+      }
+    ]
+  },
+  "data": {
+    "site": {
+      "description": "[[Cheffe de produit, dix ans dans les outils pour les équipes.||Product manager, ten years building tools for teams.]]",
+      "email": "[[camille@exemple.fr||camille@example.com]]",
+      "phone": "[[06 00 00 00 00||+1 555 010 1234]]",
+      "address": "[[Bordeaux, France||Austin, TX]]",
+      "menus": {
+        "main": [
+          {
+            "label": "[[Parcours||Experience]]",
+            "url": "#[[parcours||experience]]"
+          },
+          {
+            "label": "[[Compétences||Skills]]",
+            "url": "#[[competences||skills]]"
+          },
+          {
+            "label": "Contact",
+            "url": "#contact"
+          }
+        ],
+        "social": [
+          {
+            "label": "LinkedIn",
+            "url": "https://www.linkedin.com/"
+          },
+          {
+            "label": "GitHub",
+            "url": "https://github.com/"
+          }
+        ]
+      },
+      "title": "Revel",
+      "lang": "en"
+    }
+  },
+  "pages": [
+    {
+      "id": "index",
+      "path": "/",
+      "layout": "base",
+      "body": [
+        {
+          "node": "element",
+          "id": "h5t38t4g",
+          "tag": "main",
+          "attrs": [
+            {
+              "name": "class",
+              "value": "page"
+            }
+          ],
+          "children": [
+            {
+              "node": "element",
+              "id": "olysj1mg",
+              "tag": "div",
+              "attrs": [
+                {
+                  "name": "class",
+                  "value": "container"
+                }
+              ],
+              "children": [
+                {
+                  "node": "text",
+                  "text": "\n"
+                },
+                {
+                  "node": "element",
+                  "id": "savrv51z",
+                  "tag": "section",
+                  "attrs": [
+                    {
+                      "name": "class",
+                      "value": "cv-hero"
+                    }
+                  ],
+                  "children": [
+                    {
+                      "node": "element",
+                      "id": "j7wdb2zs",
+                      "tag": "img",
+                      "attrs": [
+                        {
+                          "name": "class",
+                          "value": "cv-hero__photo"
+                        },
+                        {
+                          "name": "src",
+                          "value": "https://images.unsplash.com/photo-1649433658557-54cf58577c68?auto=format&fm=jpg&fit=crop&w=600&q=80"
+                        },
+                        {
+                          "name": "alt",
+                          "value": "[[Homme souriant en costume, portrait professionnel||Smiling man in a suit, professional portrait]]"
+                        },
+                        {
+                          "name": "data-revel-appear",
+                          "value": "zoom-in"
+                        }
+                      ]
+                    },
+                    {
+                      "node": "element",
+                      "id": "mcy7rysx",
+                      "tag": "div",
+                      "attrs": [
+                        {
+                          "name": "class",
+                          "value": "stack"
+                        }
+                      ],
+                      "children": [
+                        {
+                          "node": "element",
+                          "id": "zmugh0b0",
+                          "tag": "p",
+                          "attrs": [
+                            {
+                              "name": "class",
+                              "value": "eyebrow"
+                            }
+                          ],
+                          "children": [
+                            {
+                              "node": "text",
+                              "text": "[[Bonjour, je suis||Hello, I am]]"
+                            }
+                          ]
+                        },
+                        {
+                          "node": "element",
+                          "id": "s8oofzv9",
+                          "tag": "h1",
+                          "attrs": [
+                            {
+                              "name": "data-revel-text",
+                              "value": "up split=words"
+                            },
+                            {
+                              "name": "class",
+                              "value": "stack-h1-1"
+                            }
+                          ],
+                          "children": [
+                            {
+                              "node": "text",
+                              "text": "Camille Laurent"
+                            }
+                          ]
+                        },
+                        {
+                          "node": "element",
+                          "id": "t431i55d",
+                          "tag": "p",
+                          "attrs": [
+                            {
+                              "name": "class",
+                              "value": "lead-1 ts-lead-1"
+                            }
+                          ],
+                          "children": [
+                            {
+                              "node": "out",
+                              "expr": "site.description"
+                            }
+                          ]
+                        },
+                        {
+                          "node": "element",
+                          "id": "g119j1qq",
+                          "tag": "div",
+                          "attrs": [
+                            {
+                              "name": "class",
+                              "value": "actions-1"
+                            }
+                          ],
+                          "children": [
+                            {
+                              "node": "element",
+                              "id": "r8n5i8ap",
+                              "tag": "a",
+                              "attrs": [
+                                {
+                                  "name": "class",
+                                  "value": "btn-1 ts-btn-1"
+                                },
+                                {
+                                  "name": "href",
+                                  "value": "mailto:{{ site.email }}"
+                                }
+                              ],
+                              "children": [
+                                {
+                                  "node": "out",
+                                  "expr": "site.email"
+                                }
+                              ]
+                            },
+                            {
+                              "node": "element",
+                              "id": "yrofj37j",
+                              "tag": "a",
+                              "attrs": [
+                                {
+                                  "name": "class",
+                                  "value": "btn-2 ts-btn-1"
+                                },
+                                {
+                                  "name": "href",
+                                  "value": "#[[projets||projects]]"
+                                }
+                              ],
+                              "children": [
+                                {
+                                  "node": "text",
+                                  "text": "[[Voir mes projets||See my projects]]"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "node": "text",
+                  "text": "\n"
+                },
+                {
+                  "node": "element",
+                  "id": "eoo5mitu",
+                  "tag": "div",
+                  "attrs": [
+                    {
+                      "name": "class",
+                      "value": "cv"
+                    }
+                  ],
+                  "children": [
+                    {
+                      "node": "element",
+                      "id": "nwzdmjlk",
+                      "tag": "nav",
+                      "attrs": [
+                        {
+                          "name": "class",
+                          "value": "cv-nav"
+                        },
+                        {
+                          "name": "data-revel-spy"
+                        }
+                      ],
+                      "children": [
+                        {
+                          "node": "element",
+                          "id": "iifhn0m8",
+                          "tag": "a",
+                          "attrs": [
+                            {
+                              "name": "href",
+                              "value": "#[[parcours||experience]]"
+                            },
+                            {
+                              "name": "class",
+                              "value": "a--cv-nav a-cv-nav-1"
+                            }
+                          ],
+                          "children": [
+                            {
+                              "node": "text",
+                              "text": "[[Parcours||Experience]]"
+                            }
+                          ]
+                        },
+                        {
+                          "node": "element",
+                          "id": "pcnb91ed",
+                          "tag": "a",
+                          "attrs": [
+                            {
+                              "name": "href",
+                              "value": "#[[competences||skills]]"
+                            },
+                            {
+                              "name": "class",
+                              "value": "a--cv-nav a-cv-nav-2"
+                            }
+                          ],
+                          "children": [
+                            {
+                              "node": "text",
+                              "text": "[[Compétences||Skills]]"
+                            }
+                          ]
+                        },
+                        {
+                          "node": "element",
+                          "id": "w4m3xntc",
+                          "tag": "a",
+                          "attrs": [
+                            {
+                              "name": "href",
+                              "value": "#[[projets||projects]]"
+                            },
+                            {
+                              "name": "class",
+                              "value": "a--cv-nav a-cv-nav-3"
+                            }
+                          ],
+                          "children": [
+                            {
+                              "node": "text",
+                              "text": "[[Projets||Projects]]"
+                            }
+                          ]
+                        },
+                        {
+                          "node": "element",
+                          "id": "vuer8wj0",
+                          "tag": "a",
+                          "attrs": [
+                            {
+                              "name": "href",
+                              "value": "#[[formation||education]]"
+                            },
+                            {
+                              "name": "class",
+                              "value": "a--cv-nav a-cv-nav-4"
+                            }
+                          ],
+                          "children": [
+                            {
+                              "node": "text",
+                              "text": "[[Formation||Education]]"
+                            }
+                          ]
+                        },
+                        {
+                          "node": "element",
+                          "id": "ua2204et",
+                          "tag": "a",
+                          "attrs": [
+                            {
+                              "name": "href",
+                              "value": "#contact"
+                            },
+                            {
+                              "name": "class",
+                              "value": "a--cv-nav a-cv-nav-5"
+                            }
+                          ],
+                          "children": [
+                            {
+                              "node": "text",
+                              "text": "Contact"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "node": "element",
+                      "id": "o67qabvw",
+                      "tag": "div",
+                      "children": [
+                        {
+                          "node": "text",
+                          "text": "\n"
+                        },
+                        {
+                          "node": "element",
+                          "id": "kbghf05j",
+                          "tag": "section",
+                          "attrs": [
+                            {
+                              "name": "class",
+                              "value": "cv-section-1"
+                            },
+                            {
+                              "name": "id",
+                              "value": "[[parcours||experience]]"
+                            }
+                          ],
+                          "children": [
+                            {
+                              "node": "element",
+                              "id": "tb1ttumb",
+                              "tag": "h2",
+                              "attrs": [
+                                {
+                                  "name": "class",
+                                  "value": "h2-cv-section-1 ts-heading-2-1"
+                                }
+                              ],
+                              "children": [
+                                {
+                                  "node": "text",
+                                  "text": "[[Parcours||Experience]]"
+                                }
+                              ]
+                            },
+                            {
+                              "node": "use",
+                              "id": "go03fqk3",
+                              "component": "job",
+                              "args": {
+                                "company": "\"Kōdo\"",
+                                "period": "\"[[2022 – aujourd'hui||2022 – present]]\"",
+                                "role": "\"[[Cheffe de produit principale||Lead product manager]]\""
+                              },
+                              "children": [
+                                {
+                                  "node": "element",
+                                  "id": "ftup5m6w",
+                                  "tag": "p",
+                                  "children": [
+                                    {
+                                      "node": "text",
+                                      "text": "[[Responsable d'un produit de planification utilisé par 4 000 équipes. Croissance de 60 % en deux ans.||Owner of a planning product used by 4,000 teams. 60% growth in two years.]]"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "node": "use",
+                              "id": "jziyn3ig",
+                              "component": "job",
+                              "args": {
+                                "company": "\"Polaris\"",
+                                "period": "\"2018 – 2022\"",
+                                "role": "\"[[Cheffe de produit||Product manager]]\""
+                              },
+                              "children": [
+                                {
+                                  "node": "element",
+                                  "id": "a7s474r5",
+                                  "tag": "p",
+                                  "children": [
+                                    {
+                                      "node": "text",
+                                      "text": "[[Lancement de l'application mobile et de la facturation.||Launched the mobile app and billing.]]"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "node": "use",
+                              "id": "aq7lvv12",
+                              "component": "job",
+                              "args": {
+                                "company": "\"Nordline\"",
+                                "period": "\"2015 – 2018\"",
+                                "role": "\"[[Designer produit||Product designer]]\""
+                              },
+                              "children": [
+                                {
+                                  "node": "element",
+                                  "id": "tdlx0hud",
+                                  "tag": "p",
+                                  "children": [
+                                    {
+                                      "node": "text",
+                                      "text": "[[Refonte de l'interface et premier système de design.||Interface redesign and first design system.]]"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "node": "text",
+                          "text": "\n"
+                        },
+                        {
+                          "node": "element",
+                          "id": "e7h12rz4",
+                          "tag": "section",
+                          "attrs": [
+                            {
+                              "name": "class",
+                              "value": "cv-section-2"
+                            },
+                            {
+                              "name": "id",
+                              "value": "[[competences||skills]]"
+                            }
+                          ],
+                          "children": [
+                            {
+                              "node": "element",
+                              "id": "xumz4ula",
+                              "tag": "h2",
+                              "attrs": [
+                                {
+                                  "name": "class",
+                                  "value": "h2-cv-section-2 ts-heading-2-1"
+                                }
+                              ],
+                              "children": [
+                                {
+                                  "node": "text",
+                                  "text": "[[Compétences||Skills]]"
+                                }
+                              ]
+                            },
+                            {
+                              "node": "element",
+                              "id": "w993wwgn",
+                              "tag": "div",
+                              "attrs": [
+                                {
+                                  "name": "class",
+                                  "value": "skills"
+                                }
+                              ],
+                              "children": [
+                                {
+                                  "node": "element",
+                                  "id": "lv9f8pm9",
+                                  "tag": "span",
+                                  "attrs": [
+                                    {
+                                      "name": "class",
+                                      "value": "tag-1 ts-tag-1"
+                                    }
+                                  ],
+                                  "children": [
+                                    {
+                                      "node": "text",
+                                      "text": "[[Stratégie produit||Product strategy]]"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "node": "element",
+                                  "id": "y79ptkk1",
+                                  "tag": "span",
+                                  "attrs": [
+                                    {
+                                      "name": "class",
+                                      "value": "tag-2 ts-tag-1"
+                                    }
+                                  ],
+                                  "children": [
+                                    {
+                                      "node": "text",
+                                      "text": "[[Recherche utilisateur||User research]]"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "node": "element",
+                                  "id": "bjrk2yhe",
+                                  "tag": "span",
+                                  "attrs": [
+                                    {
+                                      "name": "class",
+                                      "value": "tag-3 ts-tag-1"
+                                    }
+                                  ],
+                                  "children": [
+                                    {
+                                      "node": "text",
+                                      "text": "[[Prototypage||Prototyping]]"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "node": "element",
+                                  "id": "s9g7aq10",
+                                  "tag": "span",
+                                  "attrs": [
+                                    {
+                                      "name": "class",
+                                      "value": "tag-4 ts-tag-1"
+                                    }
+                                  ],
+                                  "children": [
+                                    {
+                                      "node": "text",
+                                      "text": "[[Analyse de données||Data analysis]]"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "node": "element",
+                                  "id": "bew2340b",
+                                  "tag": "span",
+                                  "attrs": [
+                                    {
+                                      "name": "class",
+                                      "value": "tag-5 ts-tag-1"
+                                    }
+                                  ],
+                                  "children": [
+                                    {
+                                      "node": "text",
+                                      "text": "SQL"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "node": "element",
+                                  "id": "uzpa13lk",
+                                  "tag": "span",
+                                  "attrs": [
+                                    {
+                                      "name": "class",
+                                      "value": "tag-6 ts-tag-1"
+                                    }
+                                  ],
+                                  "children": [
+                                    {
+                                      "node": "text",
+                                      "text": "[[Animation d'ateliers||Workshop facilitation]]"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "node": "element",
+                                  "id": "vv4n39un",
+                                  "tag": "span",
+                                  "attrs": [
+                                    {
+                                      "name": "class",
+                                      "value": "tag-7 ts-tag-1"
+                                    }
+                                  ],
+                                  "children": [
+                                    {
+                                      "node": "text",
+                                      "text": "[[Anglais courant||Fluent French]]"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "node": "text",
+                          "text": "\n"
+                        },
+                        {
+                          "node": "element",
+                          "id": "kp8h1m5s",
+                          "tag": "section",
+                          "attrs": [
+                            {
+                              "name": "class",
+                              "value": "cv-section-3"
+                            },
+                            {
+                              "name": "id",
+                              "value": "[[projets||projects]]"
+                            }
+                          ],
+                          "children": [
+                            {
+                              "node": "element",
+                              "id": "dt2u6qqk",
+                              "tag": "h2",
+                              "attrs": [
+                                {
+                                  "name": "class",
+                                  "value": "h2-cv-section-3 ts-heading-2-1"
+                                }
+                              ],
+                              "children": [
+                                {
+                                  "node": "text",
+                                  "text": "[[Projets||Projects]]"
+                                }
+                              ]
+                            },
+                            {
+                              "node": "element",
+                              "id": "wew15pbu",
+                              "tag": "div",
+                              "attrs": [
+                                {
+                                  "name": "class",
+                                  "value": "grid grid--2"
+                                }
+                              ],
+                              "children": [
+                                {
+                                  "node": "use",
+                                  "id": "vro8tzc0",
+                                  "component": "card",
+                                  "args": {
+                                    "image": "\"https://images.unsplash.com/photo-1576595580361-90a855b84b20?auto=format&fm=jpg&fit=crop&w=900&q=80\"",
+                                    "link": "\"#\"",
+                                    "title": "\"[[Atelier de priorisation||Prioritisation workshop]]\""
+                                  },
+                                  "children": [
+                                    {
+                                      "node": "element",
+                                      "id": "gm4qdfzf",
+                                      "tag": "p",
+                                      "children": [
+                                        {
+                                          "node": "text",
+                                          "text": "[[Une méthode publiée et reprise par trois équipes.||A method published and adopted by three teams.]]"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "node": "use",
+                                  "id": "iomguvxd",
+                                  "component": "card",
+                                  "args": {
+                                    "image": "\"https://images.unsplash.com/photo-1600494603989-9650cf6ddd3d?auto=format&fm=jpg&fit=crop&w=900&q=80\"",
+                                    "link": "\"#\"",
+                                    "title": "\"[[Tableau de bord des équipes||Team dashboard]]\""
+                                  },
+                                  "children": [
+                                    {
+                                      "node": "element",
+                                      "id": "fe53r5nn",
+                                      "tag": "p",
+                                      "children": [
+                                        {
+                                          "node": "text",
+                                          "text": "[[De l'idée au lancement en quatre mois.||From idea to launch in four months.]]"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "node": "text",
+                          "text": "\n"
+                        },
+                        {
+                          "node": "element",
+                          "id": "c6quanys",
+                          "tag": "section",
+                          "attrs": [
+                            {
+                              "name": "class",
+                              "value": "cv-section-4"
+                            },
+                            {
+                              "name": "id",
+                              "value": "[[formation||education]]"
+                            }
+                          ],
+                          "children": [
+                            {
+                              "node": "element",
+                              "id": "hot4ce1m",
+                              "tag": "h2",
+                              "attrs": [
+                                {
+                                  "name": "class",
+                                  "value": "h2-cv-section-4 ts-heading-2-1"
+                                }
+                              ],
+                              "children": [
+                                {
+                                  "node": "text",
+                                  "text": "[[Formation||Education]]"
+                                }
+                              ]
+                            },
+                            {
+                              "node": "use",
+                              "id": "aulaqd9h",
+                              "component": "job",
+                              "args": {
+                                "company": "\"[[École de design de Nantes||Design school]]\"",
+                                "period": "\"2013 – 2015\"",
+                                "role": "\"[[Master en design d'interaction||MA Interaction Design]]\""
+                              },
+                              "children": [
+                                {
+                                  "node": "element",
+                                  "id": "hnda249l",
+                                  "tag": "p",
+                                  "children": [
+                                    {
+                                      "node": "text",
+                                      "text": "[[Mémoire sur les outils collaboratifs.||Thesis on collaborative tools.]]"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "node": "text",
+                          "text": "\n"
+                        },
+                        {
+                          "node": "element",
+                          "id": "wpa26iwu",
+                          "tag": "section",
+                          "attrs": [
+                            {
+                              "name": "class",
+                              "value": "cv-section-5"
+                            },
+                            {
+                              "name": "id",
+                              "value": "contact"
+                            }
+                          ],
+                          "children": [
+                            {
+                              "node": "element",
+                              "id": "jo98gouj",
+                              "tag": "h2",
+                              "attrs": [
+                                {
+                                  "name": "class",
+                                  "value": "h2-cv-section-5 ts-heading-2-1"
+                                }
+                              ],
+                              "children": [
+                                {
+                                  "node": "text",
+                                  "text": "Contact"
+                                }
+                              ]
+                            },
+                            {
+                              "node": "element",
+                              "id": "w09i1ksb",
+                              "tag": "p",
+                              "attrs": [
+                                {
+                                  "name": "class",
+                                  "value": "lead-2 ts-lead-1"
+                                }
+                              ],
+                              "children": [
+                                {
+                                  "node": "text",
+                                  "text": "[[Ouverte aux postes de direction produit, à distance ou à Bordeaux.||Open to product leadership roles, remote or in Austin.]]"
+                                }
+                              ]
+                            },
+                            {
+                              "node": "element",
+                              "id": "rntwqmex",
+                              "tag": "div",
+                              "attrs": [
+                                {
+                                  "name": "class",
+                                  "value": "actions-2"
+                                }
+                              ],
+                              "children": [
+                                {
+                                  "node": "element",
+                                  "id": "qjoz6og9",
+                                  "tag": "a",
+                                  "attrs": [
+                                    {
+                                      "name": "class",
+                                      "value": "btn-3 ts-btn-1"
+                                    },
+                                    {
+                                      "name": "href",
+                                      "value": "mailto:{{ site.email }}"
+                                    }
+                                  ],
+                                  "children": [
+                                    {
+                                      "node": "text",
+                                      "text": "[[M'écrire||Email me]]"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "node": "element",
+                                  "id": "ro0uvl8i",
+                                  "tag": "a",
+                                  "attrs": [
+                                    {
+                                      "name": "class",
+                                      "value": "btn-4 ts-btn-1"
+                                    },
+                                    {
+                                      "name": "href",
+                                      "value": "tel:{{ site.phone | tel }}"
+                                    }
+                                  ],
+                                  "children": [
+                                    {
+                                      "node": "out",
+                                      "expr": "site.phone"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "node": "text",
+                          "text": "\n"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "node": "text",
+          "text": "\n"
+        }
+      ],
+      "name": "[[Accueil||Home]]"
+    }
+  ],
+  "layouts": [
+    {
+      "id": "base",
+      "body": [
+        {
+          "node": "html",
+          "html": "<!doctype html>"
+        },
+        {
+          "node": "text",
+          "text": "\n"
+        },
+        {
+          "node": "element",
+          "id": "q0a5j2xk",
+          "tag": "html",
+          "attrs": [
+            {
+              "name": "lang",
+              "value": "{{ site.lang }}"
+            }
+          ],
+          "children": [
+            {
+              "node": "text",
+              "text": "\n"
+            },
+            {
+              "node": "element",
+              "id": "o8yfaook",
+              "tag": "head",
+              "children": [
+                {
+                  "node": "text",
+                  "text": "\n"
+                },
+                {
+                  "node": "element",
+                  "id": "q69hw2dv",
+                  "tag": "meta",
+                  "attrs": [
+                    {
+                      "name": "charset",
+                      "value": "utf-8"
+                    }
+                  ]
+                },
+                {
+                  "node": "text",
+                  "text": "\n"
+                },
+                {
+                  "node": "element",
+                  "id": "inqu546w",
+                  "tag": "meta",
+                  "attrs": [
+                    {
+                      "name": "name",
+                      "value": "viewport"
+                    },
+                    {
+                      "name": "content",
+                      "value": "width=device-width, initial-scale=1"
+                    }
+                  ]
+                },
+                {
+                  "node": "text",
+                  "text": "\n"
+                },
+                {
+                  "node": "element",
+                  "id": "qsghahcm",
+                  "tag": "link",
+                  "attrs": [
+                    {
+                      "name": "rel",
+                      "value": "stylesheet"
+                    },
+                    {
+                      "name": "href",
+                      "value": "/assets/site.css"
+                    }
+                  ]
+                },
+                {
+                  "node": "text",
+                  "text": "\n"
+                }
+              ]
+            },
+            {
+              "node": "text",
+              "text": "\n"
+            },
+            {
+              "node": "element",
+              "id": "amrt01hg",
+              "tag": "body",
+              "children": [
+                {
+                  "node": "text",
+                  "text": "\n"
+                },
+                {
+                  "node": "use",
+                  "id": "c0snhc14",
+                  "component": "navbar",
+                  "args": {
+                    "cta": "\"[[Me contacter||Contact me]]\"",
+                    "cta_link": "\"#contact\""
+                  }
+                },
+                {
+                  "node": "text",
+                  "text": "\n"
+                },
+                {
+                  "node": "slot"
+                },
+                {
+                  "node": "text",
+                  "text": "\n"
+                },
+                {
+                  "node": "use",
+                  "id": "az0hq80s",
+                  "component": "footer"
+                },
+                {
+                  "node": "text",
+                  "text": "\n"
+                }
+              ]
+            },
+            {
+              "node": "text",
+              "text": "\n"
+            }
+          ]
+        },
+        {
+          "node": "text",
+          "text": "\n"
+        }
+      ]
+    }
+  ],
+  "components": [
+    {
+      "id": "navbar",
+      "name": "[[Barre de navigation||Navigation bar]]",
+      "props": [
+        {
+          "name": "cta",
+          "label": "[[Bouton||Button]]",
+          "type": "text",
+          "default": "[[Nous contacter||Contact us]]"
+        },
+        {
+          "name": "cta_link",
+          "label": "[[Lien du bouton||Button link]]",
+          "type": "link",
+          "default": "/contact/"
+        },
+        {
+          "name": "show_cta",
+          "label": "[[Bouton affiché||Button shown]]",
+          "type": "switch",
+          "default": true
+        }
+      ],
+      "variants": [
+        {
+          "id": "over",
+          "name": "[[Sur l'image||Over the image]]",
+          "kind": "custom"
+        }
+      ],
+      "body": [
+        {
+          "node": "element",
+          "id": "s2wyvni7",
+          "tag": "header",
+          "attrs": [
+            {
+              "name": "class",
+              "value": "navbar"
+            }
+          ],
+          "children": [
+            {
+              "node": "element",
+              "id": "v9vhf3dm",
+              "tag": "nav",
+              "attrs": [
+                {
+                  "name": "class",
+                  "value": "navbar__inner"
+                }
+              ],
+              "children": [
+                {
+                  "node": "element",
+                  "id": "gkvystuy",
+                  "tag": "a",
+                  "attrs": [
+                    {
+                      "name": "class",
+                      "value": "navbar__brand"
+                    },
+                    {
+                      "name": "href",
+                      "value": "/"
+                    }
+                  ],
+                  "children": [
+                    {
+                      "node": "out",
+                      "expr": "site.title"
+                    }
+                  ]
+                },
+                {
+                  "node": "element",
+                  "id": "ny1ruu9p",
+                  "tag": "button",
+                  "attrs": [
+                    {
+                      "name": "class",
+                      "value": "navbar__toggle"
+                    },
+                    {
+                      "name": "type",
+                      "value": "button"
+                    },
+                    {
+                      "name": "aria-expanded",
+                      "value": "false"
+                    },
+                    {
+                      "name": "data-revel-on",
+                      "value": "click class:is-open parent"
+                    }
+                  ],
+                  "children": [
+                    {
+                      "node": "text",
+                      "text": "[[Menu||Menu]]"
+                    }
+                  ]
+                },
+                {
+                  "node": "element",
+                  "id": "uc8jwvof",
+                  "tag": "div",
+                  "attrs": [
+                    {
+                      "name": "class",
+                      "value": "navbar__menu"
+                    }
+                  ],
+                  "children": [
+                    {
+                      "node": "each",
+                      "id": "rm6f6yzp",
+                      "expr": "site.menus.main",
+                      "item": "lien",
+                      "children": [
+                        {
+                          "node": "element",
+                          "id": "m4bq27r6",
+                          "tag": "a",
+                          "attrs": [
+                            {
+                              "name": "class",
+                              "value": "navbar__link"
+                            },
+                            {
+                              "name": "href",
+                              "value": "{{ lien.url }}"
+                            }
+                          ],
+                          "children": [
+                            {
+                              "node": "out",
+                              "expr": "lien.label"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "node": "if",
+                      "id": "ez5prtxh",
+                      "cond": "show_cta",
+                      "then": [
+                        {
+                          "node": "element",
+                          "id": "ds20g5bi",
+                          "tag": "a",
+                          "attrs": [
+                            {
+                              "name": "class",
+                              "value": "btn-5"
+                            },
+                            {
+                              "name": "href",
+                              "value": "{{ cta_link }}"
+                            }
+                          ],
+                          "children": [
+                            {
+                              "node": "out",
+                              "expr": "cta"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "node": "text",
+          "text": "\n"
+        }
+      ]
+    },
+    {
+      "id": "footer",
+      "name": "[[Pied de page||Footer]]",
+      "body": [
+        {
+          "node": "element",
+          "id": "t6a8ddtx",
+          "tag": "footer",
+          "attrs": [
+            {
+              "name": "class",
+              "value": "footer"
+            }
+          ],
+          "children": [
+            {
+              "node": "element",
+              "id": "ibpbctcn",
+              "tag": "div",
+              "attrs": [
+                {
+                  "name": "class",
+                  "value": "footer__inner"
+                }
+              ],
+              "children": [
+                {
+                  "node": "element",
+                  "id": "pkl5mjkj",
+                  "tag": "div",
+                  "attrs": [
+                    {
+                      "name": "class",
+                      "value": "footer__brand"
+                    }
+                  ],
+                  "children": [
+                    {
+                      "node": "element",
+                      "id": "qvvhbu3x",
+                      "tag": "a",
+                      "attrs": [
+                        {
+                          "name": "class",
+                          "value": "footer__name"
+                        },
+                        {
+                          "name": "href",
+                          "value": "/"
+                        }
+                      ],
+                      "children": [
+                        {
+                          "node": "out",
+                          "expr": "site.title"
+                        }
+                      ]
+                    },
+                    {
+                      "node": "element",
+                      "id": "x92advin",
+                      "tag": "p",
+                      "attrs": [
+                        {
+                          "name": "class",
+                          "value": "footer__text"
+                        }
+                      ],
+                      "children": [
+                        {
+                          "node": "out",
+                          "expr": "site.description"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "node": "element",
+                  "id": "iqdb0jse",
+                  "tag": "nav",
+                  "attrs": [
+                    {
+                      "name": "class",
+                      "value": "footer__nav"
+                    }
+                  ],
+                  "children": [
+                    {
+                      "node": "each",
+                      "id": "f0glbdoe",
+                      "expr": "site.menus.main",
+                      "item": "lien",
+                      "children": [
+                        {
+                          "node": "element",
+                          "id": "qyq8m5ln",
+                          "tag": "a",
+                          "attrs": [
+                            {
+                              "name": "class",
+                              "value": "footer-link-1"
+                            },
+                            {
+                              "name": "href",
+                              "value": "{{ lien.url }}"
+                            }
+                          ],
+                          "children": [
+                            {
+                              "node": "out",
+                              "expr": "lien.label"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "node": "element",
+                  "id": "v2dlleq6",
+                  "tag": "div",
+                  "attrs": [
+                    {
+                      "name": "class",
+                      "value": "footer__contact"
+                    }
+                  ],
+                  "children": [
+                    {
+                      "node": "element",
+                      "id": "awwm1yo8",
+                      "tag": "a",
+                      "attrs": [
+                        {
+                          "name": "class",
+                          "value": "footer-link-2"
+                        },
+                        {
+                          "name": "href",
+                          "value": "mailto:{{ site.email }}"
+                        }
+                      ],
+                      "children": [
+                        {
+                          "node": "out",
+                          "expr": "site.email"
+                        }
+                      ]
+                    },
+                    {
+                      "node": "element",
+                      "id": "pe2y69s4",
+                      "tag": "a",
+                      "attrs": [
+                        {
+                          "name": "class",
+                          "value": "footer-link-3"
+                        },
+                        {
+                          "name": "href",
+                          "value": "tel:{{ site.phone | tel }}"
+                        }
+                      ],
+                      "children": [
+                        {
+                          "node": "out",
+                          "expr": "site.phone"
+                        }
+                      ]
+                    },
+                    {
+                      "node": "element",
+                      "id": "cgvn7zul",
+                      "tag": "p",
+                      "attrs": [
+                        {
+                          "name": "class",
+                          "value": "footer__address"
+                        }
+                      ],
+                      "children": [
+                        {
+                          "node": "out",
+                          "expr": "site.address"
+                        }
+                      ]
+                    },
+                    {
+                      "node": "element",
+                      "id": "vwtd64yr",
+                      "tag": "div",
+                      "attrs": [
+                        {
+                          "name": "class",
+                          "value": "footer__social"
+                        }
+                      ],
+                      "children": [
+                        {
+                          "node": "each",
+                          "id": "s5vn4onl",
+                          "expr": "site.menus.social",
+                          "item": "lien",
+                          "children": [
+                            {
+                              "node": "element",
+                              "id": "b2tyrcsz",
+                              "tag": "a",
+                              "attrs": [
+                                {
+                                  "name": "class",
+                                  "value": "footer-link-4"
+                                },
+                                {
+                                  "name": "href",
+                                  "value": "{{ lien.url }}"
+                                }
+                              ],
+                              "children": [
+                                {
+                                  "node": "out",
+                                  "expr": "lien.label"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "node": "element",
+              "id": "ppv3eurd",
+              "tag": "div",
+              "attrs": [
+                {
+                  "name": "class",
+                  "value": "footer__bottom"
+                }
+              ],
+              "children": [
+                {
+                  "node": "element",
+                  "id": "euic7dq6",
+                  "tag": "p",
+                  "children": [
+                    {
+                      "node": "text",
+                      "text": "© "
+                    },
+                    {
+                      "node": "out",
+                      "expr": "now() | date(\"%Y\")"
+                    },
+                    {
+                      "node": "text",
+                      "text": " "
+                    },
+                    {
+                      "node": "out",
+                      "expr": "site.title"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "node": "text",
+          "text": "\n"
+        }
+      ]
+    },
+    {
+      "id": "card",
+      "name": "[[Carte||Card]]",
+      "props": [
+        {
+          "name": "image",
+          "label": "Image",
+          "type": "image",
+          "default": ""
+        },
+        {
+          "name": "title",
+          "label": "[[Titre||Title]]",
+          "type": "text",
+          "default": "[[Titre de la carte||Card title]]"
+        },
+        {
+          "name": "link",
+          "label": "[[Lien||Link]]",
+          "type": "link",
+          "default": "#"
+        }
+      ],
+      "variants": [
+        {
+          "id": "flat",
+          "name": "[[Sans cadre||Borderless]]",
+          "kind": "custom"
+        },
+        {
+          "id": "survol",
+          "kind": "hover"
+        }
+      ],
+      "body": [
+        {
+          "node": "element",
+          "id": "efxxac7v",
+          "tag": "article",
+          "attrs": [
+            {
+              "name": "class",
+              "value": "card"
+            }
+          ],
+          "children": [
+            {
+              "node": "element",
+              "id": "jlbvrfjx",
+              "tag": "a",
+              "attrs": [
+                {
+                  "name": "class",
+                  "value": "card__link"
+                },
+                {
+                  "name": "href",
+                  "value": "{{ link }}"
+                }
+              ],
+              "children": [
+                {
+                  "node": "element",
+                  "id": "qdy3yzde",
+                  "tag": "div",
+                  "attrs": [
+                    {
+                      "name": "class",
+                      "value": "card__media"
+                    }
+                  ],
+                  "children": [
+                    {
+                      "node": "element",
+                      "id": "v7ffusik",
+                      "tag": "img",
+                      "attrs": [
+                        {
+                          "name": "class",
+                          "value": "card__image"
+                        },
+                        {
+                          "name": "src",
+                          "value": "{{ image }}"
+                        },
+                        {
+                          "name": "alt",
+                          "value": ""
+                        },
+                        {
+                          "name": "loading",
+                          "value": "lazy"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "node": "element",
+                  "id": "xr4wz0t4",
+                  "tag": "div",
+                  "attrs": [
+                    {
+                      "name": "class",
+                      "value": "card__body"
+                    }
+                  ],
+                  "children": [
+                    {
+                      "node": "element",
+                      "id": "ye4600d5",
+                      "tag": "h3",
+                      "attrs": [
+                        {
+                          "name": "class",
+                          "value": "card__title"
+                        }
+                      ],
+                      "children": [
+                        {
+                          "node": "out",
+                          "expr": "title"
+                        }
+                      ]
+                    },
+                    {
+                      "node": "element",
+                      "id": "t6k2pwgu",
+                      "tag": "div",
+                      "attrs": [
+                        {
+                          "name": "class",
+                          "value": "card__text"
+                        },
+                        {
+                          "name": "data-revel-slot"
+                        }
+                      ],
+                      "children": [
+                        {
+                          "node": "element",
+                          "id": "qvhb1xg8",
+                          "tag": "p",
+                          "children": [
+                            {
+                              "node": "text",
+                              "text": "[[Une courte description.||A short description.]]"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "node": "text",
+          "text": "\n"
+        }
+      ]
+    },
+    {
+      "id": "job",
+      "name": "[[Expérience||Job]]",
+      "props": [
+        {
+          "name": "period",
+          "label": "[[Période||Period]]",
+          "type": "text",
+          "default": "2020 – 2024"
+        },
+        {
+          "name": "role",
+          "label": "[[Poste||Role]]",
+          "type": "text",
+          "default": "[[Poste||Role]]"
+        },
+        {
+          "name": "company",
+          "label": "[[Entreprise||Company]]",
+          "type": "text",
+          "default": ""
+        }
+      ],
+      "body": [
+        {
+          "node": "element",
+          "id": "p0s2qkx0",
+          "tag": "article",
+          "attrs": [
+            {
+              "name": "class",
+              "value": "job"
+            }
+          ],
+          "children": [
+            {
+              "node": "element",
+              "id": "yapsbyq3",
+              "tag": "span",
+              "attrs": [
+                {
+                  "name": "class",
+                  "value": "job__before"
+                },
+                {
+                  "name": "aria-hidden",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "node": "element",
+              "id": "cm0pwgev",
+              "tag": "p",
+              "attrs": [
+                {
+                  "name": "class",
+                  "value": "job__period"
+                }
+              ],
+              "children": [
+                {
+                  "node": "out",
+                  "expr": "period"
+                }
+              ]
+            },
+            {
+              "node": "element",
+              "id": "drcjle64",
+              "tag": "h3",
+              "attrs": [
+                {
+                  "name": "class",
+                  "value": "job__role"
+                }
+              ],
+              "children": [
+                {
+                  "node": "out",
+                  "expr": "role"
+                }
+              ]
+            },
+            {
+              "node": "element",
+              "id": "ch57xmwr",
+              "tag": "p",
+              "attrs": [
+                {
+                  "name": "class",
+                  "value": "job__company"
+                }
+              ],
+              "children": [
+                {
+                  "node": "out",
+                  "expr": "company"
+                }
+              ]
+            },
+            {
+              "node": "element",
+              "id": "x8l3mj0h",
+              "tag": "div",
+              "attrs": [
+                {
+                  "name": "class",
+                  "value": "job__text"
+                },
+                {
+                  "name": "data-revel-slot"
+                }
+              ],
+              "children": [
+                {
+                  "node": "element",
+                  "id": "qr2xozx8",
+                  "tag": "p",
+                  "children": [
+                    {
+                      "node": "text",
+                      "text": "[[Ce que vous avez fait et appris.||What you did and learned.]]"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "node": "text",
+          "text": "\n"
+        }
+      ]
+    }
+  ],
+  "passthrough": [
+    {
+      "from": "media",
+      "to": "media"
+    }
+  ],
+  "breakpoints": [
+    {
+      "id": "desktop"
+    },
+    {
+      "id": "tablet",
+      "max_width": 991
+    },
+    {
+      "id": "mobile",
+      "max_width": 767
+    }
+  ],
+  "stylesheet": {
+    "url": "/assets/site.css",
+    "items": [
+      {
+        "item": "rule",
+        "id": "tslilz9x",
+        "selector": "*, *::before, *::after",
+        "decls": [
+          {
+            "prop": "box-sizing",
+            "value": "border-box"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "lt1ua1qj",
+        "selector": "body",
+        "decls": [
+          {
+            "prop": "margin",
+            "value": "0"
+          },
+          {
+            "prop": "background",
+            "value": "var(--bg)"
+          },
+          {
+            "prop": "color",
+            "value": "var(--text)"
+          },
+          {
+            "prop": "font-family",
+            "value": "\"IBM Plex Sans\", \"Segoe UI\", system-ui, sans-serif"
+          },
+          {
+            "prop": "font-size",
+            "value": "17px"
+          },
+          {
+            "prop": "line-height",
+            "value": "1.6"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "m396zszv",
+        "selector": "img",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "block"
+          },
+          {
+            "prop": "max-width",
+            "value": "100%"
+          },
+          {
+            "prop": "height",
+            "value": "auto"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "yc48cwhj",
+        "selector": "video",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "block"
+          },
+          {
+            "prop": "max-width",
+            "value": "100%"
+          },
+          {
+            "prop": "height",
+            "value": "auto"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "p51mjuex",
+        "selector": "svg",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "block"
+          },
+          {
+            "prop": "max-width",
+            "value": "100%"
+          },
+          {
+            "prop": "height",
+            "value": "auto"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "zf8gkoxn",
+        "selector": "a",
+        "decls": [
+          {
+            "prop": "color",
+            "value": "inherit"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "sl0myn5j",
+        "selector": "h1",
+        "decls": [
+          {
+            "prop": "margin",
+            "value": "0"
+          },
+          {
+            "prop": "font-family",
+            "value": "\"IBM Plex Serif\", Georgia, serif"
+          },
+          {
+            "prop": "font-weight",
+            "value": "var(--display-weight)"
+          },
+          {
+            "prop": "line-height",
+            "value": "1.08"
+          },
+          {
+            "prop": "letter-spacing",
+            "value": "var(--display-tracking)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "hx7665pf",
+        "selector": "h2",
+        "decls": [
+          {
+            "prop": "margin",
+            "value": "0"
+          },
+          {
+            "prop": "font-family",
+            "value": "\"IBM Plex Serif\", Georgia, serif"
+          },
+          {
+            "prop": "font-weight",
+            "value": "var(--display-weight)"
+          },
+          {
+            "prop": "line-height",
+            "value": "1.08"
+          },
+          {
+            "prop": "letter-spacing",
+            "value": "var(--display-tracking)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "f77zwrno",
+        "selector": "h3",
+        "decls": [
+          {
+            "prop": "margin",
+            "value": "0"
+          },
+          {
+            "prop": "font-family",
+            "value": "\"IBM Plex Serif\", Georgia, serif"
+          },
+          {
+            "prop": "font-weight",
+            "value": "var(--display-weight)"
+          },
+          {
+            "prop": "line-height",
+            "value": "1.08"
+          },
+          {
+            "prop": "letter-spacing",
+            "value": "var(--display-tracking)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "wtgcvyug",
+        "selector": "h4",
+        "decls": [
+          {
+            "prop": "margin",
+            "value": "0"
+          },
+          {
+            "prop": "font-family",
+            "value": "\"IBM Plex Serif\", Georgia, serif"
+          },
+          {
+            "prop": "font-weight",
+            "value": "var(--display-weight)"
+          },
+          {
+            "prop": "line-height",
+            "value": "1.08"
+          },
+          {
+            "prop": "letter-spacing",
+            "value": "var(--display-tracking)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "rgor9qda",
+        "selector": "h1",
+        "decls": [
+          {
+            "prop": "font-size",
+            "value": "clamp(42px, 6.4vw, 88px)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "k2iz7pyj",
+        "selector": "h2",
+        "decls": [
+          {
+            "prop": "font-size",
+            "value": "clamp(32px, 4.2vw, 56px)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "xun8xoy9",
+        "selector": "h3",
+        "decls": [
+          {
+            "prop": "font-size",
+            "value": "clamp(21px, 2vw, 26px)"
+          },
+          {
+            "prop": "line-height",
+            "value": "1.2"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "olcv4hiv",
+        "selector": "p",
+        "decls": [
+          {
+            "prop": "margin",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "pjfwch8p",
+        "selector": ".container",
+        "decls": [
+          {
+            "prop": "width",
+            "value": "100%"
+          },
+          {
+            "prop": "max-width",
+            "value": "var(--max)"
+          },
+          {
+            "prop": "margin",
+            "value": "0 auto"
+          },
+          {
+            "prop": "padding",
+            "value": "0 var(--pad)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "qorq1f0y",
+        "selector": ".section",
+        "decls": [
+          {
+            "prop": "padding",
+            "value": "var(--section) 0"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "xizknfs2",
+        "selector": ".section--tight",
+        "decls": [
+          {
+            "prop": "padding",
+            "value": "calc(var(--section) * 0.55) 0"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "osv1a5hp",
+        "selector": ".section--surface",
+        "decls": [
+          {
+            "prop": "background",
+            "value": "var(--surface)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "px7wy29y",
+        "selector": ".section--accent",
+        "decls": [
+          {
+            "prop": "background",
+            "value": "var(--accent)"
+          },
+          {
+            "prop": "color",
+            "value": "var(--accent-ink)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "on0kabzl",
+        "selector": ".eyebrow",
+        "decls": [
+          {
+            "prop": "margin",
+            "value": "0 0 18px"
+          },
+          {
+            "prop": "font-size",
+            "value": "13px"
+          },
+          {
+            "prop": "font-weight",
+            "value": "600"
+          },
+          {
+            "prop": "letter-spacing",
+            "value": "0.14em"
+          },
+          {
+            "prop": "text-transform",
+            "value": "uppercase"
+          },
+          {
+            "prop": "color",
+            "value": "var(--accent)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "apmywy7c",
+        "selector": ".muted",
+        "decls": [
+          {
+            "prop": "color",
+            "value": "var(--muted)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "ncnob3ak",
+        "selector": ".stack",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "grid"
+          },
+          {
+            "prop": "gap",
+            "value": "20px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "rs5lt9b7",
+        "selector": ".grid",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "grid"
+          },
+          {
+            "prop": "gap",
+            "value": "clamp(20px, 3vw, 40px)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "kezsr8wg",
+        "selector": ".grid--2",
+        "decls": [
+          {
+            "prop": "grid-template-columns",
+            "value": "repeat(2, minmax(0, 1fr))"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "zrp948vk",
+        "selector": ".grid--3",
+        "decls": [
+          {
+            "prop": "grid-template-columns",
+            "value": "repeat(3, minmax(0, 1fr))"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "sxhfi73g",
+        "selector": ".grid--4",
+        "decls": [
+          {
+            "prop": "grid-template-columns",
+            "value": "repeat(4, minmax(0, 1fr))"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "l5jnukng",
+        "selector": ".split",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "grid"
+          },
+          {
+            "prop": "grid-template-columns",
+            "value": "repeat(2, minmax(0, 1fr))"
+          },
+          {
+            "prop": "gap",
+            "value": "clamp(32px, 6vw, 96px)"
+          },
+          {
+            "prop": "align-items",
+            "value": "center"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "mfqzicxs",
+        "selector": ".media",
+        "decls": [
+          {
+            "prop": "width",
+            "value": "100%"
+          },
+          {
+            "prop": "height",
+            "value": "100%"
+          },
+          {
+            "prop": "object-fit",
+            "value": "cover"
+          },
+          {
+            "prop": "border-radius",
+            "value": "var(--radius-lg)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "t43c5j7u",
+        "selector": ".media--tall",
+        "decls": [
+          {
+            "prop": "aspect-ratio",
+            "value": "4 / 5"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "sjpfwl27",
+        "selector": ".media--wide",
+        "decls": [
+          {
+            "prop": "aspect-ratio",
+            "value": "16 / 10"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "ji2mnaas",
+        "selector": ".link-arrow",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "inline-flex"
+          },
+          {
+            "prop": "align-items",
+            "value": "center"
+          },
+          {
+            "prop": "gap",
+            "value": "8px"
+          },
+          {
+            "prop": "font-weight",
+            "value": "600"
+          },
+          {
+            "prop": "text-decoration",
+            "value": "none"
+          },
+          {
+            "prop": "transition",
+            "value": "gap 0.2s ease"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "jnx3n4sv",
+        "selector": ".link-arrow:hover",
+        "decls": [
+          {
+            "prop": "gap",
+            "value": "12px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "tzfysvwq",
+        "selector": ".form",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "grid"
+          },
+          {
+            "prop": "gap",
+            "value": "18px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "ycvj3ta5",
+        "selector": ".form__row",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "grid"
+          },
+          {
+            "prop": "grid-template-columns",
+            "value": "repeat(2, minmax(0, 1fr))"
+          },
+          {
+            "prop": "gap",
+            "value": "18px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "zx8gcqfs",
+        "selector": ".field",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "grid"
+          },
+          {
+            "prop": "gap",
+            "value": "8px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "vhljg74t",
+        "selector": ".field__label",
+        "decls": [
+          {
+            "prop": "font-size",
+            "value": "var(--text-14)"
+          },
+          {
+            "prop": "font-weight",
+            "value": "600"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "gzf8bw0x",
+        "selector": ".field__input",
+        "decls": [
+          {
+            "prop": "width",
+            "value": "100%"
+          },
+          {
+            "prop": "min-height",
+            "value": "50px"
+          },
+          {
+            "prop": "padding",
+            "value": "12px 16px"
+          },
+          {
+            "prop": "border",
+            "value": "1px solid var(--line-strong)"
+          },
+          {
+            "prop": "border-radius",
+            "value": "var(--radius)"
+          },
+          {
+            "prop": "background",
+            "value": "var(--surface)"
+          },
+          {
+            "prop": "color",
+            "value": "inherit"
+          },
+          {
+            "prop": "font-family",
+            "value": "inherit"
+          },
+          {
+            "prop": "font-size",
+            "value": "inherit"
+          },
+          {
+            "prop": "font-weight",
+            "value": "inherit"
+          },
+          {
+            "prop": "font-style",
+            "value": "inherit"
+          },
+          {
+            "prop": "line-height",
+            "value": "inherit"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "zk9g9vl6",
+        "selector": ".field__input:focus",
+        "decls": [
+          {
+            "prop": "outline-width",
+            "value": "2px"
+          },
+          {
+            "prop": "outline-style",
+            "value": "solid"
+          },
+          {
+            "prop": "outline-color",
+            "value": "var(--accent)"
+          },
+          {
+            "prop": "outline-offset",
+            "value": "1px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "puylhig2",
+        "selector": ".form__status",
+        "decls": [
+          {
+            "prop": "min-height",
+            "value": "1.5em"
+          },
+          {
+            "prop": "color",
+            "value": "var(--muted)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "actac7d6",
+        "selector": ".list-plain",
+        "decls": [
+          {
+            "prop": "margin",
+            "value": "0"
+          },
+          {
+            "prop": "padding",
+            "value": "0"
+          },
+          {
+            "prop": "list-style-type",
+            "value": "none"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "vcq1hdmp",
+        "selector": ".grid--4",
+        "media": "(max-width: 991px)",
+        "decls": [
+          {
+            "prop": "grid-template-columns",
+            "value": "repeat(2, minmax(0, 1fr))"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "cwrbi8jj",
+        "selector": ".grid--3",
+        "media": "(max-width: 991px)",
+        "decls": [
+          {
+            "prop": "grid-template-columns",
+            "value": "repeat(2, minmax(0, 1fr))"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "rfjt4ifg",
+        "selector": "body",
+        "media": "(max-width: 767px)",
+        "decls": [
+          {
+            "prop": "font-size",
+            "value": "16px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "qu5xvkat",
+        "selector": ".grid--2",
+        "media": "(max-width: 767px)",
+        "decls": [
+          {
+            "prop": "grid-template-columns",
+            "value": "minmax(0, 1fr)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "a9phsvxq",
+        "selector": ".grid--3",
+        "media": "(max-width: 767px)",
+        "decls": [
+          {
+            "prop": "grid-template-columns",
+            "value": "minmax(0, 1fr)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "hrpegucs",
+        "selector": ".grid--4",
+        "media": "(max-width: 767px)",
+        "decls": [
+          {
+            "prop": "grid-template-columns",
+            "value": "minmax(0, 1fr)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "iuq3av02",
+        "selector": ".split",
+        "media": "(max-width: 767px)",
+        "decls": [
+          {
+            "prop": "grid-template-columns",
+            "value": "minmax(0, 1fr)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "xtnv7yaf",
+        "selector": ".form__row",
+        "media": "(max-width: 767px)",
+        "decls": [
+          {
+            "prop": "grid-template-columns",
+            "value": "minmax(0, 1fr)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "cqehstxr",
+        "selector": ".ticker",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "flex"
+          },
+          {
+            "prop": "align-items",
+            "value": "center"
+          },
+          {
+            "prop": "gap",
+            "value": "64px"
+          },
+          {
+            "prop": "overflow",
+            "value": "hidden"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "v6d7ry0y",
+        "selector": ".ticker__item",
+        "decls": [
+          {
+            "prop": "flex",
+            "value": "none"
+          },
+          {
+            "prop": "white-space",
+            "value": "nowrap"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "cljzszfo",
+        "selector": ".carousel",
+        "decls": [
+          {
+            "prop": "position",
+            "value": "relative"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "luucl7w2",
+        "selector": ".carousel__track",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "flex"
+          },
+          {
+            "prop": "gap",
+            "value": "20px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "yhv20cya",
+        "selector": ".carousel__slide",
+        "decls": [
+          {
+            "prop": "flex",
+            "value": "0 0 min(86%, 480px)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "vwr60grr",
+        "selector": ".carousel__bar",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "flex"
+          },
+          {
+            "prop": "align-items",
+            "value": "center"
+          },
+          {
+            "prop": "gap",
+            "value": "12px"
+          },
+          {
+            "prop": "margin-top",
+            "value": "24px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "um0ii6vq",
+        "selector": ".carousel__arrow",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "grid"
+          },
+          {
+            "prop": "align-items",
+            "value": "center"
+          },
+          {
+            "prop": "justify-items",
+            "value": "center"
+          },
+          {
+            "prop": "width",
+            "value": "46px"
+          },
+          {
+            "prop": "height",
+            "value": "46px"
+          },
+          {
+            "prop": "border",
+            "value": "1px solid var(--line-strong)"
+          },
+          {
+            "prop": "border-radius",
+            "value": "50%"
+          },
+          {
+            "prop": "background",
+            "value": "none"
+          },
+          {
+            "prop": "color",
+            "value": "inherit"
+          },
+          {
+            "prop": "font-family",
+            "value": "inherit"
+          },
+          {
+            "prop": "font-size",
+            "value": "inherit"
+          },
+          {
+            "prop": "font-weight",
+            "value": "inherit"
+          },
+          {
+            "prop": "font-style",
+            "value": "inherit"
+          },
+          {
+            "prop": "line-height",
+            "value": "inherit"
+          },
+          {
+            "prop": "cursor",
+            "value": "pointer"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "dwbvaeb5",
+        "selector": ".carousel__arrow:disabled",
+        "decls": [
+          {
+            "prop": "opacity",
+            "value": "0.35"
+          },
+          {
+            "prop": "cursor",
+            "value": "default"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "a3ganbxo",
+        "selector": ".carousel__count",
+        "decls": [
+          {
+            "prop": "font-size",
+            "value": "var(--text-14)"
+          },
+          {
+            "prop": "color",
+            "value": "var(--muted)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "zs8yyjnc",
+        "selector": ".tabs__list",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "flex"
+          },
+          {
+            "prop": "flex-wrap",
+            "value": "wrap"
+          },
+          {
+            "prop": "gap",
+            "value": "8px"
+          },
+          {
+            "prop": "margin-bottom",
+            "value": "32px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "tpn5jx4o",
+        "selector": ".tab",
+        "decls": [
+          {
+            "prop": "padding",
+            "value": "10px 20px"
+          },
+          {
+            "prop": "border",
+            "value": "1px solid var(--line-strong)"
+          },
+          {
+            "prop": "border-radius",
+            "value": "999px"
+          },
+          {
+            "prop": "background",
+            "value": "none"
+          },
+          {
+            "prop": "color",
+            "value": "inherit"
+          },
+          {
+            "prop": "font-style",
+            "value": "normal"
+          },
+          {
+            "prop": "font-weight",
+            "value": "600"
+          },
+          {
+            "prop": "font-size",
+            "value": "var(--text-15)"
+          },
+          {
+            "prop": "line-height",
+            "value": "1"
+          },
+          {
+            "prop": "font-family",
+            "value": "\"IBM Plex Sans\", \"Segoe UI\", system-ui, sans-serif"
+          },
+          {
+            "prop": "cursor",
+            "value": "pointer"
+          },
+          {
+            "prop": "transition",
+            "value": "background-color 0.2s ease, color 0.2s ease"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "mbhdhwpx",
+        "selector": ".tab.is-active",
+        "decls": [
+          {
+            "prop": "background",
+            "value": "var(--text)"
+          },
+          {
+            "prop": "color",
+            "value": "var(--bg)"
+          },
+          {
+            "prop": "border-color",
+            "value": "var(--text)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "bp7utvo1",
+        "selector": ".filters",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "flex"
+          },
+          {
+            "prop": "flex-wrap",
+            "value": "wrap"
+          },
+          {
+            "prop": "gap",
+            "value": "8px"
+          },
+          {
+            "prop": "margin-bottom",
+            "value": "36px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "uuzz7vww",
+        "selector": ".filter",
+        "decls": [
+          {
+            "prop": "padding",
+            "value": "9px 18px"
+          },
+          {
+            "prop": "border",
+            "value": "1px solid var(--line-strong)"
+          },
+          {
+            "prop": "border-radius",
+            "value": "999px"
+          },
+          {
+            "prop": "background",
+            "value": "none"
+          },
+          {
+            "prop": "color",
+            "value": "inherit"
+          },
+          {
+            "prop": "font-style",
+            "value": "normal"
+          },
+          {
+            "prop": "font-weight",
+            "value": "500"
+          },
+          {
+            "prop": "font-size",
+            "value": "var(--text-15)"
+          },
+          {
+            "prop": "line-height",
+            "value": "1"
+          },
+          {
+            "prop": "font-family",
+            "value": "\"IBM Plex Sans\", \"Segoe UI\", system-ui, sans-serif"
+          },
+          {
+            "prop": "cursor",
+            "value": "pointer"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "t3g55j5x",
+        "selector": ".filter.is-active",
+        "decls": [
+          {
+            "prop": "background",
+            "value": "var(--text)"
+          },
+          {
+            "prop": "color",
+            "value": "var(--bg)"
+          },
+          {
+            "prop": "border-color",
+            "value": "var(--text)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "cydzhizx",
+        "selector": ".progress",
+        "decls": [
+          {
+            "prop": "position",
+            "value": "fixed"
+          },
+          {
+            "prop": "top",
+            "value": "0"
+          },
+          {
+            "prop": "left",
+            "value": "0"
+          },
+          {
+            "prop": "right",
+            "value": "0"
+          },
+          {
+            "prop": "z-index",
+            "value": "60"
+          },
+          {
+            "prop": "height",
+            "value": "3px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "nlop5oz9",
+        "selector": ".progress__fill",
+        "decls": [
+          {
+            "prop": "width",
+            "value": "0%"
+          },
+          {
+            "prop": "height",
+            "value": "100%"
+          },
+          {
+            "prop": "background",
+            "value": "var(--accent)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "st8tgrvk",
+        "selector": ".reveal",
+        "decls": [
+          {
+            "prop": "position",
+            "value": "relative"
+          },
+          {
+            "prop": "overflow",
+            "value": "hidden"
+          },
+          {
+            "prop": "border-radius",
+            "value": "var(--radius-lg)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "rivxhj6j",
+        "selector": ".reveal__before",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "block"
+          },
+          {
+            "prop": "width",
+            "value": "100%"
+          },
+          {
+            "prop": "height",
+            "value": "100%"
+          },
+          {
+            "prop": "object-fit",
+            "value": "cover"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "evu73f4b",
+        "selector": ".reveal__after",
+        "decls": [
+          {
+            "prop": "position",
+            "value": "absolute"
+          },
+          {
+            "prop": "inset",
+            "value": "0"
+          },
+          {
+            "prop": "width",
+            "value": "100%"
+          },
+          {
+            "prop": "height",
+            "value": "100%"
+          },
+          {
+            "prop": "object-fit",
+            "value": "cover"
+          },
+          {
+            "prop": "opacity",
+            "value": "0"
+          },
+          {
+            "prop": "transition",
+            "value": "opacity 0.35s ease"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "w3qoonze",
+        "selector": ".player",
+        "decls": [
+          {
+            "prop": "position",
+            "value": "relative"
+          },
+          {
+            "prop": "margin",
+            "value": "0"
+          },
+          {
+            "prop": "overflow",
+            "value": "hidden"
+          },
+          {
+            "prop": "border-radius",
+            "value": "var(--radius-lg)"
+          },
+          {
+            "prop": "aspect-ratio",
+            "value": "16 / 9"
+          },
+          {
+            "prop": "background",
+            "value": "#000"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "dyxiaorj",
+        "selector": ".player__cover",
+        "decls": [
+          {
+            "prop": "position",
+            "value": "absolute"
+          },
+          {
+            "prop": "inset",
+            "value": "0"
+          },
+          {
+            "prop": "padding",
+            "value": "0"
+          },
+          {
+            "prop": "border",
+            "value": "0"
+          },
+          {
+            "prop": "background",
+            "value": "none"
+          },
+          {
+            "prop": "cursor",
+            "value": "pointer"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "ok72yosf",
+        "selector": ".player__image",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "block"
+          },
+          {
+            "prop": "width",
+            "value": "100%"
+          },
+          {
+            "prop": "height",
+            "value": "100%"
+          },
+          {
+            "prop": "object-fit",
+            "value": "cover"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "vyduzp76",
+        "selector": ".player__button",
+        "decls": [
+          {
+            "prop": "position",
+            "value": "absolute"
+          },
+          {
+            "prop": "top",
+            "value": "50%"
+          },
+          {
+            "prop": "left",
+            "value": "50%"
+          },
+          {
+            "prop": "display",
+            "value": "grid"
+          },
+          {
+            "prop": "align-items",
+            "value": "center"
+          },
+          {
+            "prop": "justify-items",
+            "value": "center"
+          },
+          {
+            "prop": "width",
+            "value": "76px"
+          },
+          {
+            "prop": "height",
+            "value": "76px"
+          },
+          {
+            "prop": "border-radius",
+            "value": "50%"
+          },
+          {
+            "prop": "background",
+            "value": "rgba(0, 0, 0, 0.55)"
+          },
+          {
+            "prop": "color",
+            "value": "var(--surface)"
+          },
+          {
+            "prop": "transform",
+            "value": "translate(-50%, -50%)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "wpxo22z5",
+        "selector": ".player__button svg",
+        "decls": [
+          {
+            "prop": "width",
+            "value": "30px"
+          },
+          {
+            "prop": "height",
+            "value": "30px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "xablbz3t",
+        "selector": ".page-hero",
+        "decls": [
+          {
+            "prop": "padding",
+            "value": "clamp(64px, 9vw, 128px) 0 clamp(32px, 4vw, 56px)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "pbrw01kf",
+        "selector": ".faqs",
+        "decls": [
+          {
+            "prop": "max-width",
+            "value": "860px"
+          },
+          {
+            "prop": "margin",
+            "value": "0 auto"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "yqovt50i",
+        "selector": ".prose p",
+        "decls": [
+          {
+            "prop": "margin",
+            "value": "0 0 1.2em"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "h009mdgw",
+        "selector": ".prose h2",
+        "decls": [
+          {
+            "prop": "margin",
+            "value": "1.4em 0 0.5em"
+          },
+          {
+            "prop": "font-size",
+            "value": "clamp(26px, 3vw, 34px)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "tswygc9y",
+        "selector": ".prose ul",
+        "decls": [
+          {
+            "prop": "padding-left",
+            "value": "1.2em"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "qsfj18g1",
+        "selector": ".form--narrow",
+        "decls": [
+          {
+            "prop": "max-width",
+            "value": "720px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "ltca6epk",
+        "selector": ".contact",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "grid"
+          },
+          {
+            "prop": "grid-template-columns",
+            "value": "0.9fr 1.1fr"
+          },
+          {
+            "prop": "gap",
+            "value": "clamp(32px, 6vw, 96px)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "y5ckr9nc",
+        "selector": ".contact__info",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "grid"
+          },
+          {
+            "prop": "align-content",
+            "value": "start"
+          },
+          {
+            "prop": "gap",
+            "value": "22px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "rr5sp88m",
+        "selector": ".contact__item",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "grid"
+          },
+          {
+            "prop": "gap",
+            "value": "4px"
+          },
+          {
+            "prop": "padding-bottom",
+            "value": "20px"
+          },
+          {
+            "prop": "border-bottom",
+            "value": "1px solid var(--line)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "p1woyvo1",
+        "selector": ".contact__item a",
+        "decls": [
+          {
+            "prop": "font-size",
+            "value": "19px"
+          },
+          {
+            "prop": "font-weight",
+            "value": "600"
+          },
+          {
+            "prop": "text-decoration",
+            "value": "none"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "hbzfp2zn",
+        "selector": ".contact__item p",
+        "decls": [
+          {
+            "prop": "font-size",
+            "value": "19px"
+          },
+          {
+            "prop": "font-weight",
+            "value": "600"
+          },
+          {
+            "prop": "text-decoration",
+            "value": "none"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "inpwwu9b",
+        "selector": ".contact",
+        "media": "(max-width: 991px)",
+        "decls": [
+          {
+            "prop": "grid-template-columns",
+            "value": "minmax(0, 1fr)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "vzo6iq73",
+        "selector": ".navbar",
+        "decls": [
+          {
+            "prop": "position",
+            "value": "sticky"
+          },
+          {
+            "prop": "top",
+            "value": "0"
+          },
+          {
+            "prop": "z-index",
+            "value": "50"
+          },
+          {
+            "prop": "background",
+            "value": "color-mix(in srgb, var(--bg) 86%, transparent)"
+          },
+          {
+            "prop": "backdrop-filter",
+            "value": "blur(14px)"
+          },
+          {
+            "prop": "border-bottom",
+            "value": "1px solid var(--line)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "o5hcwpfy",
+        "selector": ".navbar__inner",
+        "decls": [
+          {
+            "prop": "position",
+            "value": "relative"
+          },
+          {
+            "prop": "display",
+            "value": "flex"
+          },
+          {
+            "prop": "align-items",
+            "value": "center"
+          },
+          {
+            "prop": "justify-content",
+            "value": "space-between"
+          },
+          {
+            "prop": "gap",
+            "value": "24px"
+          },
+          {
+            "prop": "max-width",
+            "value": "var(--max)"
+          },
+          {
+            "prop": "min-height",
+            "value": "72px"
+          },
+          {
+            "prop": "margin",
+            "value": "0 auto"
+          },
+          {
+            "prop": "padding",
+            "value": "0 var(--pad)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "ks5n7ggu",
+        "selector": ".navbar__brand",
+        "decls": [
+          {
+            "prop": "font-family",
+            "value": "\"IBM Plex Serif\", Georgia, serif"
+          },
+          {
+            "prop": "font-size",
+            "value": "21px"
+          },
+          {
+            "prop": "font-weight",
+            "value": "700"
+          },
+          {
+            "prop": "letter-spacing",
+            "value": "-0.01em"
+          },
+          {
+            "prop": "text-decoration",
+            "value": "none"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "r6cf9hvk",
+        "selector": ".navbar__menu",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "flex"
+          },
+          {
+            "prop": "align-items",
+            "value": "center"
+          },
+          {
+            "prop": "gap",
+            "value": "28px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "cf9mhe9j",
+        "selector": ".navbar__link",
+        "decls": [
+          {
+            "prop": "font-size",
+            "value": "var(--text-15)"
+          },
+          {
+            "prop": "font-weight",
+            "value": "500"
+          },
+          {
+            "prop": "text-decoration",
+            "value": "none"
+          },
+          {
+            "prop": "opacity",
+            "value": "0.78"
+          },
+          {
+            "prop": "transition",
+            "value": "opacity 0.2s ease"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "lokz9mpx",
+        "selector": ".navbar__link:hover",
+        "decls": [
+          {
+            "prop": "opacity",
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "l2laogaz",
+        "selector": ".navbar__link[aria-current=\"page\"]",
+        "decls": [
+          {
+            "prop": "opacity",
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "o0p10yfb",
+        "selector": ".navbar__toggle",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "none"
+          },
+          {
+            "prop": "padding",
+            "value": "8px 14px"
+          },
+          {
+            "prop": "border",
+            "value": "1px solid var(--line-strong)"
+          },
+          {
+            "prop": "border-radius",
+            "value": "999px"
+          },
+          {
+            "prop": "background",
+            "value": "none"
+          },
+          {
+            "prop": "color",
+            "value": "inherit"
+          },
+          {
+            "prop": "font-style",
+            "value": "normal"
+          },
+          {
+            "prop": "font-weight",
+            "value": "600"
+          },
+          {
+            "prop": "font-size",
+            "value": "var(--text-14)"
+          },
+          {
+            "prop": "line-height",
+            "value": "1"
+          },
+          {
+            "prop": "font-family",
+            "value": "\"IBM Plex Sans\", \"Segoe UI\", system-ui, sans-serif"
+          },
+          {
+            "prop": "cursor",
+            "value": "pointer"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "bopre2ij",
+        "selector": ".navbar.is-over",
+        "decls": [
+          {
+            "prop": "position",
+            "value": "absolute"
+          },
+          {
+            "prop": "left",
+            "value": "0"
+          },
+          {
+            "prop": "right",
+            "value": "0"
+          },
+          {
+            "prop": "background",
+            "value": "transparent"
+          },
+          {
+            "prop": "border-bottom-color",
+            "value": "transparent"
+          },
+          {
+            "prop": "backdrop-filter",
+            "value": "none"
+          },
+          {
+            "prop": "color",
+            "value": "var(--surface)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "i2wjg3x9",
+        "selector": ".navbar__toggle",
+        "media": "(max-width: 991px)",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "block"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "rb7x8bdo",
+        "selector": ".navbar__menu",
+        "media": "(max-width: 991px)",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "none"
+          },
+          {
+            "prop": "position",
+            "value": "absolute"
+          },
+          {
+            "prop": "top",
+            "value": "100%"
+          },
+          {
+            "prop": "left",
+            "value": "0"
+          },
+          {
+            "prop": "right",
+            "value": "0"
+          },
+          {
+            "prop": "flex-direction",
+            "value": "column"
+          },
+          {
+            "prop": "align-items",
+            "value": "flex-start"
+          },
+          {
+            "prop": "gap",
+            "value": "18px"
+          },
+          {
+            "prop": "padding",
+            "value": "20px var(--pad) 28px"
+          },
+          {
+            "prop": "background",
+            "value": "var(--bg)"
+          },
+          {
+            "prop": "color",
+            "value": "var(--text)"
+          },
+          {
+            "prop": "border-bottom",
+            "value": "1px solid var(--line)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "jm89pv2h",
+        "selector": ".footer",
+        "decls": [
+          {
+            "prop": "border-top",
+            "value": "1px solid var(--line)"
+          },
+          {
+            "prop": "background",
+            "value": "var(--surface)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "q8s1mfli",
+        "selector": ".footer__inner",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "grid"
+          },
+          {
+            "prop": "grid-template-columns",
+            "value": "2fr 1fr 1.4fr"
+          },
+          {
+            "prop": "gap",
+            "value": "40px"
+          },
+          {
+            "prop": "max-width",
+            "value": "var(--max)"
+          },
+          {
+            "prop": "margin",
+            "value": "0 auto"
+          },
+          {
+            "prop": "padding",
+            "value": "72px var(--pad) 48px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "t89h1kef",
+        "selector": ".footer__name",
+        "decls": [
+          {
+            "prop": "font-family",
+            "value": "\"IBM Plex Serif\", Georgia, serif"
+          },
+          {
+            "prop": "font-size",
+            "value": "24px"
+          },
+          {
+            "prop": "font-weight",
+            "value": "700"
+          },
+          {
+            "prop": "text-decoration",
+            "value": "none"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "ylo2chst",
+        "selector": ".footer__text",
+        "decls": [
+          {
+            "prop": "max-width",
+            "value": "360px"
+          },
+          {
+            "prop": "margin-top",
+            "value": "14px"
+          },
+          {
+            "prop": "color",
+            "value": "var(--muted)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "l9psqlu1",
+        "selector": ".footer__nav",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "grid"
+          },
+          {
+            "prop": "align-content",
+            "value": "start"
+          },
+          {
+            "prop": "gap",
+            "value": "10px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "l7352417",
+        "selector": ".footer__contact",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "grid"
+          },
+          {
+            "prop": "align-content",
+            "value": "start"
+          },
+          {
+            "prop": "gap",
+            "value": "10px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "i32fh2fs",
+        "selector": ".footer__address",
+        "decls": [
+          {
+            "prop": "color",
+            "value": "var(--muted)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "ph87j3ui",
+        "selector": ".footer__social",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "flex"
+          },
+          {
+            "prop": "flex-wrap",
+            "value": "wrap"
+          },
+          {
+            "prop": "gap",
+            "value": "16px"
+          },
+          {
+            "prop": "margin-top",
+            "value": "8px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "oltugxkf",
+        "selector": ".footer__bottom",
+        "decls": [
+          {
+            "prop": "max-width",
+            "value": "var(--max)"
+          },
+          {
+            "prop": "margin",
+            "value": "0 auto"
+          },
+          {
+            "prop": "padding",
+            "value": "22px var(--pad) 32px"
+          },
+          {
+            "prop": "border-top",
+            "value": "1px solid var(--line)"
+          },
+          {
+            "prop": "font-size",
+            "value": "var(--text-14)"
+          },
+          {
+            "prop": "color",
+            "value": "var(--muted)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "vf1p2yck",
+        "selector": ".footer__inner",
+        "media": "(max-width: 767px)",
+        "decls": [
+          {
+            "prop": "grid-template-columns",
+            "value": "minmax(0, 1fr)"
+          },
+          {
+            "prop": "gap",
+            "value": "32px"
+          },
+          {
+            "prop": "padding-top",
+            "value": "56px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "h14w6elh",
+        "selector": ".card",
+        "decls": [
+          {
+            "prop": "overflow",
+            "value": "hidden"
+          },
+          {
+            "prop": "border",
+            "value": "1px solid var(--line)"
+          },
+          {
+            "prop": "border-radius",
+            "value": "var(--radius-lg)"
+          },
+          {
+            "prop": "background",
+            "value": "var(--surface)"
+          },
+          {
+            "prop": "transition",
+            "value": "transform 0.25s ease, box-shadow 0.25s ease"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "gwr1igt8",
+        "selector": ".card:hover",
+        "decls": [
+          {
+            "prop": "transform",
+            "value": "translateY(-4px)"
+          },
+          {
+            "prop": "box-shadow",
+            "value": "0 18px 40px rgba(0, 0, 0, 0.12)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "bjcg7jfu",
+        "selector": ".card__link",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "block"
+          },
+          {
+            "prop": "height",
+            "value": "100%"
+          },
+          {
+            "prop": "text-decoration",
+            "value": "none"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "grwjimb5",
+        "selector": ".card__media",
+        "decls": [
+          {
+            "prop": "aspect-ratio",
+            "value": "4 / 3"
+          },
+          {
+            "prop": "overflow",
+            "value": "hidden"
+          },
+          {
+            "prop": "background",
+            "value": "var(--line)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "hnbwksk8",
+        "selector": ".card__image",
+        "decls": [
+          {
+            "prop": "width",
+            "value": "100%"
+          },
+          {
+            "prop": "height",
+            "value": "100%"
+          },
+          {
+            "prop": "object-fit",
+            "value": "cover"
+          },
+          {
+            "prop": "transition",
+            "value": "transform 0.6s ease"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "a954jr5i",
+        "selector": ".card:hover .card__image",
+        "decls": [
+          {
+            "prop": "transform",
+            "value": "scale(1.04)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "pmvkvq4m",
+        "selector": ".card__body",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "grid"
+          },
+          {
+            "prop": "gap",
+            "value": "10px"
+          },
+          {
+            "prop": "padding",
+            "value": "22px 24px 26px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "isnq9qch",
+        "selector": ".card__text",
+        "decls": [
+          {
+            "prop": "color",
+            "value": "var(--muted)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "jo23cwlk",
+        "selector": ".card.is-flat",
+        "decls": [
+          {
+            "prop": "border",
+            "value": "0"
+          },
+          {
+            "prop": "background",
+            "value": "transparent"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "cawaav6u",
+        "selector": ".card.is-flat .card__media",
+        "decls": [
+          {
+            "prop": "border-radius",
+            "value": "var(--radius-lg)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "idh3qhpi",
+        "selector": ".card.is-flat .card__body",
+        "decls": [
+          {
+            "prop": "padding",
+            "value": "18px 0 0"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "prnvri49",
+        "selector": ".card.is-flat:hover",
+        "decls": [
+          {
+            "prop": "box-shadow",
+            "value": "none"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "w5untjjz",
+        "selector": ":root",
+        "decls": [
+          {
+            "prop": "color-scheme",
+            "value": "light"
+          },
+          {
+            "prop": "--bg",
+            "value": "#fafaf7"
+          },
+          {
+            "prop": "--surface",
+            "value": "#ffffff"
+          },
+          {
+            "prop": "--text",
+            "value": "#1b1b1b"
+          },
+          {
+            "prop": "--muted",
+            "value": "#66665f"
+          },
+          {
+            "prop": "--line",
+            "value": "rgba(27, 27, 27, 0.1)"
+          },
+          {
+            "prop": "--line-strong",
+            "value": "rgba(27, 27, 27, 0.24)"
+          },
+          {
+            "prop": "--accent",
+            "value": "#0f766e"
+          },
+          {
+            "prop": "--accent-ink",
+            "value": "#ffffff"
+          },
+          {
+            "prop": "--display-weight",
+            "value": "500"
+          },
+          {
+            "prop": "--display-tracking",
+            "value": "-0.02em"
+          },
+          {
+            "prop": "--radius",
+            "value": "8px"
+          },
+          {
+            "prop": "--radius-lg",
+            "value": "14px"
+          },
+          {
+            "prop": "--radius-btn",
+            "value": "8px"
+          },
+          {
+            "prop": "--max",
+            "value": "1120px"
+          },
+          {
+            "prop": "--pad",
+            "value": "clamp(20px, 4vw, 40px)"
+          },
+          {
+            "prop": "--section",
+            "value": "clamp(64px, 8vw, 104px)"
+          },
+          {
+            "prop": "--text-14",
+            "value": "14px"
+          },
+          {
+            "prop": "--text-15",
+            "value": "15px"
+          },
+          {
+            "prop": "--site-width",
+            "value": "640px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "j9wfsnyl",
+        "selector": ":root",
+        "media": "(prefers-color-scheme: dark)",
+        "decls": [
+          {
+            "prop": "color-scheme",
+            "value": "dark"
+          },
+          {
+            "prop": "--bg",
+            "value": "#121212"
+          },
+          {
+            "prop": "--surface",
+            "value": "#1a1a1a"
+          },
+          {
+            "prop": "--text",
+            "value": "#ecece6"
+          },
+          {
+            "prop": "--muted",
+            "value": "#a3a39b"
+          },
+          {
+            "prop": "--line",
+            "value": "rgba(236, 236, 230, 0.1)"
+          },
+          {
+            "prop": "--line-strong",
+            "value": "rgba(236, 236, 230, 0.24)"
+          },
+          {
+            "prop": "--accent",
+            "value": "#2dd4bf"
+          },
+          {
+            "prop": "--accent-ink",
+            "value": "#121212"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "o041p6d9",
+        "selector": ".cv-hero",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "grid"
+          },
+          {
+            "prop": "grid-template-columns",
+            "value": "260px 1fr"
+          },
+          {
+            "prop": "gap",
+            "value": "clamp(28px, 5vw, 64px)"
+          },
+          {
+            "prop": "align-items",
+            "value": "center"
+          },
+          {
+            "prop": "padding",
+            "value": "clamp(56px, 8vw, 112px) 0 clamp(40px, 5vw, 72px)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "nqwo0f3x",
+        "selector": ".cv-hero__photo",
+        "decls": [
+          {
+            "prop": "width",
+            "value": "100%"
+          },
+          {
+            "prop": "aspect-ratio",
+            "value": "1"
+          },
+          {
+            "prop": "border-radius",
+            "value": "50%"
+          },
+          {
+            "prop": "object-fit",
+            "value": "cover"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "h8591kx9",
+        "selector": ".cv",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "grid"
+          },
+          {
+            "prop": "grid-template-columns",
+            "value": "220px 1fr"
+          },
+          {
+            "prop": "gap",
+            "value": "clamp(32px, 5vw, 72px)"
+          },
+          {
+            "prop": "align-items",
+            "value": "start"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "cg950asl",
+        "selector": ".cv-nav",
+        "decls": [
+          {
+            "prop": "position",
+            "value": "sticky"
+          },
+          {
+            "prop": "top",
+            "value": "104px"
+          },
+          {
+            "prop": "display",
+            "value": "grid"
+          },
+          {
+            "prop": "gap",
+            "value": "4px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "mrdc8ear",
+        "selector": ".job",
+        "decls": [
+          {
+            "prop": "position",
+            "value": "relative"
+          },
+          {
+            "prop": "display",
+            "value": "grid"
+          },
+          {
+            "prop": "gap",
+            "value": "6px"
+          },
+          {
+            "prop": "padding",
+            "value": "0 0 36px 28px"
+          },
+          {
+            "prop": "border-left",
+            "value": "2px solid var(--line-strong)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "estnxfqd",
+        "selector": ".job__period",
+        "decls": [
+          {
+            "prop": "font-size",
+            "value": "var(--text-14)"
+          },
+          {
+            "prop": "color",
+            "value": "var(--muted)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "xdnvvebn",
+        "selector": ".job__role",
+        "decls": [
+          {
+            "prop": "font-family",
+            "value": "\"IBM Plex Sans\", \"Segoe UI\", system-ui, sans-serif"
+          },
+          {
+            "prop": "font-size",
+            "value": "20px"
+          },
+          {
+            "prop": "font-weight",
+            "value": "600"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "kqm5ha9f",
+        "selector": ".job__company",
+        "decls": [
+          {
+            "prop": "color",
+            "value": "var(--accent)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "dsmcjdwm",
+        "selector": ".job__text",
+        "decls": [
+          {
+            "prop": "color",
+            "value": "var(--muted)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "o9h1e2tq",
+        "selector": ".skills",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "flex"
+          },
+          {
+            "prop": "flex-wrap",
+            "value": "wrap"
+          },
+          {
+            "prop": "gap",
+            "value": "10px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "uwehqztd",
+        "selector": ".cv-hero",
+        "media": "(max-width: 767px)",
+        "decls": [
+          {
+            "prop": "grid-template-columns",
+            "value": "minmax(0, 1fr)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "gcki5boe",
+        "selector": ".cv",
+        "media": "(max-width: 767px)",
+        "decls": [
+          {
+            "prop": "grid-template-columns",
+            "value": "minmax(0, 1fr)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "poudfwx2",
+        "selector": ".cv-hero__photo",
+        "media": "(max-width: 767px)",
+        "decls": [
+          {
+            "prop": "width",
+            "value": "160px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "u1azptbh",
+        "selector": ".cv-nav",
+        "media": "(max-width: 767px)",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "none"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "k2vx9x9x",
+        "selector": ".page",
+        "decls": [
+          {
+            "prop": "overflow",
+            "value": "clip visible"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "bslpea6t",
+        "selector": ".job__before",
+        "decls": [
+          {
+            "prop": "background",
+            "value": "var(--accent)"
+          },
+          {
+            "prop": "border-radius",
+            "value": "50%"
+          },
+          {
+            "prop": "height",
+            "value": "12px"
+          },
+          {
+            "prop": "left",
+            "value": "-7px"
+          },
+          {
+            "prop": "position",
+            "value": "absolute"
+          },
+          {
+            "prop": "top",
+            "value": "6px"
+          },
+          {
+            "prop": "width",
+            "value": "12px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "dx4vvhtp",
+        "selector": ".a--cv-nav.is-active",
+        "decls": [
+          {
+            "prop": "background",
+            "value": "var(--surface)"
+          },
+          {
+            "prop": "box-shadow",
+            "value": "0 0 0 1px var(--line)"
+          },
+          {
+            "prop": "color",
+            "value": "var(--accent)"
+          },
+          {
+            "prop": "font-weight",
+            "value": "600"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "wse9cy0l",
+        "selector": ".page",
+        "media": "(max-width: 991px)",
+        "decls": [
+          {
+            "prop": "overflow",
+            "value": "clip visible"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "iat7rb08",
+        "selector": ".is-open .navbar__menu",
+        "media": "(max-width: 991px)",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "flex"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "pd32nnms",
+        "selector": ".page",
+        "media": "(max-width: 767px)",
+        "decls": [
+          {
+            "prop": "overflow",
+            "value": "clip visible"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "ng2tvx4x",
+        "selector": ".ts-lead-1",
+        "decls": [
+          {
+            "prop": "font-size",
+            "value": "clamp(18px, 1.6vw, 21px)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "vd944eyo",
+        "selector": ".ts-btn-1",
+        "decls": [
+          {
+            "prop": "font-style",
+            "value": "normal"
+          },
+          {
+            "prop": "font-weight",
+            "value": "600"
+          },
+          {
+            "prop": "font-size",
+            "value": "16px"
+          },
+          {
+            "prop": "line-height",
+            "value": "1"
+          },
+          {
+            "prop": "font-family",
+            "value": "\"IBM Plex Sans\", \"Segoe UI\", system-ui, sans-serif"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "wxlthyck",
+        "selector": ".ts-heading-2-1",
+        "decls": [
+          {
+            "prop": "font-size",
+            "value": "clamp(28px, 3vw, 38px)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "y3n415cx",
+        "selector": ".ts-tag-1",
+        "decls": [
+          {
+            "prop": "font-size",
+            "value": "13px"
+          },
+          {
+            "prop": "font-weight",
+            "value": "600"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "qg3yjhfi",
+        "selector": ".stack-h1-1",
+        "decls": [
+          {
+            "prop": "font-size",
+            "value": "clamp(40px, 5.6vw, 72px)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "rzcj20oc",
+        "selector": ".lead-1",
+        "decls": [
+          {
+            "prop": "max-width",
+            "value": "var(--site-width)"
+          },
+          {
+            "prop": "color",
+            "value": "var(--muted)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "elmz4536",
+        "selector": ".actions-1",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "flex"
+          },
+          {
+            "prop": "flex-wrap",
+            "value": "wrap"
+          },
+          {
+            "prop": "gap",
+            "value": "12px"
+          },
+          {
+            "prop": "margin-top",
+            "value": "36px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "dlym9job",
+        "selector": ".btn-1",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "inline-flex"
+          },
+          {
+            "prop": "align-items",
+            "value": "center"
+          },
+          {
+            "prop": "justify-content",
+            "value": "center"
+          },
+          {
+            "prop": "gap",
+            "value": "10px"
+          },
+          {
+            "prop": "min-height",
+            "value": "48px"
+          },
+          {
+            "prop": "padding",
+            "value": "0 26px"
+          },
+          {
+            "prop": "border",
+            "value": "1.5px solid var(--accent)"
+          },
+          {
+            "prop": "border-radius",
+            "value": "var(--radius-btn)"
+          },
+          {
+            "prop": "background",
+            "value": "var(--accent)"
+          },
+          {
+            "prop": "color",
+            "value": "var(--accent-ink)"
+          },
+          {
+            "prop": "text-decoration",
+            "value": "none"
+          },
+          {
+            "prop": "cursor",
+            "value": "pointer"
+          },
+          {
+            "prop": "transition",
+            "value": "transform 0.2s ease, background-color 0.2s ease, color 0.2s ease"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "luy0xqze",
+        "selector": ".btn-1:hover",
+        "decls": [
+          {
+            "prop": "transform",
+            "value": "translateY(-1px)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "pjtwpy5h",
+        "selector": ".btn-2",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "inline-flex"
+          },
+          {
+            "prop": "align-items",
+            "value": "center"
+          },
+          {
+            "prop": "justify-content",
+            "value": "center"
+          },
+          {
+            "prop": "gap",
+            "value": "10px"
+          },
+          {
+            "prop": "min-height",
+            "value": "48px"
+          },
+          {
+            "prop": "padding",
+            "value": "0 26px"
+          },
+          {
+            "prop": "border",
+            "value": "1.5px solid var(--accent)"
+          },
+          {
+            "prop": "border-radius",
+            "value": "var(--radius-btn)"
+          },
+          {
+            "prop": "text-decoration",
+            "value": "none"
+          },
+          {
+            "prop": "cursor",
+            "value": "pointer"
+          },
+          {
+            "prop": "transition",
+            "value": "transform 0.2s ease, background-color 0.2s ease, color 0.2s ease"
+          },
+          {
+            "prop": "background",
+            "value": "transparent"
+          },
+          {
+            "prop": "color",
+            "value": "var(--text)"
+          },
+          {
+            "prop": "border-color",
+            "value": "var(--line-strong)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "y6mcwmgi",
+        "selector": ".btn-2:hover",
+        "decls": [
+          {
+            "prop": "transform",
+            "value": "translateY(-1px)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "uhjj0utt",
+        "selector": ".a-cv-nav-1",
+        "decls": [
+          {
+            "prop": "padding",
+            "value": "8px 14px"
+          },
+          {
+            "prop": "border-radius",
+            "value": "8px"
+          },
+          {
+            "prop": "color",
+            "value": "var(--muted)"
+          },
+          {
+            "prop": "text-decoration",
+            "value": "none"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "r8of6dl2",
+        "selector": ".a-cv-nav-2",
+        "decls": [
+          {
+            "prop": "padding",
+            "value": "8px 14px"
+          },
+          {
+            "prop": "border-radius",
+            "value": "8px"
+          },
+          {
+            "prop": "color",
+            "value": "var(--muted)"
+          },
+          {
+            "prop": "text-decoration",
+            "value": "none"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "agd0vc4n",
+        "selector": ".a-cv-nav-3",
+        "decls": [
+          {
+            "prop": "padding",
+            "value": "8px 14px"
+          },
+          {
+            "prop": "border-radius",
+            "value": "8px"
+          },
+          {
+            "prop": "color",
+            "value": "var(--muted)"
+          },
+          {
+            "prop": "text-decoration",
+            "value": "none"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "wqeqkpi9",
+        "selector": ".a-cv-nav-4",
+        "decls": [
+          {
+            "prop": "padding",
+            "value": "8px 14px"
+          },
+          {
+            "prop": "border-radius",
+            "value": "8px"
+          },
+          {
+            "prop": "color",
+            "value": "var(--muted)"
+          },
+          {
+            "prop": "text-decoration",
+            "value": "none"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "g8twj13z",
+        "selector": ".a-cv-nav-5",
+        "decls": [
+          {
+            "prop": "padding",
+            "value": "8px 14px"
+          },
+          {
+            "prop": "border-radius",
+            "value": "8px"
+          },
+          {
+            "prop": "color",
+            "value": "var(--muted)"
+          },
+          {
+            "prop": "text-decoration",
+            "value": "none"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "iwco9k3e",
+        "selector": ".cv-section-1",
+        "decls": [
+          {
+            "prop": "padding-bottom",
+            "value": "var(--section)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "jpsxnia5",
+        "selector": ".h2-cv-section-1",
+        "decls": [
+          {
+            "prop": "margin-bottom",
+            "value": "32px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "t0a3pbop",
+        "selector": ".cv-section-2",
+        "decls": [
+          {
+            "prop": "padding-bottom",
+            "value": "var(--section)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "ceynt5z4",
+        "selector": ".h2-cv-section-2",
+        "decls": [
+          {
+            "prop": "margin-bottom",
+            "value": "32px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "pvd4j064",
+        "selector": ".tag-1",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "inline-block"
+          },
+          {
+            "prop": "padding",
+            "value": "5px 12px"
+          },
+          {
+            "prop": "border-radius",
+            "value": "999px"
+          },
+          {
+            "prop": "background",
+            "value": "var(--surface)"
+          },
+          {
+            "prop": "border",
+            "value": "1px solid var(--line)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "almgx6d1",
+        "selector": ".tag-2",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "inline-block"
+          },
+          {
+            "prop": "padding",
+            "value": "5px 12px"
+          },
+          {
+            "prop": "border-radius",
+            "value": "999px"
+          },
+          {
+            "prop": "background",
+            "value": "var(--surface)"
+          },
+          {
+            "prop": "border",
+            "value": "1px solid var(--line)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "tv4fjkle",
+        "selector": ".tag-3",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "inline-block"
+          },
+          {
+            "prop": "padding",
+            "value": "5px 12px"
+          },
+          {
+            "prop": "border-radius",
+            "value": "999px"
+          },
+          {
+            "prop": "background",
+            "value": "var(--surface)"
+          },
+          {
+            "prop": "border",
+            "value": "1px solid var(--line)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "bdqqt7wc",
+        "selector": ".tag-4",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "inline-block"
+          },
+          {
+            "prop": "padding",
+            "value": "5px 12px"
+          },
+          {
+            "prop": "border-radius",
+            "value": "999px"
+          },
+          {
+            "prop": "background",
+            "value": "var(--surface)"
+          },
+          {
+            "prop": "border",
+            "value": "1px solid var(--line)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "yjyt09fm",
+        "selector": ".tag-5",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "inline-block"
+          },
+          {
+            "prop": "padding",
+            "value": "5px 12px"
+          },
+          {
+            "prop": "border-radius",
+            "value": "999px"
+          },
+          {
+            "prop": "background",
+            "value": "var(--surface)"
+          },
+          {
+            "prop": "border",
+            "value": "1px solid var(--line)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "qbj5mh37",
+        "selector": ".tag-6",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "inline-block"
+          },
+          {
+            "prop": "padding",
+            "value": "5px 12px"
+          },
+          {
+            "prop": "border-radius",
+            "value": "999px"
+          },
+          {
+            "prop": "background",
+            "value": "var(--surface)"
+          },
+          {
+            "prop": "border",
+            "value": "1px solid var(--line)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "qnlf0a6x",
+        "selector": ".tag-7",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "inline-block"
+          },
+          {
+            "prop": "padding",
+            "value": "5px 12px"
+          },
+          {
+            "prop": "border-radius",
+            "value": "999px"
+          },
+          {
+            "prop": "background",
+            "value": "var(--surface)"
+          },
+          {
+            "prop": "border",
+            "value": "1px solid var(--line)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "jzol4mor",
+        "selector": ".cv-section-3",
+        "decls": [
+          {
+            "prop": "padding-bottom",
+            "value": "var(--section)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "vbw5nsqt",
+        "selector": ".h2-cv-section-3",
+        "decls": [
+          {
+            "prop": "margin-bottom",
+            "value": "32px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "g9dczb04",
+        "selector": ".cv-section-4",
+        "decls": [
+          {
+            "prop": "padding-bottom",
+            "value": "var(--section)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "vml6ilb8",
+        "selector": ".h2-cv-section-4",
+        "decls": [
+          {
+            "prop": "margin-bottom",
+            "value": "32px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "w9nm8a0k",
+        "selector": ".cv-section-5",
+        "decls": [
+          {
+            "prop": "padding-bottom",
+            "value": "var(--section)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "eo9hazrc",
+        "selector": ".h2-cv-section-5",
+        "decls": [
+          {
+            "prop": "margin-bottom",
+            "value": "32px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "tmg9uj7d",
+        "selector": ".lead-2",
+        "decls": [
+          {
+            "prop": "max-width",
+            "value": "var(--site-width)"
+          },
+          {
+            "prop": "color",
+            "value": "var(--muted)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "iojarz7b",
+        "selector": ".actions-2",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "flex"
+          },
+          {
+            "prop": "flex-wrap",
+            "value": "wrap"
+          },
+          {
+            "prop": "gap",
+            "value": "12px"
+          },
+          {
+            "prop": "margin-top",
+            "value": "36px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "kn8wjykl",
+        "selector": ".btn-3",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "inline-flex"
+          },
+          {
+            "prop": "align-items",
+            "value": "center"
+          },
+          {
+            "prop": "justify-content",
+            "value": "center"
+          },
+          {
+            "prop": "gap",
+            "value": "10px"
+          },
+          {
+            "prop": "min-height",
+            "value": "48px"
+          },
+          {
+            "prop": "padding",
+            "value": "0 26px"
+          },
+          {
+            "prop": "border",
+            "value": "1.5px solid var(--accent)"
+          },
+          {
+            "prop": "border-radius",
+            "value": "var(--radius-btn)"
+          },
+          {
+            "prop": "background",
+            "value": "var(--accent)"
+          },
+          {
+            "prop": "color",
+            "value": "var(--accent-ink)"
+          },
+          {
+            "prop": "text-decoration",
+            "value": "none"
+          },
+          {
+            "prop": "cursor",
+            "value": "pointer"
+          },
+          {
+            "prop": "transition",
+            "value": "transform 0.2s ease, background-color 0.2s ease, color 0.2s ease"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "ka7a7i07",
+        "selector": ".btn-3:hover",
+        "decls": [
+          {
+            "prop": "transform",
+            "value": "translateY(-1px)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "o1cb0ia0",
+        "selector": ".btn-4",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "inline-flex"
+          },
+          {
+            "prop": "align-items",
+            "value": "center"
+          },
+          {
+            "prop": "justify-content",
+            "value": "center"
+          },
+          {
+            "prop": "gap",
+            "value": "10px"
+          },
+          {
+            "prop": "min-height",
+            "value": "48px"
+          },
+          {
+            "prop": "padding",
+            "value": "0 26px"
+          },
+          {
+            "prop": "border",
+            "value": "1.5px solid var(--accent)"
+          },
+          {
+            "prop": "border-radius",
+            "value": "var(--radius-btn)"
+          },
+          {
+            "prop": "text-decoration",
+            "value": "none"
+          },
+          {
+            "prop": "cursor",
+            "value": "pointer"
+          },
+          {
+            "prop": "transition",
+            "value": "transform 0.2s ease, background-color 0.2s ease, color 0.2s ease"
+          },
+          {
+            "prop": "background",
+            "value": "transparent"
+          },
+          {
+            "prop": "color",
+            "value": "var(--text)"
+          },
+          {
+            "prop": "border-color",
+            "value": "var(--line-strong)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "xct8dt4x",
+        "selector": ".btn-4:hover",
+        "decls": [
+          {
+            "prop": "transform",
+            "value": "translateY(-1px)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "ppel8stz",
+        "selector": ".btn-5",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "inline-flex"
+          },
+          {
+            "prop": "align-items",
+            "value": "center"
+          },
+          {
+            "prop": "justify-content",
+            "value": "center"
+          },
+          {
+            "prop": "gap",
+            "value": "10px"
+          },
+          {
+            "prop": "border",
+            "value": "1.5px solid var(--accent)"
+          },
+          {
+            "prop": "border-radius",
+            "value": "var(--radius-btn)"
+          },
+          {
+            "prop": "background",
+            "value": "var(--accent)"
+          },
+          {
+            "prop": "color",
+            "value": "var(--accent-ink)"
+          },
+          {
+            "prop": "font-style",
+            "value": "normal"
+          },
+          {
+            "prop": "font-weight",
+            "value": "600"
+          },
+          {
+            "prop": "line-height",
+            "value": "1"
+          },
+          {
+            "prop": "font-family",
+            "value": "\"IBM Plex Sans\", \"Segoe UI\", system-ui, sans-serif"
+          },
+          {
+            "prop": "text-decoration",
+            "value": "none"
+          },
+          {
+            "prop": "cursor",
+            "value": "pointer"
+          },
+          {
+            "prop": "transition",
+            "value": "transform 0.2s ease, background-color 0.2s ease, color 0.2s ease"
+          },
+          {
+            "prop": "min-height",
+            "value": "40px"
+          },
+          {
+            "prop": "padding",
+            "value": "0 18px"
+          },
+          {
+            "prop": "font-size",
+            "value": "var(--text-15)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "u5exwqom",
+        "selector": ".btn-5:hover",
+        "decls": [
+          {
+            "prop": "transform",
+            "value": "translateY(-1px)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "u8jkceuw",
+        "selector": ".footer-link-1",
+        "decls": [
+          {
+            "prop": "color",
+            "value": "var(--muted)"
+          },
+          {
+            "prop": "text-decoration",
+            "value": "none"
+          },
+          {
+            "prop": "transition",
+            "value": "color 0.2s ease"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "xuowjl08",
+        "selector": ".footer-link-1:hover",
+        "decls": [
+          {
+            "prop": "color",
+            "value": "var(--text)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "fate4qxh",
+        "selector": ".footer-link-2",
+        "decls": [
+          {
+            "prop": "color",
+            "value": "var(--muted)"
+          },
+          {
+            "prop": "text-decoration",
+            "value": "none"
+          },
+          {
+            "prop": "transition",
+            "value": "color 0.2s ease"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "niw3vtk9",
+        "selector": ".footer-link-2:hover",
+        "decls": [
+          {
+            "prop": "color",
+            "value": "var(--text)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "n7fnjz4s",
+        "selector": ".footer-link-3",
+        "decls": [
+          {
+            "prop": "color",
+            "value": "var(--muted)"
+          },
+          {
+            "prop": "text-decoration",
+            "value": "none"
+          },
+          {
+            "prop": "transition",
+            "value": "color 0.2s ease"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "ihzjs5sx",
+        "selector": ".footer-link-3:hover",
+        "decls": [
+          {
+            "prop": "color",
+            "value": "var(--text)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "pxcy7ha4",
+        "selector": ".footer-link-4",
+        "decls": [
+          {
+            "prop": "color",
+            "value": "var(--muted)"
+          },
+          {
+            "prop": "text-decoration",
+            "value": "none"
+          },
+          {
+            "prop": "transition",
+            "value": "color 0.2s ease"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "r33d27xd",
+        "selector": ".footer-link-4:hover",
+        "decls": [
+          {
+            "prop": "color",
+            "value": "var(--text)"
+          }
+        ]
+      }
+    ]
+  }
+}

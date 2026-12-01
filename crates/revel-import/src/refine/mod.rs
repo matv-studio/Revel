@@ -24,11 +24,16 @@ mod variables;
 pub struct Options {
     /// Constructions refaites avec les outils de Revel.
     pub tools: bool,
+    /// Classes de mêmes valeurs regroupées (pas pour un site par calque : modèles, D-214).
+    pub classes: bool,
 }
 
 impl Default for Options {
     fn default() -> Self {
-        Self { tools: true }
+        Self {
+            tools: true,
+            classes: true,
+        }
     }
 }
 
@@ -56,7 +61,8 @@ pub fn refine(site: &mut Site, opts: &Options) -> Report {
         tools::run(site, &mut report);
         site.ensure_ids();
     }
-    if let Some((cmd, n)) = revel_edit::classes::organize(site)
+    if opts.classes
+        && let Some((cmd, n)) = revel_edit::classes::organize(site)
         && revel_edit::apply(site, &cmd).is_ok()
     {
         report.classes = n;

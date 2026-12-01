@@ -1,0 +1,7251 @@
+{
+  "schema_version": 3,
+  "name": "Revel",
+  "default_locale": "en",
+  "settings": {
+    "smooth_scroll": true,
+    "text_styles": [
+      {
+        "class": "ts-eyebrow-1",
+        "name": "Eyebrow"
+      },
+      {
+        "class": "ts-lead-1",
+        "name": "Lead"
+      },
+      {
+        "class": "ts-btn-1",
+        "name": "Btn"
+      }
+    ]
+  },
+  "data": {
+    "site": {
+      "description": "[[Apprenez la photographie culinaire en 6 semaines, à votre rythme.||Learn food photography in 6 weeks, at your own pace.]]",
+      "email": "[[cours@exemple.fr||course@example.com]]",
+      "phone": "",
+      "address": "",
+      "checkout": "https://buy.stripe.com/",
+      "menus": {
+        "main": [
+          {
+            "label": "[[Programme||Curriculum]]",
+            "url": "#[[programme||curriculum]]"
+          },
+          {
+            "label": "[[Formatrice||Instructor]]",
+            "url": "#[[formatrice||instructor]]"
+          },
+          {
+            "label": "[[Tarifs||Pricing]]",
+            "url": "#[[tarifs||pricing]]"
+          }
+        ],
+        "social": [
+          {
+            "label": "YouTube",
+            "url": "https://www.youtube.com/"
+          }
+        ]
+      },
+      "title": "Revel",
+      "lang": "en"
+    }
+  },
+  "pages": [
+    {
+      "id": "index",
+      "path": "/",
+      "layout": "base",
+      "body": [
+        {
+          "node": "element",
+          "id": "h5t38t4g",
+          "tag": "main",
+          "attrs": [
+            {
+              "name": "class",
+              "value": "page"
+            }
+          ],
+          "children": [
+            {
+              "node": "text",
+              "text": "\n"
+            },
+            {
+              "node": "element",
+              "id": "d444pcpc",
+              "tag": "section",
+              "attrs": [
+                {
+                  "name": "class",
+                  "value": "container-1"
+                }
+              ],
+              "children": [
+                {
+                  "node": "element",
+                  "id": "wevoz1cc",
+                  "tag": "div",
+                  "attrs": [
+                    {
+                      "name": "class",
+                      "value": "stack-1"
+                    }
+                  ],
+                  "children": [
+                    {
+                      "node": "element",
+                      "id": "z9l66t7i",
+                      "tag": "p",
+                      "attrs": [
+                        {
+                          "name": "class",
+                          "value": "eyebrow-1 ts-eyebrow-1"
+                        },
+                        {
+                          "name": "data-revel-appear",
+                          "value": "fade"
+                        }
+                      ],
+                      "children": [
+                        {
+                          "node": "text",
+                          "text": "[[Formation en ligne||Online course]] · 6 [[semaines||weeks]]"
+                        }
+                      ]
+                    },
+                    {
+                      "node": "element",
+                      "id": "krfv0i4m",
+                      "tag": "h1",
+                      "attrs": [
+                        {
+                          "name": "data-revel-text",
+                          "value": "up split=words"
+                        }
+                      ],
+                      "children": [
+                        {
+                          "node": "text",
+                          "text": "[[Des photos qui donnent faim.||Photos that make people hungry.]]"
+                        }
+                      ]
+                    },
+                    {
+                      "node": "element",
+                      "id": "fscm5od5",
+                      "tag": "p",
+                      "attrs": [
+                        {
+                          "name": "class",
+                          "value": "lead-1 ts-lead-1"
+                        }
+                      ],
+                      "children": [
+                        {
+                          "node": "out",
+                          "expr": "site.description"
+                        }
+                      ]
+                    },
+                    {
+                      "node": "element",
+                      "id": "mbew6jaz",
+                      "tag": "div",
+                      "attrs": [
+                        {
+                          "name": "class",
+                          "value": "actions"
+                        }
+                      ],
+                      "children": [
+                        {
+                          "node": "element",
+                          "id": "j15x50gw",
+                          "tag": "a",
+                          "attrs": [
+                            {
+                              "name": "class",
+                              "value": "btn-1 ts-btn-1"
+                            },
+                            {
+                              "name": "href",
+                              "value": "#[[tarifs||pricing]]"
+                            }
+                          ],
+                          "children": [
+                            {
+                              "node": "text",
+                              "text": "[[Rejoindre la prochaine session||Join the next cohort]]"
+                            }
+                          ]
+                        },
+                        {
+                          "node": "element",
+                          "id": "uizl0pc0",
+                          "tag": "a",
+                          "attrs": [
+                            {
+                              "name": "class",
+                              "value": "btn-2 ts-btn-1"
+                            },
+                            {
+                              "name": "href",
+                              "value": "#[[programme||curriculum]]"
+                            }
+                          ],
+                          "children": [
+                            {
+                              "node": "text",
+                              "text": "[[Voir le programme||See the curriculum]]"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "node": "element",
+                  "id": "pvtey6fi",
+                  "tag": "div",
+                  "attrs": [
+                    {
+                      "name": "class",
+                      "value": "course-hero__media"
+                    },
+                    {
+                      "name": "data-revel-appear",
+                      "value": "zoom-in dur=1"
+                    }
+                  ],
+                  "children": [
+                    {
+                      "node": "element",
+                      "id": "onpo04f4",
+                      "tag": "img",
+                      "attrs": [
+                        {
+                          "name": "src",
+                          "value": "https://images.unsplash.com/photo-1758874573188-5d7380fa647a?auto=format&fm=jpg&fit=crop&w=1100&q=80"
+                        },
+                        {
+                          "name": "alt",
+                          "value": "[[Homme prenant des notes en suivant un cours sur ordinateur||Man taking notes while learning on a laptop]]"
+                        },
+                        {
+                          "name": "class",
+                          "value": "course-hero-media-img-1"
+                        }
+                      ]
+                    },
+                    {
+                      "node": "element",
+                      "id": "rn64g881",
+                      "tag": "p",
+                      "attrs": [
+                        {
+                          "name": "class",
+                          "value": "course-hero__chip"
+                        },
+                        {
+                          "name": "data-revel-loop",
+                          "value": "float dur=3"
+                        }
+                      ],
+                      "children": [
+                        {
+                          "node": "text",
+                          "text": "★ 4,8 · 1 200 [[élèves||students]]"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "node": "text",
+              "text": "\n"
+            },
+            {
+              "node": "element",
+              "id": "jmvjo7vz",
+              "tag": "section",
+              "attrs": [
+                {
+                  "name": "class",
+                  "value": "section-1"
+                }
+              ],
+              "children": [
+                {
+                  "node": "element",
+                  "id": "onxmnhhx",
+                  "tag": "div",
+                  "attrs": [
+                    {
+                      "name": "class",
+                      "value": "container-2"
+                    }
+                  ],
+                  "children": [
+                    {
+                      "node": "use",
+                      "id": "xjvl132u",
+                      "component": "stat",
+                      "args": {
+                        "label": "\"[[vidéos||videos]]\"",
+                        "value": "\"24\""
+                      }
+                    },
+                    {
+                      "node": "use",
+                      "id": "e3xv2yyn",
+                      "component": "stat",
+                      "args": {
+                        "label": "\"[[exercices corrigés||reviewed assignments]]\"",
+                        "value": "\"6\""
+                      }
+                    },
+                    {
+                      "node": "use",
+                      "id": "r14628w6",
+                      "component": "stat",
+                      "args": {
+                        "label": "\"[[de contenu||of content]]\"",
+                        "value": "\"12 h\""
+                      }
+                    },
+                    {
+                      "node": "use",
+                      "id": "cjyuwwsa",
+                      "component": "stat",
+                      "args": {
+                        "label": "\"[[accès aux mises à jour||access to updates]]\"",
+                        "value": "\"[[à vie||lifetime]]\""
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "node": "text",
+              "text": "\n"
+            },
+            {
+              "node": "element",
+              "id": "jrq1o1d3",
+              "tag": "section",
+              "attrs": [
+                {
+                  "name": "class",
+                  "value": "section-2"
+                },
+                {
+                  "name": "id",
+                  "value": "[[programme||curriculum]]"
+                }
+              ],
+              "children": [
+                {
+                  "node": "element",
+                  "id": "arxikw0f",
+                  "tag": "div",
+                  "attrs": [
+                    {
+                      "name": "class",
+                      "value": "container-3"
+                    }
+                  ],
+                  "children": [
+                    {
+                      "node": "use",
+                      "id": "p8n5pdxp",
+                      "component": "section-head",
+                      "args": {
+                        "eyebrow": "\"[[Programme||Curriculum]]\"",
+                        "title": "\"[[Six modules, un projet final||Six modules, one final project]]\""
+                      }
+                    },
+                    {
+                      "node": "use",
+                      "id": "m86q994t",
+                      "component": "faq",
+                      "args": {
+                        "question": "\"[[1. La lumière naturelle||1. Natural light]]\""
+                      },
+                      "attrs": [
+                        {
+                          "name": "class",
+                          "value": "module"
+                        }
+                      ],
+                      "children": [
+                        {
+                          "node": "element",
+                          "id": "ng6xkxh5",
+                          "tag": "p",
+                          "children": [
+                            {
+                              "node": "text",
+                              "text": "[[Trouver la bonne fenêtre, diffuser, réfléchir.||Find the right window, diffuse, bounce.]]"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "node": "use",
+                      "id": "nid2y0e5",
+                      "component": "faq",
+                      "args": {
+                        "question": "\"[[2. Composer une assiette||2. Composing a plate]]\""
+                      },
+                      "attrs": [
+                        {
+                          "name": "class",
+                          "value": "module"
+                        }
+                      ],
+                      "children": [
+                        {
+                          "node": "element",
+                          "id": "snahtzhq",
+                          "tag": "p",
+                          "children": [
+                            {
+                              "node": "text",
+                              "text": "[[Formes, couleurs et accessoires.||Shapes, colours and props.]]"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "node": "use",
+                      "id": "g47awzye",
+                      "component": "faq",
+                      "args": {
+                        "question": "\"[[3. Réglages de l'appareil||3. Camera settings]]\""
+                      },
+                      "attrs": [
+                        {
+                          "name": "class",
+                          "value": "module"
+                        }
+                      ],
+                      "children": [
+                        {
+                          "node": "element",
+                          "id": "dy8klx8a",
+                          "tag": "p",
+                          "children": [
+                            {
+                              "node": "text",
+                              "text": "[[Ouverture, vitesse et mise au point, sans jargon.||Aperture, shutter and focus, without jargon.]]"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "node": "use",
+                      "id": "r9ecghy1",
+                      "component": "faq",
+                      "args": {
+                        "question": "\"[[4. Le stylisme culinaire||4. Food styling]]\""
+                      },
+                      "attrs": [
+                        {
+                          "name": "class",
+                          "value": "module"
+                        }
+                      ],
+                      "children": [
+                        {
+                          "node": "element",
+                          "id": "uf4uc85z",
+                          "tag": "p",
+                          "children": [
+                            {
+                              "node": "text",
+                              "text": "[[Les astuces des professionnels pour que tout reste beau.||Professional tricks to keep everything looking fresh.]]"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "node": "use",
+                      "id": "o9xw0d55",
+                      "component": "faq",
+                      "args": {
+                        "question": "\"[[5. Retouche||5. Editing]]\""
+                      },
+                      "attrs": [
+                        {
+                          "name": "class",
+                          "value": "module"
+                        }
+                      ],
+                      "children": [
+                        {
+                          "node": "element",
+                          "id": "dz8gfe9y",
+                          "tag": "p",
+                          "children": [
+                            {
+                              "node": "text",
+                              "text": "[[Une méthode en cinq étapes, sur téléphone ou ordinateur.||A five-step method, on phone or computer.]]"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "node": "use",
+                      "id": "jaun5jeo",
+                      "component": "faq",
+                      "args": {
+                        "question": "\"[[6. Vendre ses images||6. Selling your images]]\""
+                      },
+                      "attrs": [
+                        {
+                          "name": "class",
+                          "value": "module"
+                        }
+                      ],
+                      "children": [
+                        {
+                          "node": "element",
+                          "id": "obo4j78p",
+                          "tag": "p",
+                          "children": [
+                            {
+                              "node": "text",
+                              "text": "[[Portfolio, tarifs et premiers clients.||Portfolio, pricing and first clients.]]"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "node": "text",
+              "text": "\n"
+            },
+            {
+              "node": "element",
+              "id": "nueygpug",
+              "tag": "section",
+              "attrs": [
+                {
+                  "name": "class",
+                  "value": "section-3"
+                },
+                {
+                  "name": "id",
+                  "value": "[[formatrice||instructor]]"
+                }
+              ],
+              "children": [
+                {
+                  "node": "element",
+                  "id": "o598yv52",
+                  "tag": "div",
+                  "attrs": [
+                    {
+                      "name": "class",
+                      "value": "container-4"
+                    }
+                  ],
+                  "children": [
+                    {
+                      "node": "element",
+                      "id": "z882wv0m",
+                      "tag": "img",
+                      "attrs": [
+                        {
+                          "name": "class",
+                          "value": "media media--tall"
+                        },
+                        {
+                          "name": "src",
+                          "value": "https://images.unsplash.com/photo-1765005204058-10418f5123c5?auto=format&fm=jpg&fit=crop&w=900&q=80"
+                        },
+                        {
+                          "name": "alt",
+                          "value": "[[Jeune professionnelle souriante||Smiling young professional woman]]"
+                        }
+                      ]
+                    },
+                    {
+                      "node": "element",
+                      "id": "su1auulv",
+                      "tag": "div",
+                      "attrs": [
+                        {
+                          "name": "class",
+                          "value": "stack-2"
+                        }
+                      ],
+                      "children": [
+                        {
+                          "node": "element",
+                          "id": "vx13r60m",
+                          "tag": "p",
+                          "attrs": [
+                            {
+                              "name": "class",
+                              "value": "eyebrow-2 ts-eyebrow-1"
+                            }
+                          ],
+                          "children": [
+                            {
+                              "node": "text",
+                              "text": "[[Formatrice||Instructor]]"
+                            }
+                          ]
+                        },
+                        {
+                          "node": "element",
+                          "id": "gfwrlvwp",
+                          "tag": "h2",
+                          "children": [
+                            {
+                              "node": "text",
+                              "text": "[[Lucie Perrin, photographe culinaire||Lucie Perrin, food photographer]]"
+                            }
+                          ]
+                        },
+                        {
+                          "node": "element",
+                          "id": "z0qzjuhz",
+                          "tag": "p",
+                          "attrs": [
+                            {
+                              "name": "class",
+                              "value": "lead-2 ts-lead-1"
+                            }
+                          ],
+                          "children": [
+                            {
+                              "node": "text",
+                              "text": "[[Quinze ans de livres de cuisine et de campagnes pour des chefs. Elle a formé plus de mille personnes.||Fifteen years of cookbooks and campaigns for chefs. She has taught over a thousand people.]]"
+                            }
+                          ]
+                        },
+                        {
+                          "node": "element",
+                          "id": "smj7it29",
+                          "tag": "div",
+                          "attrs": [
+                            {
+                              "name": "class",
+                              "value": "grid-1"
+                            }
+                          ],
+                          "children": [
+                            {
+                              "node": "use",
+                              "id": "ft4kyh20",
+                              "component": "feature",
+                              "args": {
+                                "text": "\"[[Chaque exercice est commenté en vidéo.||Every assignment gets video feedback.]]\"",
+                                "title": "\"[[Retours personnalisés||Personal feedback]]\""
+                              },
+                              "children": [
+                                {
+                                  "node": "element",
+                                  "id": "sehdy8js",
+                                  "tag": "svg",
+                                  "attrs": [
+                                    {
+                                      "name": "class",
+                                      "value": "icon-1"
+                                    },
+                                    {
+                                      "name": "data-icon",
+                                      "value": "message"
+                                    },
+                                    {
+                                      "name": "viewBox",
+                                      "value": "0 0 24 24"
+                                    },
+                                    {
+                                      "name": "width",
+                                      "value": "24"
+                                    },
+                                    {
+                                      "name": "height",
+                                      "value": "24"
+                                    },
+                                    {
+                                      "name": "fill",
+                                      "value": "none"
+                                    },
+                                    {
+                                      "name": "stroke",
+                                      "value": "currentColor"
+                                    },
+                                    {
+                                      "name": "stroke-width",
+                                      "value": "2"
+                                    },
+                                    {
+                                      "name": "stroke-linecap",
+                                      "value": "round"
+                                    },
+                                    {
+                                      "name": "stroke-linejoin",
+                                      "value": "round"
+                                    },
+                                    {
+                                      "name": "aria-hidden",
+                                      "value": "true"
+                                    }
+                                  ],
+                                  "children": [
+                                    {
+                                      "node": "element",
+                                      "id": "b70ghp0z",
+                                      "tag": "path",
+                                      "attrs": [
+                                        {
+                                          "name": "d",
+                                          "value": "M4.5 5h15a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H10l-4.5 3.5V17h-1a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "node": "use",
+                              "id": "ctn4jd93",
+                              "component": "feature",
+                              "args": {
+                                "text": "\"[[Un groupe privé pour partager vos images.||A private group to share your images.]]\"",
+                                "title": "\"[[Communauté||Community]]\""
+                              },
+                              "children": [
+                                {
+                                  "node": "element",
+                                  "id": "hv6tpulv",
+                                  "tag": "svg",
+                                  "attrs": [
+                                    {
+                                      "name": "class",
+                                      "value": "icon-2"
+                                    },
+                                    {
+                                      "name": "data-icon",
+                                      "value": "equipe"
+                                    },
+                                    {
+                                      "name": "viewBox",
+                                      "value": "0 0 24 24"
+                                    },
+                                    {
+                                      "name": "width",
+                                      "value": "24"
+                                    },
+                                    {
+                                      "name": "height",
+                                      "value": "24"
+                                    },
+                                    {
+                                      "name": "fill",
+                                      "value": "none"
+                                    },
+                                    {
+                                      "name": "stroke",
+                                      "value": "currentColor"
+                                    },
+                                    {
+                                      "name": "stroke-width",
+                                      "value": "2"
+                                    },
+                                    {
+                                      "name": "stroke-linecap",
+                                      "value": "round"
+                                    },
+                                    {
+                                      "name": "stroke-linejoin",
+                                      "value": "round"
+                                    },
+                                    {
+                                      "name": "aria-hidden",
+                                      "value": "true"
+                                    }
+                                  ],
+                                  "children": [
+                                    {
+                                      "node": "element",
+                                      "id": "a660w39w",
+                                      "tag": "circle",
+                                      "attrs": [
+                                        {
+                                          "name": "cx",
+                                          "value": "9"
+                                        },
+                                        {
+                                          "name": "cy",
+                                          "value": "8.5"
+                                        },
+                                        {
+                                          "name": "r",
+                                          "value": "3"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "node": "element",
+                                      "id": "d6nfb82t",
+                                      "tag": "circle",
+                                      "attrs": [
+                                        {
+                                          "name": "cx",
+                                          "value": "16.5"
+                                        },
+                                        {
+                                          "name": "cy",
+                                          "value": "9.5"
+                                        },
+                                        {
+                                          "name": "r",
+                                          "value": "2.5"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "node": "element",
+                                      "id": "u17kiu3i",
+                                      "tag": "path",
+                                      "attrs": [
+                                        {
+                                          "name": "d",
+                                          "value": "M3.5 19a5.5 5.5 0 0 1 11 0M14.5 14.6a4.5 4.5 0 0 1 6 4.4"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "node": "text",
+              "text": "\n"
+            },
+            {
+              "node": "element",
+              "id": "nz9ggjck",
+              "tag": "section",
+              "attrs": [
+                {
+                  "name": "class",
+                  "value": "section-4"
+                }
+              ],
+              "children": [
+                {
+                  "node": "element",
+                  "id": "s4rh2xmu",
+                  "tag": "div",
+                  "attrs": [
+                    {
+                      "name": "class",
+                      "value": "container-5"
+                    }
+                  ],
+                  "children": [
+                    {
+                      "node": "use",
+                      "id": "p6fitkzs",
+                      "component": "testimonial",
+                      "args": {
+                        "avatar": "\"https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fm=jpg&fit=crop&w=160&q=80\"",
+                        "name": "\"Ana P.\"",
+                        "quote": "\"[[J'ai décroché mon premier client trois semaines après la fin du cours.||I landed my first client three weeks after the course.]]\"",
+                        "role": "\"[[Élève, session de mars||Student, March cohort]]\""
+                      }
+                    },
+                    {
+                      "node": "use",
+                      "id": "aotjhril",
+                      "component": "testimonial",
+                      "args": {
+                        "avatar": "\"https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fm=jpg&fit=crop&w=160&q=80\"",
+                        "name": "\"David K.\"",
+                        "quote": "\"[[Clair, concret, et des retours vraiment utiles.||Clear, practical, and really useful feedback.]]\"",
+                        "role": "\"[[Élève, session de juin||Student, June cohort]]\""
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "node": "text",
+              "text": "\n"
+            },
+            {
+              "node": "element",
+              "id": "i4gaed7u",
+              "tag": "section",
+              "attrs": [
+                {
+                  "name": "class",
+                  "value": "section-5"
+                },
+                {
+                  "name": "id",
+                  "value": "[[tarifs||pricing]]"
+                }
+              ],
+              "children": [
+                {
+                  "node": "element",
+                  "id": "nau7m84b",
+                  "tag": "div",
+                  "attrs": [
+                    {
+                      "name": "class",
+                      "value": "container-6"
+                    }
+                  ],
+                  "children": [
+                    {
+                      "node": "use",
+                      "id": "uqbm9sgh",
+                      "component": "section-head",
+                      "args": {
+                        "eyebrow": "\"[[Tarifs||Pricing]]\"",
+                        "title": "\"[[Rejoindre la formation||Join the course]]\""
+                      },
+                      "variant": "center"
+                    },
+                    {
+                      "node": "element",
+                      "id": "d0nz10xv",
+                      "tag": "div",
+                      "attrs": [
+                        {
+                          "name": "class",
+                          "value": "grid-2"
+                        }
+                      ],
+                      "children": [
+                        {
+                          "node": "use",
+                          "id": "wy4pccsr",
+                          "component": "price",
+                          "args": {
+                            "cta": "\"[[S'inscrire||Enrol]]\"",
+                            "link": "site.checkout",
+                            "period": "\"\"",
+                            "plan": "\"[[Autonome||Self-paced]]\"",
+                            "price": "\"[[149 €||$159]]\""
+                          },
+                          "children": [
+                            {
+                              "node": "element",
+                              "id": "z58l6dav",
+                              "tag": "ul",
+                              "attrs": [
+                                {
+                                  "name": "class",
+                                  "value": "price-list-1"
+                                }
+                              ],
+                              "children": [
+                                {
+                                  "node": "element",
+                                  "id": "eblnqfu3",
+                                  "tag": "li",
+                                  "attrs": [
+                                    {
+                                      "name": "class",
+                                      "value": "price-list-li-1"
+                                    }
+                                  ],
+                                  "children": [
+                                    {
+                                      "node": "element",
+                                      "id": "xvlyf6vy",
+                                      "tag": "span",
+                                      "attrs": [
+                                        {
+                                          "name": "class",
+                                          "value": "li-before-2-1"
+                                        },
+                                        {
+                                          "name": "aria-hidden",
+                                          "value": "true"
+                                        }
+                                      ],
+                                      "children": [
+                                        {
+                                          "node": "text",
+                                          "text": "✓"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "node": "text",
+                                      "text": "[[Toutes les vidéos||All videos]]"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "node": "element",
+                                  "id": "lprfsg9u",
+                                  "tag": "li",
+                                  "attrs": [
+                                    {
+                                      "name": "class",
+                                      "value": "price-list-li-2"
+                                    }
+                                  ],
+                                  "children": [
+                                    {
+                                      "node": "element",
+                                      "id": "p7ryhf1t",
+                                      "tag": "span",
+                                      "attrs": [
+                                        {
+                                          "name": "class",
+                                          "value": "li-before-2-2"
+                                        },
+                                        {
+                                          "name": "aria-hidden",
+                                          "value": "true"
+                                        }
+                                      ],
+                                      "children": [
+                                        {
+                                          "node": "text",
+                                          "text": "✓"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "node": "text",
+                                      "text": "[[Accès à vie||Lifetime access]]"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "node": "element",
+                                  "id": "wxom0ens",
+                                  "tag": "li",
+                                  "attrs": [
+                                    {
+                                      "name": "class",
+                                      "value": "price-list-li-3"
+                                    }
+                                  ],
+                                  "children": [
+                                    {
+                                      "node": "element",
+                                      "id": "gbyuts26",
+                                      "tag": "span",
+                                      "attrs": [
+                                        {
+                                          "name": "class",
+                                          "value": "li-before-2-3"
+                                        },
+                                        {
+                                          "name": "aria-hidden",
+                                          "value": "true"
+                                        }
+                                      ],
+                                      "children": [
+                                        {
+                                          "node": "text",
+                                          "text": "✓"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "node": "text",
+                                      "text": "[[Communauté||Community]]"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "node": "use",
+                          "id": "ddbhed7i",
+                          "component": "price",
+                          "args": {
+                            "cta": "\"[[S'inscrire||Enrol]]\"",
+                            "link": "site.checkout",
+                            "period": "\"\"",
+                            "plan": "\"[[Accompagné||Guided]]\"",
+                            "price": "\"[[349 €||$369]]\""
+                          },
+                          "variant": "featured",
+                          "children": [
+                            {
+                              "node": "element",
+                              "id": "oz0hdsp2",
+                              "tag": "ul",
+                              "attrs": [
+                                {
+                                  "name": "class",
+                                  "value": "price-list-2"
+                                }
+                              ],
+                              "children": [
+                                {
+                                  "node": "element",
+                                  "id": "n0w9wfd9",
+                                  "tag": "li",
+                                  "attrs": [
+                                    {
+                                      "name": "class",
+                                      "value": "price-list-li-4"
+                                    }
+                                  ],
+                                  "children": [
+                                    {
+                                      "node": "element",
+                                      "id": "oav0c4pe",
+                                      "tag": "span",
+                                      "attrs": [
+                                        {
+                                          "name": "class",
+                                          "value": "li-before-2-4"
+                                        },
+                                        {
+                                          "name": "aria-hidden",
+                                          "value": "true"
+                                        }
+                                      ],
+                                      "children": [
+                                        {
+                                          "node": "text",
+                                          "text": "✓"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "node": "text",
+                                      "text": "[[Tout le contenu autonome||Everything in self-paced]]"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "node": "element",
+                                  "id": "gmphueyi",
+                                  "tag": "li",
+                                  "attrs": [
+                                    {
+                                      "name": "class",
+                                      "value": "price-list-li-5"
+                                    }
+                                  ],
+                                  "children": [
+                                    {
+                                      "node": "element",
+                                      "id": "aih24y09",
+                                      "tag": "span",
+                                      "attrs": [
+                                        {
+                                          "name": "class",
+                                          "value": "li-before-2-5"
+                                        },
+                                        {
+                                          "name": "aria-hidden",
+                                          "value": "true"
+                                        }
+                                      ],
+                                      "children": [
+                                        {
+                                          "node": "text",
+                                          "text": "✓"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "node": "text",
+                                      "text": "[[6 exercices corrigés||6 reviewed assignments]]"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "node": "element",
+                                  "id": "hi4uwk7m",
+                                  "tag": "li",
+                                  "attrs": [
+                                    {
+                                      "name": "class",
+                                      "value": "price-list-li-6"
+                                    }
+                                  ],
+                                  "children": [
+                                    {
+                                      "node": "element",
+                                      "id": "igxppdyh",
+                                      "tag": "span",
+                                      "attrs": [
+                                        {
+                                          "name": "class",
+                                          "value": "li-before-2-6"
+                                        },
+                                        {
+                                          "name": "aria-hidden",
+                                          "value": "true"
+                                        }
+                                      ],
+                                      "children": [
+                                        {
+                                          "node": "text",
+                                          "text": "✓"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "node": "text",
+                                      "text": "[[2 séances en direct||2 live sessions]]"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "node": "text",
+              "text": "\n"
+            },
+            {
+              "node": "element",
+              "id": "qhcb4fe5",
+              "tag": "section",
+              "attrs": [
+                {
+                  "name": "class",
+                  "value": "section-6"
+                }
+              ],
+              "children": [
+                {
+                  "node": "element",
+                  "id": "lcr21a56",
+                  "tag": "div",
+                  "attrs": [
+                    {
+                      "name": "class",
+                      "value": "container-7"
+                    }
+                  ],
+                  "children": [
+                    {
+                      "node": "use",
+                      "id": "q1oh33fw",
+                      "component": "section-head",
+                      "args": {
+                        "eyebrow": "\"FAQ\"",
+                        "title": "\"[[Questions fréquentes||Frequent questions]]\""
+                      },
+                      "variant": "center"
+                    },
+                    {
+                      "node": "use",
+                      "id": "xfu954um",
+                      "component": "faq",
+                      "args": {
+                        "question": "\"[[Faut-il un appareil photo ?||Do I need a camera?]]\""
+                      },
+                      "children": [
+                        {
+                          "node": "element",
+                          "id": "ew3ipkuu",
+                          "tag": "p",
+                          "children": [
+                            {
+                              "node": "text",
+                              "text": "[[Non, un téléphone récent suffit pour commencer.||No, a recent phone is enough to start.]]"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "node": "use",
+                      "id": "iorgd18l",
+                      "component": "faq",
+                      "args": {
+                        "question": "\"[[Et si le cours ne me convient pas ?||What if the course isn't for me?]]\""
+                      },
+                      "children": [
+                        {
+                          "node": "element",
+                          "id": "r0er34es",
+                          "tag": "p",
+                          "children": [
+                            {
+                              "node": "text",
+                              "text": "[[Remboursement intégral pendant 14 jours.||Full refund within 14 days.]]"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "node": "text",
+              "text": "\n"
+            }
+          ]
+        },
+        {
+          "node": "text",
+          "text": "\n"
+        }
+      ],
+      "name": "[[Accueil||Home]]"
+    }
+  ],
+  "layouts": [
+    {
+      "id": "base",
+      "body": [
+        {
+          "node": "html",
+          "html": "<!doctype html>"
+        },
+        {
+          "node": "text",
+          "text": "\n"
+        },
+        {
+          "node": "element",
+          "id": "q0a5j2xk",
+          "tag": "html",
+          "attrs": [
+            {
+              "name": "lang",
+              "value": "{{ site.lang }}"
+            }
+          ],
+          "children": [
+            {
+              "node": "text",
+              "text": "\n"
+            },
+            {
+              "node": "element",
+              "id": "o8yfaook",
+              "tag": "head",
+              "children": [
+                {
+                  "node": "text",
+                  "text": "\n"
+                },
+                {
+                  "node": "element",
+                  "id": "q69hw2dv",
+                  "tag": "meta",
+                  "attrs": [
+                    {
+                      "name": "charset",
+                      "value": "utf-8"
+                    }
+                  ]
+                },
+                {
+                  "node": "text",
+                  "text": "\n"
+                },
+                {
+                  "node": "element",
+                  "id": "inqu546w",
+                  "tag": "meta",
+                  "attrs": [
+                    {
+                      "name": "name",
+                      "value": "viewport"
+                    },
+                    {
+                      "name": "content",
+                      "value": "width=device-width, initial-scale=1"
+                    }
+                  ]
+                },
+                {
+                  "node": "text",
+                  "text": "\n"
+                },
+                {
+                  "node": "element",
+                  "id": "qsghahcm",
+                  "tag": "link",
+                  "attrs": [
+                    {
+                      "name": "rel",
+                      "value": "stylesheet"
+                    },
+                    {
+                      "name": "href",
+                      "value": "/assets/site.css"
+                    }
+                  ]
+                },
+                {
+                  "node": "text",
+                  "text": "\n"
+                }
+              ]
+            },
+            {
+              "node": "text",
+              "text": "\n"
+            },
+            {
+              "node": "element",
+              "id": "amrt01hg",
+              "tag": "body",
+              "children": [
+                {
+                  "node": "text",
+                  "text": "\n"
+                },
+                {
+                  "node": "use",
+                  "id": "c0snhc14",
+                  "component": "navbar",
+                  "args": {
+                    "cta": "\"[[S'inscrire||Enrol]]\"",
+                    "cta_link": "\"#[[tarifs||pricing]]\""
+                  }
+                },
+                {
+                  "node": "text",
+                  "text": "\n"
+                },
+                {
+                  "node": "slot"
+                },
+                {
+                  "node": "text",
+                  "text": "\n"
+                },
+                {
+                  "node": "use",
+                  "id": "az0hq80s",
+                  "component": "footer"
+                },
+                {
+                  "node": "text",
+                  "text": "\n"
+                }
+              ]
+            },
+            {
+              "node": "text",
+              "text": "\n"
+            }
+          ]
+        },
+        {
+          "node": "text",
+          "text": "\n"
+        }
+      ]
+    }
+  ],
+  "components": [
+    {
+      "id": "navbar",
+      "name": "[[Barre de navigation||Navigation bar]]",
+      "props": [
+        {
+          "name": "cta",
+          "label": "[[Bouton||Button]]",
+          "type": "text",
+          "default": "[[Nous contacter||Contact us]]"
+        },
+        {
+          "name": "cta_link",
+          "label": "[[Lien du bouton||Button link]]",
+          "type": "link",
+          "default": "/contact/"
+        },
+        {
+          "name": "show_cta",
+          "label": "[[Bouton affiché||Button shown]]",
+          "type": "switch",
+          "default": true
+        }
+      ],
+      "variants": [
+        {
+          "id": "over",
+          "name": "[[Sur l'image||Over the image]]",
+          "kind": "custom"
+        }
+      ],
+      "body": [
+        {
+          "node": "element",
+          "id": "s2wyvni7",
+          "tag": "header",
+          "attrs": [
+            {
+              "name": "class",
+              "value": "navbar"
+            }
+          ],
+          "children": [
+            {
+              "node": "element",
+              "id": "v9vhf3dm",
+              "tag": "nav",
+              "attrs": [
+                {
+                  "name": "class",
+                  "value": "navbar__inner"
+                }
+              ],
+              "children": [
+                {
+                  "node": "element",
+                  "id": "gkvystuy",
+                  "tag": "a",
+                  "attrs": [
+                    {
+                      "name": "class",
+                      "value": "navbar__brand"
+                    },
+                    {
+                      "name": "href",
+                      "value": "/"
+                    }
+                  ],
+                  "children": [
+                    {
+                      "node": "out",
+                      "expr": "site.title"
+                    }
+                  ]
+                },
+                {
+                  "node": "element",
+                  "id": "ny1ruu9p",
+                  "tag": "button",
+                  "attrs": [
+                    {
+                      "name": "class",
+                      "value": "navbar__toggle"
+                    },
+                    {
+                      "name": "type",
+                      "value": "button"
+                    },
+                    {
+                      "name": "aria-expanded",
+                      "value": "false"
+                    },
+                    {
+                      "name": "data-revel-on",
+                      "value": "click class:is-open parent"
+                    }
+                  ],
+                  "children": [
+                    {
+                      "node": "text",
+                      "text": "[[Menu||Menu]]"
+                    }
+                  ]
+                },
+                {
+                  "node": "element",
+                  "id": "uc8jwvof",
+                  "tag": "div",
+                  "attrs": [
+                    {
+                      "name": "class",
+                      "value": "navbar__menu"
+                    }
+                  ],
+                  "children": [
+                    {
+                      "node": "each",
+                      "id": "rm6f6yzp",
+                      "expr": "site.menus.main",
+                      "item": "lien",
+                      "children": [
+                        {
+                          "node": "element",
+                          "id": "m4bq27r6",
+                          "tag": "a",
+                          "attrs": [
+                            {
+                              "name": "class",
+                              "value": "navbar__link"
+                            },
+                            {
+                              "name": "href",
+                              "value": "{{ lien.url }}"
+                            }
+                          ],
+                          "children": [
+                            {
+                              "node": "out",
+                              "expr": "lien.label"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "node": "if",
+                      "id": "ez5prtxh",
+                      "cond": "show_cta",
+                      "then": [
+                        {
+                          "node": "element",
+                          "id": "ds20g5bi",
+                          "tag": "a",
+                          "attrs": [
+                            {
+                              "name": "class",
+                              "value": "btn-3"
+                            },
+                            {
+                              "name": "href",
+                              "value": "{{ cta_link }}"
+                            }
+                          ],
+                          "children": [
+                            {
+                              "node": "out",
+                              "expr": "cta"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "node": "text",
+          "text": "\n"
+        }
+      ]
+    },
+    {
+      "id": "footer",
+      "name": "[[Pied de page||Footer]]",
+      "body": [
+        {
+          "node": "element",
+          "id": "t6a8ddtx",
+          "tag": "footer",
+          "attrs": [
+            {
+              "name": "class",
+              "value": "footer"
+            }
+          ],
+          "children": [
+            {
+              "node": "element",
+              "id": "ibpbctcn",
+              "tag": "div",
+              "attrs": [
+                {
+                  "name": "class",
+                  "value": "footer__inner"
+                }
+              ],
+              "children": [
+                {
+                  "node": "element",
+                  "id": "pkl5mjkj",
+                  "tag": "div",
+                  "attrs": [
+                    {
+                      "name": "class",
+                      "value": "footer__brand"
+                    }
+                  ],
+                  "children": [
+                    {
+                      "node": "element",
+                      "id": "qvvhbu3x",
+                      "tag": "a",
+                      "attrs": [
+                        {
+                          "name": "class",
+                          "value": "footer__name"
+                        },
+                        {
+                          "name": "href",
+                          "value": "/"
+                        }
+                      ],
+                      "children": [
+                        {
+                          "node": "out",
+                          "expr": "site.title"
+                        }
+                      ]
+                    },
+                    {
+                      "node": "element",
+                      "id": "x92advin",
+                      "tag": "p",
+                      "attrs": [
+                        {
+                          "name": "class",
+                          "value": "footer__text"
+                        }
+                      ],
+                      "children": [
+                        {
+                          "node": "out",
+                          "expr": "site.description"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "node": "element",
+                  "id": "iqdb0jse",
+                  "tag": "nav",
+                  "attrs": [
+                    {
+                      "name": "class",
+                      "value": "footer__nav"
+                    }
+                  ],
+                  "children": [
+                    {
+                      "node": "each",
+                      "id": "f0glbdoe",
+                      "expr": "site.menus.main",
+                      "item": "lien",
+                      "children": [
+                        {
+                          "node": "element",
+                          "id": "qyq8m5ln",
+                          "tag": "a",
+                          "attrs": [
+                            {
+                              "name": "class",
+                              "value": "footer-link-1"
+                            },
+                            {
+                              "name": "href",
+                              "value": "{{ lien.url }}"
+                            }
+                          ],
+                          "children": [
+                            {
+                              "node": "out",
+                              "expr": "lien.label"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "node": "element",
+                  "id": "v2dlleq6",
+                  "tag": "div",
+                  "attrs": [
+                    {
+                      "name": "class",
+                      "value": "footer__contact"
+                    }
+                  ],
+                  "children": [
+                    {
+                      "node": "element",
+                      "id": "awwm1yo8",
+                      "tag": "a",
+                      "attrs": [
+                        {
+                          "name": "class",
+                          "value": "footer-link-2"
+                        },
+                        {
+                          "name": "href",
+                          "value": "mailto:{{ site.email }}"
+                        }
+                      ],
+                      "children": [
+                        {
+                          "node": "out",
+                          "expr": "site.email"
+                        }
+                      ]
+                    },
+                    {
+                      "node": "element",
+                      "id": "pe2y69s4",
+                      "tag": "a",
+                      "attrs": [
+                        {
+                          "name": "class",
+                          "value": "footer-link-3"
+                        },
+                        {
+                          "name": "href",
+                          "value": "tel:{{ site.phone | tel }}"
+                        }
+                      ],
+                      "children": [
+                        {
+                          "node": "out",
+                          "expr": "site.phone"
+                        }
+                      ]
+                    },
+                    {
+                      "node": "element",
+                      "id": "cgvn7zul",
+                      "tag": "p",
+                      "attrs": [
+                        {
+                          "name": "class",
+                          "value": "footer__address"
+                        }
+                      ],
+                      "children": [
+                        {
+                          "node": "out",
+                          "expr": "site.address"
+                        }
+                      ]
+                    },
+                    {
+                      "node": "element",
+                      "id": "vwtd64yr",
+                      "tag": "div",
+                      "attrs": [
+                        {
+                          "name": "class",
+                          "value": "footer__social"
+                        }
+                      ],
+                      "children": [
+                        {
+                          "node": "each",
+                          "id": "s5vn4onl",
+                          "expr": "site.menus.social",
+                          "item": "lien",
+                          "children": [
+                            {
+                              "node": "element",
+                              "id": "b2tyrcsz",
+                              "tag": "a",
+                              "attrs": [
+                                {
+                                  "name": "class",
+                                  "value": "footer-link-4"
+                                },
+                                {
+                                  "name": "href",
+                                  "value": "{{ lien.url }}"
+                                }
+                              ],
+                              "children": [
+                                {
+                                  "node": "out",
+                                  "expr": "lien.label"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "node": "element",
+              "id": "ppv3eurd",
+              "tag": "div",
+              "attrs": [
+                {
+                  "name": "class",
+                  "value": "footer__bottom"
+                }
+              ],
+              "children": [
+                {
+                  "node": "element",
+                  "id": "euic7dq6",
+                  "tag": "p",
+                  "children": [
+                    {
+                      "node": "text",
+                      "text": "© "
+                    },
+                    {
+                      "node": "out",
+                      "expr": "now() | date(\"%Y\")"
+                    },
+                    {
+                      "node": "text",
+                      "text": " "
+                    },
+                    {
+                      "node": "out",
+                      "expr": "site.title"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "node": "text",
+          "text": "\n"
+        }
+      ]
+    },
+    {
+      "id": "section-head",
+      "name": "[[Titre de section||Section heading]]",
+      "props": [
+        {
+          "name": "eyebrow",
+          "label": "[[Surtitre||Eyebrow]]",
+          "type": "text",
+          "default": "[[Rubrique||Section]]"
+        },
+        {
+          "name": "title",
+          "label": "[[Titre||Title]]",
+          "type": "text",
+          "default": "[[Un titre de section||A section title]]"
+        },
+        {
+          "name": "text",
+          "label": "[[Texte||Text]]",
+          "type": "text",
+          "default": ""
+        }
+      ],
+      "variants": [
+        {
+          "id": "center",
+          "name": "[[Centré||Centered]]",
+          "kind": "custom"
+        }
+      ],
+      "body": [
+        {
+          "node": "element",
+          "id": "aqy7i8ql",
+          "tag": "div",
+          "attrs": [
+            {
+              "name": "class",
+              "value": "section-head"
+            }
+          ],
+          "children": [
+            {
+              "node": "element",
+              "id": "b6htni2m",
+              "tag": "p",
+              "attrs": [
+                {
+                  "name": "class",
+                  "value": "eyebrow-3 ts-eyebrow-1"
+                }
+              ],
+              "children": [
+                {
+                  "node": "out",
+                  "expr": "eyebrow"
+                }
+              ]
+            },
+            {
+              "node": "element",
+              "id": "cgo5cacy",
+              "tag": "h2",
+              "attrs": [
+                {
+                  "name": "class",
+                  "value": "section-head__title"
+                }
+              ],
+              "children": [
+                {
+                  "node": "out",
+                  "expr": "title"
+                }
+              ]
+            },
+            {
+              "node": "if",
+              "id": "j51iygmz",
+              "cond": "text",
+              "then": [
+                {
+                  "node": "element",
+                  "id": "kssqc8di",
+                  "tag": "p",
+                  "attrs": [
+                    {
+                      "name": "class",
+                      "value": "lead-3 ts-lead-1"
+                    }
+                  ],
+                  "children": [
+                    {
+                      "node": "out",
+                      "expr": "text"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "node": "text",
+          "text": "\n"
+        }
+      ]
+    },
+    {
+      "id": "feature",
+      "name": "[[Avantage||Feature]]",
+      "props": [
+        {
+          "name": "title",
+          "label": "[[Titre||Title]]",
+          "type": "text",
+          "default": "[[Avantage||Feature]]"
+        },
+        {
+          "name": "text",
+          "label": "[[Texte||Text]]",
+          "type": "text",
+          "default": "[[Une phrase qui explique l'avantage.||A sentence explaining the benefit.]]"
+        }
+      ],
+      "body": [
+        {
+          "node": "element",
+          "id": "oiykmfbr",
+          "tag": "article",
+          "attrs": [
+            {
+              "name": "class",
+              "value": "feature"
+            }
+          ],
+          "children": [
+            {
+              "node": "element",
+              "id": "d432fasq",
+              "tag": "div",
+              "attrs": [
+                {
+                  "name": "class",
+                  "value": "feature__icon"
+                },
+                {
+                  "name": "data-revel-slot"
+                }
+              ],
+              "children": [
+                {
+                  "node": "element",
+                  "id": "wafwovgr",
+                  "tag": "svg",
+                  "attrs": [
+                    {
+                      "name": "class",
+                      "value": "icon-3"
+                    },
+                    {
+                      "name": "data-icon",
+                      "value": "etoile"
+                    },
+                    {
+                      "name": "viewBox",
+                      "value": "0 0 24 24"
+                    },
+                    {
+                      "name": "width",
+                      "value": "24"
+                    },
+                    {
+                      "name": "height",
+                      "value": "24"
+                    },
+                    {
+                      "name": "fill",
+                      "value": "none"
+                    },
+                    {
+                      "name": "stroke",
+                      "value": "currentColor"
+                    },
+                    {
+                      "name": "stroke-width",
+                      "value": "2"
+                    },
+                    {
+                      "name": "stroke-linecap",
+                      "value": "round"
+                    },
+                    {
+                      "name": "stroke-linejoin",
+                      "value": "round"
+                    },
+                    {
+                      "name": "aria-hidden",
+                      "value": "true"
+                    }
+                  ],
+                  "children": [
+                    {
+                      "node": "element",
+                      "id": "doemetfm",
+                      "tag": "path",
+                      "attrs": [
+                        {
+                          "name": "d",
+                          "value": "m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "node": "element",
+              "id": "w9v7t90m",
+              "tag": "h3",
+              "attrs": [
+                {
+                  "name": "class",
+                  "value": "feature__title"
+                }
+              ],
+              "children": [
+                {
+                  "node": "out",
+                  "expr": "title"
+                }
+              ]
+            },
+            {
+              "node": "element",
+              "id": "v4jd4c8d",
+              "tag": "p",
+              "attrs": [
+                {
+                  "name": "class",
+                  "value": "feature__text"
+                }
+              ],
+              "children": [
+                {
+                  "node": "out",
+                  "expr": "text"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "node": "text",
+          "text": "\n"
+        }
+      ]
+    },
+    {
+      "id": "faq",
+      "name": "[[Question||Question]]",
+      "props": [
+        {
+          "name": "question",
+          "label": "[[Question||Question]]",
+          "type": "text",
+          "default": "[[Une question fréquente ?||A frequent question?]]"
+        }
+      ],
+      "body": [
+        {
+          "node": "element",
+          "id": "u001qhc2",
+          "tag": "details",
+          "attrs": [
+            {
+              "name": "class",
+              "value": "faq"
+            },
+            {
+              "name": "name",
+              "value": "faq"
+            }
+          ],
+          "children": [
+            {
+              "node": "element",
+              "id": "z6qgy1b2",
+              "tag": "summary",
+              "attrs": [
+                {
+                  "name": "class",
+                  "value": "faq__question"
+                }
+              ],
+              "children": [
+                {
+                  "node": "out",
+                  "expr": "question"
+                },
+                {
+                  "node": "element",
+                  "id": "l1ae4v7f",
+                  "tag": "span",
+                  "attrs": [
+                    {
+                      "name": "class",
+                      "value": "faq__question__after"
+                    },
+                    {
+                      "name": "aria-hidden",
+                      "value": "true"
+                    }
+                  ],
+                  "children": [
+                    {
+                      "node": "text",
+                      "text": "+"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "node": "element",
+              "id": "ssjow0wb",
+              "tag": "div",
+              "attrs": [
+                {
+                  "name": "class",
+                  "value": "faq__answer"
+                },
+                {
+                  "name": "data-revel-slot"
+                }
+              ],
+              "children": [
+                {
+                  "node": "element",
+                  "id": "v7hnlx89",
+                  "tag": "p",
+                  "children": [
+                    {
+                      "node": "text",
+                      "text": "[[La réponse, en quelques phrases.||The answer, in a few sentences.]]"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "node": "text",
+          "text": "\n"
+        }
+      ]
+    },
+    {
+      "id": "testimonial",
+      "name": "[[Témoignage||Testimonial]]",
+      "props": [
+        {
+          "name": "quote",
+          "label": "[[Citation||Quote]]",
+          "type": "text",
+          "default": "[[Un avis client, en une ou deux phrases.||A client review, in one or two sentences.]]"
+        },
+        {
+          "name": "name",
+          "label": "[[Nom||Name]]",
+          "type": "text",
+          "default": "Camille Durand"
+        },
+        {
+          "name": "role",
+          "label": "[[Fonction||Role]]",
+          "type": "text",
+          "default": "[[Cliente||Client]]"
+        },
+        {
+          "name": "avatar",
+          "label": "[[Photo||Photo]]",
+          "type": "image",
+          "default": ""
+        }
+      ],
+      "body": [
+        {
+          "node": "element",
+          "id": "xi6houo9",
+          "tag": "figure",
+          "attrs": [
+            {
+              "name": "class",
+              "value": "testimonial"
+            }
+          ],
+          "children": [
+            {
+              "node": "element",
+              "id": "csuq0y4a",
+              "tag": "blockquote",
+              "attrs": [
+                {
+                  "name": "class",
+                  "value": "testimonial__quote"
+                }
+              ],
+              "children": [
+                {
+                  "node": "element",
+                  "id": "pmewzxkr",
+                  "tag": "p",
+                  "children": [
+                    {
+                      "node": "out",
+                      "expr": "quote"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "node": "element",
+              "id": "j61j2zj0",
+              "tag": "figcaption",
+              "attrs": [
+                {
+                  "name": "class",
+                  "value": "testimonial__author"
+                }
+              ],
+              "children": [
+                {
+                  "node": "element",
+                  "id": "ugx35gep",
+                  "tag": "img",
+                  "attrs": [
+                    {
+                      "name": "class",
+                      "value": "testimonial__avatar"
+                    },
+                    {
+                      "name": "src",
+                      "value": "{{ avatar }}"
+                    },
+                    {
+                      "name": "alt",
+                      "value": ""
+                    },
+                    {
+                      "name": "loading",
+                      "value": "lazy"
+                    }
+                  ]
+                },
+                {
+                  "node": "element",
+                  "id": "dq8hxnu3",
+                  "tag": "span",
+                  "attrs": [
+                    {
+                      "name": "class",
+                      "value": "testimonial__who"
+                    }
+                  ],
+                  "children": [
+                    {
+                      "node": "element",
+                      "id": "mpgrs8sz",
+                      "tag": "strong",
+                      "attrs": [
+                        {
+                          "name": "class",
+                          "value": "testimonial__name"
+                        }
+                      ],
+                      "children": [
+                        {
+                          "node": "out",
+                          "expr": "name"
+                        }
+                      ]
+                    },
+                    {
+                      "node": "element",
+                      "id": "f6fhrdv5",
+                      "tag": "span",
+                      "attrs": [
+                        {
+                          "name": "class",
+                          "value": "testimonial__role"
+                        }
+                      ],
+                      "children": [
+                        {
+                          "node": "out",
+                          "expr": "role"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "node": "text",
+          "text": "\n"
+        }
+      ]
+    },
+    {
+      "id": "price",
+      "name": "[[Offre||Plan]]",
+      "props": [
+        {
+          "name": "plan",
+          "label": "[[Nom de l'offre||Plan name]]",
+          "type": "text",
+          "default": "[[Essentiel||Essential]]"
+        },
+        {
+          "name": "price",
+          "label": "[[Prix||Price]]",
+          "type": "text",
+          "default": "29 €"
+        },
+        {
+          "name": "period",
+          "label": "[[Période||Period]]",
+          "type": "text",
+          "default": "[[/mois||/month]]"
+        },
+        {
+          "name": "cta",
+          "label": "[[Bouton||Button]]",
+          "type": "text",
+          "default": "[[Choisir||Choose]]"
+        },
+        {
+          "name": "link",
+          "label": "[[Lien du bouton||Button link]]",
+          "type": "link",
+          "default": "/contact/"
+        }
+      ],
+      "variants": [
+        {
+          "id": "featured",
+          "name": "[[Mise en avant||Featured]]",
+          "kind": "custom"
+        }
+      ],
+      "body": [
+        {
+          "node": "element",
+          "id": "zsu5atrf",
+          "tag": "article",
+          "attrs": [
+            {
+              "name": "class",
+              "value": "price"
+            }
+          ],
+          "children": [
+            {
+              "node": "element",
+              "id": "k3r2ugrn",
+              "tag": "p",
+              "attrs": [
+                {
+                  "name": "class",
+                  "value": "price__plan"
+                }
+              ],
+              "children": [
+                {
+                  "node": "out",
+                  "expr": "plan"
+                }
+              ]
+            },
+            {
+              "node": "element",
+              "id": "tc2gmo72",
+              "tag": "p",
+              "attrs": [
+                {
+                  "name": "class",
+                  "value": "price__amount"
+                }
+              ],
+              "children": [
+                {
+                  "node": "element",
+                  "id": "q5b1mugk",
+                  "tag": "span",
+                  "attrs": [
+                    {
+                      "name": "class",
+                      "value": "price__value"
+                    }
+                  ],
+                  "children": [
+                    {
+                      "node": "out",
+                      "expr": "price"
+                    }
+                  ]
+                },
+                {
+                  "node": "element",
+                  "id": "xjhtnvva",
+                  "tag": "span",
+                  "attrs": [
+                    {
+                      "name": "class",
+                      "value": "price__period"
+                    }
+                  ],
+                  "children": [
+                    {
+                      "node": "out",
+                      "expr": "period"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "node": "element",
+              "id": "ezbz9p8y",
+              "tag": "div",
+              "attrs": [
+                {
+                  "name": "class",
+                  "value": "price__features"
+                },
+                {
+                  "name": "data-revel-slot"
+                }
+              ],
+              "children": [
+                {
+                  "node": "element",
+                  "id": "ximkhcvc",
+                  "tag": "ul",
+                  "attrs": [
+                    {
+                      "name": "class",
+                      "value": "price-list-3"
+                    }
+                  ],
+                  "children": [
+                    {
+                      "node": "element",
+                      "id": "sc0797f5",
+                      "tag": "li",
+                      "attrs": [
+                        {
+                          "name": "class",
+                          "value": "price-list-li-7"
+                        }
+                      ],
+                      "children": [
+                        {
+                          "node": "element",
+                          "id": "szic82z2",
+                          "tag": "span",
+                          "attrs": [
+                            {
+                              "name": "class",
+                              "value": "li-before-1"
+                            },
+                            {
+                              "name": "aria-hidden",
+                              "value": "true"
+                            }
+                          ],
+                          "children": [
+                            {
+                              "node": "text",
+                              "text": "✓"
+                            }
+                          ]
+                        },
+                        {
+                          "node": "text",
+                          "text": "[[Premier avantage||First benefit]]"
+                        }
+                      ]
+                    },
+                    {
+                      "node": "element",
+                      "id": "zq6za8uv",
+                      "tag": "li",
+                      "attrs": [
+                        {
+                          "name": "class",
+                          "value": "price-list-li-8"
+                        }
+                      ],
+                      "children": [
+                        {
+                          "node": "element",
+                          "id": "r8h7s6j0",
+                          "tag": "span",
+                          "attrs": [
+                            {
+                              "name": "class",
+                              "value": "li-before-2"
+                            },
+                            {
+                              "name": "aria-hidden",
+                              "value": "true"
+                            }
+                          ],
+                          "children": [
+                            {
+                              "node": "text",
+                              "text": "✓"
+                            }
+                          ]
+                        },
+                        {
+                          "node": "text",
+                          "text": "[[Deuxième avantage||Second benefit]]"
+                        }
+                      ]
+                    },
+                    {
+                      "node": "element",
+                      "id": "ygfatyxu",
+                      "tag": "li",
+                      "attrs": [
+                        {
+                          "name": "class",
+                          "value": "price-list-li-9"
+                        }
+                      ],
+                      "children": [
+                        {
+                          "node": "element",
+                          "id": "t4qmjyfc",
+                          "tag": "span",
+                          "attrs": [
+                            {
+                              "name": "class",
+                              "value": "li-before-3"
+                            },
+                            {
+                              "name": "aria-hidden",
+                              "value": "true"
+                            }
+                          ],
+                          "children": [
+                            {
+                              "node": "text",
+                              "text": "✓"
+                            }
+                          ]
+                        },
+                        {
+                          "node": "text",
+                          "text": "[[Troisième avantage||Third benefit]]"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "node": "element",
+              "id": "ldirbqno",
+              "tag": "a",
+              "attrs": [
+                {
+                  "name": "class",
+                  "value": "btn-4 ts-btn-1"
+                },
+                {
+                  "name": "href",
+                  "value": "{{ link }}"
+                }
+              ],
+              "children": [
+                {
+                  "node": "out",
+                  "expr": "cta"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "node": "text",
+          "text": "\n"
+        }
+      ]
+    },
+    {
+      "id": "stat",
+      "name": "[[Chiffre||Figure]]",
+      "props": [
+        {
+          "name": "value",
+          "label": "[[Valeur||Value]]",
+          "type": "text",
+          "default": "120+"
+        },
+        {
+          "name": "label",
+          "label": "[[Légende||Label]]",
+          "type": "text",
+          "default": "[[projets livrés||projects delivered]]"
+        }
+      ],
+      "body": [
+        {
+          "node": "element",
+          "id": "avzv36ug",
+          "tag": "div",
+          "attrs": [
+            {
+              "name": "class",
+              "value": "stat"
+            }
+          ],
+          "children": [
+            {
+              "node": "element",
+              "id": "n1dzygy3",
+              "tag": "p",
+              "attrs": [
+                {
+                  "name": "class",
+                  "value": "stat__value"
+                }
+              ],
+              "children": [
+                {
+                  "node": "out",
+                  "expr": "value"
+                }
+              ]
+            },
+            {
+              "node": "element",
+              "id": "s9x2akue",
+              "tag": "p",
+              "attrs": [
+                {
+                  "name": "class",
+                  "value": "stat__label"
+                }
+              ],
+              "children": [
+                {
+                  "node": "out",
+                  "expr": "label"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "node": "text",
+          "text": "\n"
+        }
+      ]
+    }
+  ],
+  "passthrough": [
+    {
+      "from": "media",
+      "to": "media"
+    }
+  ],
+  "breakpoints": [
+    {
+      "id": "desktop"
+    },
+    {
+      "id": "tablet",
+      "max_width": 991
+    },
+    {
+      "id": "mobile",
+      "max_width": 767
+    }
+  ],
+  "stylesheet": {
+    "url": "/assets/site.css",
+    "items": [
+      {
+        "item": "rule",
+        "id": "tslilz9x",
+        "selector": "*, *::before, *::after",
+        "decls": [
+          {
+            "prop": "box-sizing",
+            "value": "border-box"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "lt1ua1qj",
+        "selector": "body",
+        "decls": [
+          {
+            "prop": "margin",
+            "value": "0"
+          },
+          {
+            "prop": "background",
+            "value": "var(--bg)"
+          },
+          {
+            "prop": "color",
+            "value": "var(--text)"
+          },
+          {
+            "prop": "font-family",
+            "value": "\"Lexend\", \"Segoe UI\", system-ui, sans-serif"
+          },
+          {
+            "prop": "font-size",
+            "value": "17px"
+          },
+          {
+            "prop": "line-height",
+            "value": "1.6"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "m396zszv",
+        "selector": "img",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "block"
+          },
+          {
+            "prop": "max-width",
+            "value": "100%"
+          },
+          {
+            "prop": "height",
+            "value": "auto"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "fbswxnkl",
+        "selector": "video",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "block"
+          },
+          {
+            "prop": "max-width",
+            "value": "100%"
+          },
+          {
+            "prop": "height",
+            "value": "auto"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "ddzm1ic6",
+        "selector": "svg",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "block"
+          },
+          {
+            "prop": "max-width",
+            "value": "100%"
+          },
+          {
+            "prop": "height",
+            "value": "auto"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "zf8gkoxn",
+        "selector": "a",
+        "decls": [
+          {
+            "prop": "color",
+            "value": "inherit"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "sl0myn5j",
+        "selector": "h1",
+        "decls": [
+          {
+            "prop": "margin",
+            "value": "0"
+          },
+          {
+            "prop": "font-family",
+            "value": "\"Lexend\", \"Segoe UI\", system-ui, sans-serif"
+          },
+          {
+            "prop": "font-weight",
+            "value": "var(--display-weight)"
+          },
+          {
+            "prop": "line-height",
+            "value": "1.08"
+          },
+          {
+            "prop": "letter-spacing",
+            "value": "var(--display-tracking)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "sw61bw50",
+        "selector": "h2",
+        "decls": [
+          {
+            "prop": "margin",
+            "value": "0"
+          },
+          {
+            "prop": "font-family",
+            "value": "\"Lexend\", \"Segoe UI\", system-ui, sans-serif"
+          },
+          {
+            "prop": "font-weight",
+            "value": "var(--display-weight)"
+          },
+          {
+            "prop": "line-height",
+            "value": "1.08"
+          },
+          {
+            "prop": "letter-spacing",
+            "value": "var(--display-tracking)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "wrzg8pvb",
+        "selector": "h3",
+        "decls": [
+          {
+            "prop": "margin",
+            "value": "0"
+          },
+          {
+            "prop": "font-family",
+            "value": "\"Lexend\", \"Segoe UI\", system-ui, sans-serif"
+          },
+          {
+            "prop": "font-weight",
+            "value": "var(--display-weight)"
+          },
+          {
+            "prop": "line-height",
+            "value": "1.08"
+          },
+          {
+            "prop": "letter-spacing",
+            "value": "var(--display-tracking)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "lnfvxebp",
+        "selector": "h4",
+        "decls": [
+          {
+            "prop": "margin",
+            "value": "0"
+          },
+          {
+            "prop": "font-family",
+            "value": "\"Lexend\", \"Segoe UI\", system-ui, sans-serif"
+          },
+          {
+            "prop": "font-weight",
+            "value": "var(--display-weight)"
+          },
+          {
+            "prop": "line-height",
+            "value": "1.08"
+          },
+          {
+            "prop": "letter-spacing",
+            "value": "var(--display-tracking)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "rgor9qda",
+        "selector": "h1",
+        "decls": [
+          {
+            "prop": "font-size",
+            "value": "clamp(42px, 6.4vw, 88px)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "k2iz7pyj",
+        "selector": "h2",
+        "decls": [
+          {
+            "prop": "font-size",
+            "value": "clamp(32px, 4.2vw, 56px)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "xun8xoy9",
+        "selector": "h3",
+        "decls": [
+          {
+            "prop": "font-size",
+            "value": "clamp(21px, 2vw, 26px)"
+          },
+          {
+            "prop": "line-height",
+            "value": "1.2"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "olcv4hiv",
+        "selector": "p",
+        "decls": [
+          {
+            "prop": "margin",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "px7wy29y",
+        "selector": ".section--accent",
+        "decls": [
+          {
+            "prop": "background",
+            "value": "var(--accent)"
+          },
+          {
+            "prop": "color",
+            "value": "var(--accent-ink)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "apmywy7c",
+        "selector": ".muted",
+        "decls": [
+          {
+            "prop": "color",
+            "value": "var(--muted)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "zrp948vk",
+        "selector": ".grid--3",
+        "decls": [
+          {
+            "prop": "grid-template-columns",
+            "value": "repeat(3, minmax(0, 1fr))"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "l5jnukng",
+        "selector": ".split",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "grid"
+          },
+          {
+            "prop": "grid-template-columns",
+            "value": "repeat(2, minmax(0, 1fr))"
+          },
+          {
+            "prop": "gap",
+            "value": "clamp(32px, 6vw, 96px)"
+          },
+          {
+            "prop": "align-items",
+            "value": "center"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "mfqzicxs",
+        "selector": ".media",
+        "decls": [
+          {
+            "prop": "width",
+            "value": "100%"
+          },
+          {
+            "prop": "height",
+            "value": "100%"
+          },
+          {
+            "prop": "object-fit",
+            "value": "cover"
+          },
+          {
+            "prop": "border-radius",
+            "value": "var(--radius-lg)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "t43c5j7u",
+        "selector": ".media--tall",
+        "decls": [
+          {
+            "prop": "aspect-ratio",
+            "value": "4 / 5"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "sjpfwl27",
+        "selector": ".media--wide",
+        "decls": [
+          {
+            "prop": "aspect-ratio",
+            "value": "16 / 10"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "c4wtl9v1",
+        "selector": ".actions",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "flex"
+          },
+          {
+            "prop": "flex-wrap",
+            "value": "wrap"
+          },
+          {
+            "prop": "gap",
+            "value": "12px"
+          },
+          {
+            "prop": "margin-top",
+            "value": "36px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "ji2mnaas",
+        "selector": ".link-arrow",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "inline-flex"
+          },
+          {
+            "prop": "align-items",
+            "value": "center"
+          },
+          {
+            "prop": "gap",
+            "value": "8px"
+          },
+          {
+            "prop": "font-weight",
+            "value": "600"
+          },
+          {
+            "prop": "text-decoration",
+            "value": "none"
+          },
+          {
+            "prop": "transition",
+            "value": "gap 0.2s ease"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "jnx3n4sv",
+        "selector": ".link-arrow:hover",
+        "decls": [
+          {
+            "prop": "gap",
+            "value": "12px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "gcf8erui",
+        "selector": ".tag",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "inline-block"
+          },
+          {
+            "prop": "padding",
+            "value": "5px 12px"
+          },
+          {
+            "prop": "border-radius",
+            "value": "999px"
+          },
+          {
+            "prop": "background",
+            "value": "var(--surface)"
+          },
+          {
+            "prop": "border",
+            "value": "1px solid var(--line)"
+          },
+          {
+            "prop": "font-size",
+            "value": "13px"
+          },
+          {
+            "prop": "font-weight",
+            "value": "600"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "tzfysvwq",
+        "selector": ".form",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "grid"
+          },
+          {
+            "prop": "gap",
+            "value": "18px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "ycvj3ta5",
+        "selector": ".form__row",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "grid"
+          },
+          {
+            "prop": "grid-template-columns",
+            "value": "repeat(2, minmax(0, 1fr))"
+          },
+          {
+            "prop": "gap",
+            "value": "18px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "zx8gcqfs",
+        "selector": ".field",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "grid"
+          },
+          {
+            "prop": "gap",
+            "value": "8px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "vhljg74t",
+        "selector": ".field__label",
+        "decls": [
+          {
+            "prop": "font-size",
+            "value": "var(--text-14)"
+          },
+          {
+            "prop": "font-weight",
+            "value": "600"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "gzf8bw0x",
+        "selector": ".field__input",
+        "decls": [
+          {
+            "prop": "width",
+            "value": "100%"
+          },
+          {
+            "prop": "min-height",
+            "value": "50px"
+          },
+          {
+            "prop": "padding",
+            "value": "12px 16px"
+          },
+          {
+            "prop": "border",
+            "value": "1px solid var(--line-strong)"
+          },
+          {
+            "prop": "border-radius",
+            "value": "var(--radius)"
+          },
+          {
+            "prop": "background",
+            "value": "var(--surface)"
+          },
+          {
+            "prop": "color",
+            "value": "inherit"
+          },
+          {
+            "prop": "font-family",
+            "value": "inherit"
+          },
+          {
+            "prop": "font-size",
+            "value": "inherit"
+          },
+          {
+            "prop": "font-weight",
+            "value": "inherit"
+          },
+          {
+            "prop": "font-style",
+            "value": "inherit"
+          },
+          {
+            "prop": "line-height",
+            "value": "inherit"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "zk9g9vl6",
+        "selector": ".field__input:focus",
+        "decls": [
+          {
+            "prop": "outline-width",
+            "value": "2px"
+          },
+          {
+            "prop": "outline-style",
+            "value": "solid"
+          },
+          {
+            "prop": "outline-color",
+            "value": "var(--accent)"
+          },
+          {
+            "prop": "outline-offset",
+            "value": "1px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "puylhig2",
+        "selector": ".form__status",
+        "decls": [
+          {
+            "prop": "min-height",
+            "value": "1.5em"
+          },
+          {
+            "prop": "color",
+            "value": "var(--muted)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "actac7d6",
+        "selector": ".list-plain",
+        "decls": [
+          {
+            "prop": "margin",
+            "value": "0"
+          },
+          {
+            "prop": "padding",
+            "value": "0"
+          },
+          {
+            "prop": "list-style-type",
+            "value": "none"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "cwrbi8jj",
+        "selector": ".grid--3",
+        "media": "(max-width: 991px)",
+        "decls": [
+          {
+            "prop": "grid-template-columns",
+            "value": "repeat(2, minmax(0, 1fr))"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "rfjt4ifg",
+        "selector": "body",
+        "media": "(max-width: 767px)",
+        "decls": [
+          {
+            "prop": "font-size",
+            "value": "16px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "qjaof60s",
+        "selector": ".grid--3",
+        "media": "(max-width: 767px)",
+        "decls": [
+          {
+            "prop": "grid-template-columns",
+            "value": "minmax(0, 1fr)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "rz83m675",
+        "selector": ".split",
+        "media": "(max-width: 767px)",
+        "decls": [
+          {
+            "prop": "grid-template-columns",
+            "value": "minmax(0, 1fr)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "hvt547bm",
+        "selector": ".form__row",
+        "media": "(max-width: 767px)",
+        "decls": [
+          {
+            "prop": "grid-template-columns",
+            "value": "minmax(0, 1fr)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "cqehstxr",
+        "selector": ".ticker",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "flex"
+          },
+          {
+            "prop": "align-items",
+            "value": "center"
+          },
+          {
+            "prop": "gap",
+            "value": "64px"
+          },
+          {
+            "prop": "overflow",
+            "value": "hidden"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "v6d7ry0y",
+        "selector": ".ticker__item",
+        "decls": [
+          {
+            "prop": "flex",
+            "value": "none"
+          },
+          {
+            "prop": "white-space",
+            "value": "nowrap"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "cljzszfo",
+        "selector": ".carousel",
+        "decls": [
+          {
+            "prop": "position",
+            "value": "relative"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "luucl7w2",
+        "selector": ".carousel__track",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "flex"
+          },
+          {
+            "prop": "gap",
+            "value": "20px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "yhv20cya",
+        "selector": ".carousel__slide",
+        "decls": [
+          {
+            "prop": "flex",
+            "value": "0 0 min(86%, 480px)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "vwr60grr",
+        "selector": ".carousel__bar",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "flex"
+          },
+          {
+            "prop": "align-items",
+            "value": "center"
+          },
+          {
+            "prop": "gap",
+            "value": "12px"
+          },
+          {
+            "prop": "margin-top",
+            "value": "24px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "um0ii6vq",
+        "selector": ".carousel__arrow",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "grid"
+          },
+          {
+            "prop": "align-items",
+            "value": "center"
+          },
+          {
+            "prop": "justify-items",
+            "value": "center"
+          },
+          {
+            "prop": "width",
+            "value": "46px"
+          },
+          {
+            "prop": "height",
+            "value": "46px"
+          },
+          {
+            "prop": "border",
+            "value": "1px solid var(--line-strong)"
+          },
+          {
+            "prop": "border-radius",
+            "value": "50%"
+          },
+          {
+            "prop": "background",
+            "value": "none"
+          },
+          {
+            "prop": "color",
+            "value": "inherit"
+          },
+          {
+            "prop": "font-family",
+            "value": "inherit"
+          },
+          {
+            "prop": "font-size",
+            "value": "inherit"
+          },
+          {
+            "prop": "font-weight",
+            "value": "inherit"
+          },
+          {
+            "prop": "font-style",
+            "value": "inherit"
+          },
+          {
+            "prop": "line-height",
+            "value": "inherit"
+          },
+          {
+            "prop": "cursor",
+            "value": "pointer"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "dwbvaeb5",
+        "selector": ".carousel__arrow:disabled",
+        "decls": [
+          {
+            "prop": "opacity",
+            "value": "0.35"
+          },
+          {
+            "prop": "cursor",
+            "value": "default"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "a3ganbxo",
+        "selector": ".carousel__count",
+        "decls": [
+          {
+            "prop": "font-size",
+            "value": "var(--text-14)"
+          },
+          {
+            "prop": "color",
+            "value": "var(--muted)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "zs8yyjnc",
+        "selector": ".tabs__list",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "flex"
+          },
+          {
+            "prop": "flex-wrap",
+            "value": "wrap"
+          },
+          {
+            "prop": "gap",
+            "value": "8px"
+          },
+          {
+            "prop": "margin-bottom",
+            "value": "32px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "tpn5jx4o",
+        "selector": ".tab",
+        "decls": [
+          {
+            "prop": "padding",
+            "value": "10px 20px"
+          },
+          {
+            "prop": "border",
+            "value": "1px solid var(--line-strong)"
+          },
+          {
+            "prop": "border-radius",
+            "value": "999px"
+          },
+          {
+            "prop": "background",
+            "value": "none"
+          },
+          {
+            "prop": "color",
+            "value": "inherit"
+          },
+          {
+            "prop": "font-style",
+            "value": "normal"
+          },
+          {
+            "prop": "font-weight",
+            "value": "600"
+          },
+          {
+            "prop": "font-size",
+            "value": "var(--text-15)"
+          },
+          {
+            "prop": "line-height",
+            "value": "1"
+          },
+          {
+            "prop": "font-family",
+            "value": "\"Lexend\", \"Segoe UI\", system-ui, sans-serif"
+          },
+          {
+            "prop": "cursor",
+            "value": "pointer"
+          },
+          {
+            "prop": "transition",
+            "value": "background-color 0.2s ease, color 0.2s ease"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "mbhdhwpx",
+        "selector": ".tab.is-active",
+        "decls": [
+          {
+            "prop": "background",
+            "value": "var(--text)"
+          },
+          {
+            "prop": "color",
+            "value": "var(--bg)"
+          },
+          {
+            "prop": "border-color",
+            "value": "var(--text)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "bp7utvo1",
+        "selector": ".filters",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "flex"
+          },
+          {
+            "prop": "flex-wrap",
+            "value": "wrap"
+          },
+          {
+            "prop": "gap",
+            "value": "8px"
+          },
+          {
+            "prop": "margin-bottom",
+            "value": "36px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "uuzz7vww",
+        "selector": ".filter",
+        "decls": [
+          {
+            "prop": "padding",
+            "value": "9px 18px"
+          },
+          {
+            "prop": "border",
+            "value": "1px solid var(--line-strong)"
+          },
+          {
+            "prop": "border-radius",
+            "value": "999px"
+          },
+          {
+            "prop": "background",
+            "value": "none"
+          },
+          {
+            "prop": "color",
+            "value": "inherit"
+          },
+          {
+            "prop": "font-style",
+            "value": "normal"
+          },
+          {
+            "prop": "font-weight",
+            "value": "500"
+          },
+          {
+            "prop": "font-size",
+            "value": "var(--text-15)"
+          },
+          {
+            "prop": "line-height",
+            "value": "1"
+          },
+          {
+            "prop": "font-family",
+            "value": "\"Lexend\", \"Segoe UI\", system-ui, sans-serif"
+          },
+          {
+            "prop": "cursor",
+            "value": "pointer"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "t3g55j5x",
+        "selector": ".filter.is-active",
+        "decls": [
+          {
+            "prop": "background",
+            "value": "var(--text)"
+          },
+          {
+            "prop": "color",
+            "value": "var(--bg)"
+          },
+          {
+            "prop": "border-color",
+            "value": "var(--text)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "cydzhizx",
+        "selector": ".progress",
+        "decls": [
+          {
+            "prop": "position",
+            "value": "fixed"
+          },
+          {
+            "prop": "top",
+            "value": "0"
+          },
+          {
+            "prop": "left",
+            "value": "0"
+          },
+          {
+            "prop": "right",
+            "value": "0"
+          },
+          {
+            "prop": "z-index",
+            "value": "60"
+          },
+          {
+            "prop": "height",
+            "value": "3px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "nlop5oz9",
+        "selector": ".progress__fill",
+        "decls": [
+          {
+            "prop": "width",
+            "value": "0%"
+          },
+          {
+            "prop": "height",
+            "value": "100%"
+          },
+          {
+            "prop": "background",
+            "value": "var(--accent)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "st8tgrvk",
+        "selector": ".reveal",
+        "decls": [
+          {
+            "prop": "position",
+            "value": "relative"
+          },
+          {
+            "prop": "overflow",
+            "value": "hidden"
+          },
+          {
+            "prop": "border-radius",
+            "value": "var(--radius-lg)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "rivxhj6j",
+        "selector": ".reveal__before",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "block"
+          },
+          {
+            "prop": "width",
+            "value": "100%"
+          },
+          {
+            "prop": "height",
+            "value": "100%"
+          },
+          {
+            "prop": "object-fit",
+            "value": "cover"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "evu73f4b",
+        "selector": ".reveal__after",
+        "decls": [
+          {
+            "prop": "position",
+            "value": "absolute"
+          },
+          {
+            "prop": "inset",
+            "value": "0"
+          },
+          {
+            "prop": "width",
+            "value": "100%"
+          },
+          {
+            "prop": "height",
+            "value": "100%"
+          },
+          {
+            "prop": "object-fit",
+            "value": "cover"
+          },
+          {
+            "prop": "opacity",
+            "value": "0"
+          },
+          {
+            "prop": "transition",
+            "value": "opacity 0.35s ease"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "w3qoonze",
+        "selector": ".player",
+        "decls": [
+          {
+            "prop": "position",
+            "value": "relative"
+          },
+          {
+            "prop": "margin",
+            "value": "0"
+          },
+          {
+            "prop": "overflow",
+            "value": "hidden"
+          },
+          {
+            "prop": "border-radius",
+            "value": "var(--radius-lg)"
+          },
+          {
+            "prop": "aspect-ratio",
+            "value": "16 / 9"
+          },
+          {
+            "prop": "background",
+            "value": "#000"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "dyxiaorj",
+        "selector": ".player__cover",
+        "decls": [
+          {
+            "prop": "position",
+            "value": "absolute"
+          },
+          {
+            "prop": "inset",
+            "value": "0"
+          },
+          {
+            "prop": "padding",
+            "value": "0"
+          },
+          {
+            "prop": "border",
+            "value": "0"
+          },
+          {
+            "prop": "background",
+            "value": "none"
+          },
+          {
+            "prop": "cursor",
+            "value": "pointer"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "ok72yosf",
+        "selector": ".player__image",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "block"
+          },
+          {
+            "prop": "width",
+            "value": "100%"
+          },
+          {
+            "prop": "height",
+            "value": "100%"
+          },
+          {
+            "prop": "object-fit",
+            "value": "cover"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "vyduzp76",
+        "selector": ".player__button",
+        "decls": [
+          {
+            "prop": "position",
+            "value": "absolute"
+          },
+          {
+            "prop": "top",
+            "value": "50%"
+          },
+          {
+            "prop": "left",
+            "value": "50%"
+          },
+          {
+            "prop": "display",
+            "value": "grid"
+          },
+          {
+            "prop": "align-items",
+            "value": "center"
+          },
+          {
+            "prop": "justify-items",
+            "value": "center"
+          },
+          {
+            "prop": "width",
+            "value": "76px"
+          },
+          {
+            "prop": "height",
+            "value": "76px"
+          },
+          {
+            "prop": "border-radius",
+            "value": "50%"
+          },
+          {
+            "prop": "background",
+            "value": "rgba(0, 0, 0, 0.55)"
+          },
+          {
+            "prop": "color",
+            "value": "var(--surface)"
+          },
+          {
+            "prop": "transform",
+            "value": "translate(-50%, -50%)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "wpxo22z5",
+        "selector": ".player__button svg",
+        "decls": [
+          {
+            "prop": "width",
+            "value": "30px"
+          },
+          {
+            "prop": "height",
+            "value": "30px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "xablbz3t",
+        "selector": ".page-hero",
+        "decls": [
+          {
+            "prop": "padding",
+            "value": "clamp(64px, 9vw, 128px) 0 clamp(32px, 4vw, 56px)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "yqovt50i",
+        "selector": ".prose p",
+        "decls": [
+          {
+            "prop": "margin",
+            "value": "0 0 1.2em"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "h009mdgw",
+        "selector": ".prose h2",
+        "decls": [
+          {
+            "prop": "margin",
+            "value": "1.4em 0 0.5em"
+          },
+          {
+            "prop": "font-size",
+            "value": "clamp(26px, 3vw, 34px)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "tswygc9y",
+        "selector": ".prose ul",
+        "decls": [
+          {
+            "prop": "padding-left",
+            "value": "1.2em"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "qsfj18g1",
+        "selector": ".form--narrow",
+        "decls": [
+          {
+            "prop": "max-width",
+            "value": "720px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "ltca6epk",
+        "selector": ".contact",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "grid"
+          },
+          {
+            "prop": "grid-template-columns",
+            "value": "0.9fr 1.1fr"
+          },
+          {
+            "prop": "gap",
+            "value": "clamp(32px, 6vw, 96px)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "y5ckr9nc",
+        "selector": ".contact__info",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "grid"
+          },
+          {
+            "prop": "align-content",
+            "value": "start"
+          },
+          {
+            "prop": "gap",
+            "value": "22px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "rr5sp88m",
+        "selector": ".contact__item",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "grid"
+          },
+          {
+            "prop": "gap",
+            "value": "4px"
+          },
+          {
+            "prop": "padding-bottom",
+            "value": "20px"
+          },
+          {
+            "prop": "border-bottom",
+            "value": "1px solid var(--line)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "p1woyvo1",
+        "selector": ".contact__item a",
+        "decls": [
+          {
+            "prop": "font-size",
+            "value": "var(--text-19)"
+          },
+          {
+            "prop": "font-weight",
+            "value": "600"
+          },
+          {
+            "prop": "text-decoration",
+            "value": "none"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "ivtla20g",
+        "selector": ".contact__item p",
+        "decls": [
+          {
+            "prop": "font-size",
+            "value": "var(--text-19)"
+          },
+          {
+            "prop": "font-weight",
+            "value": "600"
+          },
+          {
+            "prop": "text-decoration",
+            "value": "none"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "inpwwu9b",
+        "selector": ".contact",
+        "media": "(max-width: 991px)",
+        "decls": [
+          {
+            "prop": "grid-template-columns",
+            "value": "minmax(0, 1fr)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "vzo6iq73",
+        "selector": ".navbar",
+        "decls": [
+          {
+            "prop": "position",
+            "value": "sticky"
+          },
+          {
+            "prop": "top",
+            "value": "0"
+          },
+          {
+            "prop": "z-index",
+            "value": "50"
+          },
+          {
+            "prop": "background",
+            "value": "color-mix(in srgb, var(--bg) 86%, transparent)"
+          },
+          {
+            "prop": "backdrop-filter",
+            "value": "blur(14px)"
+          },
+          {
+            "prop": "border-bottom",
+            "value": "1px solid var(--line)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "o5hcwpfy",
+        "selector": ".navbar__inner",
+        "decls": [
+          {
+            "prop": "position",
+            "value": "relative"
+          },
+          {
+            "prop": "display",
+            "value": "flex"
+          },
+          {
+            "prop": "align-items",
+            "value": "center"
+          },
+          {
+            "prop": "justify-content",
+            "value": "space-between"
+          },
+          {
+            "prop": "gap",
+            "value": "24px"
+          },
+          {
+            "prop": "max-width",
+            "value": "var(--max)"
+          },
+          {
+            "prop": "min-height",
+            "value": "72px"
+          },
+          {
+            "prop": "margin",
+            "value": "0 auto"
+          },
+          {
+            "prop": "padding",
+            "value": "0 var(--pad)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "ks5n7ggu",
+        "selector": ".navbar__brand",
+        "decls": [
+          {
+            "prop": "font-family",
+            "value": "\"Lexend\", \"Segoe UI\", system-ui, sans-serif"
+          },
+          {
+            "prop": "font-size",
+            "value": "21px"
+          },
+          {
+            "prop": "font-weight",
+            "value": "700"
+          },
+          {
+            "prop": "letter-spacing",
+            "value": "-0.01em"
+          },
+          {
+            "prop": "text-decoration",
+            "value": "none"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "r6cf9hvk",
+        "selector": ".navbar__menu",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "flex"
+          },
+          {
+            "prop": "align-items",
+            "value": "center"
+          },
+          {
+            "prop": "gap",
+            "value": "28px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "cf9mhe9j",
+        "selector": ".navbar__link",
+        "decls": [
+          {
+            "prop": "font-size",
+            "value": "var(--text-15)"
+          },
+          {
+            "prop": "font-weight",
+            "value": "500"
+          },
+          {
+            "prop": "text-decoration",
+            "value": "none"
+          },
+          {
+            "prop": "opacity",
+            "value": "0.78"
+          },
+          {
+            "prop": "transition",
+            "value": "opacity 0.2s ease"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "lokz9mpx",
+        "selector": ".navbar__link:hover",
+        "decls": [
+          {
+            "prop": "opacity",
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "jnrj8j0b",
+        "selector": ".navbar__link[aria-current=\"page\"]",
+        "decls": [
+          {
+            "prop": "opacity",
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "o0p10yfb",
+        "selector": ".navbar__toggle",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "none"
+          },
+          {
+            "prop": "padding",
+            "value": "8px 14px"
+          },
+          {
+            "prop": "border",
+            "value": "1px solid var(--line-strong)"
+          },
+          {
+            "prop": "border-radius",
+            "value": "999px"
+          },
+          {
+            "prop": "background",
+            "value": "none"
+          },
+          {
+            "prop": "color",
+            "value": "inherit"
+          },
+          {
+            "prop": "font-style",
+            "value": "normal"
+          },
+          {
+            "prop": "font-weight",
+            "value": "600"
+          },
+          {
+            "prop": "font-size",
+            "value": "var(--text-14)"
+          },
+          {
+            "prop": "line-height",
+            "value": "1"
+          },
+          {
+            "prop": "font-family",
+            "value": "\"Lexend\", \"Segoe UI\", system-ui, sans-serif"
+          },
+          {
+            "prop": "cursor",
+            "value": "pointer"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "bopre2ij",
+        "selector": ".navbar.is-over",
+        "decls": [
+          {
+            "prop": "position",
+            "value": "absolute"
+          },
+          {
+            "prop": "left",
+            "value": "0"
+          },
+          {
+            "prop": "right",
+            "value": "0"
+          },
+          {
+            "prop": "background",
+            "value": "transparent"
+          },
+          {
+            "prop": "border-bottom-color",
+            "value": "transparent"
+          },
+          {
+            "prop": "backdrop-filter",
+            "value": "none"
+          },
+          {
+            "prop": "color",
+            "value": "var(--surface)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "i2wjg3x9",
+        "selector": ".navbar__toggle",
+        "media": "(max-width: 991px)",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "block"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "rb7x8bdo",
+        "selector": ".navbar__menu",
+        "media": "(max-width: 991px)",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "none"
+          },
+          {
+            "prop": "position",
+            "value": "absolute"
+          },
+          {
+            "prop": "top",
+            "value": "100%"
+          },
+          {
+            "prop": "left",
+            "value": "0"
+          },
+          {
+            "prop": "right",
+            "value": "0"
+          },
+          {
+            "prop": "flex-direction",
+            "value": "column"
+          },
+          {
+            "prop": "align-items",
+            "value": "flex-start"
+          },
+          {
+            "prop": "gap",
+            "value": "18px"
+          },
+          {
+            "prop": "padding",
+            "value": "20px var(--pad) 28px"
+          },
+          {
+            "prop": "background",
+            "value": "var(--bg)"
+          },
+          {
+            "prop": "color",
+            "value": "var(--text)"
+          },
+          {
+            "prop": "border-bottom",
+            "value": "1px solid var(--line)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "jm89pv2h",
+        "selector": ".footer",
+        "decls": [
+          {
+            "prop": "border-top",
+            "value": "1px solid var(--line)"
+          },
+          {
+            "prop": "background",
+            "value": "var(--surface)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "q8s1mfli",
+        "selector": ".footer__inner",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "grid"
+          },
+          {
+            "prop": "grid-template-columns",
+            "value": "2fr 1fr 1.4fr"
+          },
+          {
+            "prop": "gap",
+            "value": "40px"
+          },
+          {
+            "prop": "max-width",
+            "value": "var(--max)"
+          },
+          {
+            "prop": "margin",
+            "value": "0 auto"
+          },
+          {
+            "prop": "padding",
+            "value": "72px var(--pad) 48px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "t89h1kef",
+        "selector": ".footer__name",
+        "decls": [
+          {
+            "prop": "font-family",
+            "value": "\"Lexend\", \"Segoe UI\", system-ui, sans-serif"
+          },
+          {
+            "prop": "font-size",
+            "value": "24px"
+          },
+          {
+            "prop": "font-weight",
+            "value": "700"
+          },
+          {
+            "prop": "text-decoration",
+            "value": "none"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "ylo2chst",
+        "selector": ".footer__text",
+        "decls": [
+          {
+            "prop": "max-width",
+            "value": "360px"
+          },
+          {
+            "prop": "margin-top",
+            "value": "14px"
+          },
+          {
+            "prop": "color",
+            "value": "var(--muted)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "l9psqlu1",
+        "selector": ".footer__nav",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "grid"
+          },
+          {
+            "prop": "align-content",
+            "value": "start"
+          },
+          {
+            "prop": "gap",
+            "value": "10px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "s51ootgc",
+        "selector": ".footer__contact",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "grid"
+          },
+          {
+            "prop": "align-content",
+            "value": "start"
+          },
+          {
+            "prop": "gap",
+            "value": "10px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "i32fh2fs",
+        "selector": ".footer__address",
+        "decls": [
+          {
+            "prop": "color",
+            "value": "var(--muted)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "ph87j3ui",
+        "selector": ".footer__social",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "flex"
+          },
+          {
+            "prop": "flex-wrap",
+            "value": "wrap"
+          },
+          {
+            "prop": "gap",
+            "value": "16px"
+          },
+          {
+            "prop": "margin-top",
+            "value": "8px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "oltugxkf",
+        "selector": ".footer__bottom",
+        "decls": [
+          {
+            "prop": "max-width",
+            "value": "var(--max)"
+          },
+          {
+            "prop": "margin",
+            "value": "0 auto"
+          },
+          {
+            "prop": "padding",
+            "value": "22px var(--pad) 32px"
+          },
+          {
+            "prop": "border-top",
+            "value": "1px solid var(--line)"
+          },
+          {
+            "prop": "font-size",
+            "value": "var(--text-14)"
+          },
+          {
+            "prop": "color",
+            "value": "var(--muted)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "vf1p2yck",
+        "selector": ".footer__inner",
+        "media": "(max-width: 767px)",
+        "decls": [
+          {
+            "prop": "grid-template-columns",
+            "value": "minmax(0, 1fr)"
+          },
+          {
+            "prop": "gap",
+            "value": "32px"
+          },
+          {
+            "prop": "padding-top",
+            "value": "56px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "h14w6elh",
+        "selector": ".section-head",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "grid"
+          },
+          {
+            "prop": "gap",
+            "value": "18px"
+          },
+          {
+            "prop": "max-width",
+            "value": "760px"
+          },
+          {
+            "prop": "margin-bottom",
+            "value": "clamp(40px, 5vw, 64px)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "gwr1igt8",
+        "selector": ".section-head__title",
+        "decls": [
+          {
+            "prop": "text-wrap",
+            "value": "balance"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "grwjimb5",
+        "selector": ".section-head.is-center",
+        "decls": [
+          {
+            "prop": "margin-left",
+            "value": "auto"
+          },
+          {
+            "prop": "margin-right",
+            "value": "auto"
+          },
+          {
+            "prop": "text-align",
+            "value": "center"
+          },
+          {
+            "prop": "justify-items",
+            "value": "center"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "hnbwksk8",
+        "selector": ".feature",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "grid"
+          },
+          {
+            "prop": "align-content",
+            "value": "start"
+          },
+          {
+            "prop": "gap",
+            "value": "14px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "a954jr5i",
+        "selector": ".feature__icon",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "grid"
+          },
+          {
+            "prop": "align-items",
+            "value": "center"
+          },
+          {
+            "prop": "justify-items",
+            "value": "center"
+          },
+          {
+            "prop": "width",
+            "value": "52px"
+          },
+          {
+            "prop": "height",
+            "value": "52px"
+          },
+          {
+            "prop": "border-radius",
+            "value": "16px"
+          },
+          {
+            "prop": "background",
+            "value": "color-mix(in srgb, var(--accent) 14%, transparent)"
+          },
+          {
+            "prop": "color",
+            "value": "var(--accent)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "isnq9qch",
+        "selector": ".feature__text",
+        "decls": [
+          {
+            "prop": "color",
+            "value": "var(--muted)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "jo23cwlk",
+        "selector": ".faq",
+        "decls": [
+          {
+            "prop": "border-bottom",
+            "value": "1px solid var(--line)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "cawaav6u",
+        "selector": ".faq__question",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "flex"
+          },
+          {
+            "prop": "justify-content",
+            "value": "space-between"
+          },
+          {
+            "prop": "gap",
+            "value": "24px"
+          },
+          {
+            "prop": "padding",
+            "value": "24px 0"
+          },
+          {
+            "prop": "font-size",
+            "value": "var(--text-19)"
+          },
+          {
+            "prop": "font-weight",
+            "value": "600"
+          },
+          {
+            "prop": "cursor",
+            "value": "pointer"
+          },
+          {
+            "prop": "list-style-type",
+            "value": "none"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "j9wfsnyl",
+        "selector": ".faq__answer",
+        "decls": [
+          {
+            "prop": "padding",
+            "value": "0 0 26px"
+          },
+          {
+            "prop": "color",
+            "value": "var(--muted)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "o041p6d9",
+        "selector": ".testimonial",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "grid"
+          },
+          {
+            "prop": "gap",
+            "value": "28px"
+          },
+          {
+            "prop": "margin",
+            "value": "0"
+          },
+          {
+            "prop": "padding",
+            "value": "clamp(28px, 3vw, 40px)"
+          },
+          {
+            "prop": "border",
+            "value": "1px solid var(--line)"
+          },
+          {
+            "prop": "border-radius",
+            "value": "var(--radius-lg)"
+          },
+          {
+            "prop": "background",
+            "value": "var(--surface)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "nqwo0f3x",
+        "selector": ".testimonial__quote",
+        "decls": [
+          {
+            "prop": "margin",
+            "value": "0"
+          },
+          {
+            "prop": "font-family",
+            "value": "\"Lexend\", \"Segoe UI\", system-ui, sans-serif"
+          },
+          {
+            "prop": "font-size",
+            "value": "clamp(19px, 1.7vw, 23px)"
+          },
+          {
+            "prop": "line-height",
+            "value": "1.45"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "aexefj55",
+        "selector": ".testimonial__author",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "flex"
+          },
+          {
+            "prop": "align-items",
+            "value": "center"
+          },
+          {
+            "prop": "gap",
+            "value": "14px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "h8591kx9",
+        "selector": ".testimonial__avatar",
+        "decls": [
+          {
+            "prop": "width",
+            "value": "48px"
+          },
+          {
+            "prop": "height",
+            "value": "48px"
+          },
+          {
+            "prop": "border-radius",
+            "value": "50%"
+          },
+          {
+            "prop": "object-fit",
+            "value": "cover"
+          },
+          {
+            "prop": "background",
+            "value": "var(--line)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "cg950asl",
+        "selector": ".testimonial__who",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "grid"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "jufx1b7c",
+        "selector": ".testimonial__role",
+        "decls": [
+          {
+            "prop": "font-size",
+            "value": "var(--text-14)"
+          },
+          {
+            "prop": "color",
+            "value": "var(--muted)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "nnsoakju",
+        "selector": ".price",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "flex"
+          },
+          {
+            "prop": "flex-direction",
+            "value": "column"
+          },
+          {
+            "prop": "gap",
+            "value": "22px"
+          },
+          {
+            "prop": "padding",
+            "value": "34px"
+          },
+          {
+            "prop": "border",
+            "value": "1px solid var(--line)"
+          },
+          {
+            "prop": "border-radius",
+            "value": "var(--radius-lg)"
+          },
+          {
+            "prop": "background",
+            "value": "var(--surface)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "y47qyq2n",
+        "selector": ".price__plan",
+        "decls": [
+          {
+            "prop": "font-weight",
+            "value": "600"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "t5k4afph",
+        "selector": ".price__amount",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "flex"
+          },
+          {
+            "prop": "align-items",
+            "value": "baseline"
+          },
+          {
+            "prop": "gap",
+            "value": "6px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "mrdc8ear",
+        "selector": ".price__value",
+        "decls": [
+          {
+            "prop": "font-family",
+            "value": "\"Lexend\", \"Segoe UI\", system-ui, sans-serif"
+          },
+          {
+            "prop": "font-size",
+            "value": "48px"
+          },
+          {
+            "prop": "font-weight",
+            "value": "var(--display-weight)"
+          },
+          {
+            "prop": "line-height",
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "fd7k6dv0",
+        "selector": ".price__period",
+        "decls": [
+          {
+            "prop": "color",
+            "value": "var(--muted)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "estnxfqd",
+        "selector": ".price__features",
+        "decls": [
+          {
+            "prop": "flex",
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "uwehqztd",
+        "selector": ".price.is-featured",
+        "decls": [
+          {
+            "prop": "border-color",
+            "value": "var(--accent)"
+          },
+          {
+            "prop": "box-shadow",
+            "value": "0 24px 60px color-mix(in srgb, var(--accent) 22%, transparent)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "poudfwx2",
+        "selector": ".stat",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "grid"
+          },
+          {
+            "prop": "gap",
+            "value": "6px"
+          },
+          {
+            "prop": "padding-top",
+            "value": "22px"
+          },
+          {
+            "prop": "border-top",
+            "value": "1px solid var(--line-strong)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "u1azptbh",
+        "selector": ".stat__value",
+        "decls": [
+          {
+            "prop": "white-space",
+            "value": "nowrap"
+          },
+          {
+            "prop": "font-family",
+            "value": "\"Lexend\", \"Segoe UI\", system-ui, sans-serif"
+          },
+          {
+            "prop": "font-size",
+            "value": "clamp(40px, 5vw, 64px)"
+          },
+          {
+            "prop": "font-weight",
+            "value": "var(--display-weight)"
+          },
+          {
+            "prop": "line-height",
+            "value": "1"
+          },
+          {
+            "prop": "letter-spacing",
+            "value": "var(--display-tracking)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "v6mter3q",
+        "selector": ".stat__label",
+        "decls": [
+          {
+            "prop": "color",
+            "value": "var(--muted)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "myvzf69g",
+        "selector": ":root",
+        "decls": [
+          {
+            "prop": "color-scheme",
+            "value": "light"
+          },
+          {
+            "prop": "--bg",
+            "value": "#fffaf0"
+          },
+          {
+            "prop": "--surface",
+            "value": "#ffffff"
+          },
+          {
+            "prop": "--text",
+            "value": "#1e1b4b"
+          },
+          {
+            "prop": "--muted",
+            "value": "#5f5c86"
+          },
+          {
+            "prop": "--line",
+            "value": "rgba(30, 27, 75, 0.1)"
+          },
+          {
+            "prop": "--line-strong",
+            "value": "rgba(30, 27, 75, 0.22)"
+          },
+          {
+            "prop": "--accent",
+            "value": "#ea580c"
+          },
+          {
+            "prop": "--accent-ink",
+            "value": "#ffffff"
+          },
+          {
+            "prop": "--display-weight",
+            "value": "700"
+          },
+          {
+            "prop": "--display-tracking",
+            "value": "-0.035em"
+          },
+          {
+            "prop": "--radius",
+            "value": "14px"
+          },
+          {
+            "prop": "--radius-lg",
+            "value": "24px"
+          },
+          {
+            "prop": "--radius-btn",
+            "value": "14px"
+          },
+          {
+            "prop": "--max",
+            "value": "1180px"
+          },
+          {
+            "prop": "--pad",
+            "value": "clamp(20px, 4vw, 40px)"
+          },
+          {
+            "prop": "--section",
+            "value": "clamp(80px, 10vw, 128px)"
+          },
+          {
+            "prop": "--text-14",
+            "value": "14px"
+          },
+          {
+            "prop": "--text-15",
+            "value": "15px"
+          },
+          {
+            "prop": "--text-19",
+            "value": "19px"
+          },
+          {
+            "prop": "--site-width",
+            "value": "640px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "ts3u171l",
+        "selector": ":root",
+        "media": "(prefers-color-scheme: dark)",
+        "decls": [
+          {
+            "prop": "color-scheme",
+            "value": "dark"
+          },
+          {
+            "prop": "--bg",
+            "value": "#13112e"
+          },
+          {
+            "prop": "--surface",
+            "value": "#1c1a40"
+          },
+          {
+            "prop": "--text",
+            "value": "#f4f2ff"
+          },
+          {
+            "prop": "--muted",
+            "value": "#b0add6"
+          },
+          {
+            "prop": "--line",
+            "value": "rgba(244, 242, 255, 0.1)"
+          },
+          {
+            "prop": "--line-strong",
+            "value": "rgba(244, 242, 255, 0.22)"
+          },
+          {
+            "prop": "--accent",
+            "value": "#fb923c"
+          },
+          {
+            "prop": "--accent-ink",
+            "value": "#13112e"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "ltj5r8h7",
+        "selector": ".course-hero__media",
+        "decls": [
+          {
+            "prop": "position",
+            "value": "relative"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "pkkf9p14",
+        "selector": ".course-hero__chip",
+        "decls": [
+          {
+            "prop": "position",
+            "value": "absolute"
+          },
+          {
+            "prop": "right",
+            "value": "-16px"
+          },
+          {
+            "prop": "top",
+            "value": "32px"
+          },
+          {
+            "prop": "padding",
+            "value": "14px 18px"
+          },
+          {
+            "prop": "border-radius",
+            "value": "16px"
+          },
+          {
+            "prop": "background",
+            "value": "var(--surface)"
+          },
+          {
+            "prop": "box-shadow",
+            "value": "0 16px 40px rgba(0, 0, 0, 0.14)"
+          },
+          {
+            "prop": "font-weight",
+            "value": "700"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "ac2xzzfy",
+        "selector": ".course-hero__chip",
+        "media": "(max-width: 767px)",
+        "decls": [
+          {
+            "prop": "right",
+            "value": "12px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "hr97ms29",
+        "selector": ".page",
+        "decls": [
+          {
+            "prop": "overflow",
+            "value": "clip visible"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "xhhzbjgl",
+        "selector": ".faq__question__after",
+        "decls": [
+          {
+            "prop": "font-weight",
+            "value": "400"
+          },
+          {
+            "prop": "transition",
+            "value": "transform 0.25s ease"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "rz5y0cs4",
+        "selector": "[open] .faq__question__after",
+        "decls": [
+          {
+            "prop": "transform",
+            "value": "rotate(45deg)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "ysig6sbr",
+        "selector": ".page",
+        "media": "(max-width: 991px)",
+        "decls": [
+          {
+            "prop": "overflow",
+            "value": "clip visible"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "lbh8ejm3",
+        "selector": ".is-open .navbar__menu",
+        "media": "(max-width: 991px)",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "flex"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "k0ouxa0y",
+        "selector": ".page",
+        "media": "(max-width: 767px)",
+        "decls": [
+          {
+            "prop": "overflow",
+            "value": "clip visible"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "npdos90q",
+        "selector": ".ts-eyebrow-1",
+        "decls": [
+          {
+            "prop": "font-size",
+            "value": "13px"
+          },
+          {
+            "prop": "font-weight",
+            "value": "600"
+          },
+          {
+            "prop": "letter-spacing",
+            "value": "0.14em"
+          },
+          {
+            "prop": "text-transform",
+            "value": "uppercase"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "b7i7ify8",
+        "selector": ".ts-lead-1",
+        "decls": [
+          {
+            "prop": "font-size",
+            "value": "clamp(18px, 1.6vw, 21px)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "debqnk7k",
+        "selector": ".ts-btn-1",
+        "decls": [
+          {
+            "prop": "font-style",
+            "value": "normal"
+          },
+          {
+            "prop": "font-weight",
+            "value": "600"
+          },
+          {
+            "prop": "font-size",
+            "value": "16px"
+          },
+          {
+            "prop": "line-height",
+            "value": "1"
+          },
+          {
+            "prop": "font-family",
+            "value": "\"Lexend\", \"Segoe UI\", system-ui, sans-serif"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "nd5jdf0b",
+        "selector": ".container-1",
+        "decls": [
+          {
+            "prop": "width",
+            "value": "100%"
+          },
+          {
+            "prop": "max-width",
+            "value": "var(--max)"
+          },
+          {
+            "prop": "margin",
+            "value": "0 auto"
+          },
+          {
+            "prop": "display",
+            "value": "grid"
+          },
+          {
+            "prop": "grid-template-columns",
+            "value": "1.1fr 0.9fr"
+          },
+          {
+            "prop": "gap",
+            "value": "clamp(32px, 5vw, 72px)"
+          },
+          {
+            "prop": "align-items",
+            "value": "center"
+          },
+          {
+            "prop": "padding",
+            "value": "clamp(48px, 7vw, 96px) 0"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "ijntjvs7",
+        "selector": ".container-1",
+        "media": "(max-width: 767px)",
+        "decls": [
+          {
+            "prop": "grid-template-columns",
+            "value": "minmax(0, 1fr)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "gry3210p",
+        "selector": ".stack-1",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "grid"
+          },
+          {
+            "prop": "gap",
+            "value": "20px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "kqmkb6wi",
+        "selector": ".eyebrow-1",
+        "decls": [
+          {
+            "prop": "margin",
+            "value": "0 0 18px"
+          },
+          {
+            "prop": "color",
+            "value": "var(--accent)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "we7f9hj6",
+        "selector": ".lead-1",
+        "decls": [
+          {
+            "prop": "max-width",
+            "value": "var(--site-width)"
+          },
+          {
+            "prop": "color",
+            "value": "var(--muted)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "ogzypakd",
+        "selector": ".btn-1",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "inline-flex"
+          },
+          {
+            "prop": "align-items",
+            "value": "center"
+          },
+          {
+            "prop": "justify-content",
+            "value": "center"
+          },
+          {
+            "prop": "gap",
+            "value": "10px"
+          },
+          {
+            "prop": "min-height",
+            "value": "48px"
+          },
+          {
+            "prop": "padding",
+            "value": "0 26px"
+          },
+          {
+            "prop": "border",
+            "value": "1.5px solid var(--accent)"
+          },
+          {
+            "prop": "border-radius",
+            "value": "var(--radius-btn)"
+          },
+          {
+            "prop": "background",
+            "value": "var(--accent)"
+          },
+          {
+            "prop": "color",
+            "value": "var(--accent-ink)"
+          },
+          {
+            "prop": "text-decoration",
+            "value": "none"
+          },
+          {
+            "prop": "cursor",
+            "value": "pointer"
+          },
+          {
+            "prop": "transition",
+            "value": "transform 0.2s ease, background-color 0.2s ease, color 0.2s ease"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "rbqphei0",
+        "selector": ".btn-1:hover",
+        "decls": [
+          {
+            "prop": "transform",
+            "value": "translateY(-1px)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "f2li1arj",
+        "selector": ".btn-2",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "inline-flex"
+          },
+          {
+            "prop": "align-items",
+            "value": "center"
+          },
+          {
+            "prop": "justify-content",
+            "value": "center"
+          },
+          {
+            "prop": "gap",
+            "value": "10px"
+          },
+          {
+            "prop": "min-height",
+            "value": "48px"
+          },
+          {
+            "prop": "padding",
+            "value": "0 26px"
+          },
+          {
+            "prop": "border",
+            "value": "1.5px solid var(--accent)"
+          },
+          {
+            "prop": "border-radius",
+            "value": "var(--radius-btn)"
+          },
+          {
+            "prop": "text-decoration",
+            "value": "none"
+          },
+          {
+            "prop": "cursor",
+            "value": "pointer"
+          },
+          {
+            "prop": "transition",
+            "value": "transform 0.2s ease, background-color 0.2s ease, color 0.2s ease"
+          },
+          {
+            "prop": "background",
+            "value": "transparent"
+          },
+          {
+            "prop": "color",
+            "value": "var(--text)"
+          },
+          {
+            "prop": "border-color",
+            "value": "var(--line-strong)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "ttr4jzqe",
+        "selector": ".btn-2:hover",
+        "decls": [
+          {
+            "prop": "transform",
+            "value": "translateY(-1px)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "o41j0bmm",
+        "selector": ".course-hero-media-img-1",
+        "decls": [
+          {
+            "prop": "width",
+            "value": "100%"
+          },
+          {
+            "prop": "aspect-ratio",
+            "value": "4 / 5"
+          },
+          {
+            "prop": "object-fit",
+            "value": "cover"
+          },
+          {
+            "prop": "border-radius",
+            "value": "var(--radius-lg)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "ld20wya9",
+        "selector": ".section-1",
+        "decls": [
+          {
+            "prop": "padding",
+            "value": "calc(var(--section) * 0.55) 0"
+          },
+          {
+            "prop": "background",
+            "value": "var(--surface)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "yty592xb",
+        "selector": ".container-2",
+        "decls": [
+          {
+            "prop": "width",
+            "value": "100%"
+          },
+          {
+            "prop": "max-width",
+            "value": "var(--max)"
+          },
+          {
+            "prop": "margin",
+            "value": "0 auto"
+          },
+          {
+            "prop": "padding",
+            "value": "0 var(--pad)"
+          },
+          {
+            "prop": "display",
+            "value": "grid"
+          },
+          {
+            "prop": "gap",
+            "value": "clamp(20px, 3vw, 40px)"
+          },
+          {
+            "prop": "grid-template-columns",
+            "value": "repeat(4, minmax(0, 1fr))"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "wulr0fde",
+        "selector": ".container-2",
+        "media": "(max-width: 991px)",
+        "decls": [
+          {
+            "prop": "grid-template-columns",
+            "value": "repeat(2, minmax(0, 1fr))"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "tygai0ly",
+        "selector": ".container-2",
+        "media": "(max-width: 767px)",
+        "decls": [
+          {
+            "prop": "grid-template-columns",
+            "value": "minmax(0, 1fr)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "zzd42p3c",
+        "selector": ".section-2",
+        "decls": [
+          {
+            "prop": "padding",
+            "value": "var(--section) 0"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "nzmjg57l",
+        "selector": ".container-3",
+        "decls": [
+          {
+            "prop": "width",
+            "value": "100%"
+          },
+          {
+            "prop": "padding",
+            "value": "0 var(--pad)"
+          },
+          {
+            "prop": "max-width",
+            "value": "860px"
+          },
+          {
+            "prop": "margin",
+            "value": "0 auto"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "j78ubk7z",
+        "selector": ".section-3",
+        "decls": [
+          {
+            "prop": "padding",
+            "value": "var(--section) 0"
+          },
+          {
+            "prop": "background",
+            "value": "var(--surface)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "czwv9qso",
+        "selector": ".container-4",
+        "decls": [
+          {
+            "prop": "width",
+            "value": "100%"
+          },
+          {
+            "prop": "max-width",
+            "value": "var(--max)"
+          },
+          {
+            "prop": "margin",
+            "value": "0 auto"
+          },
+          {
+            "prop": "padding",
+            "value": "0 var(--pad)"
+          },
+          {
+            "prop": "display",
+            "value": "grid"
+          },
+          {
+            "prop": "grid-template-columns",
+            "value": "0.8fr 1.2fr"
+          },
+          {
+            "prop": "gap",
+            "value": "clamp(32px, 5vw, 72px)"
+          },
+          {
+            "prop": "align-items",
+            "value": "center"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "tirpvbq8",
+        "selector": ".container-4",
+        "media": "(max-width: 767px)",
+        "decls": [
+          {
+            "prop": "grid-template-columns",
+            "value": "minmax(0, 1fr)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "epjlkjiu",
+        "selector": ".stack-2",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "grid"
+          },
+          {
+            "prop": "gap",
+            "value": "20px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "sxyhad04",
+        "selector": ".eyebrow-2",
+        "decls": [
+          {
+            "prop": "margin",
+            "value": "0 0 18px"
+          },
+          {
+            "prop": "color",
+            "value": "var(--accent)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "i5ruuxz4",
+        "selector": ".lead-2",
+        "decls": [
+          {
+            "prop": "max-width",
+            "value": "var(--site-width)"
+          },
+          {
+            "prop": "color",
+            "value": "var(--muted)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "uq5zcgoc",
+        "selector": ".grid-1",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "grid"
+          },
+          {
+            "prop": "gap",
+            "value": "clamp(20px, 3vw, 40px)"
+          },
+          {
+            "prop": "grid-template-columns",
+            "value": "repeat(2, minmax(0, 1fr))"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "ymgovgcu",
+        "selector": ".grid-1",
+        "media": "(max-width: 767px)",
+        "decls": [
+          {
+            "prop": "grid-template-columns",
+            "value": "minmax(0, 1fr)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "ql2o1tmf",
+        "selector": ".icon-1",
+        "decls": [
+          {
+            "prop": "width",
+            "value": "24px"
+          },
+          {
+            "prop": "height",
+            "value": "24px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "bpq68fi3",
+        "selector": ".icon-2",
+        "decls": [
+          {
+            "prop": "width",
+            "value": "24px"
+          },
+          {
+            "prop": "height",
+            "value": "24px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "bojm0nks",
+        "selector": ".section-4",
+        "decls": [
+          {
+            "prop": "padding",
+            "value": "var(--section) 0"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "llld3jes",
+        "selector": ".container-5",
+        "decls": [
+          {
+            "prop": "width",
+            "value": "100%"
+          },
+          {
+            "prop": "max-width",
+            "value": "var(--max)"
+          },
+          {
+            "prop": "margin",
+            "value": "0 auto"
+          },
+          {
+            "prop": "padding",
+            "value": "0 var(--pad)"
+          },
+          {
+            "prop": "display",
+            "value": "grid"
+          },
+          {
+            "prop": "gap",
+            "value": "clamp(20px, 3vw, 40px)"
+          },
+          {
+            "prop": "grid-template-columns",
+            "value": "repeat(2, minmax(0, 1fr))"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "gn7jwbb2",
+        "selector": ".container-5",
+        "media": "(max-width: 767px)",
+        "decls": [
+          {
+            "prop": "grid-template-columns",
+            "value": "minmax(0, 1fr)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "sqia6cmv",
+        "selector": ".section-5",
+        "decls": [
+          {
+            "prop": "padding",
+            "value": "var(--section) 0"
+          },
+          {
+            "prop": "background",
+            "value": "var(--surface)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "pg9sq1dz",
+        "selector": ".container-6",
+        "decls": [
+          {
+            "prop": "width",
+            "value": "100%"
+          },
+          {
+            "prop": "max-width",
+            "value": "var(--max)"
+          },
+          {
+            "prop": "margin",
+            "value": "0 auto"
+          },
+          {
+            "prop": "padding",
+            "value": "0 var(--pad)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "fjw65103",
+        "selector": ".grid-2",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "grid"
+          },
+          {
+            "prop": "gap",
+            "value": "clamp(20px, 3vw, 40px)"
+          },
+          {
+            "prop": "grid-template-columns",
+            "value": "repeat(2, minmax(0, 1fr))"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "s2qs1n57",
+        "selector": ".grid-2",
+        "media": "(max-width: 767px)",
+        "decls": [
+          {
+            "prop": "grid-template-columns",
+            "value": "minmax(0, 1fr)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "x6dpy3ak",
+        "selector": ".grid-2",
+        "decls": [
+          {
+            "prop": "max-width",
+            "value": "820px"
+          },
+          {
+            "prop": "margin",
+            "value": "0 auto"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "p8b460gl",
+        "selector": ".price-list-1",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "grid"
+          },
+          {
+            "prop": "gap",
+            "value": "12px"
+          },
+          {
+            "prop": "margin",
+            "value": "0"
+          },
+          {
+            "prop": "padding",
+            "value": "0"
+          },
+          {
+            "prop": "list-style-type",
+            "value": "none"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "ak7rkx50",
+        "selector": ".price-list-li-1",
+        "decls": [
+          {
+            "prop": "position",
+            "value": "relative"
+          },
+          {
+            "prop": "padding-left",
+            "value": "28px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "ltqyz5lo",
+        "selector": ".li-before-2-1",
+        "decls": [
+          {
+            "prop": "color",
+            "value": "var(--accent)"
+          },
+          {
+            "prop": "font-weight",
+            "value": "700"
+          },
+          {
+            "prop": "left",
+            "value": "0"
+          },
+          {
+            "prop": "position",
+            "value": "absolute"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "yu8aeivo",
+        "selector": ".price-list-li-2",
+        "decls": [
+          {
+            "prop": "position",
+            "value": "relative"
+          },
+          {
+            "prop": "padding-left",
+            "value": "28px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "labildh1",
+        "selector": ".li-before-2-2",
+        "decls": [
+          {
+            "prop": "color",
+            "value": "var(--accent)"
+          },
+          {
+            "prop": "font-weight",
+            "value": "700"
+          },
+          {
+            "prop": "left",
+            "value": "0"
+          },
+          {
+            "prop": "position",
+            "value": "absolute"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "mmqy57tc",
+        "selector": ".price-list-li-3",
+        "decls": [
+          {
+            "prop": "position",
+            "value": "relative"
+          },
+          {
+            "prop": "padding-left",
+            "value": "28px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "pxh375tn",
+        "selector": ".li-before-2-3",
+        "decls": [
+          {
+            "prop": "color",
+            "value": "var(--accent)"
+          },
+          {
+            "prop": "font-weight",
+            "value": "700"
+          },
+          {
+            "prop": "left",
+            "value": "0"
+          },
+          {
+            "prop": "position",
+            "value": "absolute"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "d0z0n6dy",
+        "selector": ".price-list-2",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "grid"
+          },
+          {
+            "prop": "gap",
+            "value": "12px"
+          },
+          {
+            "prop": "margin",
+            "value": "0"
+          },
+          {
+            "prop": "padding",
+            "value": "0"
+          },
+          {
+            "prop": "list-style-type",
+            "value": "none"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "buwzgkwe",
+        "selector": ".price-list-li-4",
+        "decls": [
+          {
+            "prop": "position",
+            "value": "relative"
+          },
+          {
+            "prop": "padding-left",
+            "value": "28px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "rc8rtcdm",
+        "selector": ".li-before-2-4",
+        "decls": [
+          {
+            "prop": "color",
+            "value": "var(--accent)"
+          },
+          {
+            "prop": "font-weight",
+            "value": "700"
+          },
+          {
+            "prop": "left",
+            "value": "0"
+          },
+          {
+            "prop": "position",
+            "value": "absolute"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "gps8uca0",
+        "selector": ".price-list-li-5",
+        "decls": [
+          {
+            "prop": "position",
+            "value": "relative"
+          },
+          {
+            "prop": "padding-left",
+            "value": "28px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "nhnxrraw",
+        "selector": ".li-before-2-5",
+        "decls": [
+          {
+            "prop": "color",
+            "value": "var(--accent)"
+          },
+          {
+            "prop": "font-weight",
+            "value": "700"
+          },
+          {
+            "prop": "left",
+            "value": "0"
+          },
+          {
+            "prop": "position",
+            "value": "absolute"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "o2u6uvoy",
+        "selector": ".price-list-li-6",
+        "decls": [
+          {
+            "prop": "position",
+            "value": "relative"
+          },
+          {
+            "prop": "padding-left",
+            "value": "28px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "lnnhyk2l",
+        "selector": ".li-before-2-6",
+        "decls": [
+          {
+            "prop": "color",
+            "value": "var(--accent)"
+          },
+          {
+            "prop": "font-weight",
+            "value": "700"
+          },
+          {
+            "prop": "left",
+            "value": "0"
+          },
+          {
+            "prop": "position",
+            "value": "absolute"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "fy1fm7ot",
+        "selector": ".section-6",
+        "decls": [
+          {
+            "prop": "padding",
+            "value": "var(--section) 0"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "qn5r5fc3",
+        "selector": ".container-7",
+        "decls": [
+          {
+            "prop": "width",
+            "value": "100%"
+          },
+          {
+            "prop": "padding",
+            "value": "0 var(--pad)"
+          },
+          {
+            "prop": "max-width",
+            "value": "860px"
+          },
+          {
+            "prop": "margin",
+            "value": "0 auto"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "wzi35zso",
+        "selector": ".btn-3",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "inline-flex"
+          },
+          {
+            "prop": "align-items",
+            "value": "center"
+          },
+          {
+            "prop": "justify-content",
+            "value": "center"
+          },
+          {
+            "prop": "gap",
+            "value": "10px"
+          },
+          {
+            "prop": "border",
+            "value": "1.5px solid var(--accent)"
+          },
+          {
+            "prop": "border-radius",
+            "value": "var(--radius-btn)"
+          },
+          {
+            "prop": "background",
+            "value": "var(--accent)"
+          },
+          {
+            "prop": "color",
+            "value": "var(--accent-ink)"
+          },
+          {
+            "prop": "font-style",
+            "value": "normal"
+          },
+          {
+            "prop": "font-weight",
+            "value": "600"
+          },
+          {
+            "prop": "line-height",
+            "value": "1"
+          },
+          {
+            "prop": "font-family",
+            "value": "\"Lexend\", \"Segoe UI\", system-ui, sans-serif"
+          },
+          {
+            "prop": "text-decoration",
+            "value": "none"
+          },
+          {
+            "prop": "cursor",
+            "value": "pointer"
+          },
+          {
+            "prop": "transition",
+            "value": "transform 0.2s ease, background-color 0.2s ease, color 0.2s ease"
+          },
+          {
+            "prop": "min-height",
+            "value": "40px"
+          },
+          {
+            "prop": "padding",
+            "value": "0 18px"
+          },
+          {
+            "prop": "font-size",
+            "value": "var(--text-15)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "ze8fog23",
+        "selector": ".btn-3:hover",
+        "decls": [
+          {
+            "prop": "transform",
+            "value": "translateY(-1px)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "npxmmxej",
+        "selector": ".footer-link-1",
+        "decls": [
+          {
+            "prop": "color",
+            "value": "var(--muted)"
+          },
+          {
+            "prop": "text-decoration",
+            "value": "none"
+          },
+          {
+            "prop": "transition",
+            "value": "color 0.2s ease"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "fa13lcvp",
+        "selector": ".footer-link-1:hover",
+        "decls": [
+          {
+            "prop": "color",
+            "value": "var(--text)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "z19yo6b9",
+        "selector": ".footer-link-2",
+        "decls": [
+          {
+            "prop": "color",
+            "value": "var(--muted)"
+          },
+          {
+            "prop": "text-decoration",
+            "value": "none"
+          },
+          {
+            "prop": "transition",
+            "value": "color 0.2s ease"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "zmzg3114",
+        "selector": ".footer-link-2:hover",
+        "decls": [
+          {
+            "prop": "color",
+            "value": "var(--text)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "rcpyuo7w",
+        "selector": ".footer-link-3",
+        "decls": [
+          {
+            "prop": "color",
+            "value": "var(--muted)"
+          },
+          {
+            "prop": "text-decoration",
+            "value": "none"
+          },
+          {
+            "prop": "transition",
+            "value": "color 0.2s ease"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "wyjyj3lv",
+        "selector": ".footer-link-3:hover",
+        "decls": [
+          {
+            "prop": "color",
+            "value": "var(--text)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "cyw7a0mj",
+        "selector": ".footer-link-4",
+        "decls": [
+          {
+            "prop": "color",
+            "value": "var(--muted)"
+          },
+          {
+            "prop": "text-decoration",
+            "value": "none"
+          },
+          {
+            "prop": "transition",
+            "value": "color 0.2s ease"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "nwpshdoe",
+        "selector": ".footer-link-4:hover",
+        "decls": [
+          {
+            "prop": "color",
+            "value": "var(--text)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "ntz4k0ma",
+        "selector": ".eyebrow-3",
+        "decls": [
+          {
+            "prop": "margin",
+            "value": "0 0 18px"
+          },
+          {
+            "prop": "color",
+            "value": "var(--accent)"
+          },
+          {
+            "prop": "margin-bottom",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "rs2hl617",
+        "selector": ".lead-3",
+        "decls": [
+          {
+            "prop": "max-width",
+            "value": "var(--site-width)"
+          },
+          {
+            "prop": "color",
+            "value": "var(--muted)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "uv7vnc9e",
+        "selector": ".icon-3",
+        "decls": [
+          {
+            "prop": "width",
+            "value": "24px"
+          },
+          {
+            "prop": "height",
+            "value": "24px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "moq62nfy",
+        "selector": ".price-list-3",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "grid"
+          },
+          {
+            "prop": "gap",
+            "value": "12px"
+          },
+          {
+            "prop": "margin",
+            "value": "0"
+          },
+          {
+            "prop": "padding",
+            "value": "0"
+          },
+          {
+            "prop": "list-style-type",
+            "value": "none"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "b78tfnj3",
+        "selector": ".price-list-li-7",
+        "decls": [
+          {
+            "prop": "position",
+            "value": "relative"
+          },
+          {
+            "prop": "padding-left",
+            "value": "28px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "myfyqbcw",
+        "selector": ".li-before-1",
+        "decls": [
+          {
+            "prop": "color",
+            "value": "unset"
+          },
+          {
+            "prop": "font-weight",
+            "value": "700"
+          },
+          {
+            "prop": "left",
+            "value": "0"
+          },
+          {
+            "prop": "position",
+            "value": "absolute"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "ojma1kwx",
+        "selector": ".price-list-li-8",
+        "decls": [
+          {
+            "prop": "position",
+            "value": "relative"
+          },
+          {
+            "prop": "padding-left",
+            "value": "28px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "jy5bn7uc",
+        "selector": ".li-before-2",
+        "decls": [
+          {
+            "prop": "color",
+            "value": "unset"
+          },
+          {
+            "prop": "font-weight",
+            "value": "700"
+          },
+          {
+            "prop": "left",
+            "value": "0"
+          },
+          {
+            "prop": "position",
+            "value": "absolute"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "m4t7n7z6",
+        "selector": ".price-list-li-9",
+        "decls": [
+          {
+            "prop": "position",
+            "value": "relative"
+          },
+          {
+            "prop": "padding-left",
+            "value": "28px"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "rtdyx8d8",
+        "selector": ".li-before-3",
+        "decls": [
+          {
+            "prop": "color",
+            "value": "unset"
+          },
+          {
+            "prop": "font-weight",
+            "value": "700"
+          },
+          {
+            "prop": "left",
+            "value": "0"
+          },
+          {
+            "prop": "position",
+            "value": "absolute"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "gaf0vi3p",
+        "selector": ".btn-4",
+        "decls": [
+          {
+            "prop": "display",
+            "value": "inline-flex"
+          },
+          {
+            "prop": "align-items",
+            "value": "center"
+          },
+          {
+            "prop": "justify-content",
+            "value": "center"
+          },
+          {
+            "prop": "gap",
+            "value": "10px"
+          },
+          {
+            "prop": "min-height",
+            "value": "48px"
+          },
+          {
+            "prop": "padding",
+            "value": "0 26px"
+          },
+          {
+            "prop": "border",
+            "value": "1.5px solid var(--accent)"
+          },
+          {
+            "prop": "border-radius",
+            "value": "var(--radius-btn)"
+          },
+          {
+            "prop": "background",
+            "value": "var(--accent)"
+          },
+          {
+            "prop": "color",
+            "value": "var(--accent-ink)"
+          },
+          {
+            "prop": "text-decoration",
+            "value": "none"
+          },
+          {
+            "prop": "cursor",
+            "value": "pointer"
+          },
+          {
+            "prop": "transition",
+            "value": "transform 0.2s ease, background-color 0.2s ease, color 0.2s ease"
+          },
+          {
+            "prop": "align-self",
+            "value": "stretch"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "s6s22xpw",
+        "selector": ".btn-4:hover",
+        "decls": [
+          {
+            "prop": "transform",
+            "value": "translateY(-1px)"
+          }
+        ]
+      }
+    ]
+  }
+}

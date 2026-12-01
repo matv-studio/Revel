@@ -1,0 +1,39 @@
+{
+  "name": "Blog",
+  "category": "editorial",
+  "order": 20,
+  "description": "[[Carnet d'articles : catégories filtrables, liste qui se charge au défilement, barre de lecture, articles liés et lettre d'information.||Journal of posts: filterable categories, a list that loads as you scroll, reading bar, related posts and newsletter.]]",
+  "preview": "cover1",
+  "palette": [
+    "#fbf8f3",
+    "#1d1b18",
+    "#c2410c"
+  ],
+  "features": [
+    "cms",
+    "filters",
+    "more",
+    "progress",
+    "form",
+    "dark",
+    "smooth"
+  ],
+  "fonts": [
+    {
+      "family": "Fraunces",
+      "variants": [
+        "400",
+        "600"
+      ]
+    },
+    {
+      "family": "Inter",
+      "variants": [
+        "400",
+        "500",
+        "600"
+      ]
+    }
+  ],
+  "page_count": 2
+}

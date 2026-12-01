@@ -1,0 +1,37 @@
+{
+  "name": "[[Galerie 3D||3D gallery]]",
+  "category": "creative",
+  "order": 55,
+  "description": "[[Galerie de modèles 3D : grille filtrable, visionneuse plein écran avec menu des modèles, modèles dans le CMS.||Gallery of 3D models: filterable grid, full-screen viewer with a model menu, models in the CMS.]]",
+  "preview": "toy-car",
+  "palette": [
+    "#ecebe7",
+    "#141518",
+    "#2f55e4"
+  ],
+  "features": [
+    "cms",
+    "3d",
+    "filters",
+    "dark"
+  ],
+  "fonts": [
+    {
+      "family": "Archivo",
+      "variants": [
+        "500",
+        "600",
+        "700"
+      ]
+    },
+    {
+      "family": "Inter",
+      "variants": [
+        "400",
+        "500",
+        "600"
+      ]
+    }
+  ],
+  "page_count": 2
+}

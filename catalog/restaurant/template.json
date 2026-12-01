@@ -1,0 +1,38 @@
+{
+  "name": "Restaurant",
+  "category": "food",
+  "order": 40,
+  "description": "[[Restaurant ou café : carte en onglets, galerie en maçonnerie, horaires, réservation par formulaire.||Restaurant or café: tabbed menu, masonry gallery, opening hours, booking form.]]",
+  "preview": "hero",
+  "palette": [
+    "#14110e",
+    "#f2e9dc",
+    "#d4a056"
+  ],
+  "features": [
+    "components",
+    "tabs",
+    "masonry",
+    "form",
+    "dark",
+    "smooth"
+  ],
+  "fonts": [
+    {
+      "family": "Playfair Display",
+      "variants": [
+        "400",
+        "600"
+      ]
+    },
+    {
+      "family": "Work Sans",
+      "variants": [
+        "400",
+        "500",
+        "600"
+      ]
+    }
+  ],
+  "page_count": 2
+}

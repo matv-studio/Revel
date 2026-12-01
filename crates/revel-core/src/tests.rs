@@ -3736,7 +3736,7 @@ fn faux_catalogue_revel(index: Option<String>) -> String {
                 h.clear();
             }
             let path = line.split_whitespace().nth(1).unwrap_or("").to_string();
-            let rel = path.strip_prefix("/raw/matv-studio/Revel/HEAD/templates/");
+            let rel = path.strip_prefix("/raw/matv-studio/Revel/HEAD/catalog/");
             let (status, out) = match rel {
                 Some("index.json") if index.is_some() => (200, index.clone().unwrap().into_bytes()),
                 Some(rel) => match std::fs::read(dir.join(rel)) {
@@ -3768,7 +3768,7 @@ fn modeles_de_revel_lus_en_ligne() {
     let cache = d.path().join("config/templates");
     assert!(cache.join("index.json").is_file());
     assert!(cache.join("agency/template.json").is_file());
-    assert!(cache.join("_kit/base.css").is_file());
+    assert!(cache.join("agency/site.revel.json").is_file());
     assert_eq!(
         crate::templates::read_dir(&cache),
         crate::templates::read_dir(&crate::templates::local_dir().unwrap()),
@@ -4163,4 +4163,56 @@ fn imports_de_pages_et_composants() {
         body.contains("/media/a.png") && body.contains("hero"),
         "{body}"
     );
+}
+
+/// Site créé d'après un modèle sans les classes (mode par défaut, D-207) : plus rien à passer aux
+/// calques, sinon l'interface propose la conversion à l'ouverture d'un site neuf.
+#[test]
+fn modele_cree_deja_par_calque() {
+    let mut problems = Vec::new();
+    for id in ["showcase", "blog", "portfolio", "shop"] {
+        let dir = std::env::temp_dir().join(format!("revel-calque-{id}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let c = core(&dir);
+        let site = dir.join("site");
+        if let Err(e) = c.new_site_template(&site, "Essai", "en", id, "auto") {
+            problems.push(format!("{id} : {e}"));
+            continue;
+        }
+        let p = revel_project::Project::open(&site).unwrap();
+        let plan = revel_edit::convert::plan_layers(&p.site);
+        if !plan.is_empty() {
+            problems.push(format!("{id} : {} règles encore à convertir", plan.rules));
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+    assert!(problems.is_empty(), "{}", problems.join("\n"));
+}
+
+/// Classes activées (D-214) : le modèle, écrit par calque, passe aux classes à la création
+/// (calques aux mêmes valeurs regroupés), sans changer son rendu.
+#[test]
+fn modele_cree_avec_les_classes() {
+    let dir = std::env::temp_dir().join(format!("revel-classes-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let c = core(&dir);
+    let mut st = c.settings();
+    st.classes = true;
+    c.set_settings(st);
+    let site = dir.join("site");
+    c.new_site_template(&site, "Essai", "en", "showcase", "auto")
+        .unwrap();
+    let p = revel_project::Project::open(&site).unwrap();
+    let plan = revel_edit::convert::plan_classes(&p.site, revel_edit::convert::Tolerance::Exact);
+    assert!(
+        plan.groups.is_empty(),
+        "groupes restants : {}",
+        plan.groups.len()
+    );
+    let shared = revel_edit::classes::inventory(&p.site)
+        .into_iter()
+        .filter(|c| c.uses.len() >= 2)
+        .count();
+    assert!(shared > 5, "classes partagées : {shared}");
+    let _ = std::fs::remove_dir_all(&dir);
 }

@@ -2,9 +2,20 @@ use super::*;
 
 #[test]
 fn langue_choisie() {
-    assert_eq!(localize("a [[Bonjour||Hello]] b", true), "a Bonjour b");
-    assert_eq!(localize("a [[Bonjour||Hello]] b", false), "a Hello b");
-    assert_eq!(localize("[[x]] {{ a or b }}", true), "[[x]] {{ a or b }}");
+    assert_eq!(
+        localize("a [[Bonjour||Hello]] b", Some(true)),
+        "a Bonjour b"
+    );
+    assert_eq!(localize("a [[Bonjour||Hello]] b", Some(false)), "a Hello b");
+    assert_eq!(
+        localize("[[x]] {{ a or b }}", Some(true)),
+        "[[x]] {{ a or b }}"
+    );
+    // Modèle compilé (D-214) : les deux langues gardées.
+    assert_eq!(
+        localize("a [[Bonjour||Hello]] b", None),
+        "a [[Bonjour||Hello]] b"
+    );
 }
 
 #[test]
@@ -106,18 +117,19 @@ fn outils_ecrits() {
     }
 }
 
-/// `templates/index.json` suit le dossier : l'application ne télécharge que ce qu'il liste.
-/// Après un changement de modèle : `revel templates-index templates`.
+/// `catalog/index.json` suit le dossier : l'application ne télécharge que ce qu'il liste.
+/// Après un changement de modèle : `revel templates-compile templates catalog` (ou
+/// `revel templates-index catalog` après une retouche du catalogue).
 #[test]
 fn index_du_dossier_a_jour() {
-    let dir = local_dir().expect("dossier templates/ des sources");
+    let dir = local_dir().expect("catalogue des modèles");
     let written: Index =
         serde_json::from_str(&std::fs::read_to_string(dir.join(INDEX)).expect("index.json"))
             .expect("index.json lisible");
     assert_eq!(
         written,
         index_of(&dir),
-        "refaire : revel templates-index templates"
+        "refaire : revel templates-compile templates catalog"
     );
 }
 
@@ -164,4 +176,30 @@ fn modeles_par_calque() {
         }
     }
     assert!(problems.is_empty(), "{}", problems.join("\n"));
+}
+
+/// Couleurs d'un modèle compilé (D-214) : clair sans le bloc sombre ; sombre avec ses valeurs
+/// reportées dans la règle sans condition, sans règle en double.
+#[test]
+fn theme_d_un_modele_compile() {
+    let css = ":root{--bg:#fff;--text:#111}@media (prefers-color-scheme: dark){:root{--bg:#000}}.a{color:red}@media (prefers-color-scheme: dark) and (max-width: 600px){.a{color:blue}}";
+    let items = revel_style::parse(css).unwrap();
+    let light = revel_style::generate(&scheme_items(items.clone(), Scheme::Light));
+    assert!(
+        !light.contains("#000") && !light.contains("blue"),
+        "{light}"
+    );
+    let dark = revel_style::generate(&scheme_items(items.clone(), Scheme::Dark));
+    assert!(
+        dark.contains("--bg: #000")
+            && !dark.contains("--bg: #fff")
+            && dark.contains("--text: #111"),
+        "{dark}"
+    );
+    assert_eq!(dark.matches(":root").count(), 1, "{dark}");
+    assert!(
+        dark.contains("@media (max-width: 600px)") && dark.contains("blue"),
+        "{dark}"
+    );
+    assert_eq!(scheme_items(items.clone(), Scheme::Auto), items);
 }

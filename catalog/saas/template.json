@@ -1,0 +1,31 @@
+{
+  "name": "[[Logiciel / application||Software / app]]",
+  "category": "business",
+  "order": 25,
+  "description": "[[Page de lancement d'un produit : capture d'écran, avantages, tarifs mensuels ou annuels en onglets, questions, inscription.||Product launch page: screenshot, features, monthly or yearly pricing in tabs, questions, sign-up.]]",
+  "preview": "screen",
+  "palette": [
+    "#ffffff",
+    "#0b1020",
+    "#5b5bf7"
+  ],
+  "features": [
+    "components",
+    "tabs",
+    "faq",
+    "form",
+    "dark"
+  ],
+  "fonts": [
+    {
+      "family": "Plus Jakarta Sans",
+      "variants": [
+        "400",
+        "500",
+        "700",
+        "800"
+      ]
+    }
+  ],
+  "page_count": 1
+}

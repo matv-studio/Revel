@@ -1,0 +1,26 @@
+{
+  "name": "[[Page de liens||Link in bio]]",
+  "category": "personal",
+  "order": 210,
+  "description": "[[Une page pour tous vos liens : photo, présentation, boutons modifiables comme un menu, réseaux.||One page for all your links: photo, short bio, buttons edited like a menu, socials.]]",
+  "preview": "portrait",
+  "palette": [
+    "#fdf2f8",
+    "#3b0a2a",
+    "#db2777"
+  ],
+  "features": [
+    "menus",
+    "dark"
+  ],
+  "fonts": [
+    {
+      "family": "Poppins",
+      "variants": [
+        "400",
+        "600"
+      ]
+    }
+  ],
+  "page_count": 1
+}

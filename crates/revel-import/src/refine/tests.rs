@@ -71,7 +71,13 @@ const CARDS: &str = r#"<section class="liste">
 fn elements_repetes_en_composant_meme_rendu() {
     let mut s = site(CARDS, ".carte { color: #111111; }");
     let before = page_html(&s);
-    let r = refine(&mut s, &Options { tools: false });
+    let r = refine(
+        &mut s,
+        &Options {
+            tools: false,
+            classes: true,
+        },
+    );
     assert_eq!(r.components, vec![("Carte".to_string(), 3)]);
     let c = &s.components[0];
     assert_eq!(c.id, "carte");
@@ -96,7 +102,13 @@ fn liste_de_cartes_pas_composant() {
     let html = format!("{CARDS}{CARDS}");
     let mut s = site(&html, "");
     let before = page_html(&s);
-    let r = refine(&mut s, &Options { tools: false });
+    let r = refine(
+        &mut s,
+        &Options {
+            tools: false,
+            classes: true,
+        },
+    );
     assert_eq!(r.components, vec![("Carte".to_string(), 6)]);
     assert_eq!(page_html(&s), before);
 }
@@ -110,7 +122,13 @@ fn couleurs_et_tailles_en_variables() {
 .b { background-color: #2f6fed; font-size: 18px; max-width: 1200px; border-color: #ff5500; }\n\
 .c { color: rgb(47, 111, 237); font-size: 18px; border: 1px solid #2f6fed; }",
     );
-    let r = refine(&mut s, &Options { tools: false });
+    let r = refine(
+        &mut s,
+        &Options {
+            tools: false,
+            classes: true,
+        },
+    );
     assert_eq!((r.colors, r.sizes), (3, 2));
     let css = revel_style::generate(&s.stylesheet.as_ref().unwrap().items);
     assert!(css.contains("--texte: #111111"), "{css}");
@@ -356,7 +374,13 @@ fn sans_outils_rien_de_refait() {
     let html = r#"<details><summary>A</summary><p>B</p></details>"#;
     let mut s = site(html, "");
     let before = page_html(&s);
-    let r = refine(&mut s, &Options { tools: false });
+    let r = refine(
+        &mut s,
+        &Options {
+            tools: false,
+            classes: true,
+        },
+    );
     assert_eq!(r, Report::default());
     assert_eq!(page_html(&s), before);
     assert!(summary(&r).is_none());

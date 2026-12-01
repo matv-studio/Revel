@@ -1,0 +1,30 @@
+{
+  "name": "Portfolio",
+  "category": "creative",
+  "order": 50,
+  "description": "[[Portfolio de designer : projets dans le CMS avec galerie, page de projet commune, survols animés.||Designer portfolio: projects in the CMS with gallery, shared project page, animated hovers.]]",
+  "preview": "p5",
+  "palette": [
+    "#efeeea",
+    "#111111",
+    "#ff4f1f"
+  ],
+  "features": [
+    "cms",
+    "masonry",
+    "hover",
+    "dark",
+    "smooth"
+  ],
+  "fonts": [
+    {
+      "family": "Space Grotesk",
+      "variants": [
+        "400",
+        "500",
+        "700"
+      ]
+    }
+  ],
+  "page_count": 2
+}

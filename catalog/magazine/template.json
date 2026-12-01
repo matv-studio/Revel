@@ -1,0 +1,38 @@
+{
+  "name": "[[Magazine / actualités||Magazine / news]]",
+  "category": "editorial",
+  "order": 180,
+  "description": "[[Journal en ligne : une à la une, rubriques filtrables, articles du CMS avec barre de lecture et articles liés.||Online publication: front-page story, filterable sections, CMS articles with reading bar and related stories.]]",
+  "preview": "a3",
+  "palette": [
+    "#ffffff",
+    "#111111",
+    "#d62828"
+  ],
+  "features": [
+    "cms",
+    "filters",
+    "more",
+    "progress",
+    "dark"
+  ],
+  "fonts": [
+    {
+      "family": "Newsreader",
+      "variants": [
+        "400",
+        "600",
+        "700"
+      ]
+    },
+    {
+      "family": "Inter",
+      "variants": [
+        "400",
+        "500",
+        "700"
+      ]
+    }
+  ],
+  "page_count": 1
+}

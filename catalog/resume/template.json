@@ -1,0 +1,34 @@
+{
+  "name": "[[CV / page personnelle||Resume / personal page]]",
+  "category": "personal",
+  "order": 70,
+  "description": "[[CV en ligne : sommaire qui suit la lecture, parcours en frise, compétences, projets et contact.||Online resume: table of contents that follows your reading, career timeline, skills, projects and contact.]]",
+  "preview": "portrait",
+  "palette": [
+    "#fafaf7",
+    "#1b1b1b",
+    "#0f766e"
+  ],
+  "features": [
+    "spy",
+    "components",
+    "dark"
+  ],
+  "fonts": [
+    {
+      "family": "IBM Plex Sans",
+      "variants": [
+        "400",
+        "500",
+        "600"
+      ]
+    },
+    {
+      "family": "IBM Plex Serif",
+      "variants": [
+        "500"
+      ]
+    }
+  ],
+  "page_count": 1
+}

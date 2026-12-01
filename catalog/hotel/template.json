@@ -1,0 +1,37 @@
+{
+  "name": "[[Hôtel / gîte||Hotel / guest house]]",
+  "category": "travel",
+  "order": 100,
+  "description": "[[Hôtel ou maison d'hôtes : chambres en carrousel, services, avis, demande de réservation avec dates.||Hotel or guest house: rooms in a carousel, amenities, reviews, booking request with dates.]]",
+  "preview": "hero",
+  "palette": [
+    "#f5f1ea",
+    "#23312b",
+    "#a3763d"
+  ],
+  "features": [
+    "carousel",
+    "components",
+    "form",
+    "dark",
+    "smooth"
+  ],
+  "fonts": [
+    {
+      "family": "Cormorant",
+      "variants": [
+        "500",
+        "600"
+      ]
+    },
+    {
+      "family": "Karla",
+      "variants": [
+        "400",
+        "500",
+        "700"
+      ]
+    }
+  ],
+  "page_count": 1
+}

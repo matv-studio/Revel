@@ -644,9 +644,12 @@ impl Core {
         // tel qu'écrit (comparaison du rendu dans les essais).
         if std::env::var_os("REVEL_NO_FLATTEN").is_none() {
             let _ = flatten::flatten_project(&mut p);
-            // Classes désactivées (mode par défaut, D-207) : le modèle passe aux styles par
-            // calque à la création (une seule source par modèle, convertie selon le mode).
-            if !self.settings().classes {
+            // Modèles écrits par calque (D-214) ; classes activées : passage aux classes à la
+            // création (groupes de calques aux mêmes valeurs). Modèle encore en sources (classes) :
+            // passage aux calques sans les classes (D-207).
+            if self.settings().classes {
+                let _ = per_class(&mut p);
+            } else {
                 let _ = per_layer(&mut p);
             }
         }
@@ -1585,7 +1588,13 @@ fn join(a: Option<String>, b: Option<String>) -> Option<String> {
 /// ([`revel_import::refine`]) : site enregistré, bilan en une phrase.
 pub fn refine_project(p: &mut revel_project::Project, tools: bool) -> Option<String> {
     let mut site = p.site.clone();
-    let report = revel_import::refine::refine(&mut site, &revel_import::refine::Options { tools });
+    let report = revel_import::refine::refine(
+        &mut site,
+        &revel_import::refine::Options {
+            tools,
+            classes: true,
+        },
+    );
     let summary = revel_import::refine::summary(&report)?;
     p.site = site;
     match p.save() {
@@ -1622,6 +1631,83 @@ fn rebuild_markup(p: &mut revel_project::Project) -> Option<String> {
 
 #[cfg(test)]
 mod tests;
+
+/// Site passé aux classes (D-214, modèle créé avec les classes activées) : calques aux mêmes
+/// valeurs regroupés sous une classe ; enregistré.
+fn per_class(p: &mut revel_project::Project) -> std::result::Result<(), String> {
+    use revel_edit::convert::{Tolerance, plan_classes, to_classes};
+    p.site.ensure_ids();
+    let plan = plan_classes(&p.site, Tolerance::Exact);
+    let names: Vec<Option<String>> = plan.groups.iter().map(|g| Some(g.class.clone())).collect();
+    let commands = to_classes(&p.site, Tolerance::Exact, &names);
+    if commands.is_empty() {
+        return Ok(());
+    }
+    revel_edit::apply(&mut p.site, &revel_edit::Command::Batch { commands })
+        .map_err(|e| e.to_string())?;
+    p.save().map_err(|e| e.to_string())
+}
+
+/// Modèle compilé (D-214) : construit depuis ses sources avec les deux langues gardées, mis à plat
+/// et passé aux styles par calque dans un dossier de travail ; document rendu.
+pub fn compile_template(id: &str, work: &Path) -> std::result::Result<revel_model::Site, String> {
+    let mut b = templates::assemble_both(id)?;
+    // Adresses dans les deux langues (`[[/a-propos/||/about/]]`) : remplacées le temps de la
+    // conversion (le projet n'accepte que des chemins), remises ensuite.
+    let mut paths: Vec<(String, String)> = Vec::new();
+    for (i, page) in b.site.pages.iter_mut().enumerate() {
+        if page.path.contains("[[") {
+            let tmp = format!("/rv-page-{i}/");
+            paths.push((tmp.clone(), std::mem::replace(&mut page.path, tmp)));
+        }
+    }
+    let mut col_paths: Vec<(usize, Option<String>)> = Vec::new();
+    for (i, c) in b.site.collections.iter_mut().enumerate() {
+        if c.path.as_deref().is_some_and(|p| p.contains("[[")) {
+            let tmp = Some(format!("/rv-col-{i}/{{{{ slug }}}}/"));
+            col_paths.push((i, std::mem::replace(&mut c.path, tmp)));
+        }
+    }
+    let _ = std::fs::remove_dir_all(work);
+    for (rel, text) in &b.files {
+        let f = work.join(rel);
+        if let Some(dir) = f.parent() {
+            std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+        }
+        std::fs::write(&f, text).map_err(|e| e.to_string())?;
+    }
+    let mut p = revel_project::Project::create(work, b.site).map_err(|e| e.to_string())?;
+    flatten::flatten_project(&mut p).map_err(|e| e.to_string())?;
+    // Une passe peut en ouvrir une autre (classes d'un composant lues par une règle convertie) :
+    // jusqu'à ce qu'il ne reste rien à convertir.
+    for _ in 0..4 {
+        per_layer(&mut p)?;
+        if revel_edit::convert::plan_layers(&p.site).is_empty() {
+            break;
+        }
+    }
+    // Couleurs et tailles répétées devenues des variables du site, sans regrouper les calques.
+    let mut site = p.site.clone();
+    revel_import::refine::refine(
+        &mut site,
+        &revel_import::refine::Options {
+            tools: false,
+            classes: false,
+        },
+    );
+    for page in site.pages.iter_mut() {
+        if let Some((_, real)) = paths.iter().find(|(t, _)| *t == page.path) {
+            page.path = real.clone();
+        }
+    }
+    for (i, real) in col_paths {
+        if let Some(c) = site.collections.get_mut(i) {
+            c.path = real;
+        }
+    }
+    let _ = std::fs::remove_dir_all(work);
+    Ok(site)
+}
 
 /// Site passé aux styles par calque (D-207) : règles des classes recopiées sur les calques,
 /// styles de texte tirés des classes de texte partagées ; enregistré.

@@ -1,0 +1,35 @@
+{
+  "name": "[[Musicien / groupe||Musician / band]]",
+  "category": "creative",
+  "order": 170,
+  "description": "[[Groupe ou artiste : dernier album, lecteur vidéo, dates de concerts, galerie et contact presse.||Band or artist: latest release, video player, tour dates, gallery and press contact.]]",
+  "preview": "hero",
+  "palette": [
+    "#0d0b10",
+    "#f1ece6",
+    "#ff3d2e"
+  ],
+  "features": [
+    "video",
+    "masonry",
+    "components",
+    "dark"
+  ],
+  "fonts": [
+    {
+      "family": "Big Shoulders Display",
+      "variants": [
+        "700",
+        "900"
+      ]
+    },
+    {
+      "family": "Inter",
+      "variants": [
+        "400",
+        "500"
+      ]
+    }
+  ],
+  "page_count": 1
+}

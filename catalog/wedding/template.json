@@ -1,0 +1,35 @@
+{
+  "name": "[[Mariage||Wedding]]",
+  "category": "events",
+  "order": 110,
+  "description": "[[Site de mariage : programme de la journée, lieu, hébergements, liste, réponse des invités par formulaire.||Wedding site: schedule of the day, venue, accommodation, registry, guest RSVP form.]]",
+  "preview": "hero",
+  "palette": [
+    "#fbf7f2",
+    "#3b2f2a",
+    "#b5838d"
+  ],
+  "features": [
+    "components",
+    "form",
+    "faq",
+    "dark"
+  ],
+  "fonts": [
+    {
+      "family": "Italiana",
+      "variants": [
+        "400"
+      ]
+    },
+    {
+      "family": "Jost",
+      "variants": [
+        "300",
+        "400",
+        "500"
+      ]
+    }
+  ],
+  "page_count": 1
+}

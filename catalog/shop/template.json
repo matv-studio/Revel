@@ -1,0 +1,38 @@
+{
+  "name": "[[Boutique||Shop]]",
+  "category": "commerce",
+  "order": 30,
+  "description": "[[Boutique d'objets : fiches produits dans le CMS, galerie, panier et commande par e-mail, paiement Stripe ou PayPal par lien.||Goods shop: product pages in the CMS, gallery, cart and order by email, Stripe or PayPal payment links.]]",
+  "preview": "hero",
+  "palette": [
+    "#f3eee6",
+    "#2b2420",
+    "#9a5b34"
+  ],
+  "features": [
+    "cms",
+    "cart",
+    "stripe",
+    "paypal",
+    "filters",
+    "dark"
+  ],
+  "fonts": [
+    {
+      "family": "Cormorant Garamond",
+      "variants": [
+        "500",
+        "600"
+      ]
+    },
+    {
+      "family": "DM Sans",
+      "variants": [
+        "400",
+        "500",
+        "700"
+      ]
+    }
+  ],
+  "page_count": 4
+}

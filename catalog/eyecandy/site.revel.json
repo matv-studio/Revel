@@ -131,6 +131,10 @@
                 {
                   "name": "class",
                   "value": "hero"
+                },
+                {
+                  "name": "data-revel-name",
+                  "value": "Room 00 · Arrival"
                 }
               ],
               "children": [
@@ -142,6 +146,10 @@
                     {
                       "name": "class",
                       "value": "hero__pixels"
+                    },
+                    {
+                      "name": "data-revel-name",
+                      "value": "Pixel trail"
                     },
                     {
                       "name": "data-revel-pixels",
@@ -156,7 +164,11 @@
                   "attrs": [
                     {
                       "name": "class",
-                      "value": "hero-glow-1"
+                      "value": "glow-follows-cursor-1"
+                    },
+                    {
+                      "name": "data-revel-name",
+                      "value": "Glow (follows cursor)"
                     },
                     {
                       "name": "aria-hidden",
@@ -175,7 +187,11 @@
                   "attrs": [
                     {
                       "name": "class",
-                      "value": "hero-glow-2"
+                      "value": "glow-opposite-1"
+                    },
+                    {
+                      "name": "data-revel-name",
+                      "value": "Glow (opposite)"
                     },
                     {
                       "name": "aria-hidden",
@@ -278,6 +294,10 @@
                       "value": "hero__stage"
                     },
                     {
+                      "name": "data-revel-name",
+                      "value": "Stage (scroll out)"
+                    },
+                    {
                       "name": "data-revel-scroll",
                       "value": "custom y=0:-120 opacity=100:0 blur=0:8 start=top-top end=bottom-top"
                     }
@@ -291,6 +311,10 @@
                         {
                           "name": "class",
                           "value": "hero__title"
+                        },
+                        {
+                          "name": "data-revel-name",
+                          "value": "Headline"
                         }
                       ],
                       "children": [
@@ -346,6 +370,10 @@
                         {
                           "name": "class",
                           "value": "hero__drop"
+                        },
+                        {
+                          "name": "data-revel-name",
+                          "value": "Chrome drop"
                         },
                         {
                           "name": "data-revel-appear",
@@ -556,6 +584,10 @@
                   "value": "rhythm"
                 },
                 {
+                  "name": "data-revel-name",
+                  "value": "Room 01 · Rhythm"
+                },
+                {
                   "name": "id",
                   "value": "[[rythme||rhythm]]"
                 }
@@ -568,7 +600,11 @@
                   "attrs": [
                     {
                       "name": "class",
-                      "value": "band-1"
+                      "value": "ticker-a-1"
+                    },
+                    {
+                      "name": "data-revel-name",
+                      "value": "Ticker A"
                     }
                   ],
                   "children": [
@@ -826,7 +862,11 @@
                   "attrs": [
                     {
                       "name": "class",
-                      "value": "band-2"
+                      "value": "ticker-b-1"
+                    },
+                    {
+                      "name": "data-revel-name",
+                      "value": "Ticker B"
                     }
                   ],
                   "children": [
@@ -1033,6 +1073,10 @@
                           "value": "manifesto"
                         },
                         {
+                          "name": "data-revel-name",
+                          "value": "Manifesto"
+                        },
+                        {
                           "name": "data-revel-text",
                           "value": "blur split=words stagger=0.025 dur=0.7"
                         }
@@ -1052,6 +1096,10 @@
                         {
                           "name": "class",
                           "value": "stats"
+                        },
+                        {
+                          "name": "data-revel-name",
+                          "value": "Split-flap numbers"
                         }
                       ],
                       "children": [
@@ -1240,6 +1288,10 @@
                   "value": "gallery"
                 },
                 {
+                  "name": "data-revel-name",
+                  "value": "Room 02 · Pieces"
+                },
+                {
                   "name": "id",
                   "value": "[[oeuvres||pieces]]"
                 }
@@ -1253,6 +1305,10 @@
                     {
                       "name": "class",
                       "value": "gallery__pin"
+                    },
+                    {
+                      "name": "data-revel-name",
+                      "value": "Pinned view"
                     }
                   ],
                   "children": [
@@ -1363,6 +1419,10 @@
                           "value": "gallery__window"
                         },
                         {
+                          "name": "data-revel-name",
+                          "value": "Gallery window (+100%)"
+                        },
+                        {
                           "name": "data-revel-scroll",
                           "value": "custom x=0:100% follow=section start=top-top end=bottom-bottom"
                         }
@@ -1376,6 +1436,10 @@
                             {
                               "name": "class",
                               "value": "gallery__track"
+                            },
+                            {
+                              "name": "data-revel-name",
+                              "value": "Gallery track (−100%)"
                             },
                             {
                               "name": "data-revel-scroll",
@@ -1460,6 +1524,10 @@
                   "value": "touch"
                 },
                 {
+                  "name": "data-revel-name",
+                  "value": "Room 03 · Touch"
+                },
+                {
                   "name": "id",
                   "value": "[[toucher||touch]]"
                 }
@@ -1506,6 +1574,10 @@
                             {
                               "name": "class",
                               "value": "desk"
+                            },
+                            {
+                              "name": "data-revel-name",
+                              "value": "Sticker desk"
                             },
                             {
                               "name": "aria-label",
@@ -1813,6 +1885,10 @@
                                   "value": "lens"
                                 },
                                 {
+                                  "name": "data-revel-name",
+                                  "value": "Reveal lens"
+                                },
+                                {
                                   "name": "data-revel-reveal",
                                   "value": "spot radius=150 soft=70"
                                 }
@@ -1914,6 +1990,10 @@
                   "value": "matter"
                 },
                 {
+                  "name": "data-revel-name",
+                  "value": "Room 04 · Matter"
+                },
+                {
                   "name": "id",
                   "value": "[[matiere||matter]]"
                 }
@@ -1962,6 +2042,10 @@
                         {
                           "name": "class",
                           "value": "matter__model"
+                        },
+                        {
+                          "name": "data-revel-name",
+                          "value": "3D object"
                         },
                         {
                           "name": "data-revel-base",
@@ -2465,6 +2549,10 @@
                   "value": "moments"
                 },
                 {
+                  "name": "data-revel-name",
+                  "value": "Room 05 · Moments"
+                },
+                {
                   "name": "id",
                   "value": "[[moments||moments]]"
                 }
@@ -2500,6 +2588,10 @@
                         {
                           "name": "class",
                           "value": "specimen"
+                        },
+                        {
+                          "name": "data-revel-name",
+                          "value": "Motion specimen"
                         },
                         {
                           "name": "data-revel-base",
@@ -3750,6 +3842,10 @@
                   "value": "board"
                 },
                 {
+                  "name": "data-revel-name",
+                  "value": "Room 06 · Showings"
+                },
+                {
                   "name": "id",
                   "value": "[[horaires||showtimes]]"
                 }
@@ -3785,6 +3881,10 @@
                         {
                           "name": "class",
                           "value": "board__panel"
+                        },
+                        {
+                          "name": "data-revel-name",
+                          "value": "Departure board"
                         }
                       ],
                       "children": [
@@ -4199,6 +4299,10 @@
                   "value": "backstage"
                 },
                 {
+                  "name": "data-revel-name",
+                  "value": "Room 07 · Backstage"
+                },
+                {
                   "name": "id",
                   "value": "[[coulisses||backstage]]"
                 }
@@ -4234,6 +4338,10 @@
                         {
                           "name": "class",
                           "value": "faq"
+                        },
+                        {
+                          "name": "data-revel-name",
+                          "value": "Questions"
                         },
                         {
                           "name": "data-revel-base",
@@ -4310,7 +4418,7 @@
                                   "children": [
                                     {
                                       "node": "element",
-                                      "id": "yjixx6gw",
+                                      "id": "d5rb3x42",
                                       "tag": "span",
                                       "attrs": [
                                         {
@@ -4325,7 +4433,7 @@
                                     },
                                     {
                                       "node": "element",
-                                      "id": "g4foziyh",
+                                      "id": "gmbsc77i",
                                       "tag": "span",
                                       "attrs": [
                                         {
@@ -4431,7 +4539,7 @@
                                   "children": [
                                     {
                                       "node": "element",
-                                      "id": "juoeiieo",
+                                      "id": "pb687um2",
                                       "tag": "span",
                                       "attrs": [
                                         {
@@ -4446,7 +4554,7 @@
                                     },
                                     {
                                       "node": "element",
-                                      "id": "x8fd9j1n",
+                                      "id": "fl1ysg9d",
                                       "tag": "span",
                                       "attrs": [
                                         {
@@ -4552,7 +4660,7 @@
                                   "children": [
                                     {
                                       "node": "element",
-                                      "id": "z4q13dhz",
+                                      "id": "nk16lqjm",
                                       "tag": "span",
                                       "attrs": [
                                         {
@@ -4567,7 +4675,7 @@
                                     },
                                     {
                                       "node": "element",
-                                      "id": "r8u4noat",
+                                      "id": "vt30lpln",
                                       "tag": "span",
                                       "attrs": [
                                         {
@@ -4673,7 +4781,7 @@
                                   "children": [
                                     {
                                       "node": "element",
-                                      "id": "ueedojot",
+                                      "id": "lfluxoru",
                                       "tag": "span",
                                       "attrs": [
                                         {
@@ -4688,7 +4796,7 @@
                                     },
                                     {
                                       "node": "element",
-                                      "id": "jsakvine",
+                                      "id": "t6wkct93",
                                       "tag": "span",
                                       "attrs": [
                                         {
@@ -4794,7 +4902,7 @@
                                   "children": [
                                     {
                                       "node": "element",
-                                      "id": "evgizyc1",
+                                      "id": "ybugt4e2",
                                       "tag": "span",
                                       "attrs": [
                                         {
@@ -4809,7 +4917,7 @@
                                     },
                                     {
                                       "node": "element",
-                                      "id": "hdrbn0ob",
+                                      "id": "lu5uixbz",
                                       "tag": "span",
                                       "attrs": [
                                         {
@@ -4904,6 +5012,10 @@
                 {
                   "name": "class",
                   "value": "index-hero"
+                },
+                {
+                  "name": "data-revel-name",
+                  "value": "Header"
                 }
               ],
               "children": [
@@ -5015,6 +5127,10 @@
                         {
                           "name": "class",
                           "value": "filters"
+                        },
+                        {
+                          "name": "data-revel-name",
+                          "value": "Filters"
                         },
                         {
                           "name": "data-revel-filters",
@@ -5157,6 +5273,10 @@
                         {
                           "name": "class",
                           "value": "index__grid"
+                        },
+                        {
+                          "name": "data-revel-name",
+                          "value": "Pieces grid"
                         }
                       ],
                       "children": [
@@ -5336,6 +5456,10 @@
                       "value": "progress"
                     },
                     {
+                      "name": "data-revel-name",
+                      "value": "Scroll progress"
+                    },
+                    {
                       "name": "data-revel-progress",
                       "value": "page"
                     },
@@ -5370,6 +5494,10 @@
                     {
                       "name": "class",
                       "value": "nav"
+                    },
+                    {
+                      "name": "data-revel-name",
+                      "value": "Navigation"
                     },
                     {
                       "name": "data-revel-scroll",
@@ -5518,6 +5646,10 @@
                               "value": "theme"
                             },
                             {
+                              "name": "data-revel-name",
+                              "value": "Theme switch"
+                            },
+                            {
                               "name": "type",
                               "value": "button"
                             },
@@ -5635,6 +5767,10 @@
                               "value": "nav__menu"
                             },
                             {
+                              "name": "data-revel-name",
+                              "value": "Menu button"
+                            },
+                            {
                               "name": "type",
                               "value": "button"
                             },
@@ -5730,6 +5866,10 @@
                     {
                       "name": "id",
                       "value": "menu"
+                    },
+                    {
+                      "name": "data-revel-name",
+                      "value": "Menu overlay"
                     },
                     {
                       "name": "aria-label",
@@ -6105,6 +6245,10 @@
                     {
                       "name": "id",
                       "value": "contact"
+                    },
+                    {
+                      "name": "data-revel-name",
+                      "value": "Contact overlay"
                     },
                     {
                       "name": "aria-label",
@@ -6533,6 +6677,10 @@
                     {
                       "name": "class",
                       "value": "footer"
+                    },
+                    {
+                      "name": "data-revel-name",
+                      "value": "Footer"
                     }
                   ],
                   "children": [
@@ -7039,6 +7187,10 @@
                           "value": "footer__wordmark"
                         },
                         {
+                          "name": "data-revel-name",
+                          "value": "Wordmark"
+                        },
+                        {
                           "name": "aria-hidden",
                           "value": "true"
                         },
@@ -7144,6 +7296,10 @@
                 {
                   "name": "class",
                   "value": "piece-hero"
+                },
+                {
+                  "name": "data-revel-name",
+                  "value": "Piece header"
                 }
               ],
               "children": [
@@ -7400,6 +7556,10 @@
                       "value": "piece-cover"
                     },
                     {
+                      "name": "data-revel-name",
+                      "value": "Cover"
+                    },
+                    {
                       "name": "data-revel-appear",
                       "value": "unveil dur=1.3"
                     }
@@ -7443,6 +7603,10 @@
                         {
                           "name": "class",
                           "value": "piece-model"
+                        },
+                        {
+                          "name": "data-revel-name",
+                          "value": "3D object"
                         },
                         {
                           "name": "data-revel-base",
@@ -7956,6 +8120,10 @@
                       "value": "views"
                     },
                     {
+                      "name": "data-revel-name",
+                      "value": "Views carousel"
+                    },
+                    {
                       "name": "data-revel-base",
                       "value": "carousel"
                     },
@@ -8319,6 +8487,10 @@
                 {
                   "name": "class",
                   "value": "more"
+                },
+                {
+                  "name": "data-revel-name",
+                  "value": "More pieces"
                 }
               ],
               "children": [
@@ -8981,7 +9153,7 @@
       },
       {
         "item": "rule",
-        "id": "ljceoji5",
+        "id": "n3tn32wo",
         "selector": "video",
         "decls": [
           {
@@ -9000,7 +9172,7 @@
       },
       {
         "item": "rule",
-        "id": "f3l3l7l9",
+        "id": "ttukqkts",
         "selector": "svg",
         "decls": [
           {
@@ -9057,7 +9229,7 @@
       },
       {
         "item": "rule",
-        "id": "wx3erc64",
+        "id": "gz6pxtlg",
         "selector": "h2",
         "decls": [
           {
@@ -9084,7 +9256,7 @@
       },
       {
         "item": "rule",
-        "id": "lp9j42cs",
+        "id": "s4lq8wtk",
         "selector": "h3",
         "decls": [
           {
@@ -9111,7 +9283,7 @@
       },
       {
         "item": "rule",
-        "id": "j2cf7bvf",
+        "id": "zutc3a5c",
         "selector": "h4",
         "decls": [
           {
@@ -9770,7 +9942,7 @@
       },
       {
         "item": "rule",
-        "id": "ayf97pir",
+        "id": "ew8lzfy9",
         "selector": ".grid--3",
         "media": "(max-width: 767px)",
         "decls": [
@@ -9782,7 +9954,7 @@
       },
       {
         "item": "rule",
-        "id": "mfu20s0j",
+        "id": "iw5vjeys",
         "selector": ".grid--4",
         "media": "(max-width: 767px)",
         "decls": [
@@ -9794,7 +9966,7 @@
       },
       {
         "item": "rule",
-        "id": "ig2zki7b",
+        "id": "hywik33j",
         "selector": ".split",
         "media": "(max-width: 767px)",
         "decls": [
@@ -9806,7 +9978,7 @@
       },
       {
         "item": "rule",
-        "id": "cvu8098n",
+        "id": "l1m8wvfz",
         "selector": ".form__row",
         "media": "(max-width: 767px)",
         "decls": [
@@ -10588,7 +10760,7 @@
       },
       {
         "item": "rule",
-        "id": "da3filqd",
+        "id": "cwpohksm",
         "selector": ".contact__item p",
         "decls": [
           {
@@ -15283,7 +15455,7 @@
       },
       {
         "item": "rule",
-        "id": "x57auxw4",
+        "id": "bs118g1x",
         "selector": ".facts__tint",
         "decls": [
           {
@@ -15298,7 +15470,7 @@
       },
       {
         "item": "rule",
-        "id": "jgom6jnp",
+        "id": "sp32wurx",
         "selector": ".is-active .theme__icon",
         "decls": [
           {
@@ -15309,7 +15481,7 @@
       },
       {
         "item": "rule",
-        "id": "llpq0p3k",
+        "id": "puz1yjb3",
         "selector": "[open] .faq__plus__after",
         "decls": [
           {
@@ -15320,7 +15492,7 @@
       },
       {
         "item": "rule",
-        "id": "a40z9apx",
+        "id": "yxngxx76",
         "selector": ".ts-band-item-1",
         "decls": [
           {
@@ -15355,7 +15527,7 @@
       },
       {
         "item": "rule",
-        "id": "kpbk65t7",
+        "id": "uc54hsgm",
         "selector": ".ts-band-star-1",
         "decls": [
           {
@@ -15366,7 +15538,7 @@
       },
       {
         "item": "rule",
-        "id": "ruvnnua2",
+        "id": "ou7zd4ta",
         "selector": ".ts-stat-value-1",
         "decls": [
           {
@@ -15397,7 +15569,7 @@
       },
       {
         "item": "rule",
-        "id": "ahc6bssq",
+        "id": "offutsdu",
         "selector": ".ts-body-large-1",
         "decls": [
           {
@@ -15408,7 +15580,7 @@
       },
       {
         "item": "rule",
-        "id": "pksjtl37",
+        "id": "qgs9n8wr",
         "selector": ".ts-matter-key-1",
         "decls": [
           {
@@ -15439,7 +15611,7 @@
       },
       {
         "item": "rule",
-        "id": "v35h4lel",
+        "id": "z2hr86nd",
         "selector": ".ts-tile-name-1",
         "decls": [
           {
@@ -15470,7 +15642,7 @@
       },
       {
         "item": "rule",
-        "id": "jy1cbqsn",
+        "id": "kyzjtjjo",
         "selector": ".ts-board-time-1",
         "decls": [
           {
@@ -15497,7 +15669,7 @@
       },
       {
         "item": "rule",
-        "id": "qq02ib5x",
+        "id": "hntgrqwv",
         "selector": ".ts-board-name-1",
         "decls": [
           {
@@ -15528,7 +15700,7 @@
       },
       {
         "item": "rule",
-        "id": "armyposv",
+        "id": "ienfqzzk",
         "selector": ".ts-board-state-1",
         "decls": [
           {
@@ -15559,7 +15731,7 @@
       },
       {
         "item": "rule",
-        "id": "qtyqrk5i",
+        "id": "p0hia3cr",
         "selector": ".ts-field-label-1",
         "decls": [
           {
@@ -15574,7 +15746,7 @@
       },
       {
         "item": "rule",
-        "id": "r6m9xe4l",
+        "id": "sbq22uhp",
         "selector": ".ts-footer-label-1",
         "decls": [
           {
@@ -15597,7 +15769,7 @@
       },
       {
         "item": "rule",
-        "id": "n997cokn",
+        "id": "hc5tmdfy",
         "selector": ".page-1",
         "decls": [
           {
@@ -15608,8 +15780,8 @@
       },
       {
         "item": "rule",
-        "id": "bt1rjewl",
-        "selector": ".hero-glow-1",
+        "id": "yqqqq6j4",
+        "selector": ".glow-follows-cursor-1",
         "decls": [
           {
             "prop": "position",
@@ -15659,8 +15831,8 @@
       },
       {
         "item": "rule",
-        "id": "pasn1hvp",
-        "selector": ".hero-glow-2",
+        "id": "b7n2h4vy",
+        "selector": ".glow-opposite-1",
         "decls": [
           {
             "prop": "position",
@@ -15710,7 +15882,7 @@
       },
       {
         "item": "rule",
-        "id": "hgvx0bh4",
+        "id": "l2mb66nm",
         "selector": ".hero-line-1",
         "decls": [
           {
@@ -15721,7 +15893,7 @@
       },
       {
         "item": "rule",
-        "id": "tnrqjjjy",
+        "id": "ahdtlea0",
         "selector": ".hero-line-2",
         "decls": [
           {
@@ -15736,7 +15908,7 @@
       },
       {
         "item": "rule",
-        "id": "v5dokatd",
+        "id": "k26gwfx0",
         "selector": ".hero-tag-em-1",
         "decls": [
           {
@@ -15747,8 +15919,8 @@
       },
       {
         "item": "rule",
-        "id": "y4irjrpj",
-        "selector": ".band-1",
+        "id": "ijagqtlg",
+        "selector": ".ticker-a-1",
         "decls": [
           {
             "prop": "overflow",
@@ -15782,7 +15954,7 @@
       },
       {
         "item": "rule",
-        "id": "xsybrrja",
+        "id": "lgppfamo",
         "selector": ".band-track-1",
         "decls": [
           {
@@ -15801,7 +15973,7 @@
       },
       {
         "item": "rule",
-        "id": "ucovno1b",
+        "id": "ysy44qgd",
         "selector": ".band-item-1",
         "decls": [
           {
@@ -15816,7 +15988,7 @@
       },
       {
         "item": "rule",
-        "id": "fxvmtjgw",
+        "id": "t70gb7u2",
         "selector": ".band-star-1",
         "decls": [
           {
@@ -15827,7 +15999,7 @@
       },
       {
         "item": "rule",
-        "id": "htdwj3xv",
+        "id": "zl2att4m",
         "selector": ".band-item-2",
         "decls": [
           {
@@ -15842,7 +16014,7 @@
       },
       {
         "item": "rule",
-        "id": "apb0j23e",
+        "id": "gu4e3lbb",
         "selector": ".band-star-2",
         "decls": [
           {
@@ -15853,7 +16025,7 @@
       },
       {
         "item": "rule",
-        "id": "k3m7bimg",
+        "id": "ob503a7a",
         "selector": ".band-item-3",
         "decls": [
           {
@@ -15868,7 +16040,7 @@
       },
       {
         "item": "rule",
-        "id": "vroixagr",
+        "id": "xzskc51c",
         "selector": ".band-star-3",
         "decls": [
           {
@@ -15879,7 +16051,7 @@
       },
       {
         "item": "rule",
-        "id": "ucpcaqre",
+        "id": "jq4q5hu2",
         "selector": ".band-item-4",
         "decls": [
           {
@@ -15894,7 +16066,7 @@
       },
       {
         "item": "rule",
-        "id": "um1xhgvm",
+        "id": "x98j6e27",
         "selector": ".band-star-4",
         "decls": [
           {
@@ -15905,7 +16077,7 @@
       },
       {
         "item": "rule",
-        "id": "qoapsesb",
+        "id": "l34slr57",
         "selector": ".band-item-5",
         "decls": [
           {
@@ -15920,7 +16092,7 @@
       },
       {
         "item": "rule",
-        "id": "r6tmj28g",
+        "id": "vpl9qb6n",
         "selector": ".band-star-5",
         "decls": [
           {
@@ -15931,7 +16103,7 @@
       },
       {
         "item": "rule",
-        "id": "kpc5x09n",
+        "id": "cqpwycoc",
         "selector": ".band-item-6",
         "decls": [
           {
@@ -15946,7 +16118,7 @@
       },
       {
         "item": "rule",
-        "id": "q4915itr",
+        "id": "ywewzrm1",
         "selector": ".band-star-6",
         "decls": [
           {
@@ -15957,8 +16129,8 @@
       },
       {
         "item": "rule",
-        "id": "ggcniqnn",
-        "selector": ".band-2",
+        "id": "esg334e1",
+        "selector": ".ticker-b-1",
         "decls": [
           {
             "prop": "overflow",
@@ -15988,7 +16160,7 @@
       },
       {
         "item": "rule",
-        "id": "h14i06p3",
+        "id": "rp5h0x2c",
         "selector": ".band-track-2",
         "decls": [
           {
@@ -16007,7 +16179,7 @@
       },
       {
         "item": "rule",
-        "id": "nzxev5kp",
+        "id": "h6fo0ox7",
         "selector": ".band-item-7",
         "decls": [
           {
@@ -16034,7 +16206,7 @@
       },
       {
         "item": "rule",
-        "id": "r4t4us0d",
+        "id": "etwfk7y9",
         "selector": ".band-star-7",
         "decls": [
           {
@@ -16049,7 +16221,7 @@
       },
       {
         "item": "rule",
-        "id": "h4ekx8go",
+        "id": "g9umv6e5",
         "selector": ".band-item-8",
         "decls": [
           {
@@ -16076,7 +16248,7 @@
       },
       {
         "item": "rule",
-        "id": "ir187jxn",
+        "id": "s4w9i3oy",
         "selector": ".band-star-8",
         "decls": [
           {
@@ -16091,7 +16263,7 @@
       },
       {
         "item": "rule",
-        "id": "qv82b9mi",
+        "id": "tq8k6780",
         "selector": ".band-item-9",
         "decls": [
           {
@@ -16118,7 +16290,7 @@
       },
       {
         "item": "rule",
-        "id": "cuish94x",
+        "id": "zp2wwc9o",
         "selector": ".band-star-9",
         "decls": [
           {
@@ -16133,7 +16305,7 @@
       },
       {
         "item": "rule",
-        "id": "nhenq1zz",
+        "id": "ev5ajzwa",
         "selector": ".band-item-10",
         "decls": [
           {
@@ -16160,7 +16332,7 @@
       },
       {
         "item": "rule",
-        "id": "rq29lst1",
+        "id": "n183bis3",
         "selector": ".band-star-10",
         "decls": [
           {
@@ -16175,7 +16347,7 @@
       },
       {
         "item": "rule",
-        "id": "y0u3ukhd",
+        "id": "xtj9ezyx",
         "selector": ".container-1",
         "decls": [
           {
@@ -16198,7 +16370,7 @@
       },
       {
         "item": "rule",
-        "id": "tmoq1121",
+        "id": "yc4l7a1w",
         "selector": ".stat-1",
         "decls": [
           {
@@ -16209,7 +16381,7 @@
       },
       {
         "item": "rule",
-        "id": "f9w8t686",
+        "id": "vnl7x82d",
         "selector": ".stat-label-1",
         "decls": [
           {
@@ -16228,7 +16400,7 @@
       },
       {
         "item": "rule",
-        "id": "vzzs5moe",
+        "id": "r9rgwr0k",
         "selector": ".stat-2",
         "decls": [
           {
@@ -16239,7 +16411,7 @@
       },
       {
         "item": "rule",
-        "id": "dqyeogq4",
+        "id": "o14srpfy",
         "selector": ".stat-label-2",
         "decls": [
           {
@@ -16258,7 +16430,7 @@
       },
       {
         "item": "rule",
-        "id": "b7c6r7gx",
+        "id": "b204487b",
         "selector": ".stat-3",
         "decls": [
           {
@@ -16269,7 +16441,7 @@
       },
       {
         "item": "rule",
-        "id": "zhkl5x0v",
+        "id": "dsfj1p1q",
         "selector": ".stat-label-3",
         "decls": [
           {
@@ -16288,7 +16460,7 @@
       },
       {
         "item": "rule",
-        "id": "jhlkabwr",
+        "id": "of0roagl",
         "selector": ".container-2",
         "decls": [
           {
@@ -16327,7 +16499,7 @@
       },
       {
         "item": "rule",
-        "id": "pbbas099",
+        "id": "qrw4w95z",
         "selector": ".container-2",
         "media": "(max-width: 767px)",
         "decls": [
@@ -16343,7 +16515,7 @@
       },
       {
         "item": "rule",
-        "id": "png7s6x4",
+        "id": "tz66932h",
         "selector": ".container-3",
         "decls": [
           {
@@ -16366,7 +16538,7 @@
       },
       {
         "item": "rule",
-        "id": "qkz497m4",
+        "id": "a5s1078i",
         "selector": ".sticker-1",
         "decls": [
           {
@@ -16449,7 +16621,7 @@
       },
       {
         "item": "rule",
-        "id": "estz20wz",
+        "id": "trkh5kk4",
         "selector": ".sticker-2",
         "decls": [
           {
@@ -16492,7 +16664,7 @@
       },
       {
         "item": "rule",
-        "id": "yqui6txm",
+        "id": "p84u9hea",
         "selector": ".sticker-3",
         "decls": [
           {
@@ -16539,7 +16711,7 @@
       },
       {
         "item": "rule",
-        "id": "fi2z3fhr",
+        "id": "cp4c81mj",
         "selector": ".sticker-3",
         "media": "(max-width: 767px)",
         "decls": [
@@ -16555,7 +16727,7 @@
       },
       {
         "item": "rule",
-        "id": "xluvwod1",
+        "id": "fuyu1drm",
         "selector": ".sticker-4",
         "decls": [
           {
@@ -16634,7 +16806,7 @@
       },
       {
         "item": "rule",
-        "id": "xnksx3de",
+        "id": "eec0e9do",
         "selector": ".sticker-5",
         "decls": [
           {
@@ -16697,7 +16869,7 @@
       },
       {
         "item": "rule",
-        "id": "j1qc69ev",
+        "id": "z1epy5h6",
         "selector": ".sticker-5",
         "media": "(max-width: 767px)",
         "decls": [
@@ -16713,7 +16885,7 @@
       },
       {
         "item": "rule",
-        "id": "xoaqf6p3",
+        "id": "vuhs7ku3",
         "selector": ".sticker-6",
         "decls": [
           {
@@ -16756,7 +16928,7 @@
       },
       {
         "item": "rule",
-        "id": "n99494gt",
+        "id": "p3sks0p6",
         "selector": ".sticker-7",
         "decls": [
           {
@@ -16803,7 +16975,7 @@
       },
       {
         "item": "rule",
-        "id": "a0980u7h",
+        "id": "hqmv7c57",
         "selector": ".sticker-8",
         "decls": [
           {
@@ -16886,7 +17058,7 @@
       },
       {
         "item": "rule",
-        "id": "qwz9a7tw",
+        "id": "wrtphn7b",
         "selector": ".lens-image-1",
         "decls": [
           {
@@ -16909,7 +17081,7 @@
       },
       {
         "item": "rule",
-        "id": "autddtut",
+        "id": "yn7zsjq8",
         "selector": ".lens-image-1",
         "media": "(max-width: 991px)",
         "decls": [
@@ -16921,7 +17093,7 @@
       },
       {
         "item": "rule",
-        "id": "fgpz99mc",
+        "id": "sqlutdf2",
         "selector": ".lens-image-2",
         "decls": [
           {
@@ -16960,7 +17132,7 @@
       },
       {
         "item": "rule",
-        "id": "lcsf108l",
+        "id": "txt4bqo8",
         "selector": ".lens-image-2",
         "media": "(max-width: 991px)",
         "decls": [
@@ -16972,7 +17144,7 @@
       },
       {
         "item": "rule",
-        "id": "qqji9cte",
+        "id": "ur85ww82",
         "selector": ".container-4",
         "decls": [
           {
@@ -16995,7 +17167,7 @@
       },
       {
         "item": "rule",
-        "id": "k08ogcak",
+        "id": "f5uoqzpo",
         "selector": ".matter-note-1",
         "decls": [
           {
@@ -17018,7 +17190,7 @@
       },
       {
         "item": "rule",
-        "id": "poqz4exk",
+        "id": "x7ksk0oq",
         "selector": ".matter-key-1",
         "decls": [
           {
@@ -17029,7 +17201,7 @@
       },
       {
         "item": "rule",
-        "id": "fszdpt7w",
+        "id": "x0uph03x",
         "selector": ".matter-note-2",
         "decls": [
           {
@@ -17052,7 +17224,7 @@
       },
       {
         "item": "rule",
-        "id": "xmlscf2i",
+        "id": "fzknit8a",
         "selector": ".matter-key-2",
         "decls": [
           {
@@ -17063,7 +17235,7 @@
       },
       {
         "item": "rule",
-        "id": "oboblnd7",
+        "id": "gxim655m",
         "selector": ".matter-note-3",
         "decls": [
           {
@@ -17086,7 +17258,7 @@
       },
       {
         "item": "rule",
-        "id": "a6ay3qx5",
+        "id": "ffa7hihg",
         "selector": ".matter-key-3",
         "decls": [
           {
@@ -17097,7 +17269,7 @@
       },
       {
         "item": "rule",
-        "id": "ds8g9025",
+        "id": "fkmceavu",
         "selector": ".matter-credit-a-1",
         "decls": [
           {
@@ -17108,7 +17280,7 @@
       },
       {
         "item": "rule",
-        "id": "nwetidqc",
+        "id": "l477hh8o",
         "selector": ".container-5",
         "decls": [
           {
@@ -17131,7 +17303,7 @@
       },
       {
         "item": "rule",
-        "id": "kbekg1i4",
+        "id": "ya5janyw",
         "selector": ".specimen-tab-1",
         "decls": [
           {
@@ -17190,7 +17362,7 @@
       },
       {
         "item": "rule",
-        "id": "u65tsikx",
+        "id": "p2zat3l2",
         "selector": ".specimen-tab-2",
         "decls": [
           {
@@ -17249,7 +17421,7 @@
       },
       {
         "item": "rule",
-        "id": "w2zm0slr",
+        "id": "kjzwornf",
         "selector": ".specimen-tab-3",
         "decls": [
           {
@@ -17308,7 +17480,7 @@
       },
       {
         "item": "rule",
-        "id": "dxgsjy82",
+        "id": "dpfcrtjv",
         "selector": ".specimen-tab-4",
         "decls": [
           {
@@ -17367,7 +17539,7 @@
       },
       {
         "item": "rule",
-        "id": "mmf30oz9",
+        "id": "s675on88",
         "selector": ".specimen-grid-1",
         "decls": [
           {
@@ -17386,7 +17558,7 @@
       },
       {
         "item": "rule",
-        "id": "yuzw9d9d",
+        "id": "wlx1sgxe",
         "selector": ".specimen-grid-1",
         "media": "(max-width: 991px)",
         "decls": [
@@ -17398,7 +17570,7 @@
       },
       {
         "item": "rule",
-        "id": "yqudaq9f",
+        "id": "k06lg351",
         "selector": ".tile-1",
         "decls": [
           {
@@ -17413,7 +17585,7 @@
       },
       {
         "item": "rule",
-        "id": "tcvs9ukm",
+        "id": "vrzrkvet",
         "selector": ".tile-stage-1",
         "decls": [
           {
@@ -17444,7 +17616,7 @@
       },
       {
         "item": "rule",
-        "id": "tj58gkwv",
+        "id": "plbzwbbq",
         "selector": ".shape-1",
         "decls": [
           {
@@ -17479,7 +17651,7 @@
       },
       {
         "item": "rule",
-        "id": "qkbo559k",
+        "id": "tsh11vhd",
         "selector": ".tile-name-1",
         "decls": [
           {
@@ -17490,7 +17662,7 @@
       },
       {
         "item": "rule",
-        "id": "o1fukl8w",
+        "id": "pb4j6c12",
         "selector": ".tile-2",
         "decls": [
           {
@@ -17505,7 +17677,7 @@
       },
       {
         "item": "rule",
-        "id": "hmuhtfk5",
+        "id": "o8k6ghn5",
         "selector": ".tile-stage-2",
         "decls": [
           {
@@ -17536,7 +17708,7 @@
       },
       {
         "item": "rule",
-        "id": "dnkbacj3",
+        "id": "gc25r72o",
         "selector": ".shape-2",
         "decls": [
           {
@@ -17571,7 +17743,7 @@
       },
       {
         "item": "rule",
-        "id": "lve2z7kr",
+        "id": "jfd745tr",
         "selector": ".tile-name-2",
         "decls": [
           {
@@ -17582,7 +17754,7 @@
       },
       {
         "item": "rule",
-        "id": "auw07205",
+        "id": "w61x01cz",
         "selector": ".tile-3",
         "decls": [
           {
@@ -17597,7 +17769,7 @@
       },
       {
         "item": "rule",
-        "id": "k2pn0ixv",
+        "id": "wb36d3c9",
         "selector": ".tile-stage-3",
         "decls": [
           {
@@ -17628,7 +17800,7 @@
       },
       {
         "item": "rule",
-        "id": "aw4d10zs",
+        "id": "zo54fzhl",
         "selector": ".shape-3",
         "decls": [
           {
@@ -17663,7 +17835,7 @@
       },
       {
         "item": "rule",
-        "id": "hvx3ef9d",
+        "id": "l7hya76u",
         "selector": ".tile-name-3",
         "decls": [
           {
@@ -17674,7 +17846,7 @@
       },
       {
         "item": "rule",
-        "id": "kdejjz8l",
+        "id": "dbwsk1ve",
         "selector": ".tile-4",
         "decls": [
           {
@@ -17689,7 +17861,7 @@
       },
       {
         "item": "rule",
-        "id": "m1jk8pfc",
+        "id": "s9ww3kun",
         "selector": ".tile-stage-4",
         "decls": [
           {
@@ -17720,7 +17892,7 @@
       },
       {
         "item": "rule",
-        "id": "pzfjwepn",
+        "id": "vcc94ulm",
         "selector": ".shape-4",
         "decls": [
           {
@@ -17755,7 +17927,7 @@
       },
       {
         "item": "rule",
-        "id": "c69qdu13",
+        "id": "tgzd2c1g",
         "selector": ".tile-name-4",
         "decls": [
           {
@@ -17766,7 +17938,7 @@
       },
       {
         "item": "rule",
-        "id": "qziro2ci",
+        "id": "w3bbf4fu",
         "selector": ".specimen-grid-2",
         "decls": [
           {
@@ -17785,7 +17957,7 @@
       },
       {
         "item": "rule",
-        "id": "n3ss94s5",
+        "id": "olmwuekg",
         "selector": ".specimen-grid-2",
         "media": "(max-width: 991px)",
         "decls": [
@@ -17797,7 +17969,7 @@
       },
       {
         "item": "rule",
-        "id": "gs5bygba",
+        "id": "xj18km6k",
         "selector": ".tile-5",
         "decls": [
           {
@@ -17812,7 +17984,7 @@
       },
       {
         "item": "rule",
-        "id": "ahteo7fh",
+        "id": "u1tsulav",
         "selector": ".tile-stage-5",
         "decls": [
           {
@@ -17843,7 +18015,7 @@
       },
       {
         "item": "rule",
-        "id": "n7vjqv6l",
+        "id": "mscwmnuh",
         "selector": ".shape-5",
         "decls": [
           {
@@ -17878,7 +18050,7 @@
       },
       {
         "item": "rule",
-        "id": "yb2kv4li",
+        "id": "j0axk54v",
         "selector": ".tile-name-5",
         "decls": [
           {
@@ -17889,7 +18061,7 @@
       },
       {
         "item": "rule",
-        "id": "l3fdtoxc",
+        "id": "cxw754qk",
         "selector": ".tile-6",
         "decls": [
           {
@@ -17904,7 +18076,7 @@
       },
       {
         "item": "rule",
-        "id": "r00irgg4",
+        "id": "lz2v9few",
         "selector": ".tile-stage-6",
         "decls": [
           {
@@ -17935,7 +18107,7 @@
       },
       {
         "item": "rule",
-        "id": "vyrmqpn3",
+        "id": "apcnrmeg",
         "selector": ".shape-6",
         "decls": [
           {
@@ -17970,7 +18142,7 @@
       },
       {
         "item": "rule",
-        "id": "ob7atyyt",
+        "id": "y90ulmzr",
         "selector": ".tile-name-6",
         "decls": [
           {
@@ -17981,7 +18153,7 @@
       },
       {
         "item": "rule",
-        "id": "c4oggdll",
+        "id": "i72kxf1d",
         "selector": ".tile-7",
         "decls": [
           {
@@ -17996,7 +18168,7 @@
       },
       {
         "item": "rule",
-        "id": "vwr3rtie",
+        "id": "jnlrfsba",
         "selector": ".tile-stage-7",
         "decls": [
           {
@@ -18027,7 +18199,7 @@
       },
       {
         "item": "rule",
-        "id": "sugaaqyb",
+        "id": "bwgg583i",
         "selector": ".shape-7",
         "decls": [
           {
@@ -18062,7 +18234,7 @@
       },
       {
         "item": "rule",
-        "id": "i0jtvbqv",
+        "id": "l4fz90yi",
         "selector": ".tile-name-7",
         "decls": [
           {
@@ -18073,7 +18245,7 @@
       },
       {
         "item": "rule",
-        "id": "z2idk7lp",
+        "id": "dhkp7kcs",
         "selector": ".tile-8",
         "decls": [
           {
@@ -18088,7 +18260,7 @@
       },
       {
         "item": "rule",
-        "id": "goedw8yx",
+        "id": "b9fo2xlq",
         "selector": ".tile-stage-8",
         "decls": [
           {
@@ -18119,7 +18291,7 @@
       },
       {
         "item": "rule",
-        "id": "rw6zj55v",
+        "id": "b8ks806m",
         "selector": ".shape-8",
         "decls": [
           {
@@ -18154,7 +18326,7 @@
       },
       {
         "item": "rule",
-        "id": "q1qxkwfu",
+        "id": "j88sfo4k",
         "selector": ".tile-name-8",
         "decls": [
           {
@@ -18165,7 +18337,7 @@
       },
       {
         "item": "rule",
-        "id": "od50njmh",
+        "id": "f7yz25yd",
         "selector": ".specimen-grid-3",
         "decls": [
           {
@@ -18184,7 +18356,7 @@
       },
       {
         "item": "rule",
-        "id": "y1hn1vf8",
+        "id": "p8uojsns",
         "selector": ".specimen-grid-3",
         "media": "(max-width: 991px)",
         "decls": [
@@ -18196,7 +18368,7 @@
       },
       {
         "item": "rule",
-        "id": "r8wvkn7y",
+        "id": "u791xl3p",
         "selector": ".tile-9",
         "decls": [
           {
@@ -18211,7 +18383,7 @@
       },
       {
         "item": "rule",
-        "id": "arcuc2pl",
+        "id": "chusef5o",
         "selector": ".tile-stage-9",
         "decls": [
           {
@@ -18242,7 +18414,7 @@
       },
       {
         "item": "rule",
-        "id": "it02p7x7",
+        "id": "vlxphs7v",
         "selector": ".shape-9",
         "decls": [
           {
@@ -18313,7 +18485,7 @@
       },
       {
         "item": "rule",
-        "id": "ro2wq9tu",
+        "id": "d127tcxc",
         "selector": ".tile-name-9",
         "decls": [
           {
@@ -18324,7 +18496,7 @@
       },
       {
         "item": "rule",
-        "id": "p6b7mq4d",
+        "id": "umjdznfo",
         "selector": ".tile-10",
         "decls": [
           {
@@ -18339,7 +18511,7 @@
       },
       {
         "item": "rule",
-        "id": "emzg3941",
+        "id": "bfpwp803",
         "selector": ".tile-stage-10",
         "decls": [
           {
@@ -18370,7 +18542,7 @@
       },
       {
         "item": "rule",
-        "id": "bbnjy3is",
+        "id": "htv07bbw",
         "selector": ".shape-10",
         "decls": [
           {
@@ -18441,7 +18613,7 @@
       },
       {
         "item": "rule",
-        "id": "rhcevez5",
+        "id": "jford3lj",
         "selector": ".tile-name-10",
         "decls": [
           {
@@ -18452,7 +18624,7 @@
       },
       {
         "item": "rule",
-        "id": "oup4kk4e",
+        "id": "dd7c6o9f",
         "selector": ".tile-11",
         "decls": [
           {
@@ -18467,7 +18639,7 @@
       },
       {
         "item": "rule",
-        "id": "tsbpfyzd",
+        "id": "pzy18lvf",
         "selector": ".tile-stage-11",
         "decls": [
           {
@@ -18498,7 +18670,7 @@
       },
       {
         "item": "rule",
-        "id": "pfyc2qpf",
+        "id": "fyg0i1ek",
         "selector": ".shape-11",
         "decls": [
           {
@@ -18569,7 +18741,7 @@
       },
       {
         "item": "rule",
-        "id": "w76039fe",
+        "id": "h8njgnua",
         "selector": ".tile-name-11",
         "decls": [
           {
@@ -18580,7 +18752,7 @@
       },
       {
         "item": "rule",
-        "id": "dmzk0gjg",
+        "id": "uygs16lq",
         "selector": ".tile-12",
         "decls": [
           {
@@ -18595,7 +18767,7 @@
       },
       {
         "item": "rule",
-        "id": "l7pcfe0l",
+        "id": "tv2tgsqu",
         "selector": ".tile-stage-12",
         "decls": [
           {
@@ -18626,7 +18798,7 @@
       },
       {
         "item": "rule",
-        "id": "o0aizomw",
+        "id": "v79jtv9y",
         "selector": ".shape-12",
         "decls": [
           {
@@ -18697,7 +18869,7 @@
       },
       {
         "item": "rule",
-        "id": "x9236i0x",
+        "id": "l37m74jr",
         "selector": ".tile-name-12",
         "decls": [
           {
@@ -18708,7 +18880,7 @@
       },
       {
         "item": "rule",
-        "id": "at8asaqd",
+        "id": "u9rt0k37",
         "selector": ".specimen-grid-4",
         "decls": [
           {
@@ -18727,7 +18899,7 @@
       },
       {
         "item": "rule",
-        "id": "v4ycwegm",
+        "id": "k14pm0cs",
         "selector": ".specimen-grid-4",
         "media": "(max-width: 991px)",
         "decls": [
@@ -18739,7 +18911,7 @@
       },
       {
         "item": "rule",
-        "id": "ds76bbi2",
+        "id": "ba47jjvh",
         "selector": ".tile-13",
         "decls": [
           {
@@ -18754,7 +18926,7 @@
       },
       {
         "item": "rule",
-        "id": "m9wl4c0f",
+        "id": "u49s4xwm",
         "selector": ".tile-stage-13",
         "decls": [
           {
@@ -18785,7 +18957,7 @@
       },
       {
         "item": "rule",
-        "id": "h7k6o0ll",
+        "id": "o7n0flfd",
         "selector": ".shape-13",
         "decls": [
           {
@@ -18820,7 +18992,7 @@
       },
       {
         "item": "rule",
-        "id": "sam003hp",
+        "id": "ggxtar2f",
         "selector": ".tile-name-13",
         "decls": [
           {
@@ -18831,7 +19003,7 @@
       },
       {
         "item": "rule",
-        "id": "jrae7qrt",
+        "id": "u1bzrpd1",
         "selector": ".tile-14",
         "decls": [
           {
@@ -18846,7 +19018,7 @@
       },
       {
         "item": "rule",
-        "id": "ffwiho23",
+        "id": "lbbxnbng",
         "selector": ".tile-stage-14",
         "decls": [
           {
@@ -18877,7 +19049,7 @@
       },
       {
         "item": "rule",
-        "id": "hl4cpqab",
+        "id": "jpgd6b3x",
         "selector": ".shape-14",
         "decls": [
           {
@@ -18912,7 +19084,7 @@
       },
       {
         "item": "rule",
-        "id": "cznwinq2",
+        "id": "uldu70uq",
         "selector": ".tile-name-14",
         "decls": [
           {
@@ -18923,7 +19095,7 @@
       },
       {
         "item": "rule",
-        "id": "xlzkec68",
+        "id": "qdw6amge",
         "selector": ".tile-15",
         "decls": [
           {
@@ -18938,7 +19110,7 @@
       },
       {
         "item": "rule",
-        "id": "pw24qx2o",
+        "id": "yeywre8p",
         "selector": ".tile-stage-15",
         "decls": [
           {
@@ -18969,7 +19141,7 @@
       },
       {
         "item": "rule",
-        "id": "midly0l4",
+        "id": "haiyu4xa",
         "selector": ".shape-15",
         "decls": [
           {
@@ -19004,7 +19176,7 @@
       },
       {
         "item": "rule",
-        "id": "wupfh1au",
+        "id": "cg247f1v",
         "selector": ".tile-name-15",
         "decls": [
           {
@@ -19015,7 +19187,7 @@
       },
       {
         "item": "rule",
-        "id": "nk7tf9uw",
+        "id": "bboqb81h",
         "selector": ".tile-16",
         "decls": [
           {
@@ -19030,7 +19202,7 @@
       },
       {
         "item": "rule",
-        "id": "kakeua95",
+        "id": "jtc7lk9w",
         "selector": ".tile-stage-16",
         "decls": [
           {
@@ -19061,7 +19233,7 @@
       },
       {
         "item": "rule",
-        "id": "gav25que",
+        "id": "x0lc9xru",
         "selector": ".shape-16",
         "decls": [
           {
@@ -19096,7 +19268,7 @@
       },
       {
         "item": "rule",
-        "id": "g057p82p",
+        "id": "tsb1vft8",
         "selector": ".tile-name-16",
         "decls": [
           {
@@ -19107,7 +19279,7 @@
       },
       {
         "item": "rule",
-        "id": "fmokbk54",
+        "id": "goemceej",
         "selector": ".container-6",
         "decls": [
           {
@@ -19130,7 +19302,7 @@
       },
       {
         "item": "rule",
-        "id": "ldasywby",
+        "id": "y8r6pdig",
         "selector": ".board-row-1",
         "decls": [
           {
@@ -19161,7 +19333,7 @@
       },
       {
         "item": "rule",
-        "id": "r8xq27oh",
+        "id": "y9vd9r8j",
         "selector": ".board-row-1",
         "media": "(max-width: 767px)",
         "decls": [
@@ -19177,7 +19349,7 @@
       },
       {
         "item": "rule",
-        "id": "zwc7mffi",
+        "id": "h6ohcs92",
         "selector": ".board-time-1",
         "decls": [
           {
@@ -19188,7 +19360,7 @@
       },
       {
         "item": "rule",
-        "id": "xc0jtdzj",
+        "id": "g2qs9tei",
         "selector": ".board-name-1",
         "decls": [
           {
@@ -19207,7 +19379,7 @@
       },
       {
         "item": "rule",
-        "id": "c4mmcikt",
+        "id": "xewukh94",
         "selector": ".board-state-1",
         "decls": [
           {
@@ -19226,7 +19398,7 @@
       },
       {
         "item": "rule",
-        "id": "l442zley",
+        "id": "mz17heoz",
         "selector": ".board-state-1",
         "media": "(max-width: 767px)",
         "decls": [
@@ -19242,7 +19414,7 @@
       },
       {
         "item": "rule",
-        "id": "rznise3e",
+        "id": "kr1lf4xb",
         "selector": ".board-row-2",
         "decls": [
           {
@@ -19273,7 +19445,7 @@
       },
       {
         "item": "rule",
-        "id": "cjooigcu",
+        "id": "duoida9p",
         "selector": ".board-row-2",
         "media": "(max-width: 767px)",
         "decls": [
@@ -19289,7 +19461,7 @@
       },
       {
         "item": "rule",
-        "id": "r3sq9cip",
+        "id": "k4gvp9pn",
         "selector": ".board-time-2",
         "decls": [
           {
@@ -19300,7 +19472,7 @@
       },
       {
         "item": "rule",
-        "id": "jy5cylt9",
+        "id": "kvwqihxy",
         "selector": ".board-name-2",
         "decls": [
           {
@@ -19319,7 +19491,7 @@
       },
       {
         "item": "rule",
-        "id": "ysyehorz",
+        "id": "hkvmjq4b",
         "selector": ".board-state-2",
         "decls": [
           {
@@ -19350,7 +19522,7 @@
       },
       {
         "item": "rule",
-        "id": "gifc7b0j",
+        "id": "zvnfiweg",
         "selector": ".board-state-2",
         "media": "(max-width: 767px)",
         "decls": [
@@ -19366,7 +19538,7 @@
       },
       {
         "item": "rule",
-        "id": "bz5vh1ak",
+        "id": "kl9qiapq",
         "selector": ".board-row-3",
         "decls": [
           {
@@ -19397,7 +19569,7 @@
       },
       {
         "item": "rule",
-        "id": "sy1v140f",
+        "id": "srbcus1d",
         "selector": ".board-row-3",
         "media": "(max-width: 767px)",
         "decls": [
@@ -19413,7 +19585,7 @@
       },
       {
         "item": "rule",
-        "id": "ryvcqfx9",
+        "id": "yjmir188",
         "selector": ".board-time-3",
         "decls": [
           {
@@ -19424,7 +19596,7 @@
       },
       {
         "item": "rule",
-        "id": "o2zkk0pb",
+        "id": "wagjh5qc",
         "selector": ".board-name-3",
         "decls": [
           {
@@ -19443,7 +19615,7 @@
       },
       {
         "item": "rule",
-        "id": "b4sp9pbz",
+        "id": "o3a7she6",
         "selector": ".board-state-3",
         "decls": [
           {
@@ -19470,7 +19642,7 @@
       },
       {
         "item": "rule",
-        "id": "sembth6h",
+        "id": "tdcspinv",
         "selector": ".board-state-3",
         "media": "(max-width: 767px)",
         "decls": [
@@ -19486,7 +19658,7 @@
       },
       {
         "item": "rule",
-        "id": "gvx0e0za",
+        "id": "f4pvfhpw",
         "selector": ".board-row-4",
         "decls": [
           {
@@ -19517,7 +19689,7 @@
       },
       {
         "item": "rule",
-        "id": "jz3dbrqs",
+        "id": "k0hrgyxv",
         "selector": ".board-row-4",
         "media": "(max-width: 767px)",
         "decls": [
@@ -19533,7 +19705,7 @@
       },
       {
         "item": "rule",
-        "id": "c1sxwlnh",
+        "id": "on94mx1i",
         "selector": ".board-time-4",
         "decls": [
           {
@@ -19544,7 +19716,7 @@
       },
       {
         "item": "rule",
-        "id": "or90rkyj",
+        "id": "l4oqddw7",
         "selector": ".board-name-4",
         "decls": [
           {
@@ -19563,7 +19735,7 @@
       },
       {
         "item": "rule",
-        "id": "jnlm9br6",
+        "id": "m05b81o2",
         "selector": ".board-state-4",
         "decls": [
           {
@@ -19582,7 +19754,7 @@
       },
       {
         "item": "rule",
-        "id": "nfr81m5l",
+        "id": "enk1qctv",
         "selector": ".board-state-4",
         "media": "(max-width: 767px)",
         "decls": [
@@ -19598,7 +19770,7 @@
       },
       {
         "item": "rule",
-        "id": "bpupyz4a",
+        "id": "inopncng",
         "selector": ".board-row-5",
         "decls": [
           {
@@ -19629,7 +19801,7 @@
       },
       {
         "item": "rule",
-        "id": "gyx1wgbg",
+        "id": "pzeta33a",
         "selector": ".board-row-5",
         "media": "(max-width: 767px)",
         "decls": [
@@ -19645,7 +19817,7 @@
       },
       {
         "item": "rule",
-        "id": "xna7xw44",
+        "id": "tylt57xq",
         "selector": ".board-time-5",
         "decls": [
           {
@@ -19656,7 +19828,7 @@
       },
       {
         "item": "rule",
-        "id": "cxvzzegr",
+        "id": "bwlhj7q8",
         "selector": ".board-name-5",
         "decls": [
           {
@@ -19675,7 +19847,7 @@
       },
       {
         "item": "rule",
-        "id": "m1d4reox",
+        "id": "qp7sp0cy",
         "selector": ".board-state-5",
         "decls": [
           {
@@ -19694,7 +19866,7 @@
       },
       {
         "item": "rule",
-        "id": "xmk2qrtn",
+        "id": "k7m66gbg",
         "selector": ".board-state-5",
         "media": "(max-width: 767px)",
         "decls": [
@@ -19710,7 +19882,7 @@
       },
       {
         "item": "rule",
-        "id": "ot3rjw8w",
+        "id": "nxhy9jqa",
         "selector": ".container-7",
         "decls": [
           {
@@ -19741,7 +19913,7 @@
       },
       {
         "item": "rule",
-        "id": "tkpkhfvr",
+        "id": "xuv1xesd",
         "selector": ".container-7",
         "media": "(max-width: 991px)",
         "decls": [
@@ -19753,7 +19925,7 @@
       },
       {
         "item": "rule",
-        "id": "km2lt6n9",
+        "id": "n4npw3c5",
         "selector": ".faq-item-1",
         "decls": [
           {
@@ -19764,7 +19936,7 @@
       },
       {
         "item": "rule",
-        "id": "sgc4j9y1",
+        "id": "s6v9dxx2",
         "selector": ".faq-q-1",
         "decls": [
           {
@@ -19823,7 +19995,7 @@
       },
       {
         "item": "rule",
-        "id": "kk2uisgd",
+        "id": "k6kezjyw",
         "selector": ".faq-plus-1",
         "decls": [
           {
@@ -19846,7 +20018,7 @@
       },
       {
         "item": "rule",
-        "id": "i9jg00dc",
+        "id": "vpx9g60l",
         "selector": ".faq-plus-before-1",
         "decls": [
           {
@@ -19889,7 +20061,7 @@
       },
       {
         "item": "rule",
-        "id": "vo8isuzf",
+        "id": "ll636dbz",
         "selector": ".faq-plus-after-1",
         "decls": [
           {
@@ -19936,7 +20108,7 @@
       },
       {
         "item": "rule",
-        "id": "zji9k1f1",
+        "id": "jxsal31z",
         "selector": ".faq-a-1",
         "decls": [
           {
@@ -19959,7 +20131,7 @@
       },
       {
         "item": "rule",
-        "id": "npibcs7x",
+        "id": "n8cwd2w3",
         "selector": ".faq-item-2",
         "decls": [
           {
@@ -19970,7 +20142,7 @@
       },
       {
         "item": "rule",
-        "id": "wvezaa9e",
+        "id": "ghsdbmia",
         "selector": ".faq-q-2",
         "decls": [
           {
@@ -20029,7 +20201,7 @@
       },
       {
         "item": "rule",
-        "id": "xduswkrj",
+        "id": "xvoi7no1",
         "selector": ".faq-plus-2",
         "decls": [
           {
@@ -20052,7 +20224,7 @@
       },
       {
         "item": "rule",
-        "id": "e01x4nat",
+        "id": "k64npzik",
         "selector": ".faq-plus-before-2",
         "decls": [
           {
@@ -20095,7 +20267,7 @@
       },
       {
         "item": "rule",
-        "id": "i32bcjql",
+        "id": "bva0d00c",
         "selector": ".faq-plus-after-2",
         "decls": [
           {
@@ -20142,7 +20314,7 @@
       },
       {
         "item": "rule",
-        "id": "bo4h92yl",
+        "id": "c5k99asp",
         "selector": ".faq-a-2",
         "decls": [
           {
@@ -20165,7 +20337,7 @@
       },
       {
         "item": "rule",
-        "id": "oatc7r1x",
+        "id": "hp43pweu",
         "selector": ".faq-item-3",
         "decls": [
           {
@@ -20176,7 +20348,7 @@
       },
       {
         "item": "rule",
-        "id": "wtbeat0d",
+        "id": "j4ygc0ip",
         "selector": ".faq-q-3",
         "decls": [
           {
@@ -20235,7 +20407,7 @@
       },
       {
         "item": "rule",
-        "id": "dtssgavd",
+        "id": "hidjd1pv",
         "selector": ".faq-plus-3",
         "decls": [
           {
@@ -20258,7 +20430,7 @@
       },
       {
         "item": "rule",
-        "id": "y5vn6jyb",
+        "id": "rhxuig7q",
         "selector": ".faq-plus-before-3",
         "decls": [
           {
@@ -20301,7 +20473,7 @@
       },
       {
         "item": "rule",
-        "id": "fahn9vce",
+        "id": "he0fjiji",
         "selector": ".faq-plus-after-3",
         "decls": [
           {
@@ -20348,7 +20520,7 @@
       },
       {
         "item": "rule",
-        "id": "kdd96g4i",
+        "id": "w6r33x0t",
         "selector": ".faq-a-3",
         "decls": [
           {
@@ -20371,7 +20543,7 @@
       },
       {
         "item": "rule",
-        "id": "ypw5x0zw",
+        "id": "abf3dlfu",
         "selector": ".faq-item-4",
         "decls": [
           {
@@ -20382,7 +20554,7 @@
       },
       {
         "item": "rule",
-        "id": "igsda7lc",
+        "id": "zixjrtut",
         "selector": ".faq-q-4",
         "decls": [
           {
@@ -20441,7 +20613,7 @@
       },
       {
         "item": "rule",
-        "id": "wojia0if",
+        "id": "pvgxp14l",
         "selector": ".faq-plus-4",
         "decls": [
           {
@@ -20464,7 +20636,7 @@
       },
       {
         "item": "rule",
-        "id": "oy8evtrv",
+        "id": "olwd0fyv",
         "selector": ".faq-plus-before-4",
         "decls": [
           {
@@ -20507,7 +20679,7 @@
       },
       {
         "item": "rule",
-        "id": "qv6pbfl8",
+        "id": "pznzm05x",
         "selector": ".faq-plus-after-4",
         "decls": [
           {
@@ -20554,7 +20726,7 @@
       },
       {
         "item": "rule",
-        "id": "fmc8li6c",
+        "id": "qi5d8ad4",
         "selector": ".faq-a-4",
         "decls": [
           {
@@ -20577,7 +20749,7 @@
       },
       {
         "item": "rule",
-        "id": "gfcsf928",
+        "id": "x66u1e19",
         "selector": ".faq-item-5",
         "decls": [
           {
@@ -20588,7 +20760,7 @@
       },
       {
         "item": "rule",
-        "id": "qqx5tw13",
+        "id": "iwrapqfq",
         "selector": ".faq-q-5",
         "decls": [
           {
@@ -20647,7 +20819,7 @@
       },
       {
         "item": "rule",
-        "id": "x1jbntk4",
+        "id": "v4gfsn47",
         "selector": ".faq-plus-5",
         "decls": [
           {
@@ -20670,7 +20842,7 @@
       },
       {
         "item": "rule",
-        "id": "v8b1glwf",
+        "id": "a68o9fb1",
         "selector": ".faq-plus-before-5",
         "decls": [
           {
@@ -20713,7 +20885,7 @@
       },
       {
         "item": "rule",
-        "id": "k90yphi8",
+        "id": "o8eo4j06",
         "selector": ".faq-plus-after-5",
         "decls": [
           {
@@ -20760,7 +20932,7 @@
       },
       {
         "item": "rule",
-        "id": "nbrrbd76",
+        "id": "ocv3yqy4",
         "selector": ".faq-a-5",
         "decls": [
           {
@@ -20783,7 +20955,7 @@
       },
       {
         "item": "rule",
-        "id": "zaxz5gk1",
+        "id": "nuj8d61o",
         "selector": ".page-2",
         "decls": [
           {
@@ -20794,7 +20966,7 @@
       },
       {
         "item": "rule",
-        "id": "hls20wpq",
+        "id": "eomf6my1",
         "selector": ".container-8",
         "decls": [
           {
@@ -20817,7 +20989,7 @@
       },
       {
         "item": "rule",
-        "id": "q9m6s57h",
+        "id": "lcbufw07",
         "selector": ".container-9",
         "decls": [
           {
@@ -20840,7 +21012,7 @@
       },
       {
         "item": "rule",
-        "id": "gw7j0ksl",
+        "id": "h5zfeyvv",
         "selector": ".filter-1",
         "decls": [
           {
@@ -20899,7 +21071,7 @@
       },
       {
         "item": "rule",
-        "id": "xs3sl1he",
+        "id": "i6aaly3w",
         "selector": ".filter-2",
         "decls": [
           {
@@ -20958,7 +21130,7 @@
       },
       {
         "item": "rule",
-        "id": "vioq16tu",
+        "id": "ax9ggy2z",
         "selector": ".filter-3",
         "decls": [
           {
@@ -21017,7 +21189,7 @@
       },
       {
         "item": "rule",
-        "id": "fzwmm4kf",
+        "id": "rsvl0ubr",
         "selector": ".filter-4",
         "decls": [
           {
@@ -21076,7 +21248,7 @@
       },
       {
         "item": "rule",
-        "id": "vypt2s60",
+        "id": "q8hf636r",
         "selector": ".filter-5",
         "decls": [
           {
@@ -21135,7 +21307,7 @@
       },
       {
         "item": "rule",
-        "id": "dpxks7fv",
+        "id": "icjopu6i",
         "selector": ".nav-bar-1",
         "decls": [
           {
@@ -21158,7 +21330,7 @@
       },
       {
         "item": "rule",
-        "id": "sh9vm5hx",
+        "id": "uw5vj7j1",
         "selector": ".nav-bar-2",
         "decls": [
           {
@@ -21181,7 +21353,7 @@
       },
       {
         "item": "rule",
-        "id": "t4ucmqed",
+        "id": "lk7a82bd",
         "selector": ".dialog-title-em-1",
         "decls": [
           {
@@ -21196,7 +21368,7 @@
       },
       {
         "item": "rule",
-        "id": "q2hqozra",
+        "id": "uuj5hfwl",
         "selector": ".dialog-close-svg-1",
         "decls": [
           {
@@ -21211,7 +21383,7 @@
       },
       {
         "item": "rule",
-        "id": "bfk7ld2b",
+        "id": "bl9h5gq8",
         "selector": ".field-1",
         "decls": [
           {
@@ -21226,7 +21398,7 @@
       },
       {
         "item": "rule",
-        "id": "m3awcuby",
+        "id": "rs9aisne",
         "selector": ".field-label-1",
         "decls": [
           {
@@ -21237,7 +21409,7 @@
       },
       {
         "item": "rule",
-        "id": "o2nix3cz",
+        "id": "p2afzndf",
         "selector": ".field-input-1",
         "decls": [
           {
@@ -21296,7 +21468,7 @@
       },
       {
         "item": "rule",
-        "id": "f0vk7ses",
+        "id": "tq4auc2z",
         "selector": ".field-input-1:focus",
         "decls": [
           {
@@ -21323,7 +21495,7 @@
       },
       {
         "item": "rule",
-        "id": "nw89cejr",
+        "id": "u2i8rdxz",
         "selector": ".field-2",
         "decls": [
           {
@@ -21338,7 +21510,7 @@
       },
       {
         "item": "rule",
-        "id": "tzuvkvvu",
+        "id": "dae7ixq9",
         "selector": ".field-label-2",
         "decls": [
           {
@@ -21349,7 +21521,7 @@
       },
       {
         "item": "rule",
-        "id": "cgdmpfac",
+        "id": "t3sjcrvf",
         "selector": ".field-input-2",
         "decls": [
           {
@@ -21408,7 +21580,7 @@
       },
       {
         "item": "rule",
-        "id": "hue14poh",
+        "id": "v8e8wrxn",
         "selector": ".field-input-2:focus",
         "decls": [
           {
@@ -21435,7 +21607,7 @@
       },
       {
         "item": "rule",
-        "id": "ked4ui86",
+        "id": "z7jkknur",
         "selector": ".field-3",
         "decls": [
           {
@@ -21454,7 +21626,7 @@
       },
       {
         "item": "rule",
-        "id": "ss9vahzc",
+        "id": "wisc3gxt",
         "selector": ".field-label-3",
         "decls": [
           {
@@ -21465,7 +21637,7 @@
       },
       {
         "item": "rule",
-        "id": "ts5l0y26",
+        "id": "dxkczjkv",
         "selector": ".field-input-3",
         "decls": [
           {
@@ -21524,7 +21696,7 @@
       },
       {
         "item": "rule",
-        "id": "g6eia6ay",
+        "id": "q4839c21",
         "selector": ".field-input-3:focus",
         "decls": [
           {
@@ -21551,7 +21723,7 @@
       },
       {
         "item": "rule",
-        "id": "spg6sa0x",
+        "id": "bi40bmpi",
         "selector": ".field-input-3",
         "decls": [
           {
@@ -21566,7 +21738,7 @@
       },
       {
         "item": "rule",
-        "id": "e1hkxci8",
+        "id": "jwwvsw4r",
         "selector": ".button-1",
         "decls": [
           {
@@ -21645,7 +21817,7 @@
       },
       {
         "item": "rule",
-        "id": "m4xhix1q",
+        "id": "wzpvzmje",
         "selector": ".button-arrow-1",
         "decls": [
           {
@@ -21660,7 +21832,7 @@
       },
       {
         "item": "rule",
-        "id": "c27bju1l",
+        "id": "idjn0a5s",
         "selector": ".button-2",
         "decls": [
           {
@@ -21739,7 +21911,7 @@
       },
       {
         "item": "rule",
-        "id": "ihnzw7bs",
+        "id": "dvc07kp9",
         "selector": ".button-arrow-2",
         "decls": [
           {
@@ -21754,7 +21926,7 @@
       },
       {
         "item": "rule",
-        "id": "tfy5464b",
+        "id": "pva81ef4",
         "selector": ".button-3",
         "decls": [
           {
@@ -21829,7 +22001,7 @@
       },
       {
         "item": "rule",
-        "id": "bzsbq62w",
+        "id": "ep246epg",
         "selector": ".footer-col-1",
         "decls": [
           {
@@ -21848,7 +22020,7 @@
       },
       {
         "item": "rule",
-        "id": "k8jwb776",
+        "id": "djefmavb",
         "selector": ".footer-label-1",
         "decls": [
           {
@@ -21859,7 +22031,7 @@
       },
       {
         "item": "rule",
-        "id": "xg7ifiev",
+        "id": "hb3lsors",
         "selector": ".footer-text-1",
         "decls": [
           {
@@ -21874,7 +22046,7 @@
       },
       {
         "item": "rule",
-        "id": "mv7c1zuf",
+        "id": "dkxeifmv",
         "selector": ".footer-col-2",
         "decls": [
           {
@@ -21893,7 +22065,7 @@
       },
       {
         "item": "rule",
-        "id": "q4t0takz",
+        "id": "iik0577j",
         "selector": ".footer-label-2",
         "decls": [
           {
@@ -21904,7 +22076,7 @@
       },
       {
         "item": "rule",
-        "id": "fd6603kx",
+        "id": "xvibmvpq",
         "selector": ".footer-nav-1",
         "decls": [
           {
@@ -21919,7 +22091,7 @@
       },
       {
         "item": "rule",
-        "id": "grb3pa9r",
+        "id": "n78ijkv8",
         "selector": ".footer-link-1",
         "decls": [
           {
@@ -21934,7 +22106,7 @@
       },
       {
         "item": "rule",
-        "id": "uo2nb06x",
+        "id": "sxncmq2f",
         "selector": ".footer-link-1:hover",
         "decls": [
           {
@@ -21945,7 +22117,7 @@
       },
       {
         "item": "rule",
-        "id": "f20zx3fh",
+        "id": "pha959sp",
         "selector": ".footer-col-3",
         "decls": [
           {
@@ -21964,7 +22136,7 @@
       },
       {
         "item": "rule",
-        "id": "ldyrbshh",
+        "id": "ahtbm5b7",
         "selector": ".footer-label-3",
         "decls": [
           {
@@ -21975,7 +22147,7 @@
       },
       {
         "item": "rule",
-        "id": "kkkcl6bx",
+        "id": "etpad7vl",
         "selector": ".footer-nav-2",
         "decls": [
           {
@@ -21990,7 +22162,7 @@
       },
       {
         "item": "rule",
-        "id": "th9awjov",
+        "id": "v258vwxw",
         "selector": ".footer-link-2",
         "decls": [
           {
@@ -22005,7 +22177,7 @@
       },
       {
         "item": "rule",
-        "id": "mppww1ew",
+        "id": "uafguu6u",
         "selector": ".footer-link-2:hover",
         "decls": [
           {
@@ -22016,7 +22188,7 @@
       },
       {
         "item": "rule",
-        "id": "ynw903pd",
+        "id": "vjk74q1o",
         "selector": ".footer-col-4",
         "decls": [
           {
@@ -22035,7 +22207,7 @@
       },
       {
         "item": "rule",
-        "id": "aadr8pgd",
+        "id": "f7isitdg",
         "selector": ".footer-label-4",
         "decls": [
           {
@@ -22046,7 +22218,7 @@
       },
       {
         "item": "rule",
-        "id": "kt17i0cp",
+        "id": "vzmn4xct",
         "selector": ".footer-link-3",
         "decls": [
           {
@@ -22061,7 +22233,7 @@
       },
       {
         "item": "rule",
-        "id": "djdzvbtm",
+        "id": "owno1i0d",
         "selector": ".footer-link-3:hover",
         "decls": [
           {
@@ -22072,7 +22244,7 @@
       },
       {
         "item": "rule",
-        "id": "qbt260a5",
+        "id": "c7e3li1f",
         "selector": ".footer-text-2",
         "decls": [
           {
@@ -22087,7 +22259,7 @@
       },
       {
         "item": "rule",
-        "id": "qabcue2m",
+        "id": "nq5uotvs",
         "selector": ".page-3",
         "decls": [
           {
@@ -22098,7 +22270,7 @@
       },
       {
         "item": "rule",
-        "id": "hyp0f2nw",
+        "id": "ola6qq3r",
         "selector": ".container-10",
         "decls": [
           {
@@ -22121,7 +22293,7 @@
       },
       {
         "item": "rule",
-        "id": "g1gr3rnp",
+        "id": "xh8tnsnh",
         "selector": ".container-11",
         "decls": [
           {
@@ -22144,7 +22316,7 @@
       },
       {
         "item": "rule",
-        "id": "nuq8jqks",
+        "id": "c2knigwe",
         "selector": ".facts-row-1",
         "decls": [
           {
@@ -22175,7 +22347,7 @@
       },
       {
         "item": "rule",
-        "id": "e070jyhb",
+        "id": "sw3f2j52",
         "selector": ".dt-facts-row-1",
         "decls": [
           {
@@ -22186,7 +22358,7 @@
       },
       {
         "item": "rule",
-        "id": "u541dcd0",
+        "id": "hpscr0hx",
         "selector": ".dd-facts-row-1",
         "decls": [
           {
@@ -22201,7 +22373,7 @@
       },
       {
         "item": "rule",
-        "id": "s43feoua",
+        "id": "gwzuz750",
         "selector": ".facts-row-2",
         "decls": [
           {
@@ -22232,7 +22404,7 @@
       },
       {
         "item": "rule",
-        "id": "tyqpe6g2",
+        "id": "h3w6enc6",
         "selector": ".dt-facts-row-2",
         "decls": [
           {
@@ -22243,7 +22415,7 @@
       },
       {
         "item": "rule",
-        "id": "i733am9b",
+        "id": "hnqqtga2",
         "selector": ".dd-facts-row-2",
         "decls": [
           {
@@ -22258,7 +22430,7 @@
       },
       {
         "item": "rule",
-        "id": "daz1guy9",
+        "id": "clstk3f7",
         "selector": ".facts-row-3",
         "decls": [
           {
@@ -22289,7 +22461,7 @@
       },
       {
         "item": "rule",
-        "id": "q62hwjpv",
+        "id": "hqqteffc",
         "selector": ".dt-facts-row-3",
         "decls": [
           {
@@ -22300,7 +22472,7 @@
       },
       {
         "item": "rule",
-        "id": "j886oulm",
+        "id": "vhg8rwdk",
         "selector": ".facts-row-4",
         "decls": [
           {
@@ -22331,7 +22503,7 @@
       },
       {
         "item": "rule",
-        "id": "jyae13km",
+        "id": "ih3h3273",
         "selector": ".dt-facts-row-4",
         "decls": [
           {
@@ -22342,7 +22514,7 @@
       },
       {
         "item": "rule",
-        "id": "nmyvxcyf",
+        "id": "degwzigf",
         "selector": ".dd-facts-row-3",
         "decls": [
           {
@@ -22357,7 +22529,7 @@
       },
       {
         "item": "rule",
-        "id": "v5nri3as",
+        "id": "c5fucq4b",
         "selector": ".views-slide-1",
         "decls": [
           {
@@ -22388,7 +22560,7 @@
       },
       {
         "item": "rule",
-        "id": "ioxbojq5",
+        "id": "vjoulj4m",
         "selector": ".views-slide-2",
         "decls": [
           {
@@ -22419,7 +22591,7 @@
       },
       {
         "item": "rule",
-        "id": "jxgoofcz",
+        "id": "xs3jdwgf",
         "selector": ".views-slide-3",
         "decls": [
           {
@@ -22450,7 +22622,7 @@
       },
       {
         "item": "rule",
-        "id": "v7zvtir3",
+        "id": "otfcomfg",
         "selector": ".views-arrow-1",
         "decls": [
           {
@@ -22501,7 +22673,7 @@
       },
       {
         "item": "rule",
-        "id": "pnwj2c7d",
+        "id": "h0pcel4f",
         "selector": ".views-arrow-2",
         "decls": [
           {
@@ -22552,7 +22724,7 @@
       },
       {
         "item": "rule",
-        "id": "g1i2ge7r",
+        "id": "awu7in1v",
         "selector": ".container-12",
         "decls": [
           {

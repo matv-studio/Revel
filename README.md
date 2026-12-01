@@ -64,16 +64,16 @@ rooms about motion, made only with Revel's tools. Open it, take it apart, reuse 
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/readme/eyecandy-hero.png" alt="Eyecandy hero in the dark theme: EYE CANDY in huge letters over a chrome drop"></td>
-    <td width="50%"><img src="docs/readme/eyecandy-gallery.png" alt="Pinned horizontal gallery of generative pieces, driven by the page scroll"></td>
+    <td width="50%"><img src="docs/readme/eyecandy-hero.webp" alt="Eyecandy hero in the dark theme: EYE CANDY in huge letters over a chrome drop"></td>
+    <td width="50%"><img src="docs/readme/eyecandy-gallery.webp" alt="Pinned horizontal gallery of generative pieces, driven by the page scroll"></td>
   </tr>
   <tr>
     <td><sub><b>Arrival.</b> Split letters on a spring, a pixel trail, glows that follow the cursor, a liquid navigation bar.</sub></td>
     <td><sub><b>Pieces.</b> A pinned horizontal gallery fed by the CMS: add a piece and it joins the line.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/readme/eyecandy-touch.png" alt="Stickers to throw around a desk, next to an image that reveals another one under the pointer"></td>
-    <td width="50%"><img src="docs/readme/eyecandy-light.png" alt="The same site in the light theme"></td>
+    <td width="50%"><img src="docs/readme/eyecandy-touch.webp" alt="Stickers to throw around a desk, next to an image that reveals another one under the pointer"></td>
+    <td width="50%"><img src="docs/readme/eyecandy-light.webp" alt="The same site in the light theme"></td>
   </tr>
   <tr>
     <td><sub><b>Touch.</b> Stickers to throw (momentum, collisions, elastic edges) and a map that hides an aurora.</sub></td>
@@ -85,7 +85,7 @@ rooms about motion, made only with Revel's tools. Open it, take it apart, reuse 
 
 <table>
   <tr>
-    <td width="55%"><img src="docs/readme/editor.png" alt="Revel's editor: pages and layers on the left, the page in the middle, the selected layer's styles on the right"></td>
+    <td width="55%"><img src="docs/readme/editor.webp" alt="Revel's editor: pages and layers on the left, the page in the middle, the selected layer's styles on the right"></td>
     <td valign="top">
       <h3>Build on the page</h3>
       Place sections, text, images, buttons and ready-made blocks; write directly in the page. Each layer
@@ -100,10 +100,10 @@ rooms about motion, made only with Revel's tools. Open it, take it apart, reuse 
       curves, custom curves and springs. Custom scroll animations follow an element, its section or the page.
       Overlays, drag, tabs, accordions, carousels, Lottie, 3D models and pixel canvases are tools, not code.
     </td>
-    <td width="55%"><img src="docs/readme/motion.png" alt="The Effects panel: a custom scroll animation moving a track from 0 to minus 100 percent"></td>
+    <td width="55%"><img src="docs/readme/motion.webp" alt="The Effects panel: a custom scroll animation moving a track from 0 to minus 100 percent"></td>
   </tr>
   <tr>
-    <td width="55%"><img src="docs/readme/templates.png" alt="The New site gallery: templates by trade, with their palettes"></td>
+    <td width="55%"><img src="docs/readme/templates.webp" alt="The New site gallery: templates by trade, with their palettes"></td>
     <td valign="top">
       <h3>Start from 28 templates</h3>
       Agency, restaurant, shop, clinic, event, portfolio, 3D gallery and more, written per layer, in light and
@@ -117,7 +117,7 @@ rooms about motion, made only with Revel's tools. Open it, take it apart, reuse 
       checks, multilingual sites with on-device machine translation, a cart with Stripe or PayPal links,
       forms received by email.
     </td>
-    <td width="55%"><img src="docs/readme/cms.png" alt="The CMS: the Pieces collection of Eyecandy Demo with its fields"></td>
+    <td width="55%"><img src="docs/readme/cms.webp" alt="The CMS: the Pieces collection of Eyecandy Demo with its fields"></td>
   </tr>
 </table>
 

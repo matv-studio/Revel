@@ -132,6 +132,21 @@ try {
     await page.$eval(P, (e) => e.scrollIntoView());
     await shot('scroll-custom', P);
     check('scroll: follow the page (start and end hidden), smoothing written', v3.includes('follow=page') && !edges && !!v4, `${v4}`);
+    // Déplacement en % de la taille du calque (D-215) : « % » tapé, nombre seul qui garde l'unité,
+    // « px » tapé qui la retire ; suffixe affiché et info-bulle.
+    const Y = `${P} .scroll-kf[data-prop="y"]`;
+    const setY = async (end, v) => { await page.fill(`${Y} [data-end="${end}"]`, v); await page.press(`${Y} [data-end="${end}"]`, 'Enter'); };
+    await setY('to', '-75%');
+    const p1 = await until(async () => { const v = await attr('data-revel-scroll'); return v.includes('y=120:-75%') ? v : false; });
+    const suffix = await page.$eval(`${Y} [data-end="to"] + .nbox-suffix`, (e) => e.textContent.trim());
+    const shown = await page.$eval(`${Y} [data-end="to"]`, (e) => e.value);
+    const tip = await page.$eval(`${Y} [data-end="to"]`, (e) => e.getAttribute('title') || '');
+    await setY('to', '-50');
+    const p2 = await until(async () => { const v = await attr('data-revel-scroll'); return v.includes('y=120:-50%') ? v : false; });
+    await setY('to', '30px');
+    const p3 = await until(async () => { const v = await attr('data-revel-scroll'); return /y=120:30(\s|$)/.test(v) ? v : false; });
+    check('scroll: X/Y in % of the layer ("%" typed, kept for a bare number, "px" removes it), suffix and tooltip',
+      !!p1 && suffix === '%' && shown === '-75' && /%/.test(tip) && !!p2 && !!p3, JSON.stringify({ p1, suffix, shown, tip, p2, p3 }));
   }
   // ---------------------------------------------------------------- glisser
   {

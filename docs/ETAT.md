@@ -30,6 +30,18 @@ dans un nouveau chat du projet « Sites Webs » sans perdre la façon de travail
   variable à la compilation ; règle non colorée du bloc sombre perdue ; variable non couleur/taille
   remplacée par sa valeur ; classes de `_kit/base.css` (`.contact`, `.link-arrow`) ; `mix-blend-mode`
   sans effet dans un parent animé (groupe isolé) ; Unsplash derrière une vérification anti-robot.
+- **Vérifié** (01/12) : fmt, clippy (espace de travail et interface en wasm32), 520 tests Rust, essais de
+  l'interface (43), e2e : modèles 26/26, panneaux 46/46 (dossiers nommés comme la CI : `modele-essai`,
+  `import-essai`), audit 22/22, audit-b 16/16, audit-c 12/12, audit-d 19/19 (défilement en % ajouté),
+  scripts du site 31/31, animations 17/17 ; `revel audit` du modèle : 0. Envoyé : `74894e6` (`[skip ci]`).
+- **README** refait en anglais : animation `docs/readme/eyecandy.webp` (images prises au ralenti par
+  `Animation.setPlaybackRate` du protocole de Chrome), captures de l'éditeur par le simulateur relié à un
+  pont sur Eyecandy Demo (nom du site remplacé dans le simulateur pour la capture).
+- **Reste à faire par l'utilisateur** : le lancement des flux par l'API (`actions/workflows/…/dispatches`)
+  est refusé dans la session. Lancer dans l'onglet Actions : « CI » sur `main` (systèmes : tous), puis
+  « Installateurs » (plateformes : tous) et « Étiquette » (`v0.9.0`, commit `74894e6` ou suivant,
+  message « Revel 0.9.0 ») ; recopier la section « v0.9.0 » de `docs/RELEASE-NOTES.md` dans la description
+  du brouillon, puis publier.
 
 ## 30/11/2026 (suite 3) : audit 1.0, § 6 et § 8 (D-211, D-212) ; nouveaux logos (D-213)
 

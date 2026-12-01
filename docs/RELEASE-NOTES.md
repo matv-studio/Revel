@@ -1,7 +1,7 @@
 # Release notes
 
-Notes for the next draft release, in English. Copy the section into the draft's description when the
-installers are built; the draft is published by the maintainer.
+Release notes, in English. Each version's notes also live in `docs/notes/vX.Y.Z.md`, which the draft
+release takes automatically when the installers are built; the draft is published by the maintainer.
 
 ## v0.9.0
 

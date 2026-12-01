@@ -1,0 +1,36 @@
+# Revel — mémoire de l'app
+
+Éditeur visuel de sites (Rust, Tauri 2, interface Leptos). Dépôt public `matv-studio/Revel`.
+
+## Reprise
+1. Lire `docs/ETAT.md` (section « Reprise », puis la dernière entrée datée) et `docs/DECISIONS.md`
+   (D-01 à D-215). Les décisions récentes priment sur les anciennes qu'elles remplacent.
+2. Environnement, scripts de vérification et pièges : `docs/ETAT.md` § 3, 4 et 6.
+
+## Règles propres à l'app
+- Une seule branche : `main`. Auteur des commits : `matv-studio
+  <285979032+matv-studio@users.noreply.github.com>`. Messages en français, `[skip ci]` à chaque
+  envoi ; terminer par les lignes `Co-Authored-By` et `Claude-Session`.
+- Avant chaque envoi : fmt (racine et `apps/revel-ui`), clippy (espace de travail et interface en
+  wasm32), tests, essais de bout en bout (`docs/ETAT.md` § 4).
+- **Lancer les flux GitHub comme Cleis** (demande de l'utilisateur du 01/12/2026) : par l'API REST,
+  la session ne pousse pas d'étiquette elle-même (proxy) :
+  - CI du dernier commit : `gh api -X POST repos/matv-studio/Revel/actions/workflows/ci.yml/dispatches
+    -f ref=main -f 'inputs[systemes]=tous'` ; suivi : `gh api "repos/matv-studio/Revel/actions/runs?head_sha=<sha>"`.
+  - Version, une fois la CI verte : notes **en anglais** dans `docs/notes/vX.Y.Z.md` (et
+    `docs/RELEASE-NOTES.md`) avant l'étiquette ; puis `gh api -X POST
+    repos/matv-studio/Revel/actions/workflows/tag.yml/dispatches -f ref=main -f 'inputs[tag]=vX.Y.Z'
+    -f 'inputs[sha]=<sha>' -f 'inputs[message]=Revel X.Y.Z'` : `tag.yml` pose l'étiquette (refusée si
+    elle ne correspond pas à la version du commit ou si le commit n'est pas sur `main`) et lance
+    `release.yml` sur elle (toutes les plateformes) ; le brouillon reprend `docs/notes/vX.Y.Z.md`.
+  - Notes à corriger après coup : `notes.yml` (`-f 'inputs[version]=vX.Y.Z'`).
+  - L'étiquette se pose sur le dernier commit de `main` (un commit dont `.github/workflows/` diffère de
+    `main` est refusé).
+  - Si l'API refuse le lancement : le dire, et donner à l'utilisateur le lancement à faire dans
+    l'onglet Actions (ou `gh workflow run …` depuis son ordinateur).
+- Jamais de publication de version, de réglage, de secret ni de clé du dépôt : le brouillon est publié
+  par l'utilisateur.
+- Interface : 15 langues (`crates/revel-i18n/locales`), aucune phrase d'explication visible
+  (info-bulles), maquette validée avant toute fonction d'interface, captures dans les deux thèmes.
+- Modèles : sources `templates/` (Nunjucks), catalogue compilé `catalog/` (`revel templates-compile
+  templates catalog`), `revel audit` à 0 pour chaque modèle (D-214, D-215).

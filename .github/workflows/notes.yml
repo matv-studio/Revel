@@ -1,0 +1,32 @@
+# Recopie les notes d'une version (docs/notes/vX.Y.Z.md sur main) dans sa version GitHub, brouillon ou
+# publiée, sans rien toucher d'autre. Lancé à la main avec le numéro (la session ne modifie pas une
+# version elle-même).
+name: Notes
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version dont recopier les notes (vX.Y.Z)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  notes:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          sparse-checkout: docs/notes
+      - name: Écrire les notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.version }}
+        run: |
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
+            echo "::error::la version doit être vX.Y.Z"; exit 1
+          fi
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes-file "docs/notes/$TAG.md"

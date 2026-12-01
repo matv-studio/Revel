@@ -171,3 +171,29 @@ jobs:
         run: |
           ldd target/release/revel-app | tee -a "$GITHUB_STEP_SUMMARY"
           if ldd target/release/revel-app | grep 'not found'; then exit 1; fi
+
+  # Notes de la version (en anglais) : docs/notes/vX.Y.Z.md, écrites avant l'étiquette, recopiées dans
+  # le brouillon. Absentes : le texte par défaut reste. Corriger ensuite : flux « Notes ».
+  notes:
+    needs: bundle
+    if: always() && needs.bundle.result != 'cancelled'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            docs/notes
+            apps/revel-app/tauri.conf.json
+      - name: Notes du brouillon
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(jq -r .version apps/revel-app/tauri.conf.json)"
+          notes="docs/notes/$tag.md"
+          if [ ! -f "$notes" ]; then
+            echo "::warning::$notes absent : notes du brouillon à écrire" ; exit 0
+          fi
+          gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --notes-file "$notes"
+          echo "Notes de $tag recopiées depuis $notes" >> "$GITHUB_STEP_SUMMARY"

@@ -20,6 +20,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   tag:
@@ -44,5 +45,25 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git tag -a "$TAG" "$COMMIT" -m "${MSG:-$TAG}"
+          if [[ "$TAG" == v* ]]; then
+            ver=$(git show "$COMMIT:Cargo.toml" | sed -n 's/^version = "\(.*\)"/\1/p' | head -1)
+            if [ "$TAG" != "v$ver" ]; then
+              echo "::error::$TAG ne correspond pas à la version $ver du commit $COMMIT"; exit 1
+            fi
+            if ! git merge-base --is-ancestor "$COMMIT" origin/main; then
+              echo "::error::$COMMIT n'est pas sur main"; exit 1
+            fi
+          fi
           git push origin "refs/tags/$TAG"
           echo "Étiquette $TAG -> $COMMIT" >> "$GITHUB_STEP_SUMMARY"
+      # Une étiquette envoyée avec GITHUB_TOKEN ne lance aucun flux ; un lancement par l'API, si :
+      # les installateurs de toutes les plateformes sont construits sur l'étiquette (brouillon).
+      - name: Construire le brouillon
+        if: startsWith(inputs.tag, 'v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/release.yml/dispatches" \
+            -f ref="$TAG" -f 'inputs[plateformes]=tous'
+          echo "Installateurs lancés sur $TAG" >> "$GITHUB_STEP_SUMMARY"

@@ -37,11 +37,11 @@ dans un nouveau chat du projet « Sites Webs » sans perdre la façon de travail
 - **README** refait en anglais : animation `docs/readme/eyecandy.webp` (images prises au ralenti par
   `Animation.setPlaybackRate` du protocole de Chrome), captures de l'éditeur par le simulateur relié à un
   pont sur Eyecandy Demo (nom du site remplacé dans le simulateur pour la capture).
-- **Reste à faire par l'utilisateur** : le lancement des flux par l'API (`actions/workflows/…/dispatches`)
-  est refusé dans la session. Lancer dans l'onglet Actions : « CI » sur `main` (systèmes : tous), puis
-  « Installateurs » (plateformes : tous) et « Étiquette » (`v0.9.0`, commit `74894e6` ou suivant,
-  message « Revel 0.9.0 ») ; recopier la section « v0.9.0 » de `docs/RELEASE-NOTES.md` dans la description
-  du brouillon, puis publier.
+- **Livraison** : la CI du 823dc5e a été lancée à la main par l'utilisateur. Le lancement par l'API a été
+  refusé une fois dans la session ; demande de l'utilisateur (01/12) : **lancer les flux comme Cleis**
+  (procédure dans `CLAUDE.md`). Fait dans la foulée : `tag.yml` vérifie version et `main` puis lance
+  `release.yml` sur l'étiquette ; `release.yml` recopie `docs/notes/vX.Y.Z.md` dans le brouillon ;
+  nouveau flux `notes.yml` ; notes de la 0.9.0 dans `docs/notes/v0.9.0.md`.
 
 ## 30/11/2026 (suite 3) : audit 1.0, § 6 et § 8 (D-211, D-212) ; nouveaux logos (D-213)
 

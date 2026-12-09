@@ -6,8 +6,49 @@ solutions, méthodes et pièges. Les emplacements propres à l'ordinateur de l'u
 `<dossier Revel du PC>` ; l'adresse du chat en cours est donnée par le rappel système de chaque nouveau chat.
 Produite par `tools/etat-public.py`, mise à jour en même temps que la note (règle de la section « Reprise »).
 
-Mis à jour le 09/12/2026 (suppression d'un site sous Windows, titre partagé, maquettes D-216 ; modèles par calque, D-214 ; Eyecandy Demo et site de démonstration, D-215 ; version 0.9.0). Section « Reprise » ajoutée le 21/10/2026 pour continuer
+Mis à jour le 09/12/2026 (outils d'Eyecandy refaits, aperçus du référencement, suppression définitive, D-217 ; suppression d'un site sous Windows, titre partagé, maquettes D-216 ; modèles par calque, D-214 ; Eyecandy Demo et site de démonstration, D-215 ; version 0.9.0). Section « Reprise » ajoutée le 21/10/2026 pour continuer
 dans un nouveau chat du projet « Sites Webs » sans perdre la façon de travailler.
+
+## 09/12/2026 (suite) : maquettes D-216 réalisées, Eyecandy refait (D-217)
+
+- **Demandes** : maquettes validées (« tu peux lancer le code », puis `open-11` et `copy-12`) ; dans le SEO,
+  l'aperçu Google et l'édition du titre, de la description, de l'image, de l'icône.
+- **Code** (détail dans D-217) :
+  - modèle : `tool_of`, `SEPARATOR_PART`, `Component.label_from`, `LABEL_ATTR` ;
+  - rendu : séparateur répété (`eval.rs`), horloge `yearonly`/`tz`/`lang` (`clock.rs`), `actions.js`
+    (zone de glisser, défilement de côté `hs*`, texte et icône à l'ouverture, texte copié), `toolcss.rs` ;
+  - édition : `make.rs` (Preset `HScroll`, `DragZone`, `Separator`, `set_separator`, `ticker_items_class`,
+    `use_label`), commande `SetComponentLabel` ;
+  - cœur : `CoreError::NoTrash`, `Core::delete_site_forever` ; commande Tauri `delete_site_forever`
+    (simulateur : `notrash=1`) ;
+  - interface : `seoview.rs` (nouveau), `livetools.rs` (horloge, défilement de côté, zone), `interactions.rs`
+    (Ticker, Drag, aspect à l'ouverture), `items.rs`, `layers.rs`, `names.rs`, `components.rs`, `dialog.rs`
+    (`with_extra`, `with_help`), `home.rs` (`no_trash`), `settings.rs` + `dock.rs`
+    (`set_individual_assets`, `Dock::title`) ;
+  - Eyecandy : `templates/eyecandy` (composants `stat`, `showing`, `tile`), `catalog/eyecandy`.
+- **Cause trouvée** de « rien ne se passe » à la suppression : panique de lecture d'un `StoredValue` créé
+  sous le menu contextuel, détruit avant la confirmation.
+- **Méthodes** :
+  - interface : `CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_DEV_STRIP=true
+    CARGO_PROFILE_DEV_OPT_LEVEL=1 trunk build` seul (sinon rustc ou wasm-bindgen tué : 245 Mo de wasm) ;
+  - disque presque plein (1,3 Go) : `target/debug/incremental` et
+    `apps/revel-ui/target/wasm32-unknown-unknown/debug/incremental` supprimés (inutiles avec
+    `CARGO_INCREMENTAL=0`) ;
+  - site d'essai en anglais : `revel new ec --lang en --template eyecandy` ;
+  - serveur SFTP d'essai relancé : utilisateur `revelsftp`, `/home/revelsftp/www`, configuration dans le
+    dossier de travail (`sshd -f …/sshd_config`, port 2222).
+- **Pièges** :
+  - une surimpression au centre passe au-dessus de tout (couche des popovers) : un bouton de la barre qui
+    change de texte à l'ouverture ne se voit qu'avec « Next to it » ;
+  - un clic de Playwright au coin (4, 4) d'un élément arrondi touche son parent ;
+  - le pont change le document avant que l'interface ne se redessine : attendre l'état affiché.
+- **Vérifié** :
+  - fmt ; clippy (espace de travail et interface en wasm32) ;
+  - tests Rust 524, tests de l'interface 45 ;
+  - e2e : modèles 26/26, panneaux 46/46, audit 22/22, audit-b 16/16, audit-c 12/12, audit-d 19/19,
+    D-217 24/24 (sombre et clair), scripts 31/31, animations 17/17 ;
+  - Eyecandy : `revel audit` 0, captures ordinateur et téléphone, clair et sombre.
+- **Suite possible** : noms des icônes intégrées traduits ; `editor-e2e.mjs` sur un site d'après un modèle.
 
 ## 09/12/2026 : portfolio MATV, suppression d'un site, maquettes des outils d'Eyecandy et du référencement (D-216)
 

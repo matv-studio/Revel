@@ -893,7 +893,9 @@ fn value_settings(ui: Ui, ed: Ed, at: &Target, node: &Node) -> Option<AnyView> {
                             _ => true,
                         }) && b.len() + a.len() <= 80
                 })
-                .filter(|_| !tag.eq_ignore_ascii_case("html") && !tag.eq_ignore_ascii_case("body"));
+                .filter(|_| !tag.eq_ignore_ascii_case("html") && !tag.eq_ignore_ascii_case("body"))
+                // Défilement, horloge (D-217) : texte réglé par l'outil, pas relié au site.
+                .filter(|_| !matches!(revel_model::tool_of(attrs), Some("ticker" | "clock")));
             let link = tag
                 .eq_ignore_ascii_case("a")
                 .then(|| attr(attrs, "href").unwrap_or_default().to_string());

@@ -23,6 +23,10 @@ struct Item {
     name: String,
     /// Destination du lien (liste de liens) : adresse écrite, sinon vide.
     href: String,
+    /// Élément texte d'un défilement (D-217) : son nom est son texte, modifié sur place.
+    text: bool,
+    /// Icône (`svg` à `data-icon`).
+    icon: bool,
 }
 
 /// Identifiant du premier lien d'un élément (lui-même compris).
@@ -59,6 +63,8 @@ fn items_of(n: &Node) -> Vec<Item> {
         return Vec::new();
     };
     kids.iter()
+        // Séparateur d'un défilement (D-217) : réglé à part, pas un élément de la suite.
+        .filter(|k| !revel_model::is_separator(k))
         .filter_map(|k| {
             let id = revel_model::ids::node_id(k)?.to_string();
             let tag = match k {
@@ -68,16 +74,45 @@ fn items_of(n: &Node) -> Vec<Item> {
                 _ => return None,
             };
             let img = revel_edit::make::first_image(k);
-            let src = img.and_then(|i| literal(&i.src)).filter(|s| !s.is_empty());
+            // Image écrite en balise (`<img draggable="false">` d'un modèle) : son adresse aussi.
+            let raw_img = match k {
+                Node::Element { tag, attrs, .. } if tag.eq_ignore_ascii_case("img") => Some(attrs),
+                _ => None,
+            };
+            let attr_of = |n: &str| {
+                raw_img.and_then(|a| a.iter().find(|x| x.name == n).and_then(|x| x.value.clone()))
+            };
+            let src = img
+                .and_then(|i| literal(&i.src))
+                .or_else(|| attr_of("src"))
+                .filter(|s| !s.is_empty());
+            let icon_name = match k {
+                Node::Element { tag, attrs, .. } if tag == "svg" => attrs
+                    .iter()
+                    .find(|a| a.name == "data-icon")
+                    .and_then(|a| a.value.clone()),
+                _ => None,
+            };
+            let written = revel_edit::make::text_of(k).trim().to_string();
+            let is_img = img.is_some() || raw_img.is_some();
+            let text = !is_img && icon_name.is_none() && tag != "a" && !written.is_empty();
             let name = revel_model::layer_name(k)
                 .map(str::to_string)
                 .or_else(|| (tag == "a").then(|| first_text(k)).flatten())
+                .or_else(|| text.then(|| written.clone()))
+                .or_else(|| {
+                    icon_name
+                        .as_deref()
+                        .map(|n| crate::names::humanize(n.rsplit(['/', ':']).next().unwrap_or(n)))
+                })
                 .or_else(|| {
                     img.and_then(|i| i.alt.as_deref().and_then(literal))
+                        .or_else(|| attr_of("alt"))
                         .filter(|a| !a.trim().is_empty())
                 })
                 .or_else(|| {
                     src.as_deref().map(|s| {
+                        let s = s.split(['?', '#']).next().unwrap_or(s);
                         let f = s.rsplit('/').next().unwrap_or(s);
                         crate::names::humanize(f.rsplit_once('.').map_or(f, |(a, _)| a))
                     })
@@ -87,9 +122,11 @@ fn items_of(n: &Node) -> Vec<Item> {
                 id,
                 tag,
                 src,
-                img: img.is_some(),
+                img: is_img,
                 name,
                 href: first_href(k).unwrap_or_default(),
+                text: text && revel_model::layer_name(k).is_none(),
+                icon: icon_name.is_some(),
             })
         })
         .collect()
@@ -104,6 +141,9 @@ pub fn ItemsList(
     /// Nombre d'éléments fixe (image révélée : dessous et dessus) : ni ajout, ni retrait.
     #[prop(optional)]
     fixed: bool,
+    /// Défilement (D-217) : éléments texte, image ou icône ; un texte se modifie sur place.
+    #[prop(optional)]
+    ticker: bool,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let ed = expect_context::<Ed>();
@@ -287,7 +327,9 @@ pub fn ItemsList(
         open(ui, &e, list);
     };
     let rename = move |id: String, text: String| {
-        if !links {
+        // Élément texte d'un défilement : son texte (D-217).
+        let is_text = items.with_untracked(|l| l.iter().any(|x| x.id == id && x.text));
+        if !links && !is_text {
             // Image d'un diaporama : nom du calque.
             crate::layers::rename_layer(ui, ed, target(&id), &text);
             return;
@@ -361,6 +403,10 @@ pub fn ItemsList(
                     icons::link
                 } else if it.img {
                     icons::image
+                } else if it.text {
+                    icons::text
+                } else if it.icon {
+                    icons::sparkle
                 } else {
                     icons::box_
                 };
@@ -438,6 +484,40 @@ pub fn ItemsList(
         }
     });
     let moved = Callback::new(move |(i, j): (usize, usize)| step(i, j));
+    // Élément ajouté : son nom (texte) saisi aussitôt.
+    let renaming = RwSignal::new(None::<String>);
+    if ticker {
+        let push = move |text: Option<String>, icon: Option<&'static str>| {
+            let cmd = ed.doc.with_untracked(|d| {
+                revel_edit::make::add_ticker_item(
+                    d.as_ref()?,
+                    &at.get_value(),
+                    text.as_deref(),
+                    icon,
+                )
+                .ok()
+            });
+            if let Some((c, id)) = cmd {
+                ed.apply_keep(ui, c);
+                if text.is_some() {
+                    renaming.set(Some(id));
+                }
+            }
+        };
+        return view! {
+            <crate::itemlist::ItemList list="items" title="items-title" rows=rows active=active
+                on_pick=pick on_select=pick on_thumb=crop menu=menu on_rename=rename_cb
+                on_duplicate=dup on_remove=remove on_move=moved renaming=renaming/>
+            <div class="items-adds">
+                <button class="btn btn--small" data-action="ticker-add-text" title=ui.t("ticker-add-text-help")
+                    on:click=move |_| push(Some(ui.now("ticker-new-item", &[])), None)>{icons::plus()}<span>{ui.t("ticker-add-text")}</span></button>
+                <button class="btn btn--small" data-action="ticker-add-image" on:click=add>{icons::plus()}<span>{ui.t("ticker-add-image")}</span></button>
+                <button class="btn btn--small" data-action="ticker-add-icon" title=ui.t("ticker-add-icon-help")
+                    on:click=move |_| push(None, Some("etoile"))>{icons::plus()}<span>{ui.t("ticker-add-icon")}</span></button>
+            </div>
+        }
+        .into_any();
+    }
     if fixed {
         // Image révélée : dessous et dessus, ni ajout, ni retrait, ni ordre.
         view! {

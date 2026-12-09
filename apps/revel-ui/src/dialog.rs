@@ -36,6 +36,10 @@ pub struct Ask {
     pub on_confirm: Arc<dyn Fn(String) + Send + Sync>,
     /// Valeur refusée (nom déjà pris) : message montré sous le champ, bouton grisé.
     pub check: Option<Check>,
+    /// Troisième bouton, à gauche (« Afficher le dossier ») : libellé, action ; la boîte se ferme.
+    pub extra: Option<(String, Arc<dyn Fn() + Send + Sync>)>,
+    /// Info-bulle du titre (explication sans texte visible).
+    pub help: Option<String>,
 }
 
 impl Ask {
@@ -54,6 +58,8 @@ impl Ask {
             choice: None,
             on_confirm: Arc::new(move |_: String| on_confirm()),
             check: None,
+            extra: None,
+            help: None,
         }
     }
 
@@ -74,6 +80,18 @@ impl Ask {
         value: RwSignal<String>,
     ) -> Self {
         self.choice = Some((label, options, value));
+        self
+    }
+
+    /// Troisième bouton, à gauche des deux autres.
+    pub fn with_extra(mut self, label: String, f: impl Fn() + Send + Sync + 'static) -> Self {
+        self.extra = Some((label, Arc::new(f)));
+        self
+    }
+
+    /// Explication en info-bulle du titre.
+    pub fn with_help(mut self, help: String) -> Self {
+        self.help = Some(help);
         self
     }
 
@@ -98,6 +116,8 @@ impl Ask {
             choice: None,
             on_confirm: Arc::new(on_confirm),
             check: None,
+            extra: None,
+            help: None,
         }
     }
 }
@@ -164,7 +184,7 @@ pub fn Dialog() -> impl IntoView {
                 }>
                     <form class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title"
                         on:submit=move |e| { e.prevent_default(); submit() }>
-                        <h2 id="dialog-title">{a.title.clone()}</h2>
+                        <h2 id="dialog-title" title=a.help.clone()>{a.title.clone()}</h2>
                         {a.body.clone().map(|b| view! { <p class="muted">{b}</p> })}
                         {a.choice.clone().map(|(l, options, chosen)| {
                             let opts = options.clone();
@@ -205,6 +225,9 @@ pub fn Dialog() -> impl IntoView {
                         </Show>
                         <div class="dialog-actions">
                             <button type="button" class="btn" node_ref=cancel_ref on:click=move |_| close()>{ui.t("action-cancel")}</button>
+                            {a.extra.clone().map(|(l, f)| view! {
+                                <button type="button" class="btn dialog-extra" on:click=move |_| { close(); f() }>{l}</button>
+                            })}
                             <button type="submit" node_ref=confirm_ref class="btn"
                                 class:btn--primary=!a.danger class:btn--danger=a.danger
                                 disabled=move || has_input && (value.with(|v| v.trim().is_empty()) || refused.with(Option::is_some))>{a.confirm.clone()}</button>

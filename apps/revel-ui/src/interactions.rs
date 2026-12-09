@@ -650,6 +650,12 @@ fn ActionsSection(at: StoredValue<Target>) -> impl IntoView {
                         Act::Close => ("close", None),
                     };
                     let overlay = match &r.act { Act::Overlay(o) => Some(o.clone()), _ => None };
+                    // Déclencheur une fois ouvert ou une fois copié (D-217).
+                    let look = match &r.act {
+                        Act::Overlay(_) => Some(false),
+                        Act::Copy => Some(true),
+                        _ => None,
+                    };
                     // Sons : fichiers (un pris au hasard) et volume.
                     let sounds = match &r.act {
                         Act::Sound(a) | Act::Music(a) => Some(a.clone()),
@@ -846,12 +852,170 @@ fn ActionsSection(at: StoredValue<Target>) -> impl IntoView {
                                     </select>
                                 </div>
                             </label>
+                            {look.map(|copy| source_look(ui, ed, at.get_value(), copy))}
                         </div>
                     }
                 }).collect_view().into_any(),
             }}
         </section>
     }
+}
+
+/// Déclencheur une fois ouvert ou copié (D-217) : texte (« Menu » -> « Close », « Link copied »)
+/// et, à l'ouverture, icône (menu -> croix) ; attributs du déclencheur lus par le script du site.
+fn source_look(ui: Ui, ed: Ed, at: Target, copy: bool) -> AnyView {
+    let at = StoredValue::new(at);
+    let attr_of = move |name: &'static str| {
+        ed.doc.with(
+            |d| match revel_edit::address::node(d.as_ref()?, &at.get_value()).ok()? {
+                Node::Element { attrs, .. } => attrs
+                    .iter()
+                    .find(|a| a.name == name)
+                    .and_then(|a| a.value.clone()),
+                _ => None,
+            },
+        )
+    };
+    let set = move |name: &'static str, v: Option<String>| {
+        let at = at.get_value();
+        let cmd = match v.map(|v| v.trim().to_string()).filter(|v| !v.is_empty()) {
+            Some(v) => Command::SetAttr {
+                at,
+                name: name.into(),
+                value: Some(v),
+            },
+            None => Command::RemoveAttr {
+                at,
+                name: name.into(),
+            },
+        };
+        ed.apply(ui, cmd, false);
+    };
+    let row = move |key: &'static str, help: &'static str, here: Signal<bool>, control: AnyView| {
+        view! {
+            <div class="style-row" data-setting=key>
+                <span class="style-label" class:is-here=move || here.get() title=ui.t(help)><span class="style-label-text">{ui.t(key)}</span></span>
+                <div class="style-control">{control}</div>
+            </div>
+        }
+    };
+    if copy {
+        let txt = Signal::derive(move || attr_of("data-revel-copied"));
+        let dur = Signal::derive(move || attr_of("data-revel-copied-for"));
+        return view! {
+            <div class="act-look">
+                {row("act-copied-text", "act-copied-text-help", Signal::derive(move || txt.get().is_some()), view! {
+                    <input class="input" data-opt="copied" aria-label=ui.t("act-copied-text") placeholder=ui.t("act-copied-text-placeholder")
+                        prop:value=move || txt.get().unwrap_or_default()
+                        on:change=move |e| set("data-revel-copied", Some(event_target_value(&e)))/>
+                }.into_any())}
+                {row("act-copied-for", "act-copied-for-help", Signal::derive(move || dur.get().is_some()), view! {
+                    <div class="nbox has-units">
+                        <input class="nbox-input" inputmode="decimal" placeholder="2" aria-label=ui.t("act-copied-for")
+                            prop:value=move || dur.get().unwrap_or_default()
+                            on:change=move |e| {
+                                let v = event_target_value(&e).trim().replace(',', ".");
+                                set("data-revel-copied-for", v.parse::<f64>().ok().filter(|n| *n > 0.0 && (*n - 2.0).abs() > f64::EPSILON).map(|n| revel_style::values::fmt_num(n.min(30.0))));
+                            }/>
+                        <span class="nbox-suffix">"s"</span>
+                    </div>
+                }.into_any())}
+            </div>
+        }
+        .into_any();
+    }
+    let txt = Signal::derive(move || attr_of("data-revel-open-text"));
+    let ico = Signal::derive(move || attr_of("data-revel-open-icon"));
+    // Icône du bouton (dessin actuel) : la ligne n'a de sens que s'il en a une.
+    let own_icon = Signal::derive(move || {
+        ed.doc.with(|d| {
+            let n = revel_edit::address::node(d.as_ref()?, &at.get_value()).ok()?;
+            let mut found = None;
+            revel_model::ids::walk(std::slice::from_ref(n), &mut |c| {
+                if found.is_none()
+                    && let Node::Element { tag, attrs, .. } = c
+                    && tag == "svg"
+                {
+                    found = attrs
+                        .iter()
+                        .find(|a| a.name == "data-icon")
+                        .and_then(|a| a.value.clone())
+                        .or(Some(String::new()));
+                }
+            });
+            found
+        })
+    });
+    // Nom d'une icône de la bibliothèque d'après son dessin.
+    let name_of = |markup: &str| {
+        revel_edit::icons::GROUPS
+            .iter()
+            .flat_map(|(_, l)| l.iter())
+            .find(|n| revel_edit::icons::icon(n) == Some(markup))
+            .map(|n| crate::names::humanize(n))
+    };
+    let picking = RwSignal::new(false);
+    view! {
+        <div class="act-look">
+            {row("act-open-text", "act-open-text-help", Signal::derive(move || txt.get().is_some()), view! {
+                <input class="input" data-opt="open-text" aria-label=ui.t("act-open-text") placeholder=ui.t("act-open-text-placeholder")
+                    prop:value=move || txt.get().unwrap_or_default()
+                    on:change=move |e| set("data-revel-open-text", Some(event_target_value(&e)))/>
+            }.into_any())}
+            {move || own_icon.get().map(|cur| {
+                let from = cur.clone();
+                view! {
+                    {row("act-open-icon", "act-open-icon-help", Signal::derive(move || ico.get().is_some()), view! {
+                        <div class="act-icon-swap">
+                            <span class="act-icon-tile" title=crate::names::humanize(&from)>{icon_markup(from.as_str())}</span>
+                            <span class="act-icon-arrow">"→"</span>
+                            <span class="act-icon-tile" class:is-empty=move || ico.get().is_none()
+                                title=move || ico.get().and_then(|m| name_of(&m)).unwrap_or_default()>
+                                {move || ico.get().map(|m| svg_of(&m))}
+                            </span>
+                            <button class="btn btn--small" data-action="open-icon" class:is-on=move || picking.get()
+                                on:click=move |_| picking.update(|p| *p = !*p)>{ui.t("ticker-sep-change")}</button>
+                        </div>
+                    }.into_any())}
+                    {move || picking.get().then(|| view! {
+                        <div class="act-icon-grid" role="listbox" aria-label=ui.t("act-open-icon")>
+                            // Sans icône à l'ouverture : celle du bouton reste.
+                            <button class="act-icon-pick" role="option" data-icon-pick="none" title=ui.t("act-open-icon-remove")
+                                class:is-on=move || ico.get().is_none()
+                                on:click=move |_| { set("data-revel-open-icon", None); picking.set(false); }>
+                                {icons::close()}
+                            </button>
+                            {revel_edit::icons::GROUPS.iter().flat_map(|(_, l)| l.iter()).filter(|n| revel_edit::icons::icon(n).is_some()).map(|n| {
+                                let markup = revel_edit::icons::icon(n).unwrap_or_default();
+                                view! {
+                                    <button class="act-icon-pick" role="option" title=crate::names::humanize(n)
+                                        class:is-on=move || ico.get().as_deref() == Some(markup)
+                                        on:click=move |_| { set("data-revel-open-icon", Some(markup.to_string())); picking.set(false); }>
+                                        {svg_of(markup)}
+                                    </button>
+                                }
+                            }).collect_view()}
+                        </div>
+                    })}
+                }
+            })}
+        </div>
+    }
+    .into_any()
+}
+
+/// Dessin d'icône de la bibliothèque (24 × 24, trait) en `svg`.
+fn svg_of(markup: &str) -> AnyView {
+    view! {
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" inner_html=markup.to_string()></svg>
+    }
+    .into_any()
+}
+
+/// Icône de la bibliothèque par son nom (vide si inconnue).
+fn icon_markup(name: &str) -> AnyView {
+    svg_of(revel_edit::icons::icon(name).unwrap_or_default())
 }
 
 /// Réglages d'une surimpression (D-212) : place, fond, animation, fermeture par un clic à côté,
@@ -1034,25 +1198,61 @@ fn DragSection(at: StoredValue<Target>) -> impl IntoView {
             },
         )
     });
-    let has = move |k: &str| {
-        value.with(|v| {
-            v.as_deref().is_some_and(|v| {
-                v.split_whitespace()
-                    .any(|o| o == k || o.starts_with(&format!("{k}=")))
-            })
+    // Zone de glisser qui contient l'élément (D-217) : ses réglages valent ici tant que l'élément
+    // ne les change pas (orange : repris de la zone ; bleu : réglé sur l'élément).
+    let zone_val = Memo::new(move |_| {
+        let at = at.get_value();
+        ed.doc.with(|d| {
+            let d = d.as_ref()?;
+            let (parent, _) = revel_edit::address::locate(d, &at).ok()?;
+            let id = parent.node?;
+            let pt = Target {
+                owner: parent.owner,
+                node: id,
+            };
+            match revel_edit::address::node(d, &pt).ok()? {
+                Node::Element { attrs, .. } => attrs
+                    .iter()
+                    .find(|a| a.name == revel_model::DRAGZONE_ATTR)
+                    .map(|a| a.value.clone().unwrap_or_default()),
+                _ => None,
+            }
         })
+    });
+    let in_zone = move || zone_val.with(Option::is_some);
+    let pairs = |v: &str| -> Vec<(String, String)> {
+        v.split_whitespace()
+            .map(|o| match o.split_once('=') {
+                Some((a, b)) => (a.to_string(), b.to_string()),
+                None => (o.to_string(), String::new()),
+            })
+            .collect()
     };
-    let axis = move || {
+    let own_of = move |k: &str| {
         value.with(|v| {
             v.as_deref()
-                .and_then(|v| v.split_whitespace().find_map(|o| o.strip_prefix("axis=")))
-                .unwrap_or("")
-                .to_string()
+                .and_then(|v| pairs(v).into_iter().find(|(a, _)| a == k).map(|(_, b)| b))
         })
     };
+    let zone_of = move |k: &str| {
+        zone_val.with(|v| {
+            v.as_deref()
+                .and_then(|v| pairs(v).into_iter().find(|(a, _)| a == k).map(|(_, b)| b))
+        })
+    };
+    // Valeur effective (drapeau : `Some("")`) ; `off` sur l'élément retire celle de la zone.
+    let opt = move |k: &str| match own_of(k) {
+        Some(v) if v == "off" => None,
+        Some(v) => Some(v),
+        None => zone_of(k),
+    };
+    let has = move |k: &str| opt(k).is_some();
+    let here = move |k: &str| own_of(k).is_some();
+    let inherited = move |k: &str| own_of(k).is_none() && zone_of(k).is_some();
+    let axis = move || opt("axis").unwrap_or_default();
     let write = move |v: Option<String>| {
         let at = at.get_value();
-        let cmd = match v {
+        let cmd = match v.filter(|v| !v.trim().is_empty() || !in_zone()) {
             Some(v) => Command::SetAttr {
                 at,
                 name: "data-revel-drag".into(),
@@ -1066,25 +1266,31 @@ fn DragSection(at: StoredValue<Target>) -> impl IntoView {
         ed.apply(ui, cmd, false);
     };
     // Réglage `k` (valeur ; drapeau seul : `Some("")`) ; `None` : retiré. Réglages réécrits
-    // dans un ordre fixe.
+    // dans un ordre fixe. Dans une zone : seul ce qui diffère de la zone est écrit.
     let set_opt = move |k: &'static str, v: Option<String>| {
         let cur = value.get_untracked().unwrap_or_default();
-        let mut opts: Vec<(String, String)> = cur
-            .split_whitespace()
-            .map(|o| match o.split_once('=') {
-                Some((a, b)) => (a.to_string(), b.to_string()),
-                None => (o.to_string(), String::new()),
-            })
-            .filter(|(a, _)| a != k)
-            .collect();
-        if let Some(v) = v {
-            opts.push((k.to_string(), v));
+        let mut opts: Vec<(String, String)> =
+            pairs(&cur).into_iter().filter(|(a, _)| a != k).collect();
+        if in_zone() {
+            let z = untrack(|| zone_of(k));
+            match (v, z) {
+                (v, z) if v == z => {}
+                (None, Some(_)) => opts.push((k.to_string(), "off".into())),
+                (Some(v), _) => opts.push((k.to_string(), v)),
+                (None, None) => {}
+            }
+        } else {
+            if let Some(v) = v {
+                opts.push((k.to_string(), v));
+            }
+            // Sans zone, pas de bord élastique.
+            if !opts.iter().any(|(a, _)| a == "bounds") {
+                opts.retain(|(a, _)| a != "elastic");
+            }
         }
-        // Sans zone, pas de bord élastique.
-        if !opts.iter().any(|(a, _)| a == "bounds") {
-            opts.retain(|(a, _)| a != "elastic");
-        }
-        const ORDER: [&str; 6] = ["axis", "bounds", "elastic", "back", "momentum", "collide"];
+        const ORDER: [&str; 8] = [
+            "axis", "bounds", "elastic", "back", "momentum", "collide", "front", "tilt",
+        ];
         opts.sort_by_key(|(a, _)| ORDER.iter().position(|o| o == a).unwrap_or(ORDER.len()));
         let parts: Vec<String> = opts
             .into_iter()
@@ -1100,19 +1306,6 @@ fn DragSection(at: StoredValue<Target>) -> impl IntoView {
             set_opt(k, on.then(String::new));
         }
     };
-    let opt = move |k: &str| {
-        value.with(|v| {
-            v.as_deref().and_then(|v| {
-                v.split_whitespace().find_map(|o| {
-                    if o == k {
-                        Some(String::new())
-                    } else {
-                        o.strip_prefix(&format!("{k}=")).map(str::to_string)
-                    }
-                })
-            })
-        })
-    };
     // Zone : aucune, le conteneur (`bounds`, D-154), la section, la page (D-212).
     let zone = move || match opt("bounds").as_deref() {
         None => "none".to_string(),
@@ -1122,7 +1315,7 @@ fn DragSection(at: StoredValue<Target>) -> impl IntoView {
     let toggle_row = move |k: &'static str, label: &'static str, help: &'static str| {
         view! {
             <label class="view-line" title=ui.t(help)>
-                <span>{ui.t(label)}</span>
+                <span class="drag-label" class:is-here=move || here(k) class:is-inherited=move || inherited(k)>{ui.t(label)}</span>
                 <span class="switch">
                     <input type="checkbox" data-drag=k prop:checked=move || has(k)
                         on:change=move |e| set(None, Some((k, event_target_checked(&e))))/>
@@ -1131,55 +1324,64 @@ fn DragSection(at: StoredValue<Target>) -> impl IntoView {
             </label>
         }
     };
+    let on = move || value.with(Option::is_some) || in_zone();
     view! {
-        <section class="anim-family drag-section" class:is-on=move || value.with(Option::is_some) data-family="drag">
+        <section class="anim-family drag-section" class:is-on=on data-family="drag">
             <header class="anim-head">
-                <span class="anim-title" title=ui.t("drag-help")>{ui.t("drag-title")}</span>
-                {move || match value.get() {
-                    None => view! {
+                <span class="anim-title" title=move || ui.tx(if in_zone() { "drag-in-zone-help" } else { "drag-help" }, &[])>{ui.t("drag-title")}</span>
+                {move || match (value.get(), in_zone()) {
+                    (None, false) => view! {
                         <button class="icon-btn icon-btn--small anim-add" data-drag="add"
                             title=move || ui.tx("anim-add", &[("name", ui.tx("drag-title", &[]))])
                             aria-label=move || ui.tx("anim-add", &[("name", ui.tx("drag-title", &[]))])
                             on:click=move |_| write(Some("momentum".into()))>{icons::plus()}</button>
                     }.into_any(),
-                    Some(_) => view! {
-                        <button class="icon-btn icon-btn--small anim-remove" title=ui.t("anim-remove") aria-label=ui.t("anim-remove")
-                            on:click=move |_| write(None)>{icons::trash()}</button>
+                    (None, true) => ().into_any(),
+                    (Some(_), z) => view! {
+                        <button class="icon-btn icon-btn--small anim-remove"
+                            title=move || ui.tx(if z { "drag-zone-reset" } else { "anim-remove" }, &[])
+                            aria-label=move || ui.tx(if z { "drag-zone-reset" } else { "anim-remove" }, &[])
+                            on:click=move |_| write(None)>{if z { icons::reset() } else { icons::trash() }}</button>
                     }.into_any(),
                 }}
             </header>
-            <Show when=move || value.with(Option::is_some)>
+            <Show when=on>
                 <div class="seg drag-axis" role="radiogroup" aria-label=ui.t("drag-axis")>
                     {[("", "drag-axis-free"), ("x", "drag-axis-x"), ("y", "drag-axis-y")].into_iter().map(|(v, k)| {
-                        let on = move || axis() == v;
+                        let is = move || axis() == v;
                         view! {
-                            <button role="radio" data-axis=v class:is-on=on aria-checked=move || on().to_string()
+                            <button role="radio" data-axis=v class:is-on=move || is() && !inherited("axis") && (here("axis") || !in_zone())
+                                class:is-implied=move || is() && (inherited("axis") || (in_zone() && !here("axis")))
+                                class:is-inherited=move || is() && in_zone() && !here("axis")
+                                aria-checked=move || is().to_string()
                                 on:click=move |_| set(Some(v.to_string()), None)>{ui.t(k)}</button>
                         }
                     }).collect_view()}
                 </div>
-                <div class="style-row drag-row" data-drag-row="bounds">
-                    <span class="style-label" class:is-here=move || zone() != "none" title=ui.t("drag-bounds-help")><span class="style-label-text">{ui.t("drag-zone")}</span></span>
-                    <div class="style-control">
-                        <div class="select">
-                            <select class="input" data-drag="bounds" aria-label=ui.t("drag-zone")
-                                on:change=move |e| {
-                                    let v = event_target_value(&e);
-                                    set_opt("bounds", match v.as_str() { "none" => None, "parent" => Some(String::new()), z => Some(z.to_string()) });
-                                }>
-                                {[("none", "drag-zone-none"), ("parent", "drag-zone-parent"), ("section", "drag-zone-section"), ("page", "drag-zone-page")].into_iter().map(|(v, k)| {
-                                    view! { <option value=v selected=move || zone() == v>{ui.t(k)}</option> }
-                                }).collect_view()}
-                            </select>
+                <Show when=move || !in_zone()>
+                    <div class="style-row drag-row" data-drag-row="bounds">
+                        <span class="style-label" class:is-here=move || zone() != "none" title=ui.t("drag-bounds-help")><span class="style-label-text">{ui.t("drag-zone")}</span></span>
+                        <div class="style-control">
+                            <div class="select">
+                                <select class="input" data-drag="bounds" aria-label=ui.t("drag-zone")
+                                    on:change=move |e| {
+                                        let v = event_target_value(&e);
+                                        set_opt("bounds", match v.as_str() { "none" => None, "parent" => Some(String::new()), z => Some(z.to_string()) });
+                                    }>
+                                    {[("none", "drag-zone-none"), ("parent", "drag-zone-parent"), ("section", "drag-zone-section"), ("page", "drag-zone-page")].into_iter().map(|(v, k)| {
+                                        view! { <option value=v selected=move || zone() == v>{ui.t(k)}</option> }
+                                    }).collect_view()}
+                                </select>
+                            </div>
                         </div>
                     </div>
-                </div>
+                </Show>
                 {toggle_row("back", "drag-back", "drag-back-help")}
-                <Show when=move || zone() != "none">
+                <Show when=move || zone() != "none" || in_zone()>
                     <div class="style-row drag-row" data-drag-row="elastic">
-                        <span class="style-label" class:is-here=move || opt("elastic").is_some() title=ui.t("drag-elastic-help")><span class="style-label-text">{ui.t("drag-elastic")}</span></span>
+                        <span class="style-label" class:is-here=move || here("elastic") class:is-inherited=move || inherited("elastic") title=ui.t("drag-elastic-help")><span class="style-label-text">{ui.t("drag-elastic")}</span></span>
                         <div class="style-control">
-                            <div class="nbox has-units">
+                            <div class="nbox has-units" class:is-inherited=move || inherited("elastic")>
                                 <input class="nbox-input" inputmode="numeric" data-drag="elastic" placeholder="0" aria-label=ui.t("drag-elastic")
                                     prop:value=move || opt("elastic").unwrap_or_default()
                                     on:change=move |e| {
@@ -1239,15 +1441,180 @@ pub fn TickerSettings(at: Target) -> impl IntoView {
             std::time::Duration::from_millis(350),
         );
     });
+    // Séparateur (D-217) : posé par l'outil entre les éléments, une seule fois dans le document.
+    let node = Memo::new(move |_| {
+        let at = at.get_value();
+        ed.doc
+            .with(|d| revel_edit::address::node(d.as_ref()?, &at).ok().cloned())
+    });
+    let sep = Memo::new(move |_| {
+        node.with(|n| {
+            n.as_ref()
+                .map(revel_edit::make::separator_of)
+                .unwrap_or(revel_edit::make::Separator::None)
+        })
+    });
+    let sep_id = Memo::new(move |_| {
+        node.with(|n| {
+            let n = n.as_ref()?;
+            revel_model::ids::child_lists(n)
+                .into_iter()
+                .next()?
+                .iter()
+                .find(|c| revel_model::is_separator(c))
+                .and_then(revel_model::ids::node_id)
+                .map(str::to_string)
+        })
+    });
+    let set_sep = move |v: revel_edit::make::Separator| {
+        let cmd = ed.doc.with_untracked(|d| {
+            revel_edit::make::set_separator(d.as_ref()?, &at.get_value(), &v).ok()
+        });
+        if let Some(commands) = cmd.filter(|c| !c.is_empty()) {
+            ed.apply_keep(ui, Command::Batch { commands });
+        }
+    };
+    let sep_kind = move || match sep.get() {
+        revel_edit::make::Separator::None => "none",
+        revel_edit::make::Separator::Text(_) => "text",
+        revel_edit::make::Separator::Icon(_) => "icon",
+    };
+    let choose_kind = move |k: &str| {
+        use revel_edit::make::Separator;
+        let next = match (k, sep.get_untracked()) {
+            ("none", _) => Separator::None,
+            ("text", Separator::Text(t)) => Separator::Text(t),
+            ("text", _) => Separator::Text("•".into()),
+            ("icon", Separator::Icon(i)) => Separator::Icon(i),
+            _ => Separator::Icon("etoile".into()),
+        };
+        if next != sep.get_untracked() {
+            set_sep(next);
+        }
+    };
+    // Écart entre un élément et le séparateur (ou l'élément suivant) : `gap` du défilement.
+    let gap = Memo::new(move |_| {
+        ed.doc.track();
+        node.with(|n| n.as_ref().and_then(|n| ed.base_value(n, "gap")))
+    });
+    let set_gap = move |v: String| {
+        let Some(n) = node.get_untracked() else {
+            return;
+        };
+        let v = v.trim().trim_end_matches("px").trim().to_string();
+        let value = v
+            .parse::<f64>()
+            .ok()
+            .filter(|n| *n >= 0.0)
+            .map(|n| format!("{n}px"));
+        ed.set_props(ui, at.get_value(), n, vec![("gap".to_string(), value)]);
+    };
+    // « Edit items » : classe commune posée au besoin, premier élément choisi, Styles réglé
+    // sur la classe commune (tous les éléments ensemble).
+    let edit_items = move |_| {
+        let r = ed.doc.with_untracked(|d| {
+            revel_edit::make::ticker_items_class(d.as_ref()?, &at.get_value()).ok()
+        });
+        let Some((cmd, class, ids)) = r else { return };
+        let Some(first) = ids.first().cloned() else {
+            return;
+        };
+        if let Some(c) = cmd {
+            ed.apply_keep(ui, c);
+        }
+        ed.style_sel.set(format!(".{class}"));
+        ed.group.set(Some((class, ids)));
+        ed.select_and_reveal(&first);
+    };
+    let edit_sep = move |_| {
+        if let Some(id) = sep_id.get_untracked() {
+            ed.select_and_reveal(&id);
+        }
+    };
+    let picking = RwSignal::new(false);
     view! {
         <div class="insp-group ticker-settings">
-            <p class="panel-title">{ui.t("ticker-title")}</p>
+            <p class="panel-title tool-head">{icons::ticker()}<span>{ui.t("ticker-title")}</span></p>
             {[Setting::Speed, Setting::Dir, Setting::Pause, Setting::Fade]
                 .into_iter()
                 .map(|s| setting_row(ui, f, s, anim, write))
                 .collect_view()}
-            // Éléments qui défilent : ajouter, remplacer, ranger, retirer (D-123).
-            <crate::items::ItemsList at=at.get_value()/>
+            // Éléments qui défilent : texte, image ou icône ; ajouter, ranger, retirer (D-123,
+            // D-217).
+            <crate::items::ItemsList at=at.get_value() ticker=true/>
+            <p class="panel-title" title=ui.t("ticker-separator-help")>{ui.t("ticker-separator")}</p>
+            <div class="style-row" data-setting="separator">
+                <span class="style-label" class:is-here=move || sep_kind() != "none"><span class="style-label-text">{ui.t("ticker-sep-type")}</span></span>
+                <div class="style-control">
+                    <div class="seg seg--small" role="radiogroup" aria-label=ui.t("ticker-sep-type")>
+                        {[("none", "ticker-sep-none"), ("text", "ticker-sep-text"), ("icon", "ticker-sep-icon")].into_iter().map(|(k, key)| {
+                            view! {
+                                <button role="radio" data-sep=k class:is-on=move || sep_kind() == k aria-checked=move || (sep_kind() == k).to_string()
+                                    on:click=move |_| choose_kind(k)><span>{ui.t(key)}</span></button>
+                            }
+                        }).collect_view()}
+                    </div>
+                </div>
+            </div>
+            {move || match sep.get() {
+                revel_edit::make::Separator::Text(t) => view! {
+                    <div class="style-row" data-setting="separator-text">
+                        <span class="style-label is-here"><span class="style-label-text">{ui.t("ticker-sep-value")}</span></span>
+                        <div class="style-control">
+                            <input class="input ticker-sep-input" aria-label=ui.t("ticker-sep-value") prop:value=t
+                                on:change=move |e| {
+                                    let v = event_target_value(&e);
+                                    if !v.trim().is_empty() { set_sep(revel_edit::make::Separator::Text(v)); }
+                                }/>
+                        </div>
+                    </div>
+                }.into_any(),
+                revel_edit::make::Separator::Icon(name) => {
+                    let label = crate::names::humanize(name.rsplit(['/', ':']).next().unwrap_or(&name));
+                    view! {
+                        <div class="style-row" data-setting="separator-icon">
+                            <span class="style-label is-here"><span class="style-label-text">{ui.t("ticker-sep-icon")}</span></span>
+                            <div class="style-control ticker-sep-icon">
+                                <span class="ticker-sep-name">{label}</span>
+                                <button class="btn btn--small" data-action="ticker-sep-change" class:is-on=move || picking.get()
+                                    on:click=move |_| picking.update(|p| *p = !*p)>{ui.t("ticker-sep-change")}</button>
+                            </div>
+                        </div>
+                        {move || picking.get().then(|| sep_id.get().map(|id| {
+                            let t = Target { owner: at.get_value().owner, node: id };
+                            view! { <crate::blocks::IconPicker at=t current=name.clone()/> }
+                        })).flatten()}
+                    }.into_any()
+                }
+                revel_edit::make::Separator::None => ().into_any(),
+            }}
+            <div class="style-row" data-setting="gap">
+                <span class="style-label" class:is-here=move || gap.get().is_some() title=ui.t("ticker-spacing-help")><span class="style-label-text">{ui.t("ticker-spacing")}</span></span>
+                <div class="style-control">
+                    <div class="nbox has-units">
+                        <input class="nbox-input" inputmode="decimal" placeholder="48" aria-label=ui.t("ticker-spacing")
+                            prop:value=move || gap.get().map(|g| g.trim_end_matches("px").to_string()).unwrap_or_default()
+                            on:change=move |e| set_gap(event_target_value(&e))/>
+                        <span class="nbox-suffix">"px"</span>
+                    </div>
+                </div>
+            </div>
+            <div class="style-row">
+                <span class="style-label"><span class="style-label-text">{ui.t("ticker-item-style")}</span></span>
+                <div class="style-control">
+                    <button class="btn btn--small ticker-edit" data-action="ticker-edit-items" title=ui.t("ticker-edit-items-help")
+                        on:click=edit_items>{ui.t("ticker-edit-items")}</button>
+                </div>
+            </div>
+            <Show when=move || sep_id.get().is_some()>
+                <div class="style-row">
+                    <span class="style-label"><span class="style-label-text">{ui.t("ticker-sep-style")}</span></span>
+                    <div class="style-control">
+                        <button class="btn btn--small ticker-edit" data-action="ticker-edit-separator" title=ui.t("ticker-edit-sep-help")
+                            on:click=edit_sep>{ui.t("ticker-edit-sep")}</button>
+                    </div>
+                </div>
+            </Show>
         </div>
     }
 }
@@ -1937,6 +2304,19 @@ mod tests {
                     }
                 }
             }
+        }
+    }
+}
+
+#[cfg(test)]
+mod act_keys {
+    /// Chaque action a son libellé et son info-bulle (`act-copy-help` manquait, D-217).
+    #[test]
+    fn libelles_et_aides_des_actions() {
+        let en = include_str!("../../../crates/revel-i18n/locales/en/revel.ftl");
+        for (_, k) in super::ACTS {
+            assert!(en.contains(&format!("\n{k} = ")), "{k}");
+            assert!(en.contains(&format!("\n{k}-help = ")), "{k}-help");
         }
     }
 }

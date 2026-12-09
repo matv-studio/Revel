@@ -238,6 +238,305 @@ pub fn add_image_item(
     ))
 }
 
+/// Séparateur d'un défilement (D-217).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Separator {
+    None,
+    Text(String),
+    Icon(String),
+}
+
+/// Séparateur actuel d'un défilement.
+pub fn separator_of(n: &Node) -> Separator {
+    let Some(sep) = revel_model::ids::child_lists(n)
+        .into_iter()
+        .next()
+        .and_then(|k| k.iter().find(|c| revel_model::is_separator(c)))
+    else {
+        return Separator::None;
+    };
+    if let Node::Element { tag, attrs, .. } = sep
+        && tag == "svg"
+    {
+        let name = attrs
+            .iter()
+            .find(|a| a.name == "data-icon")
+            .and_then(|a| a.value.clone())
+            .unwrap_or_default();
+        return Separator::Icon(name);
+    }
+    Separator::Text(text_of(sep))
+}
+
+/// Texte écrit d'un élément (ses textes mis bout à bout).
+pub fn text_of(n: &Node) -> String {
+    match n {
+        Node::Text { text } => text.clone(),
+        _ => revel_model::ids::child_lists(n)
+            .into_iter()
+            .flat_map(|l| l.iter())
+            .map(text_of)
+            .collect(),
+    }
+}
+
+/// Élément d'un défilement ajouté à la fin (D-217) : texte (copie du dernier élément texte, sinon
+/// `span`) ou icône (copie de la dernière icône, sinon icône neuve). Le séparateur n'est jamais
+/// pris pour modèle.
+pub fn add_ticker_item(
+    site: &Site,
+    list: &Target,
+    text: Option<&str>,
+    icon: Option<&str>,
+) -> Result<(Command, String), EditError> {
+    let host = address::node(site, list)?;
+    let kids = revel_model::ids::child_lists(host)
+        .into_iter()
+        .next()
+        .ok_or(EditError::NoBranch)?;
+    let mut taken = site.node_ids();
+    let is_icon = |n: &Node| matches!(n, Node::Element { tag, .. } if tag == "svg");
+    let template = kids
+        .iter()
+        .rev()
+        .filter(|n| !revel_model::is_separator(n))
+        .find(|n| match (text, icon) {
+            (Some(_), _) => {
+                matches!(n, Node::Element { .. }) && !is_icon(n) && first_image(n).is_none()
+            }
+            _ => is_icon(n),
+        })
+        .cloned();
+    let node = match (template, text, icon) {
+        (Some(mut copy), Some(t), _) => {
+            refresh_ids(&mut copy, &mut taken);
+            set_first_text(&mut copy, t);
+            copy
+        }
+        (None, Some(t), _) => Node::Element {
+            id: Some(fresh(&taken)),
+            tag: "span".into(),
+            attrs: Vec::new(),
+            children: vec![Node::Text {
+                text: t.to_string(),
+            }],
+        },
+        (Some(Node::Element { attrs, .. }), None, Some(name)) => {
+            let mut n = icon_node(Some(fresh(&taken)), name);
+            if let Node::Element { attrs: a, .. } = &mut n {
+                // Classe et taille de la dernière icône gardées.
+                for keep in attrs.iter().filter(|x| {
+                    matches!(
+                        x.name.as_str(),
+                        "class" | "width" | "height" | "stroke-width"
+                    )
+                }) {
+                    if let Some(slot) = a.iter_mut().find(|x| x.name == keep.name) {
+                        *slot = keep.clone();
+                    }
+                }
+            }
+            n
+        }
+        (_, None, Some(name)) => icon_node(Some(fresh(&taken)), name),
+        _ => return Err(EditError::NotFound("élément".into())),
+    };
+    let id = revel_model::ids::node_id(&node)
+        .unwrap_or_default()
+        .to_string();
+    // Avant le séparateur s'il est le dernier : il reste rangé à la fin.
+    let index = match kids.iter().rposition(revel_model::is_separator) {
+        Some(p) if p + 1 == kids.len() => p,
+        _ => kids.len(),
+    };
+    Ok((
+        Command::Insert {
+            parent: Parent::of(list, Branch::Children),
+            index,
+            node,
+        },
+        id,
+    ))
+}
+
+/// Séparateur d'un défilement remplacé (D-217) : retiré, texte ou icône. Un texte garde la classe
+/// et le style du séparateur précédent ; l'élément est caché aux lecteurs d'écran.
+pub fn set_separator(
+    site: &Site,
+    list: &Target,
+    sep: &Separator,
+) -> Result<Vec<Command>, EditError> {
+    let host = address::node(site, list)?;
+    let kids = revel_model::ids::child_lists(host)
+        .into_iter()
+        .next()
+        .ok_or(EditError::NoBranch)?;
+    let old = kids.iter().position(revel_model::is_separator);
+    let mut out = Vec::new();
+    let keep: Vec<Attr> = old
+        .and_then(|p| match &kids[p] {
+            Node::Element { attrs, .. } => Some(
+                attrs
+                    .iter()
+                    .filter(|a| matches!(a.name.as_str(), "class" | "style"))
+                    .cloned()
+                    .collect(),
+            ),
+            _ => None,
+        })
+        .unwrap_or_default();
+    if let Some(p) = old {
+        let id = revel_model::ids::node_id(&kids[p]).ok_or(EditError::NoBranch)?;
+        out.push(Command::Remove {
+            at: Target {
+                owner: list.owner.clone(),
+                node: id.to_string(),
+            },
+        });
+    }
+    let taken = site.node_ids();
+    let part = |attrs: &mut Vec<Attr>| {
+        attrs.push(Attr {
+            name: revel_model::PART_ATTR.into(),
+            value: Some(revel_model::SEPARATOR_PART.into()),
+            when: None,
+        });
+        if !attrs.iter().any(|a| a.name == "aria-hidden") {
+            attrs.push(Attr {
+                name: "aria-hidden".into(),
+                value: Some("true".into()),
+                when: None,
+            });
+        }
+    };
+    let node = match sep {
+        Separator::None => None,
+        Separator::Text(t) => {
+            let mut attrs = keep;
+            part(&mut attrs);
+            Some(Node::Element {
+                id: Some(fresh(&taken)),
+                tag: "span".into(),
+                attrs,
+                children: vec![Node::Text { text: t.clone() }],
+            })
+        }
+        Separator::Icon(name) => {
+            let mut n = icon_node(Some(fresh(&taken)), name);
+            if let Node::Element { attrs, .. } = &mut n {
+                part(attrs);
+            }
+            Some(n)
+        }
+    };
+    if let Some(node) = node {
+        let len = kids.len() - usize::from(old.is_some());
+        out.push(Command::Insert {
+            parent: Parent::of(list, Branch::Children),
+            index: len,
+            node,
+        });
+    }
+    Ok(out)
+}
+
+/// Classe commune des éléments d'un défilement (D-217, « Edit items ») : celle que tous portent
+/// déjà (hors styles de texte), sinon une classe libre `ticker-item`, `ticker-item-2`… ajoutée à
+/// chacun. Renvoie la commande (aucune si la classe est déjà là), la classe et les éléments.
+pub fn ticker_items_class(
+    site: &Site,
+    list: &Target,
+) -> Result<(Option<Command>, String, Vec<String>), EditError> {
+    let host = address::node(site, list)?;
+    let kids = revel_model::ids::child_lists(host)
+        .into_iter()
+        .next()
+        .ok_or(EditError::NoBranch)?;
+    let items: Vec<&Node> = kids
+        .iter()
+        .filter(|k| !revel_model::is_separator(k))
+        .filter(|k| matches!(k, Node::Element { .. } | Node::Image(_)))
+        .collect();
+    let ids: Vec<String> = items
+        .iter()
+        .filter_map(|k| revel_model::ids::node_id(k).map(str::to_string))
+        .collect();
+    let classes = |n: &Node| -> Vec<String> {
+        let v = match n {
+            Node::Element { attrs, .. } => attrs
+                .iter()
+                .find(|a| a.name == "class")
+                .and_then(|a| a.value.clone()),
+            Node::Image(img) => img.class.as_deref().and_then(crate::canvas::literal),
+            _ => None,
+        };
+        crate::textstyles::without_styles(
+            site,
+            &v.unwrap_or_default()
+                .split_whitespace()
+                .map(str::to_string)
+                .collect::<Vec<_>>(),
+        )
+    };
+    if let Some(first) = items.first() {
+        let common = classes(first)
+            .into_iter()
+            .find(|c| items.iter().all(|n| classes(n).contains(c)));
+        if let Some(c) = common.filter(|_| items.len() > 1) {
+            return Ok((None, c, ids));
+        }
+    }
+    let taken = |c: &str| {
+        site.style_rules().any(|r| {
+            crate::merge::selector_classes(&r.selector)
+                .iter()
+                .any(|x| x == c)
+        }) || crate::classes::inventory(site)
+            .iter()
+            .any(|i| i.name == c && !i.uses.is_empty())
+    };
+    let name = std::iter::once("ticker-item".to_string())
+        .chain((2..).map(|n| format!("ticker-item-{n}")))
+        .find(|c| !taken(c))
+        .unwrap_or_else(|| "ticker-item".into());
+    let mut commands = Vec::new();
+    for n in &items {
+        let Some(id) = revel_model::ids::node_id(n) else {
+            continue;
+        };
+        let at = Target {
+            owner: list.owner.clone(),
+            node: id.to_string(),
+        };
+        match n {
+            Node::Element { attrs, .. } => {
+                let cur = attrs
+                    .iter()
+                    .find(|a| a.name == "class")
+                    .and_then(|a| a.value.clone())
+                    .unwrap_or_default();
+                commands.push(Command::SetAttr {
+                    at,
+                    name: "class".into(),
+                    value: Some(format!("{cur} {name}").trim().to_string()),
+                });
+            }
+            Node::Image(img) => {
+                let cur = img
+                    .class
+                    .as_deref()
+                    .and_then(crate::canvas::literal)
+                    .unwrap_or_default();
+                let mut i = img.clone();
+                i.class = Some(crate::canvas::quote(format!("{cur} {name}").trim()));
+                commands.push(Command::SetImage { at, image: i });
+            }
+            _ => {}
+        }
+    }
+    Ok((Some(Command::Batch { commands }), name, ids))
+}
+
 /// Enveloppe un nœud dans un nouvel élément (`div` par défaut). Renvoie la commande et
 /// l'identifiant de l'enveloppe.
 pub fn wrap(site: &Site, at: &Target, tag: &str) -> Result<(Command, String), EditError> {
@@ -380,6 +679,12 @@ pub enum Preset {
     /// Sommaire (D-172) : un lien par titre de la page (ou d'une zone), sur le modèle de son
     /// premier lien ; lien de la partie lue marqué `is-active`.
     Toc,
+    /// Défilement de côté (D-217) : épinglé, ses éléments avancent de côté avec le défilement de
+    /// la page (`data-revel-hscroll`).
+    HScroll,
+    /// Zone de glisser (D-217) : ses éléments se lancent et se poussent, réglés tous ensemble
+    /// (`data-revel-dragzone`).
+    DragZone,
 }
 
 impl Preset {
@@ -400,7 +705,7 @@ impl Preset {
         })
     }
 
-    pub const ALL: [Preset; 50] = [
+    pub const ALL: [Preset; 52] = [
         Preset::Section,
         Preset::Container,
         Preset::Heading,
@@ -451,6 +756,8 @@ impl Preset {
         Preset::Model,
         Preset::Mview,
         Preset::Toc,
+        Preset::HScroll,
+        Preset::DragZone,
     ];
 
     /// Règles de style pour tablette et téléphone (point de rupture le plus large du site) :
@@ -695,6 +1002,60 @@ impl Preset {
                 vec![attr("class", "horloge"), attr("data-revel-clock", "time")],
                 vec![txt("12:00")],
             ),
+            Preset::HScroll => {
+                let _ = text;
+                let items = (1..=4)
+                    .map(|_| {
+                        Node::Image(revel_model::ImageNode {
+                            id: id(),
+                            src: "\"\"".into(),
+                            alt: Some("\"\"".into()),
+                            ..Default::default()
+                        })
+                    })
+                    .collect();
+                el(
+                    id(),
+                    "div",
+                    vec![
+                        attr("class", "defilement-cote"),
+                        attr(revel_model::HSCROLL_ATTR, "snap progress"),
+                    ],
+                    items,
+                )
+            }
+            Preset::DragZone => {
+                // Trois pastilles de texte, à lancer (textes donnés par l'appelant : « A|B|C »).
+                let words: Vec<&str> = text.split('|').filter(|t| !t.is_empty()).collect();
+                let words = if words.is_empty() {
+                    vec!["Drag", "Throw", "Push"]
+                } else {
+                    words
+                };
+                let items = words
+                    .into_iter()
+                    .map(|w| {
+                        el(
+                            id(),
+                            "span",
+                            vec![attr("class", "zone-glisser__element")],
+                            vec![txt(w)],
+                        )
+                    })
+                    .collect();
+                el(
+                    id(),
+                    "div",
+                    vec![
+                        attr("class", "zone-glisser"),
+                        attr(
+                            revel_model::DRAGZONE_ATTR,
+                            "elastic=30 momentum collide front tilt=6",
+                        ),
+                    ],
+                    items,
+                )
+            }
             Preset::Pixels => el(
                 id(),
                 "div",
@@ -1561,6 +1922,9 @@ fn role_of(class: &str) -> Option<Role> {
         "onglet" => Part("tab"),
         "onglets__panneau" => Content,
         "horloge" => Base("clock"),
+        "defilement-cote" => Base("hscroll"),
+        "zone-glisser" => Base("dragzone"),
+        "zone-glisser__element" => Content,
         "sommaire" => Base("toc"),
         "sommaire__liste" => Part("list"),
         "sommaire__element" => Part("item"),
@@ -2184,6 +2548,7 @@ pub fn make_component(
         name: name.map(|n| n.trim().to_string()).filter(|n| !n.is_empty()),
         props: Vec::new(),
         variants: Vec::new(),
+        label_from: Vec::new(),
         body: vec![node],
     };
     Ok((
@@ -3320,4 +3685,98 @@ pub fn carousel_set_field(site: &Site, root_at: &Target, expr: Option<&str>) -> 
         }
     }
     Some(Command::Batch { commands })
+}
+
+/// Propriétés texte d'un composant qui servent de repère par défaut (D-217) : celles dont la
+/// valeur écrite diffère à chaque utilisation, sans les simples nombres (« 01 »).
+pub fn default_label_props(site: &Site, component: &str) -> Vec<String> {
+    let Some(c) = site.component(component) else {
+        return Vec::new();
+    };
+    let mut uses: Vec<std::collections::BTreeMap<String, String>> = Vec::new();
+    let mut look = |nodes: &[Node]| {
+        revel_model::ids::walk(nodes, &mut |n| {
+            if let Node::Use {
+                component: k, args, ..
+            } = n
+                && k == component
+            {
+                uses.push(args.clone());
+            }
+        });
+    };
+    for p in &site.pages {
+        look(&p.body);
+    }
+    for l in &site.layouts {
+        look(&l.body);
+    }
+    for k in &site.components {
+        look(&k.body);
+    }
+    c.props
+        .iter()
+        .filter(|p| matches!(p.kind, revel_model::PropKind::Text))
+        .filter(|p| {
+            let vals: Vec<String> = uses
+                .iter()
+                .filter_map(|a| a.get(&p.name).and_then(|v| crate::canvas::literal(v)))
+                .map(|v| v.trim().to_string())
+                .collect();
+            let numeric = vals.iter().all(|v| {
+                v.chars()
+                    .all(|ch| ch.is_ascii_digit() || ch == '.' || ch == ',')
+            });
+            let distinct: std::collections::HashSet<&String> = vals.iter().collect();
+            !vals.is_empty() && !numeric && (uses.len() < 2 || distinct.len() == vals.len())
+        })
+        .map(|p| p.name.clone())
+        .collect()
+}
+
+/// Repère d'une utilisation de composant dans les calques (D-217) : celui donné à la main, sinon
+/// les valeurs écrites des propriétés choisies dans le composant (sinon celles qui diffèrent à
+/// chaque utilisation), mises bout à bout.
+pub fn use_label(site: &Site, n: &Node) -> Option<String> {
+    let Node::Use {
+        component,
+        args,
+        attrs,
+        ..
+    } = n
+    else {
+        return None;
+    };
+    if let Some(l) = attrs
+        .iter()
+        .find(|a| a.name == revel_model::LABEL_ATTR)
+        .and_then(|a| a.value.as_deref())
+        .map(str::trim)
+        .filter(|l| !l.is_empty())
+    {
+        return Some(l.to_string());
+    }
+    let c = site.component(component)?;
+    let from = if c.label_from.is_empty() {
+        default_label_props(site, component)
+    } else {
+        c.label_from.clone()
+    };
+    let parts: Vec<String> = from
+        .iter()
+        .filter_map(|p| {
+            args.get(p)
+                .and_then(|v| crate::canvas::literal(v))
+                .or_else(|| {
+                    c.props
+                        .iter()
+                        .find(|d| &d.name == p)
+                        .and_then(|d| d.default.as_ref())
+                        .and_then(|v| v.as_str().map(str::to_string))
+                })
+        })
+        .map(|v| v.trim().to_string())
+        .filter(|v| !v.is_empty())
+        .collect();
+    (!parts.is_empty()).then(|| parts.join(" "))
 }

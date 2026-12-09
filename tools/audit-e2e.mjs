@@ -159,7 +159,7 @@ try {
     await page.click('[data-role="individual-assets"] .switch'); await w(600);
     const tabs = await page.$$eval('.dock-col--left .dock-group:first-child .dock-tab', (l) => l.map((e) => e.dataset.panel));
     const noSwitch = !(await page.$('.assets-switch'));
-    check('individual assets: switch at the bottom of the panels menu (tooltip), three panels Components, Assets, Styles', label === 'Individual assets' && !!tip && JSON.stringify(tabs) === '["pages","components","assets","site-styles"]' && noSwitch, tabs.join(','));
+    check('individual assets: switch at the bottom of the panels menu (tooltip), three panels Components, Assets, Styles', label === 'Separate asset tabs' && !!tip && JSON.stringify(tabs) === '["pages","components","assets","site-styles"]' && noSwitch, tabs.join(','));
     await page.keyboard.press('Escape'); await w(200);
     await tab('site-styles');
     const sep = await page.$$eval('.dock-panel[data-panel="site-styles"] .asset-style', (l) => l.length);

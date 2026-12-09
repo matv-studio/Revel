@@ -491,4 +491,60 @@ await run('delete-10', MATV, async (page) => {
   await page.waitForTimeout(300); await page.screenshot({ path: `${OUT}/delete-10-${theme}.png` }); console.log('ok delete-10');
 });
 
+// ------------------------------------------------------------------ 11. Bouton qui ouvre : texte et icône une fois ouvert
+const actRows = (rows) => `<div class="mq-sub" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line)">${rows}</div>`;
+await run('open-11', EYE, async (page) => {
+  await selectAt(page, 'Menu button');
+  await tab(page, 'interactions');
+  await page.evaluate(({ html }) => {
+    const card = document.querySelector('.dock-panel[data-panel="interactions"] .act-card');
+    card.insertAdjacentHTML('beforeend', html);
+    card.scrollIntoView({ block: 'center', behavior: 'instant' });
+  }, { html: actRows(`
+    ${row('Text when open', `<input class="input" value="Close">`, { here: true, tip: 'Replaces the button text while the overlay is open (Menu → Close)' })}
+    ${row('Icon when open', `<div style="display:flex;gap:6px;align-items:center;width:100%"><span class="mq-thumb" title="Menu">${svg('<path d="M3 5.5h10M3 10.5h10"/>', 14)}</span><span style="color:var(--text-faint)">→</span><span class="mq-thumb" title="Close">${I.close}</span><button class="btn btn--small" style="margin-left:auto">Change</button></div>`, { here: true, tip: 'The button icon turns into this one while the overlay is open; the lines morph from one to the other' })}
+  `) });
+  await setLayers(page, [
+    [0, 'body', 'Body', '', {}],
+    [1, 'frame', 'Navigation', '', { named: true }],
+    [2, 'text', 'Link', 'Eyecandy', { closed: true }],
+    [2, 'list', 'Navigation', 'Main', { closed: true }],
+    [2, 'frame', 'Theme switch', '', { named: true, closed: true }],
+    [2, 'frame', 'Menu button', '', { named: true, sel: true }],
+    [3, 'text', 'Text', 'Menu', { leaf: true }],
+    [3, svg('<path d="M3 5.5h10M3 10.5h10"/>'), 'Icon', 'menu', { leaf: true }],
+    [1, 'frame', 'Menu overlay', '', { named: true, closed: true }],
+    [1, 'frame', 'Contact overlay', '', { named: true, closed: true }],
+  ]);
+  await page.waitForTimeout(300); await page.screenshot({ path: `${OUT}/open-11-${theme}.png` }); console.log('ok open-11');
+});
+
+// ------------------------------------------------------------------ 12. Copier l'adresse : texte une fois copié
+await run('copy-12', EYE, async (page) => {
+  await selectAt(page, 'Footer');
+  await tab(page, 'interactions');
+  await page.evaluate(({ html }) => {
+    const p = document.querySelector('.dock-panel[data-panel="interactions"]');
+    const fam = [...p.querySelectorAll('.anim-family, [data-family]')].find((x) => x.getAttribute('data-family') === 'actions') || p.querySelector('.act-card')?.parentElement;
+    const host = fam || p;
+    host.insertAdjacentHTML('beforeend', html);
+    host.lastElementChild.scrollIntoView({ block: 'center', behavior: 'instant' });
+  }, { html: `<div class="shadow-card act-card" style="display:flex;flex-direction:column;gap:8px">
+      <div class="ctl-line"><div class="select"><select class="input"><option>On press</option></select></div><button class="icon-btn icon-btn--small" title="Remove the action">${I.trash}</button></div>
+      <div class="select"><select class="input"><option>Copy the page address</option></select></div>
+      ${actRows(`${row('Copied text', `<input class="input" value="Link copied">`, { here: true, tip: 'Replaces the button text for a moment once the address is copied' })}
+      ${row('For', nbox('2', 's'), { tip: 'Then the button text comes back' })}`)}</div>` });
+  await setLayers(page, [
+    [0, 'frame', 'Footer', '', { named: true }],
+    [1, 'frame', 'Frame', ''],
+    [2, 'text', 'Text', 'Exit', { leaf: true }],
+    [2, 'text', 'Heading 2', 'Let’s make something…', { closed: true }],
+    [2, 'frame', 'Frame', ''],
+    [3, 'frame', 'Button', 'Start a project', { closed: true }],
+    [3, 'frame', 'Button', 'Copy the page link', { sel: true, leaf: true }],
+    [1, 'frame', 'Frame', '', { closed: true }],
+  ]);
+  await page.waitForTimeout(300); await page.screenshot({ path: `${OUT}/copy-12-${theme}.png` }); console.log('ok copy-12');
+});
+
 await browser.close();

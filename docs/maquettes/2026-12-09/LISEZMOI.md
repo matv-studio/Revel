@@ -1,4 +1,4 @@
-# Maquettes du 09/12/2026 — outils d'Eyecandy, repère des composants, référencement (D-216, à valider)
+# Maquettes du 09/12/2026 — outils d'Eyecandy, repère des composants, référencement (D-216, validées le 09/12/2026, réalisées : D-217)
 
 Interface réelle retouchée dans la page avant capture (`tools/maquettes/lot-d216.mjs`), site Eyecandy
 (modèle, anglais) et copie du portfolio MATV. Captures en thème sombre et clair (`-dark`, `-light`).
@@ -15,3 +15,5 @@ Interface réelle retouchée dans la page avant capture (`tools/maquettes/lot-d2
 | `seo-8` | Paramètres › SEO | Partie **Preview** en tête : page choisie, aperçu Google et lien partagé côte à côte, « Edit in page settings ». |
 | `tabs-9`, `tabs-9b` | Paramètres de Revel › Editor | Interrupteur **Separate asset tabs** (le même réglage que « Individual assets » du menu des panneaux, pas un second) ; séparé, l'onglet des fichiers s'appelle **Media**. |
 | `delete-10` | Suppression d'un site sans corbeille | Disque sans corbeille (clé USB, dossier réseau) : Cancel, Show folder, **Delete permanently** (rouge) ; explication en info-bulle du titre. Le cas « fichier ouvert ailleurs » est corrigé sans maquette (message d'erreur, D-216). |
+| `open-11` | Bouton qui ouvre une surimpression (menu) | Dans l'action « Open as overlay » : **Text when open** (Menu → Close) et **Icon when open** (menu → close, les traits passent de l'un à l'autre) ; le bouton n'est plus fait de deux barres dessinées en CSS, mais d'un texte et d'une icône. |
+| `copy-12` | Action « Copy the page address » | **Copied text** (« Link copied ») et sa durée ; plus de deux textes superposés basculés par une classe. |

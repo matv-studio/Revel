@@ -2480,3 +2480,26 @@ fn etiquettes_d_un_filtre_sur_un_composant() {
         "{home}"
     );
 }
+
+#[test]
+fn defilement_separateur_pose_entre_les_elements() {
+    // D-217 : le séparateur, écrit une fois, est posé après chaque élément du défilement.
+    let mut s = Site::new("Essai", "fr");
+    let mut p: Page = serde_json::from_value(json!({ "id": "accueil", "path": "/" })).unwrap();
+    p.body = parse(
+        r#"<div data-revel-loop="ticker speed=60"><span>Un</span> <span>Deux</span><span data-revel-part="separator" aria-hidden="true">✺</span></div>"#,
+    );
+    s.pages.push(p);
+    let out = build(&input(&s, vec![])).unwrap();
+    let h = file(&out, "index.html");
+    assert!(
+        h.contains(r#"<span>Un</span><span data-revel-part="separator" aria-hidden="true">✺</span> <span>Deux</span><span data-revel-part="separator" aria-hidden="true">✺</span></div>"#),
+        "{h}"
+    );
+    // Sans réglage de défilement : rien n'est répété.
+    s.pages[0].body =
+        parse(r#"<div><span>Un</span><span data-revel-part="separator">✺</span></div>"#);
+    let out = build(&input(&s, vec![])).unwrap();
+    let h = file(&out, "index.html");
+    assert_eq!(h.matches('✺').count(), 1);
+}

@@ -4,14 +4,62 @@
  "order": 1,
  "description": "[[Site de démonstration de Revel : une exposition en sept salles sur le mouvement. Animations au défilement, glisser, ressorts, 3D, pixels, surimpressions, CMS, thème clair et sombre.||Revel's demo site: an exhibition in seven rooms about motion. Scroll animations, dragging, springs, 3D, pixels, overlays, CMS, light and dark themes.]]",
  "preview": "liquid-chrome",
- "palette": ["#07070a", "#f4efe6", "#c6ff3d", "#7c5cff", "#ff5a36"],
- "features": ["cms", "3d", "filters", "drag", "reveal", "pixels", "overlay", "ticker", "carousel", "tabs", "faq", "form", "dark", "smooth"],
- "fonts": [
-  { "family": "Syne", "variants": ["600", "700", "800"] },
-  { "family": "Instrument Serif", "variants": ["400", "400i"] },
-  { "family": "Inter", "variants": ["400", "500", "600"] }
+ "palette": [
+  "#07070a",
+  "#f4efe6",
+  "#c6ff3d",
+  "#7c5cff",
+  "#ff5a36"
  ],
- "settings": { "smooth_scroll": true, "page_transition": "fade", "default_scheme": "dark" },
+ "features": [
+  "cms",
+  "3d",
+  "filters",
+  "drag",
+  "reveal",
+  "pixels",
+  "overlay",
+  "ticker",
+  "carousel",
+  "tabs",
+  "faq",
+  "form",
+  "dark",
+  "smooth"
+ ],
+ "fonts": [
+  {
+   "family": "Syne",
+   "variants": [
+    "600",
+    "700",
+    "800"
+   ]
+  },
+  {
+   "family": "Instrument Serif",
+   "variants": [
+    "400",
+    "400i"
+   ]
+  },
+  {
+   "family": "Inter",
+   "variants": [
+    "400",
+    "500",
+    "600"
+   ]
+  }
+ ],
+ "settings": {
+  "smooth_scroll": true,
+  "page_transition": "fade",
+  "default_scheme": "dark",
+  "seo": {
+   "share_image": "@@aurora-wide:1200@@"
+  }
+ },
  "site": {
   "description": "[[Eyecandy : une étude du mouvement. Site de démonstration fait avec Revel, sans code.||Eyecandy: a study in motion. A demo site made with Revel, without code.]]",
   "email": "hello@eyecandy.example",
@@ -19,41 +67,227 @@
   "address": "[[Paris, France||Paris, France]]",
   "menus": {
    "main": [
-    { "label": "[[Œuvres||Pieces]]", "url": "[[/oeuvres/||/pieces/]]" },
-    { "label": "[[Toucher||Touch]]", "url": "/#[[toucher||touch]]" },
-    { "label": "[[Matière||Matter]]", "url": "/#[[matiere||matter]]" },
-    { "label": "[[Coulisses||Backstage]]", "url": "/#[[coulisses||backstage]]" }
+    {
+     "label": "[[Œuvres||Pieces]]",
+     "url": "[[/oeuvres/||/pieces/]]"
+    },
+    {
+     "label": "[[Toucher||Touch]]",
+     "url": "/#[[toucher||touch]]"
+    },
+    {
+     "label": "[[Matière||Matter]]",
+     "url": "/#[[matiere||matter]]"
+    },
+    {
+     "label": "[[Coulisses||Backstage]]",
+     "url": "/#[[coulisses||backstage]]"
+    }
    ],
    "social": [
-    { "label": "Instagram", "url": "https://www.instagram.com/" },
-    { "label": "Are.na", "url": "https://www.are.na/" },
-    { "label": "GitHub", "url": "https://github.com/matv-studio/Revel" }
+    {
+     "label": "Instagram",
+     "url": "https://www.instagram.com/"
+    },
+    {
+     "label": "Are.na",
+     "url": "https://www.are.na/"
+    },
+    {
+     "label": "GitHub",
+     "url": "https://github.com/matv-studio/Revel"
+    }
    ]
   }
  },
  "kit": [],
  "components": [
-  { "id": "room-head", "name": "[[Titre de salle||Room heading]]", "props": [
-   { "name": "number", "label": "[[Numéro||Number]]", "type": "text", "default": "01" },
-   { "name": "kicker", "label": "[[Sur-titre||Kicker]]", "type": "text", "default": "[[Salle||Room]]" },
-   { "name": "title", "label": "[[Titre||Title]]", "type": "text", "default": "[[Titre||Title]]" },
-   { "name": "accent", "label": "[[Mot en italique||Italic word]]", "type": "text", "default": "" }
-  ] },
-  { "id": "piece-card", "name": "[[Carte d'œuvre||Piece card]]", "props": [
-   { "name": "image", "label": "[[Image||Image]]", "type": "image", "default": "" },
-   { "name": "title", "label": "[[Titre||Title]]", "type": "text", "default": "[[Œuvre||Piece]]" },
-   { "name": "medium", "label": "[[Technique||Medium]]", "type": "text", "default": "" },
-   { "name": "number", "label": "[[Numéro||Number]]", "type": "text", "default": "01" },
-   { "name": "tint", "label": "[[Teinte||Tint]]", "type": "text", "default": "#c6ff3d" },
-   { "name": "link", "label": "[[Lien||Link]]", "type": "link", "default": "#" }
-  ] }
+  {
+   "id": "room-head",
+   "name": "[[Titre de salle||Room heading]]",
+   "props": [
+    {
+     "name": "number",
+     "label": "[[Numéro||Number]]",
+     "type": "text",
+     "default": "01"
+    },
+    {
+     "name": "kicker",
+     "label": "[[Sur-titre||Kicker]]",
+     "type": "text",
+     "default": "[[Salle||Room]]"
+    },
+    {
+     "name": "title",
+     "label": "[[Titre||Title]]",
+     "type": "text",
+     "default": "[[Titre||Title]]"
+    },
+    {
+     "name": "accent",
+     "label": "[[Mot en italique||Italic word]]",
+     "type": "text",
+     "default": ""
+    }
+   ],
+   "label_from": [
+    "title",
+    "accent"
+   ]
+  },
+  {
+   "id": "piece-card",
+   "name": "[[Carte d'œuvre||Piece card]]",
+   "props": [
+    {
+     "name": "image",
+     "label": "[[Image||Image]]",
+     "type": "image",
+     "default": ""
+    },
+    {
+     "name": "title",
+     "label": "[[Titre||Title]]",
+     "type": "text",
+     "default": "[[Œuvre||Piece]]"
+    },
+    {
+     "name": "medium",
+     "label": "[[Technique||Medium]]",
+     "type": "text",
+     "default": ""
+    },
+    {
+     "name": "number",
+     "label": "[[Numéro||Number]]",
+     "type": "text",
+     "default": "01"
+    },
+    {
+     "name": "tint",
+     "label": "[[Teinte||Tint]]",
+     "type": "text",
+     "default": "#c6ff3d"
+    },
+    {
+     "name": "link",
+     "label": "[[Lien||Link]]",
+     "type": "link",
+     "default": "#"
+    }
+   ],
+   "label_from": [
+    "title"
+   ]
+  },
+  {
+   "id": "stat",
+   "name": "[[Chiffre||Stat]]",
+   "label_from": [
+    "label"
+   ],
+   "props": [
+    {
+     "name": "value",
+     "label": "[[Valeur||Value]]",
+     "type": "text",
+     "default": "00"
+    },
+    {
+     "name": "label",
+     "label": "[[Légende||Caption]]",
+     "type": "text",
+     "default": "[[ce que compte le chiffre||what the number counts]]"
+    }
+   ]
+  },
+  {
+   "id": "showing",
+   "name": "[[Séance||Showing]]",
+   "label_from": [
+    "name"
+   ],
+   "props": [
+    {
+     "name": "time",
+     "label": "[[Heure||Time]]",
+     "type": "text",
+     "default": "10:00"
+    },
+    {
+     "name": "name",
+     "label": "[[Œuvre||Piece]]",
+     "type": "text",
+     "default": "AURORA"
+    },
+    {
+     "name": "status",
+     "label": "[[État||Status]]",
+     "type": "text",
+     "default": "[[À L'HEURE||ON TIME]]"
+    }
+   ],
+   "variants": [
+    {
+     "id": "now",
+     "name": "[[En salle||Now in]]"
+    },
+    {
+     "id": "late",
+     "name": "[[Retardée||Delayed]]"
+    }
+   ]
+  },
+  {
+   "id": "tile",
+   "name": "[[Case||Tile]]",
+   "label_from": [
+    "name"
+   ],
+   "props": [
+    {
+     "name": "name",
+     "label": "[[Nom de l'effet||Effect name]]",
+     "type": "text",
+     "default": "pop"
+    }
+   ]
+  }
  ],
- "layouts": [ { "id": "base" }, { "id": "piece", "parent": "base" } ],
+ "layouts": [
+  {
+   "id": "base"
+  },
+  {
+   "id": "piece",
+   "parent": "base"
+  }
+ ],
  "collections": [
-  { "id": "pieces", "folder": "content/pieces", "path": "[[/oeuvres/{{ slug }}/||/pieces/{{ slug }}/]]", "layout": "piece", "sort": { "field": "order", "descending": false } }
+  {
+   "id": "pieces",
+   "folder": "content/pieces",
+   "path": "[[/oeuvres/{{ slug }}/||/pieces/{{ slug }}/]]",
+   "layout": "piece",
+   "sort": {
+    "field": "order",
+    "descending": false
+   }
+  }
  ],
  "pages": [
-  { "id": "index", "path": "/", "name": "[[Accueil||Home]]", "title": "Eyecandy" },
-  { "id": "pieces", "path": "[[/oeuvres/||/pieces/]]", "name": "[[Œuvres||Pieces]]", "title": "[[Œuvres||Pieces]]" }
+  {
+   "id": "index",
+   "path": "/",
+   "name": "[[Accueil||Home]]",
+   "title": "Eyecandy"
+  },
+  {
+   "id": "pieces",
+   "path": "[[/oeuvres/||/pieces/]]",
+   "name": "[[Œuvres||Pieces]]",
+   "title": "[[Œuvres||Pieces]]"
+  }
  ]
 }

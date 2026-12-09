@@ -119,15 +119,6 @@ pub fn PageSettings(id: String, on_close: Callback<()>) -> impl IntoView {
     });
     let redirect = RwSignal::new(true);
     let bad_path = RwSignal::new(false);
-    let site_url = move || {
-        ed.doc.with(|d| {
-            d.as_ref()
-                .and_then(|d| d.base_url.clone())
-                .unwrap_or_default()
-                .trim_end_matches('/')
-                .to_string()
-        })
-    };
     view! {
         <div class="page-settings">
             <header class="page-settings-head">
@@ -155,7 +146,17 @@ pub fn PageSettings(id: String, on_close: Callback<()>) -> impl IntoView {
                 let name = p.name.clone().unwrap_or_default();
                 let derived = info.get().map(|i| crate::pagetree::title_of(&i)).unwrap_or_default();
                 let shown_title = if seo.title.is_empty() { derived } else { seo.title.clone() };
-                let shown_url = format!("{}{}", site_url(), p.path);
+                let shown_title2 = shown_title.clone();
+                // Saisie en cours (longueurs et aperçus suivent la frappe).
+                let seo_title = RwSignal::new(seo.title.clone());
+                let seo_desc = RwSignal::new(seo.description.clone());
+                // Description reprise quand la page n'en a pas : celle des réglages, sinon celle des
+                // informations du site (`site.description`), comme la génération.
+                let site_desc = ed.doc.with_untracked(|d| d.as_ref().and_then(|d| {
+                    d.settings.seo.description.clone().filter(|t| !t.trim().is_empty()).or_else(|| {
+                        d.data.get("site").and_then(|s| s.get("description")).and_then(|v| v.as_str()).map(str::to_string)
+                    })
+                })).unwrap_or_default();
                 let source_note = if computed {
                     Some(ui.now("pages-seo-computed", &[]))
                 } else if !seo.data_path.is_empty() {
@@ -281,26 +282,90 @@ pub fn PageSettings(id: String, on_close: Callback<()>) -> impl IntoView {
                             }
                         })}
                         <fieldset class="page-settings-seo" disabled=computed class:is-hidden=lang.is_some()>
-                            <Field label=ui.t("pages-seo-title") value=Signal::derive({ let t = seo.title.clone(); move || t.clone() })
-                                on_commit=move |v: String| write_seo(ui, ed, &p4, &data_path.get_value(), "title", v)/>
                             <label class="field">
-                                <span class="label">{ui.t("pages-seo-description")}</span>
-                                <textarea class="input" rows="3" prop:value=seo.description.clone()
+                                <span class="seo-label-row">
+                                    <span class="label">{ui.t("pages-seo-title")}</span>
+                                    <crate::seoview::SeoLength text=Signal::derive(move || seo_title.get()) max=crate::seoview::TITLE_MAX/>
+                                </span>
+                                <input class="input" data-seo="title" prop:value=seo.title.clone() placeholder=shown_title.clone()
+                                    on:input=move |e| seo_title.set(event_target_value(&e))
+                                    on:change=move |e| write_seo(ui, ed, &p4, &data_path.get_value(), "title", event_target_value(&e))/>
+                            </label>
+                            <label class="field">
+                                <span class="seo-label-row">
+                                    <span class="label">{ui.t("pages-seo-description")}</span>
+                                    <crate::seoview::SeoLength text=Signal::derive(move || seo_desc.get()) max=crate::seoview::DESC_MAX/>
+                                </span>
+                                <textarea class="input" data-seo="description" rows="3" prop:value=seo.description.clone()
+                                    placeholder=site_desc.clone()
+                                    on:input=move |e| seo_desc.set(event_target_value(&e))
                                     on:change=move |e| write_seo(ui, ed, &p5, &data_path.get_value(), "description", event_target_value(&e))></textarea>
                             </label>
-                            <Field label=ui.t("pages-seo-image") value=Signal::derive({ let t = seo.image.clone(); move || t.clone() })
-                                placeholder="/media/partage.jpg"
-                                on_commit={ let p = p6.clone(); move |v: String| write_seo(ui, ed, &p, &data_path.get_value(), "image", v) }>
-                                <button type="button" class="icon-btn icon-btn--small" title=ui.t("picker-choose-image") aria-label=ui.t("picker-choose-image")
-                                    on:click={ let p = p6.clone(); move |_| {
-                                        let p = p.clone();
-                                        crate::library::pick_image(ui, crate::library::media_shelf(ed), move |url| {
-                                            if let Some(dp) = data_path.try_get_value() {
-                                                write_seo(ui, ed, &p, &dp, "image", url)
-                                            }
-                                        })
-                                    } }>{icons::image()}</button>
-                            </Field>
+                            // Image de partage (D-217) : vignette, reprise du site en orange quand la
+                            // page n'en a pas à elle.
+                            {
+                                let own = seo.image.clone();
+                                let site_img = ed.doc.with_untracked(|d| d.as_ref().and_then(|d| d.settings.seo.share_image.clone())).unwrap_or_default();
+                                let inherited = own.trim().is_empty() && !site_img.trim().is_empty();
+                                let shown = if own.trim().is_empty() { site_img.clone() } else { own.clone() };
+                                let base = ed.base.get_untracked().unwrap_or_default();
+                                let file = shown.rsplit('/').next().unwrap_or_default().to_string();
+                                let dims = RwSignal::new(String::new());
+                                let src = (!shown.trim().is_empty()).then(|| if shown.starts_with("http") { shown.clone() } else { crate::library::thumb_src(&base, &shown) });
+                                let (pa, pb) = (p6.clone(), p6.clone());
+                                let has_own = !own.trim().is_empty();
+                                view! {
+                                    <div class="field">
+                                        <span class="label" title=ui.t("pages-seo-image-help")>{ui.t("pages-seo-image")}</span>
+                                        <div class="image-tile-row" data-seo="image">
+                                            <button type="button" class="image-tile" title=ui.t("picker-choose-image")
+                                                on:click=move |_| {
+                                                    let p = pa.clone();
+                                                    crate::library::pick_image(ui, crate::library::media_shelf(ed), move |url| {
+                                                        if let Some(dp) = data_path.try_get_value() { write_seo(ui, ed, &p, &dp, "image", url) }
+                                                    })
+                                                }>
+                                                {match src.clone() {
+                                                    Some(s) => view! { <img src=s alt="" on:load=move |e| {
+                                                        use wasm_bindgen::JsCast;
+                                                        if let Some(i) = e.target().and_then(|t| t.dyn_into::<web_sys::HtmlImageElement>().ok()) {
+                                                            dims.set(format!("{} × {}", i.natural_width(), i.natural_height()));
+                                                        }
+                                                    }/> }.into_any(),
+                                                    None => icons::image(),
+                                                }}
+                                            </button>
+                                            <span class="image-tile-text">
+                                                <span class="image-tile-name" class:is-inherited=inherited
+                                                    title=move || if inherited { ui.now("pages-seo-image-site", &[]) } else { String::new() }>
+                                                    {if file.is_empty() { ui.now("pages-seo-image-none", &[]) } else { file.clone() }}
+                                                </span>
+                                                <span class="image-tile-meta">{move || {
+                                                    let d = dims.get();
+                                                    match (d.is_empty(), inherited) {
+                                                        (true, true) => ui.now("pages-seo-image-site-short", &[]),
+                                                        (false, true) => format!("{d} · {}", ui.now("pages-seo-image-site-short", &[])),
+                                                        _ => d,
+                                                    }
+                                                }}</span>
+                                            </span>
+                                            <button type="button" class="btn btn--small" on:click=move |_| {
+                                                let p = pb.clone();
+                                                crate::library::pick_image(ui, crate::library::media_shelf(ed), move |url| {
+                                                    if let Some(dp) = data_path.try_get_value() { write_seo(ui, ed, &p, &dp, "image", url) }
+                                                })
+                                            }>{ui.t("action-replace")}</button>
+                                            {has_own.then(|| {
+                                                let p = p6.clone();
+                                                view! {
+                                                    <button type="button" class="icon-btn icon-btn--small" title=ui.t("pages-seo-image-reset") aria-label=ui.t("pages-seo-image-reset")
+                                                        on:click=move |_| write_seo(ui, ed, &p, &data_path.get_value(), "image", String::new())>{icons::close()}</button>
+                                                }
+                                            })}
+                                        </div>
+                                    </div>
+                                }
+                            }
                         </fieldset>
                         <label class="view-line" title=ui.t("pages-index-help")>
                             <span>{ui.t("pages-index")}</span>
@@ -315,11 +380,15 @@ pub fn PageSettings(id: String, on_close: Callback<()>) -> impl IntoView {
                             </span>
                         </label>
                         {source_note.map(icons::note_tip)}
-                        <div class="serp" aria-label=ui.t("pages-serp")>
-                            <span class="serp-url">{shown_url}</span>
-                            <span class="serp-title">{shown_title}</span>
-                            <span class="serp-desc">{seo.description.clone()}</span>
-                        </div>
+                        <crate::seoview::SeoPreview data=Signal::derive({
+                            let (path, img) = (p.path.clone(), seo.image.clone());
+                            move || {
+                                let t = seo_title.get();
+                                let t = if t.trim().is_empty() { shown_title2.clone() } else { t };
+                                let base = ed.base.get().unwrap_or_default();
+                                ed.doc.with(|d| crate::seoview::page_data(d.as_ref(), &base, &path, &t, &seo_desc.get(), &img))
+                            }
+                        })/>
                         <crate::readable::PagePicks page=pid.clone()/>
                         <h3 class="page-settings-section" title=ui.t("page-code-help")>{ui.t("page-code")}</h3>
                         {

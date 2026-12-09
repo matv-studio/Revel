@@ -219,6 +219,7 @@
     if (o.lock) lockPage(true);
     ovStack.push(t);
     src.setAttribute("aria-expanded", "true");
+    openLook(src, true);
     var k = ovFrames(st);
     if (k && !still) st.anim = t.animate(k, { duration: 240, easing: "cubic-bezier(.22,1,.36,1)" });
     if (focus) {
@@ -238,6 +239,7 @@
     window.removeEventListener("scroll", st.move);
     if (st.o.lock) lockPage(false);
     st.src.setAttribute("aria-expanded", "false");
+    openLook(st.src, false);
     // Focus rendu au déclencheur s'il était dans la surimpression (ou perdu).
     var a = document.activeElement;
     if (!a || a === document.body || t.contains(a)) {
@@ -266,6 +268,46 @@
     st.anim = t.animate(k.slice().reverse(), { duration: 160, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" });
     if (st.back && st.back.style.background !== "transparent") st.back0 = st.back.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: "forwards" });
     st.anim.onfinish = function () { if (st.done) st.done(); };
+  }
+  // Texte et icône du déclencheur tant que la surimpression est ouverte (D-217) :
+  // `data-revel-open-text` (« Menu » -> « Fermer ») et `data-revel-open-icon` (dessin de l'icône,
+  // remplacé par un fondu tournant). Le premier texte écrit est changé, rien d'autre.
+  function firstText(el) {
+    var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+    for (var n = w.nextNode(); n; n = w.nextNode()) {
+      if (n.nodeValue.trim() && !(n.parentElement && n.parentElement.closest("svg"))) return n;
+    }
+    return null;
+  }
+  function swapText(el, txt) {
+    var n = firstText(el);
+    if (!n) return;
+    if (n.__rvText === undefined) n.__rvText = n.nodeValue;
+    var lead = n.__rvText.match(/^\s*/)[0], tail = n.__rvText.match(/\s*$/)[0];
+    n.nodeValue = txt === null ? n.__rvText : lead + txt + tail;
+  }
+  function swapIcon(svg, html) {
+    if (svg.innerHTML === html) return;
+    if (still || !svg.animate) { svg.innerHTML = html; return; }
+    var out = svg.animate([{ opacity: 1, rotate: "0deg", scale: "1" }, { opacity: 0, rotate: "90deg", scale: "0.6" }], { duration: 110, easing: "ease-in", fill: "forwards" });
+    out.onfinish = function () {
+      svg.innerHTML = html;
+      out.cancel();
+      svg.animate([{ opacity: 0, rotate: "-90deg", scale: "0.6" }, { opacity: 1, rotate: "0deg", scale: "1" }], { duration: 180, easing: "cubic-bezier(.22,1,.36,1)" });
+    };
+  }
+  function openLook(src, on) {
+    if (!src || !src.getAttribute) return;
+    var txt = src.getAttribute("data-revel-open-text");
+    var ico = src.getAttribute("data-revel-open-icon");
+    if (txt) swapText(src, on ? txt : null);
+    if (ico) {
+      var svg = src.querySelector("svg[data-icon]") || src.querySelector("svg");
+      if (svg) {
+        if (svg.__rvIcon === undefined) svg.__rvIcon = svg.innerHTML;
+        swapIcon(svg, on ? ico : svg.__rvIcon);
+      }
+    }
   }
   function ovTop() { return ovStack[ovStack.length - 1]; }
   document.addEventListener("keydown", function (e) {
@@ -469,12 +511,21 @@
       // Adresse de la page copiée ; classe `is-copied` deux secondes sur l'élément visé.
       src.addEventListener(trig === "hover" ? "mouseenter" : "click", function (e) {
         if (src.tagName === "A" && (src.getAttribute("href") || "#") === "#") e.preventDefault();
+        // Texte une fois copié (D-217) : `data-revel-copied`, pendant `data-revel-copied-for`
+        // secondes (2 par défaut).
+        var copied = src.getAttribute("data-revel-copied");
+        var keep = (parseFloat(src.getAttribute("data-revel-copied-for")) || 2) * 1000;
         var done = function () {
           targets(src, key).forEach(function (t) {
             t.classList.add("is-copied");
             clearTimeout(t.__rvCopied);
-            t.__rvCopied = setTimeout(function () { t.classList.remove("is-copied"); }, 2000);
+            t.__rvCopied = setTimeout(function () { t.classList.remove("is-copied"); }, keep);
           });
+          if (copied) {
+            swapText(src, copied);
+            clearTimeout(src.__rvCopiedText);
+            src.__rvCopiedText = setTimeout(function () { swapText(src, null); }, keep);
+          }
         };
         var url = location.href.split("#")[0];
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () {});
@@ -1177,15 +1228,29 @@
   // se chevaucher). Le déplacement passe par la propriété `translate`, qui s'ajoute à la
   // transformation réglée dans Styles.
   var dragged = [];
-  function dragOpts(el) {
-    var o = {};
-    String(el.getAttribute("data-revel-drag") || "").split(/\s+/).forEach(function (p) {
+  function words(v, o) {
+    String(v || "").split(/\s+/).forEach(function (p) {
       if (!p) return;
       var i = p.indexOf("=");
       o[i < 0 ? p : p.slice(0, i)] = i < 0 ? true : p.slice(i + 1);
     });
     return o;
   }
+  // Zone de glisser (`data-revel-dragzone`, D-217) : ses réglages valent pour chacun de ses
+  // éléments (qui reste dans la zone) ; un élément change les siens par son `data-revel-drag`
+  // (`momentum=off` retire un réglage de la zone).
+  function dragZone(el) {
+    var z = el.parentElement;
+    return z && z.hasAttribute && z.hasAttribute("data-revel-dragzone") ? z : null;
+  }
+  function dragOpts(el) {
+    var z = dragZone(el);
+    var o = z ? words(z.getAttribute("data-revel-dragzone"), { bounds: "parent" }) : {};
+    words(el.getAttribute("data-revel-drag"), o);
+    Object.keys(o).forEach(function (k) { if (o[k] === "off") delete o[k]; });
+    return o;
+  }
+  var dragTop = 1;
   // Zone où l'élément reste (D-212) : `bounds` ou `bounds=parent` (son conteneur),
   // `bounds=section` (la section qui le contient), `bounds=page` (la page).
   function dragBox(st) {
@@ -1255,7 +1320,15 @@
     }
   }
   function drag(el) {
+    if (el.__rvDrag) return;
     var st = { el: el, o: dragOpts(el), x: 0, y: 0, active: false, raf: 0 };
+    el.__rvDrag = st;
+    // Inclinaison au hasard (zone, `tilt=8`) : chaque élément part un peu tourné, sauf s'il a
+    // déjà une rotation à lui.
+    var tilt = Number(st.o.tilt) || 0;
+    if (tilt > 0 && !el.style.rotate && (getComputedStyle(el).rotate || "none") === "none") {
+      el.style.rotate = ((Math.random() * 2 - 1) * tilt).toFixed(1) + "deg";
+    }
     var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
     dragged.push(st);
     el.style.touchAction = st.o.axis === "x" ? "pan-y" : st.o.axis === "y" ? "pan-x" : "none";
@@ -1270,6 +1343,8 @@
       if (el.setPointerCapture) el.setPointerCapture(e.pointerId);
       cancelAnimationFrame(st.raf);
       st.active = true; px = e.clientX; py = e.clientY; sx = st.x; sy = st.y;
+      // Premier plan (zone) : l'élément saisi passe devant les autres.
+      if (st.o.front) { if (!el.style.position || el.style.position === "static") { if (getComputedStyle(el).position === "static") el.style.position = "relative"; } el.style.zIndex = String(++dragTop); }
       trail = [[e.clientX, e.clientY, Date.now()]];
       el.style.cursor = "grabbing";
       el.classList.add("is-active");
@@ -1369,9 +1444,112 @@
     }, { passive: true });
     spy();
   }
+  // Défilement de côté (`data-revel-hscroll`, D-217) : l'élément reste épinglé pendant que ses
+  // éléments avancent de côté avec le défilement de la page. Réglages : `dir=right` (les
+  // éléments arrivent par la gauche), `len=300vh` (défilement nécessaire, sinon la largeur du
+  // contenu), `top=64|center` (position épinglée), `smooth=0.2` (lissage, s), `snap` (arrêt sur
+  // un élément), `progress` (barre), `phone=swipe|same|stack` (téléphones : balayage, comme
+  // l'ordinateur, éléments empilés). Sans script, au mouvement réduit ou au balayage : rangée
+  // qui défile au doigt (styles de `toolcss.rs`).
+  var hs = [], hsTick = false, hsTimer = 0;
+  function hsOpts(e) { return words(e.getAttribute("data-revel-hscroll"), {}); }
+  function hsPhone() { return matchMedia("(max-width: 767px)").matches; }
+  function hsMeasure(s) {
+    var e = s.e, o = s.o, vh = innerHeight;
+    var top = o.top === "center" ? Math.max(0, (vh - e.offsetHeight) / 2) : (parseFloat(o.top) || 0);
+    e.style.top = top + "px";
+    s.dist = Math.max(0, s.track.scrollWidth - e.clientWidth);
+    var len = s.dist, m = /^([\d.]+)(vh|px)?$/.exec(o.len || "");
+    if (m) len = parseFloat(m[1]) * (m[2] === "vh" ? vh / 100 : 1);
+    s.top = top; s.len = Math.max(1, len);
+    s.outer.style.height = (e.offsetHeight + s.len) + "px";
+    s.start = s.outer.getBoundingClientRect().top + scrollY - top;
+  }
+  function hsFrame() {
+    hsTick = false;
+    var again = false;
+    hs.forEach(function (s) {
+      var p = Math.min(1, Math.max(0, (scrollY - s.start) / s.len));
+      var k = parseFloat(s.o.smooth) || 0;
+      s.cur = k > 0 ? s.cur + (p - s.cur) * Math.min(1, 1 / (k * 60)) : p;
+      if (Math.abs(p - s.cur) < 0.0005) s.cur = p; else again = true;
+      var x = s.o.dir === "right" ? -(1 - s.cur) * s.dist : -s.cur * s.dist;
+      s.track.style.transform = "translate3d(" + x.toFixed(2) + "px,0,0)";
+      if (s.bar) s.bar.style.transform = "scaleX(" + s.cur.toFixed(4) + ")";
+    });
+    if (again) hsReq();
+  }
+  function hsReq() { if (!hsTick) { hsTick = true; requestAnimationFrame(hsFrame); } }
+  // Arrêt sur un élément (`snap`) : à la fin du défilement, l'élément le plus proche est amené.
+  function hsSnap() {
+    hs.forEach(function (s) {
+      if (!s.o.snap || s.dist <= 0) return;
+      var p = (scrollY - s.start) / s.len;
+      if (p <= 0 || p >= 1) return;
+      var best = p, gap = 2;
+      Array.prototype.forEach.call(s.track.children, function (c) {
+        var q = Math.min(1, c.offsetLeft / s.dist);
+        if (s.o.dir === "right") q = 1 - q;
+        if (Math.abs(q - p) < gap) { gap = Math.abs(q - p); best = q; }
+      });
+      var y = s.start + best * s.len;
+      if (Math.abs(y - scrollY) > 2) scrollTo({ top: y, behavior: "smooth" });
+    });
+  }
+  function hscroll(e) {
+    var o = hsOpts(e);
+    var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (still || (hsPhone() && (o.phone || "swipe") !== "same")) return;
+    var cs = getComputedStyle(e);
+    var outer = document.createElement("div");
+    outer.className = "rv-hs";
+    e.parentNode.insertBefore(outer, e);
+    outer.appendChild(e);
+    var track = document.createElement("div");
+    track.className = "rv-hs-track";
+    track.style.cssText = "display:flex;flex-wrap:nowrap;width:max-content;gap:" + (parseFloat(cs.columnGap) || 0) + "px;align-items:" + cs.alignItems + ";will-change:transform";
+    while (e.firstChild) track.appendChild(e.firstChild);
+    e.appendChild(track);
+    e.style.overflow = "hidden";
+    e.style.position = "sticky";
+    e.style.gap = "0";
+    var bar = null;
+    if (o.progress) {
+      bar = document.createElement("div");
+      bar.className = "rv-hs-bar";
+      bar.setAttribute("aria-hidden", "true");
+      bar.style.cssText = "position:absolute;left:0;right:0;bottom:0;height:2px;transform-origin:0 50%;transform:scaleX(0);background:currentColor;opacity:.5;pointer-events:none";
+      e.appendChild(bar);
+    }
+    var s = { e: e, o: o, outer: outer, track: track, bar: bar, cur: 0 };
+    hs.push(s);
+    hsMeasure(s);
+  }
+  function hscrolls() {
+    var list = document.querySelectorAll("[data-revel-hscroll]");
+    for (var i = 0; i < list.length; i++) hscroll(list[i]);
+    if (!hs.length) return;
+    addEventListener("scroll", function () {
+      hsReq();
+      clearTimeout(hsTimer);
+      hsTimer = setTimeout(hsSnap, 160);
+    }, { passive: true });
+    addEventListener("resize", function () { hs.forEach(hsMeasure); hsReq(); });
+    addEventListener("load", function () { hs.forEach(hsMeasure); hsReq(); });
+    hsReq();
+  }
   function all() {
     var dr = document.querySelectorAll("[data-revel-drag]");
-    for (var g = 0; g < dr.length; g++) drag(dr[g]);
+    for (var g = 0; g < dr.length; g++) if (dr[g].getAttribute("data-revel-drag") !== "off") drag(dr[g]);
+    var zs = document.querySelectorAll("[data-revel-dragzone]");
+    for (var zi = 0; zi < zs.length; zi++) {
+      for (var ki = 0; ki < zs[zi].children.length; ki++) {
+        var kid = zs[zi].children[ki];
+        if (/^(SCRIPT|TEMPLATE|STYLE)$/.test(kid.tagName) || kid.getAttribute("data-revel-drag") === "off" || kid.hasAttribute("data-revel-static")) continue;
+        drag(kid);
+      }
+    }
+    hscrolls();
     var els = document.querySelectorAll("[data-revel-on]");
     for (var i = 0; i < els.length; i++) {
       var rules = els[i].getAttribute("data-revel-on").split(";");

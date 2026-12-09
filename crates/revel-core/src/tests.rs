@@ -2677,6 +2677,35 @@ fn suppression_refusee_quand_un_fichier_est_ouvert() {
     assert!(site.join(revel_project::SITE_FILE).is_file());
 }
 
+/// Volume sans corbeille (D-217) : suppression définitive confirmée. Le dossier part en entier,
+/// le site quitte la liste, un dossier voisin au nom réservé n'est pas touché ; un dossier sans
+/// site est refusé.
+#[test]
+fn site_supprime_definitivement() {
+    let d = tempfile::tempdir().unwrap();
+    let c = core(d.path());
+    let site = sample_site(d.path(), &c);
+    let path = site.display().to_string();
+    let mut voisin = site.file_name().unwrap().to_os_string();
+    voisin.push(".revel-deleted");
+    let voisin = site.with_file_name(voisin);
+    std::fs::create_dir_all(&voisin).unwrap();
+    std::fs::write(voisin.join("garder.txt"), "x").unwrap();
+    c.edit_open(&site).unwrap();
+    assert!(c.recent_sites().iter().any(|r| r.path == path));
+    c.delete_site_forever(&path).unwrap();
+    assert!(!site.exists());
+    assert!(voisin.join("garder.txt").is_file());
+    assert!(c.recent_sites().iter().all(|r| r.path != path));
+    let other = d.path().join("documents");
+    std::fs::create_dir_all(&other).unwrap();
+    assert!(matches!(
+        c.delete_site_forever(&other.display().to_string()),
+        Err(CoreError::NotASite)
+    ));
+    assert!(other.is_dir());
+}
+
 /// Mise à la corbeille réelle (dépend de la corbeille du système) : à lancer à la main avec
 /// `cargo test -p revel-core -- --ignored corbeille`.
 #[test]

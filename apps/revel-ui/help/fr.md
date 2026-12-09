@@ -25,7 +25,7 @@ Un site Revel s'ouvre avec **Ouvrir un site**, ou en déposant son dossier sur l
 ## L'éditeur
 
 - **Au centre, le canevas** : la page telle qu'elle sera publiée. Un clic sélectionne un élément ; Maj+clic en ajoute un autre à la sélection.
-- **À gauche** : **Pages** (pages du site et pages des collections) et **Ressources** (composants, médias, styles de texte et couleurs du site), puis **Calques** (l'arbre de la page) et **Insérer**. Menu des panneaux › **Ressources séparées** : composants, médias et styles en trois panneaux.
+- **À gauche** : **Pages** (pages du site et pages des collections) et **Ressources** (composants, médias, styles de texte et couleurs du site), puis **Calques** (l'arbre de la page) et **Insérer**. **Onglets de ressources séparés** (Paramètres de Revel › Éditeur, ou menu des panneaux) : composants, médias et styles dans trois onglets à eux ; l'onglet des fichiers s'appelle alors **Médias**.
 - **À droite** : **Styles** (apparence de l'élément choisi) et **Effets** (animations et actions).
 - **En haut** : les écrans (ordinateur, tablette, téléphone), le zoom, l'aperçu et **Publier**.
 
@@ -40,6 +40,11 @@ Les panneaux se déplacent : glissez un onglet vers une autre colonne ou sur le 
 Pour déplacer un élément, glissez-le sur la page ou dans les **Calques**. Alt+glisser en fait une copie.
 
 Les éléments d'un **Ticker**, d'un **Diaporama**, d'**Onglets** ou d'un menu se règlent dans **Styles** : **Ajouter une image** (ou un onglet, un lien), remplacer, ranger, retirer.
+
+- **Ticker** : un seul calque, un seul menu. Ses éléments sont des textes, des images ou des icônes, saisis sur place ; le **séparateur** (aucun, un texte ou une icône, et son écart) est posé par l'outil entre les éléments. **Modifier les éléments** et **Modifier le séparateur** les choisissent tous pour les styler d'un coup.
+- **Horloge** : l'heure, la date, les deux, ou l'**année** seule (pour « © 2026 ») ; secondes, 12 h, **fuseau** (celui du visiteur ou d'une ville), langue, texte montré sans script.
+- **Défilement de côté** (Insérer › Interactif) : ses éléments avancent de côté pendant que la page défile, l'élément restant épinglé ; direction, longueur, position épinglée, lissage, arrêt sur un élément, barre de progression, téléphones (même chose, balayage ou empilés).
+- **Zone de glisser** (Insérer › Interactif) : chaque élément dedans se glisse, avec les réglages de la zone (axe, bord élastique, élan, collisions, retour au lâcher, premier plan, inclinaison au hasard). Un élément change un réglage pour lui seul dans **Effets › Glisser** ; les valeurs de la zone y sont en orange.
 
 ## Régler l'apparence
 
@@ -105,9 +110,10 @@ Champs **Couleur** (pastille ou code hexadécimal), **Lien** (adresse, texte, no
 - **Effets › Animations** : choisissez un moment (apparition, texte, survol, appui, boucle, défilement), puis une animation. Réglez la durée et le délai ; le bouton ▶ la rejoue.
 - **Courbe** : une courbe prête, une courbe libre (poignées ou quatre nombres) ou un **ressort** (temps et rebond, la durée vient du ressort).
 - **Défilement › Libre** : chaque propriété (opacité, échelle, X, Y, rotation, flou) va d'une valeur à une autre pendant le défilement, en suivant l'élément, sa section ou la page ; X et Y se règlent en pixels ou en pourcentage de la taille de l'élément (tapez `%`, par exemple `-75%`) ; **Lissage** adoucit, **Vitesse** fait défiler plus lentement ou plus vite que la page.
-- **Glisser** : **Zone** (conteneur, section ou page) où l'élément reste, **bord élastique**, **revient à sa place** au lâcher.
+- **Glisser** : **Zone** (conteneur, section ou page) où l'élément reste, **bord élastique**, **revient à sa place** au lâcher. Dans une **Zone de glisser**, les réglages de la zone sont en orange.
 - **Effets › Actions** : un appui, un survol ou le défilement agit sur un élément (ouvrir un menu, rendre l'en-tête opaque, fermer un bandeau).
-- **Ouvrir en surimpression** : l'élément visé s'ouvre au-dessus de la page, au centre (fenêtre, formulaire) ou à côté de ce qu'on appuie (menu, info-bulle), avec un fond, une animation, fermé par Échap, par un clic à côté ou par un bouton réglé sur **Fermer la surimpression**.
+- **Ouvrir en surimpression** : l'élément visé s'ouvre au-dessus de la page, au centre (fenêtre, formulaire) ou à côté de ce qu'on appuie (menu, info-bulle), avec un fond, une animation, fermé par Échap, par un clic à côté ou par un bouton réglé sur **Fermer la surimpression**. **Texte une fois ouvert** et **Icône une fois ouvert** changent le bouton tant que la surimpression est ouverte (Menu → Fermer, ☰ → ✕).
+- **Copier l'adresse de la page** : **Texte copié** (« Lien copié ») remplace un instant le texte du bouton.
 - **Paramètres › Général › Transition entre les pages** : fondu ou glissement d'une page à l'autre.
 - **Paramètres › Général › Défilement doux** : la page, ou la colonne sous le pointeur, glisse vers sa destination à la molette.
 - **Insérer › Barre de progression** : se remplit avec le défilement de la colonne qui la contient, ou de la page (réglage « Suit »).
@@ -120,7 +126,7 @@ Champs **Couleur** (pastille ou code hexadécimal), **Lien** (adresse, texte, no
 
 ## Publier
 
-**Paramètres › Général** : le nom, la description, l'adresse et la langue du site s'écrivent là, une seule fois. Les **Informations du site** et le **Référencement** les reprennent (bouton de lien pour revenir au champ) ; **Nom du site dans les titres** l'ajoute au titre des pages. Le **Code personnalisé** ajouté à toutes les pages est aussi dans Général. Les liens d'un menu se modifient dans **Paramètres › Navigation** ou directement dans **Styles**, la barre de navigation sélectionnée.
+**Paramètres › Général** : le nom, la description, l'adresse et la langue du site s'écrivent là, une seule fois. Les **Informations du site** et le **Référencement** les reprennent (bouton de lien pour revenir au champ) ; **Nom du site dans les titres** l'ajoute au titre des pages. **Paramètres › SEO › Aperçu** montre comment une page apparaît dans Google (ordinateur ou téléphone) et quand son lien est partagé ; le titre, la description et l'image de partage propres à une page sont dans ses **réglages de page**, avec leur longueur (orange au-delà de ce que Google montre). Le **Code personnalisé** ajouté à toutes les pages est aussi dans Général. Les liens d'un menu se modifient dans **Paramètres › Navigation** ou directement dans **Styles**, la barre de navigation sélectionnée.
 
 1. **Paramètres › Publication** : ajoutez un hébergement (OVH, o2switch, Netlify, GitHub Pages…). Revel guide chaque étape.
 2. **Publier** en haut à droite envoie les pages modifiées. Une version de test peut précéder le site public.

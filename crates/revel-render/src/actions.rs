@@ -55,6 +55,7 @@ pub fn uses(html: &str) -> bool {
         || html.contains(" data-revel-reveal")
         || html.contains(" data-revel-cart")
         || html.contains(" data-revel-drag")
+        || html.contains(" data-revel-hscroll")
 }
 
 /// Page avec des interactions : script ajouté avant `</head>` (pas dans le canevas). Rend la page

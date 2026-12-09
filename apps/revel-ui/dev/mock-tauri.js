@@ -143,8 +143,12 @@
       case "recent_sites": return state.recents;
       case "set_site_thumb": state.recents = state.recents.map((r) => r.path === args.path ? { ...r, color: args.color || undefined, homepage: !!args.homepage, image_stale: !!args.homepage && !r.image } : r); return null;
       case "save_site_thumb": state.recents = state.recents.map((r) => r.path === args.path ? { ...r, image: args.data, image_stale: false } : r); window.__revelThumb = args.data; return null;
+      case "delete_site":
+        // Volume sans corbeille (D-217) : `notrash` dans l'adresse.
+        if (params.get("notrash")) throw { key: "error-trash-none", args: [] };
+      // fallthrough
       case "forget_site":
-      case "delete_site": state.recents = state.recents.filter((r) => r.path !== args.path); return null;
+      case "delete_site_forever": window.__revelDeleted = (window.__revelDeleted || []).concat(cmd === "forget_site" ? [] : [args.path]); state.recents = state.recents.filter((r) => r.path !== args.path); return null;
       case "open_site": {
         // Site téléchargé depuis GitHub (D-127) : ajouté aux sites connus.
         const gh = ghSites.find((g) => args.path.endsWith("\\" + g.name));

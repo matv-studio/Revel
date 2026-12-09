@@ -399,6 +399,9 @@ pub enum Command {
     RemoveComponent { id: String },
     /// Nom d'un composant dans Revel (`None` : fin de l'identifiant).
     SetComponentName { id: String, name: Option<String> },
+    /// Repère des utilisations d'un composant dans les calques (D-217) : propriétés montrées à
+    /// côté de son nom (vide : choix de Revel).
+    SetComponentLabel { id: String, from: Vec<String> },
     /// Contenu d'un composant remplacé (mêmes identifiants pour les nœuds gardés).
     SetComponentBody { id: String, body: Vec<Node> },
     /// Propriétés d'un composant remplacées (noms valides, chacun une seule fois).
@@ -1929,6 +1932,17 @@ pub fn apply(site: &mut Site, cmd: &Command) -> Result<Command, EditError> {
             Ok(Command::SetComponentName {
                 id: id.clone(),
                 name: std::mem::replace(&mut c.name, name),
+            })
+        }
+        Command::SetComponentLabel { id, from } => {
+            let c = site
+                .components
+                .iter_mut()
+                .find(|c| &c.id == id)
+                .ok_or_else(|| EditError::NotFound(id.clone()))?;
+            Ok(Command::SetComponentLabel {
+                id: id.clone(),
+                from: std::mem::replace(&mut c.label_from, from.clone()),
             })
         }
         Command::SetLayoutBody { id, body } => {

@@ -99,6 +99,9 @@ pub enum CoreError {
     /// programme (Windows ne déplace pas un dossier dont un fichier est ouvert).
     #[error("dossier encore utilisé par un autre programme")]
     TrashInUse,
+    /// Le volume du site n'a pas de corbeille (lecteur réseau, clé, disque externe).
+    #[error("pas de corbeille sur ce volume")]
+    NoTrash,
     #[error("pas de traduction automatique de « {0} » vers « {1} »")]
     NoTranslation(String, String),
     #[error("traduction automatique : {0}")]
@@ -253,6 +256,7 @@ impl CoreError {
             Self::NotASite => Failure::new("error-not-a-site"),
             Self::Trash(detail) => Failure::new("error-trash").arg("detail", detail.clone()),
             Self::TrashInUse => Failure::new("error-trash-in-use"),
+            Self::NoTrash => Failure::new("error-trash-none"),
             Self::NoTranslation(from, to) => Failure::new("error-translate-pair")
                 .arg("from", revel_model::language_name(from))
                 .arg("to", revel_model::language_name(to)),
@@ -561,10 +565,56 @@ impl Core {
         ctx.delete(dir)
             .map_err(|e| CoreError::Trash(e.to_string()))?;
         // Corbeille muette sur un échec : le site reste dans la liste tant que son dossier est là.
+        // Windows refuse sans le dire de détruire un dossier qui ne peut aller à la corbeille
+        // (lecteur réseau ou amovible : avertissement demandé, fenêtres interdites) ; un dossier
+        // resté libre signale donc un volume sans corbeille.
         if dir.join(revel_project::SITE_FILE).exists() {
-            return Err(CoreError::TrashInUse);
+            #[cfg(windows)]
+            if !folder_free(dir) {
+                return Err(CoreError::TrashInUse);
+            }
+            return Err(CoreError::NoTrash);
         }
         self.forget_site(path);
+        Ok(())
+    }
+
+    /// Supprime définitivement un site dont le volume n'a pas de corbeille (D-217), après la
+    /// confirmation de l'utilisateur. Mêmes gardes que [`Self::delete_site`].
+    pub fn delete_site_forever(&self, path: &str) -> Result<()> {
+        let dir = Path::new(path);
+        if !dir.join(revel_project::SITE_FILE).is_file() {
+            return Err(CoreError::NotASite);
+        }
+        self.edit_close(dir);
+        self.canvas_release(dir);
+        #[cfg(windows)]
+        if !(0..5).any(|i| {
+            if i > 0 {
+                std::thread::sleep(std::time::Duration::from_millis(200));
+            }
+            folder_free(dir)
+        }) {
+            return Err(CoreError::TrashInUse);
+        }
+        // Renommé d'abord (tout ou rien) : une destruction interrompue ne laisse pas un site à
+        // moitié vidé dans la liste, seulement un dossier « .revel-deleted » à côté.
+        let name = dir.file_name().unwrap_or_default().to_os_string();
+        let gone = (0..)
+            .map(|i| {
+                let mut n = name.clone();
+                n.push(if i == 0 {
+                    ".revel-deleted".to_string()
+                } else {
+                    format!(".revel-deleted-{i}")
+                });
+                dir.with_file_name(n)
+            })
+            .find(|p| !p.exists())
+            .unwrap_or_default();
+        std::fs::rename(dir, &gone)?;
+        self.forget_site(path);
+        std::fs::remove_dir_all(&gone)?;
         Ok(())
     }
 

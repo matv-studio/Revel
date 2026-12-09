@@ -5,7 +5,32 @@ release takes automatically when the installers are built; the draft is publishe
 
 ## Next version (unreleased)
 
+### New
+- **Ticker in one menu**: a ticker is one layer; its items (text, image or icon) are typed in place, and a
+  **separator** (text or icon, with its spacing) is placed by the tool between them. **Edit items** and
+  **Edit separator** style them all at once.
+- **Clock**: the year alone (for "© 2026"), a time zone (the visitor's or a city's), a language, and the
+  current value shown in its settings.
+- **Horizontal scroll** (Insert › Interactive): items move sideways while the page scrolls, pinned, with
+  smoothing, stop on items, a progress bar and a phone mode (swipe, same, stacked). One layer instead of four.
+- **Drag zone** (Insert › Interactive): every item inside can be thrown around with the zone's settings
+  (elastic edge, momentum, collisions, bring to front, random tilt); an item can change its own, and shows the
+  zone's values in orange.
+- **Component labels**: each use of a component shows a label next to its name in Layers (by default the
+  texts that differ between uses; set in **Label** or with **Label from** in the component).
+- **Overlay buttons**: **Text when open** and **Icon when open** (Menu → Close); **Copied text** for the
+  "Copy the page address" action.
+- **SEO previews**: how a page appears in Google (computer or phone) and when its link is shared, in the page
+  settings (with title and description lengths, and the share image as a thumbnail) and at the top of
+  **Settings › SEO**.
+- **Separate asset tabs** in Revel settings › Editor: Components, Media and Styles in tabs of their own.
+- **Eyecandy Demo rebuilt** with these tools, without code.
+
 ### Fixes
+- **Deleting a site from its right-click menu** did nothing: the menu was gone before the confirmation and the
+  action lost the site's path. Fixed.
+- **Drives without a trash** (USB stick, network or external drive): instead of silently failing, Revel offers
+  **Show folder** or **Delete permanently**.
 - **Deleting a site on Windows**: clicking "Move to trash" could do nothing. Deletion now runs off the
   window's thread; Revel releases the site first (editor, canvas, preview) and checks before moving anything
   that no file of the site is open in another program. If one is, nothing is moved and a message says which

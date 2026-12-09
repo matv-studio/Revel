@@ -3423,3 +3423,169 @@ fn pastille_de_panier() {
     assert!(html.contains("\"aria-label\""), "{html}");
     assert!(!html.contains("pastille-panier"), "{html}");
 }
+
+#[test]
+fn defilement_textes_icones_et_separateur() {
+    // D-217 : éléments texte et icône ajoutés à la fin (copie du dernier du même genre, avant le
+    // séparateur), séparateur texte puis icône puis retiré, classe commune posée sur les éléments.
+    let mut s = Site::new("Essai", "fr");
+    s.pages.push(Page {
+        id: "accueil".into(),
+        path: "/".into(),
+        layout: None,
+        props: Default::default(),
+        computed: Default::default(),
+        body: vec![el(
+            "div",
+            &[("data-revel-loop", "ticker speed=60")],
+            vec![
+                el("span", &[("class", "mot mot-1")], vec![text("Un")]),
+                el("span", &[("class", "mot mot-2")], vec![text("Deux")]),
+            ],
+        )],
+        draft: false,
+        code: Default::default(),
+        name: None,
+    });
+    s.ensure_ids();
+    let before = s.clone();
+    let host = Target {
+        owner: Owner::Page("accueil".into()),
+        node: node_id(&s.pages[0].body[0]).unwrap().to_string(),
+    };
+    let kids = |s: &Site| match &s.pages[0].body[0] {
+        Node::Element { children, .. } => children.clone(),
+        _ => panic!(),
+    };
+    // Séparateur texte, à la fin, caché aux lecteurs d'écran.
+    let cmds =
+        crate::make::set_separator(&s, &host, &crate::make::Separator::Text("✺".into())).unwrap();
+    for c in &cmds {
+        apply(&mut s, c).unwrap();
+    }
+    let k = kids(&s);
+    assert_eq!(k.len(), 3);
+    assert!(revel_model::is_separator(&k[2]));
+    assert_eq!(crate::make::text_of(&k[2]), "✺");
+    assert_eq!(
+        crate::make::separator_of(&s.pages[0].body[0]),
+        crate::make::Separator::Text("✺".into())
+    );
+    // Texte ajouté : copie du dernier texte (classe gardée), rangé avant le séparateur.
+    let (c, id) = crate::make::add_ticker_item(&s, &host, Some("Trois"), None).unwrap();
+    apply(&mut s, &c).unwrap();
+    let k = kids(&s);
+    assert_eq!(node_id(&k[2]), Some(id.as_str()));
+    assert_eq!(crate::make::text_of(&k[2]), "Trois");
+    assert!(
+        matches!(&k[2], Node::Element { attrs, .. } if attrs.iter().any(|a| a.name == "class" && a.value.as_deref() == Some("mot mot-2")))
+    );
+    assert!(revel_model::is_separator(&k[3]));
+    // Icône ajoutée.
+    let (c, _) = crate::make::add_ticker_item(&s, &host, None, Some("etoile")).unwrap();
+    apply(&mut s, &c).unwrap();
+    let k = kids(&s);
+    assert!(matches!(&k[3], Node::Element { tag, .. } if tag == "svg"));
+    assert!(revel_model::is_separator(&k[4]));
+    // Séparateur icône, puis retiré.
+    for c in crate::make::set_separator(&s, &host, &crate::make::Separator::Icon("etoile".into()))
+        .unwrap()
+    {
+        apply(&mut s, &c).unwrap();
+    }
+    assert_eq!(
+        crate::make::separator_of(&s.pages[0].body[0]),
+        crate::make::Separator::Icon("etoile".into())
+    );
+    assert_eq!(
+        kids(&s)
+            .iter()
+            .filter(|k| revel_model::is_separator(k))
+            .count(),
+        1
+    );
+    for c in crate::make::set_separator(&s, &host, &crate::make::Separator::None).unwrap() {
+        apply(&mut s, &c).unwrap();
+    }
+    assert!(!kids(&s).iter().any(revel_model::is_separator));
+    // Classe commune : aucune (l'icône n'a pas celle des mots) -> `ticker-item` posée sur chaque
+    // élément, puis retrouvée sans commande.
+    let (c, class, ids) = crate::make::ticker_items_class(&s, &host).unwrap();
+    assert_eq!(class, "ticker-item");
+    assert_eq!(ids.len(), 4);
+    apply(&mut s, &c.unwrap()).unwrap();
+    let (c, class, _) = crate::make::ticker_items_class(&s, &host).unwrap();
+    assert_eq!(class, "ticker-item");
+    assert!(c.is_none());
+    let _ = before;
+}
+
+#[test]
+fn repere_des_utilisations_de_composant() {
+    // D-217 : repère écrit à la main, sinon propriétés choisies, sinon propriétés texte qui
+    // diffèrent à chaque utilisation (les nombres seuls écartés).
+    let mut s = Site::new("Essai", "fr");
+    let mut c = Component::new("salle", vec![el("h2", &[], vec![out("titre")])]);
+    let prop = |n: &str| revel_model::PropDef {
+        name: n.into(),
+        label: None,
+        kind: revel_model::PropKind::Text,
+        default: None,
+        collection: None,
+        options: Vec::new(),
+    };
+    c.props = vec![prop("numero"), prop("genre"), prop("titre"), prop("accent")];
+    s.components.push(c);
+    let use_of = |n: &str, g: &str, t: &str, a: &str| Node::Use {
+        id: None,
+        component: "salle".into(),
+        args: [("numero", n), ("genre", g), ("titre", t), ("accent", a)]
+            .into_iter()
+            .map(|(k, v)| (k.to_string(), format!("\"{v}\"")))
+            .collect(),
+        variant: None,
+        attrs: Vec::new(),
+        children: Vec::new(),
+    };
+    s.pages.push(Page {
+        id: "accueil".into(),
+        path: "/".into(),
+        layout: None,
+        props: Default::default(),
+        computed: Default::default(),
+        body: vec![
+            use_of("01", "Salle", "Quatre", "moments."),
+            use_of("02", "Salle", "Prière de", "toucher."),
+        ],
+        draft: false,
+        code: Default::default(),
+        name: None,
+    });
+    s.ensure_ids();
+    assert_eq!(
+        crate::make::default_label_props(&s, "salle"),
+        vec!["titre".to_string(), "accent".to_string()]
+    );
+    let first = s.pages[0].body[0].clone();
+    assert_eq!(
+        crate::make::use_label(&s, &first).as_deref(),
+        Some("Quatre moments.")
+    );
+    s.components[0].label_from = vec!["genre".into(), "numero".into()];
+    assert_eq!(
+        crate::make::use_label(&s, &first).as_deref(),
+        Some("Salle 01")
+    );
+    if let Node::Use { attrs, .. } = &mut s.pages[0].body[0] {
+        attrs.push(revel_model::Attr {
+            name: revel_model::LABEL_ATTR.into(),
+            value: Some("Arrivée".into()),
+            when: None,
+        });
+    }
+    let first = s.pages[0].body[0].clone();
+    assert_eq!(
+        crate::make::use_label(&s, &first).as_deref(),
+        Some("Arrivée")
+    );
+}

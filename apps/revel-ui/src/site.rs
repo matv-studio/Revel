@@ -668,6 +668,79 @@ fn Redirects(site: SiteSummary) -> impl IntoView {
     }
 }
 
+/// Aperçu du référencement (D-217) : une page du site choisie, comme Google la montre et comme
+/// son lien s'affiche une fois partagé ; « Modifier dans les réglages de la page » ouvre ses
+/// réglages dans l'éditeur.
+fn seo_preview(ui: Ui, s: DocSession) -> impl IntoView {
+    let base = crate::library::canvas_base(ui, &ui.site_path().unwrap_or_default());
+    let pages = Memo::new(move |_| {
+        s.doc.with(|d| {
+            d.as_ref()
+                .map(|d| {
+                    d.pages
+                        .iter()
+                        .filter(|p| {
+                            !p.path.contains("{{") && !revel_edit::textfile::is_server_file(&p.path)
+                        })
+                        .map(|p| (p.id.clone(), crate::seoview::page_seo(p).0, p.path.clone()))
+                        .collect::<Vec<_>>()
+                })
+                .unwrap_or_default()
+        })
+    });
+    let chosen = RwSignal::new(None::<String>);
+    let current = Memo::new(move |_| {
+        let list = pages.get();
+        let id = chosen.get();
+        id.and_then(|i| list.iter().find(|(p, _, _)| *p == i).cloned())
+            .or_else(|| list.iter().find(|(_, _, path)| path == "/").cloned())
+            .or_else(|| list.first().cloned())
+    });
+    let data = Signal::derive(move || {
+        let Some((id, _, path)) = current.get() else {
+            return crate::seoview::SeoData::default();
+        };
+        let b = base.get().unwrap_or_default();
+        s.doc.with(|d| {
+            let d = d.as_ref();
+            let (t, desc, img) = d
+                .and_then(|d| d.pages.iter().find(|p| p.id == id))
+                .map(crate::seoview::page_seo)
+                .unwrap_or_default();
+            crate::seoview::page_data(d, &b, &path, &t, &desc, &img)
+        })
+    });
+    let open = move |_| {
+        if let Some((id, _, _)) = current.get_untracked() {
+            ui.page_settings_req.set(Some(id));
+            ui.tab(crate::Tab::Editor);
+        }
+    };
+    view! {
+        <div class="section seo-preview-section" data-section="seo-preview">
+            <div class="seo-preview-top">
+                <h2 title=ui.t("seo-preview-help")>{ui.t("seo-preview")}</h2>
+                <div class="select seo-preview-page">
+                    <select class="input" aria-label=ui.t("seo-preview-page") on:change=move |e| chosen.set(Some(event_target_value(&e)))>
+                        {move || {
+                            let cur = current.get().map(|c| c.0);
+                            pages.get().into_iter().map(|(id, title, path)| {
+                                let on = cur.as_deref() == Some(id.as_str());
+                                view! { <option value=id prop:selected=on title=path>{title}</option> }
+                            }).collect_view()
+                        }}
+                    </select>
+                </div>
+            </div>
+            <crate::seoview::SeoPreview data=data wide=true/>
+            <div>
+                <button class="btn btn--small" data-action="seo-edit-page" title=ui.t("seo-preview-edit-help") on:click=open>
+                    {icons::link()}<span>{ui.t("seo-preview-edit")}</span></button>
+            </div>
+        </div>
+    }
+}
+
 /// Référencement du site : plan du site et robots.txt produits par Revel (sauf si le site a ses
 /// propres pages à ces adresses).
 #[component]
@@ -715,6 +788,7 @@ fn Seo(site: SiteSummary) -> impl IntoView {
     view! {
         <section class="page settings-page">
             <header class="page-head"><h1 title=ui.t("seo-pages-help")>{ui.t("settings-seo")}</h1></header>
+            {seo_preview(ui, s)}
             <crate::readable::SeoReadable s=s path=site.path.clone()/>
             <div class="section">
                 <label class="view-line" title=move || ui.tx(if own("/sitemap.xml") { "seo-sitemap-own" } else if no_url() { "seo-sitemap-no-url" } else { "seo-sitemap-help" }, &[])>

@@ -644,6 +644,23 @@ fn save(l: &Layout) {
     }
 }
 
+/// Ressources séparées, lues hors de l'éditeur (Paramètres de Revel › Éditeur, D-217).
+pub fn individual_assets() -> bool {
+    load().individual_assets
+}
+
+/// Règle les ressources séparées depuis les paramètres de Revel : l'espace de travail ouvert
+/// (s'il y en a un) suit tout de suite, sinon la disposition enregistrée est mise à jour.
+pub fn set_individual_assets(on: bool) {
+    if let Some(dock) = use_context::<Dock>() {
+        dock.layout.update(|l| l.set_individual(on));
+    } else {
+        let mut l = load();
+        l.set_individual(on);
+        save(&l);
+    }
+}
+
 /// Rectangle (pixels, relatif à l'espace de travail).
 #[derive(Clone, Copy, PartialEq, Debug)]
 struct Rect {
@@ -674,6 +691,21 @@ pub struct Dock {
 }
 
 impl Dock {
+    /// Nom affiché d'un panneau : « Ressources » devient « Médias » quand Composants et Styles
+    /// ont leur propre panneau (D-217).
+    pub fn title(self, ui: Ui, p: PanelId) -> impl Fn() -> String + Send + Sync + Copy + 'static {
+        let layout = self.layout;
+        let lang = ui.ui_lang;
+        move || {
+            let key = if p == PanelId::Assets && layout.with(|l| l.individual_assets) {
+                "panel-media"
+            } else {
+                p.key()
+            };
+            lang.with(|l| crate::tr(l, key, &[]))
+        }
+    }
+
     fn origin(self) -> (f64, f64) {
         self.root
             .get_untracked()
@@ -869,7 +901,7 @@ fn Tab(dock: Dock, group: u32, panel: PanelId) -> impl IntoView {
     });
     view! {
         <button class="dock-tab" node_ref=me class:is-on=on role="tab" aria-selected=move || on().to_string()
-            data-panel=panel.name() title=ui.t(panel.key())
+            data-panel=panel.name() title=dock.title(ui, panel)
             on:pointerdown=move |e: ev::PointerEvent| {
                 if e.button() != 0 { return; }
                 // Seul onglet d'une fenêtre : le glisser déplace la fenêtre (voir `FloatView`).
@@ -907,7 +939,7 @@ fn Tab(dock: Dock, group: u32, panel: PanelId) -> impl IntoView {
                     None => {}
                 }
             }>
-            <span class="dock-tab-label">{ui.t(panel.key())}</span>
+            <span class="dock-tab-label">{dock.title(ui, panel)}</span>
         </button>
     }
 }
@@ -1027,7 +1059,7 @@ fn GroupView(
                                         aria-checked=move || (active() == Some(p)).to_string()
                                         on:click=move |_| { dock.menu.set(None); dock.layout.update(|l| l.activate(p)); }>
                                         <span class="menu-check">{move || (active() == Some(p)).then(icons::check)}</span>
-                                        <span>{ui.t(p.key())}</span>
+                                        <span>{dock.title(ui, p)}</span>
                                     </button>
                                 }
                             }).collect_view()}
@@ -1043,7 +1075,7 @@ fn GroupView(
                                 <button class="menu-item" role="menuitem" on:click=move |_| {
                                     dock.menu.set(None);
                                     dock.layout.update(|l| l.close(p));
-                                }>{move || ui.tx("dock-close", &[("panel", ui.tx(p.key(), &[]))])}</button>
+                                }>{move || ui.tx("dock-close", &[("panel", dock.title(ui, p)())])}</button>
                             })}
                         </div>
                     </Show>
@@ -1052,7 +1084,7 @@ fn GroupView(
             <div class="dock-body" data-body=id>
                 {tabs2.into_iter().map(|p| view! {
                     <div class="dock-panel" data-panel=p.name() class:is-on=move || active() == Some(p)
-                        role="tabpanel" aria-label=ui.t(p.key())>
+                        role="tabpanel" aria-label=dock.title(ui, p)>
                         {panel(p)}
                     </div>
                 }).collect_view()}
@@ -1326,7 +1358,7 @@ pub fn Workspace(panel: fn(PanelId) -> AnyView, children: Children) -> impl Into
                 let (ox, oy) = dock.origin();
                 view! {
                     <div class="dock-ghost" style=format!("left:{}px;top:{}px", d.pos.0 - ox + 10.0, d.pos.1 - oy + 10.0)>
-                        <span>{ui.t(d.panel.key())}</span>
+                        <span>{dock.title(ui, d.panel)}</span>
                     </div>
                 }
             })}
@@ -1391,7 +1423,7 @@ pub fn PanelsMenu() -> impl IntoView {
                                 title=p.help().map(|h| ui.t(h))
                                 on:click=move |_| dock.layout.update(|l| if l.group_of(p).is_some() { l.close(p) } else { l.open(p) })>
                                 <span class="menu-check">{move || open().then(icons::check)}</span>
-                                <span>{ui.t(p.key())}</span>
+                                <span>{dock.title(ui, p)}</span>
                             </button>
                         }
                     };

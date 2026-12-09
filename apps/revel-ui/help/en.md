@@ -25,7 +25,7 @@ At the end, the dialog shows what was brought in and the points to check, then o
 ## The editor
 
 - **In the middle, the canvas**: the page as it will be published. A click selects an element; Shift+click adds another one to the selection.
-- **On the left**: **Pages** (site pages and collection pages) and **Assets** (components, media, the site's text styles and colors), then **Layers** (the page tree) and **Insert**. Panels menu › **Individual assets**: components, media and styles as three panels.
+- **On the left**: **Pages** (site pages and collection pages) and **Assets** (components, media, the site's text styles and colors), then **Layers** (the page tree) and **Insert**. **Separate asset tabs** (Revel settings › Editor, or the panels menu): components, media and styles in three tabs of their own; the files tab is then called **Media**.
 - **On the right**: **Styles** (look of the selected element) and **Effects** (animations and actions).
 - **At the top**: the screens (desktop, tablet, phone), zoom, preview and **Publish**.
 
@@ -40,6 +40,11 @@ Panels can move: drag a tab to another column, or onto the canvas to make it a w
 To move an element, drag it on the page or in **Layers**. Alt+drag makes a copy.
 
 The items of a **Ticker**, a **Slideshow**, **Tabs** or a menu are set in **Styles**: **Add an image** (or a tab, a link), replace, reorder, remove.
+
+- **Ticker**: one layer and one menu. Its items are texts, images or icons, typed in place; the **separator** (none, a text or an icon, and its spacing) is placed by the tool between the items. **Edit items** and **Edit separator** select them all to style them at once.
+- **Clock**: shows the time, the date, both, or the **year** alone (for “© 2026”); seconds, 12-hour clock, a **time zone** (the visitor's or a city's), the language, and the text shown without script.
+- **Horizontal scroll** (Insert › Interactive): its items move sideways while the page scrolls, the element staying pinned; direction, length, pinned position, smoothing, stop on an item, progress bar, phones (same, swipe or stacked).
+- **Drag zone** (Insert › Interactive): every item inside can be dragged, with the zone's settings (axis, elastic edge, momentum, collisions, back on release, bring to front, random tilt). An item can change a setting for itself in **Effects › Drag**; the zone's values show in orange.
 
 ## Set the look
 
@@ -105,9 +110,10 @@ A linked date is written the way you want (October 16, 2026, 16.10.2026…); an 
 - **Effects › Animations**: pick a moment (appear, text, hover, press, loop, scroll), then an animation. Set duration and delay; the ▶ button replays it.
 - **Curve**: a ready-made curve, a custom curve (handles or four numbers) or a **spring** (time and bounce; the duration comes from the spring).
 - **Scroll › Custom**: each property (opacity, scale, X, Y, rotation, blur) goes from one value to another while scrolling, following the element, its section or the page; X and Y take pixels or a percentage of the element's size (type `%`, for example `-75%`); **Smoothing** softens it, **Speed** scrolls it slower or faster than the page.
-- **Drag**: **Zone** (container, section or page) the element stays in, **elastic edge**, **back to its place** on release.
+- **Drag**: **Zone** (container, section or page) the element stays in, **elastic edge**, **back to its place** on release. In a **Drag zone**, the zone's settings show in orange.
 - **Effects › Actions**: a press, a hover or scrolling acts on an element (open a menu, make the header opaque, close a banner).
-- **Open as overlay**: the chosen element opens over the page, centered (window, form) or next to what is pressed (menu, tooltip), with a backdrop and an animation; closed by Escape, an outside click or a button set to **Close the overlay**.
+- **Open as overlay**: the chosen element opens over the page, centered (window, form) or next to what is pressed (menu, tooltip), with a backdrop and an animation; closed by Escape, an outside click or a button set to **Close the overlay**. **Text when open** and **Icon when open** change the button while the overlay is open (Menu → Close, ☰ → ✕).
+- **Copy the page address**: **Copied text** (“Link copied”) replaces the button's text for a moment.
 - **Settings › General › Page transition**: fade or slide from one page to the next.
 - **Settings › General › Smooth scrolling**: the page, or the column under the pointer, glides to its destination with the wheel.
 - **Insert › Progress bar**: fills as the column that contains it, or the page, scrolls (“Follows” setting).
@@ -120,7 +126,7 @@ A linked date is written the way you want (October 16, 2026, 16.10.2026…); an 
 
 ## Publish
 
-**Settings › General**: the site's name, description, address and language are written there, once. **Site information** and **SEO** use them (link button to go back to the field); **Site name in page titles** adds it to page titles. **Custom code** added to every page is also in General. A menu's links are edited in **Settings › Navigation** or directly in **Styles**, with the navigation bar selected.
+**Settings › General**: the site's name, description, address and language are written there, once. **Site information** and **SEO** use them (link button to go back to the field); **Site name in page titles** adds it to page titles. **Settings › SEO › Preview** shows how a page appears in Google (computer or phone) and when its link is shared; a page's own title, description and share image are in its **page settings**, with their length (orange beyond what Google shows). **Custom code** added to every page is also in General. A menu's links are edited in **Settings › Navigation** or directly in **Styles**, with the navigation bar selected.
 
 1. **Settings › Publishing**: add a hosting (OVH, o2switch, Netlify, GitHub Pages…). Revel guides each step.
 2. **Publish** at the top right sends the changed pages. A test version can come before the public site.

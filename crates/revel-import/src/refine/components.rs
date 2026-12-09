@@ -588,6 +588,7 @@ pub(super) fn run(site: &mut Site, report: &mut Report) {
             name: report.components.last().map(|(n, _)| n.clone()),
             props,
             variants: Vec::new(),
+            label_from: Vec::new(),
             body: vec![body],
         });
     }

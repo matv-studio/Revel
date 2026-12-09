@@ -311,6 +311,16 @@ async fn delete_site(s: State<'_, AppState>, path: String) -> Res<()> {
         .map_err(err)
 }
 
+/// Site supprimé définitivement (volume sans corbeille), après confirmation (D-217).
+#[tauri::command]
+async fn delete_site_forever(s: State<'_, AppState>, path: String) -> Res<()> {
+    let core = s.core.clone();
+    tauri::async_runtime::spawn_blocking(move || core.delete_site_forever(&path))
+        .await
+        .map_err(sys)?
+        .map_err(err)
+}
+
 #[tauri::command]
 fn has_site(path: String) -> bool {
     PathBuf::from(path)
@@ -1854,6 +1864,7 @@ pub fn run() {
             set_site_thumb,
             save_site_thumb,
             delete_site,
+            delete_site_forever,
             has_site,
             open_site,
             new_site,

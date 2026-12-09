@@ -171,10 +171,20 @@ const BASE_NAMES: &[(&str, &str)] = &[
     ("model", "insert-model"),
     ("mview", "insert-model"),
     ("cms-field", "insert-cms-field"),
+    ("hscroll", "insert-hscroll"),
+    ("tabs-panel", "tabs-panel"),
+    ("tabs-bar", "tabs-bar"),
+    ("dragzone", "insert-dragzone"),
 ];
 
 /// Classes d'un élément pour son nom : sans classe, sa nature (`@switch`) s'il en a une.
 pub fn with_base(class: String, attrs: &[revel_model::Attr]) -> String {
+    // Outil reconnu à son réglage (D-217) : nommé comme l'outil, même avec une classe.
+    if !attrs.iter().any(|a| a.name == revel_model::BASE_ATTR)
+        && let Some(k) = revel_model::tool_of(attrs)
+    {
+        return format!("@{k}");
+    }
     if !class.trim().is_empty() {
         return class;
     }
@@ -211,6 +221,10 @@ pub fn element_name(ui: Ui, tag: &str, classes: &str) -> String {
         });
         if matches!(tag.as_str(), "a" | "button") && buttonish {
             return ui.tx("el-button", &[]);
+        }
+        // Texte dans une ligne (D-217) : « Text », comme un paragraphe.
+        if tag == "span" {
+            return ui.tx("el-p", &[]);
         }
         return type_name(ui, &tag);
     }
@@ -333,6 +347,8 @@ pub fn tool_icon(base: &str) -> Option<AnyView> {
         "reveal" => icons::eye(),
         "clock" => icons::clock(),
         "cms-field" => icons::database(),
+        "hscroll" => icons::hscroll(),
+        "dragzone" => icons::dragzone(),
         _ => return None,
     })
 }

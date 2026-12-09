@@ -138,7 +138,8 @@ try {
     const setY = async (end, v) => { await page.fill(`${Y} [data-end="${end}"]`, v); await page.press(`${Y} [data-end="${end}"]`, 'Enter'); };
     await setY('to', '-75%');
     const p1 = await until(async () => { const v = await attr('data-revel-scroll'); return v.includes('y=120:-75%') ? v : false; });
-    const suffix = await page.$eval(`${Y} [data-end="to"] + .nbox-suffix`, (e) => e.textContent.trim());
+    // Le document du pont change avant que l'interface ne se redessine : suffixe attendu.
+    const suffix = (await until(async () => { const t = await page.$eval(`${Y} [data-end="to"] + .nbox-suffix`, (e) => e.textContent.trim()); return t === '%' ? t : false; }, 4000)) || 'px';
     const shown = await page.$eval(`${Y} [data-end="to"]`, (e) => e.value);
     const tip = await page.$eval(`${Y} [data-end="to"]`, (e) => e.getAttribute('title') || '');
     await setY('to', '-50');

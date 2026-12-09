@@ -16,6 +16,21 @@ const TOOLS: &[(&str, &str)] = &[
         " data-revel-clock",
         ":where([data-revel-clock]){font-variant-numeric:tabular-nums;white-space:nowrap}",
     ),
+    // Défilement de côté (D-217) : sans script, au mouvement réduit ou au balayage sur téléphone,
+    // une rangée qui défile au doigt ; « empilés » sur téléphone : les uns sous les autres.
+    (
+        " data-revel-hscroll",
+        ":where([data-revel-hscroll]){display:flex;gap:24px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}\
+:where([data-revel-hscroll])::-webkit-scrollbar{display:none}:where([data-revel-hscroll]>*){flex:none;scroll-snap-align:start}\
+:where([data-revel-hscroll~=\"snap\"]){scroll-snap-type:x proximity}\
+:where(.rv-hs>[data-revel-hscroll]){scroll-snap-type:none}\
+@media (max-width:767px){:where([data-revel-hscroll~=\"phone=stack\"]){flex-direction:column;overflow-x:visible}}",
+    ),
+    // Zone de glisser (D-217) : ses éléments se placent librement dedans.
+    (
+        " data-revel-dragzone",
+        ":where([data-revel-dragzone]){position:relative;touch-action:pan-y}",
+    ),
     (
         " data-revel-track",
         ":where([data-revel-track]){overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}\
@@ -43,6 +58,19 @@ border:1px solid currentColor;border-radius:999px;background:none;color:inherit;
 text-decoration:none;cursor:pointer}",
     ),
     ("video", "B{display:block;width:100%;height:auto}"),
+    // Défilement de côté (D-217) : images de même proportion, coins arrondis.
+    (
+        "hscroll",
+        "B{padding:8px 0}B>img,B>picture>img{width:clamp(240px,36vw,520px);height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:12px}",
+    ),
+    // Zone de glisser (D-217) : zone bordée en pointillés, pastilles à lancer.
+    (
+        "dragzone",
+        "B{display:flex;flex-wrap:wrap;align-content:flex-start;gap:16px;min-height:360px;padding:32px;\
+border:1px dashed color-mix(in srgb,currentColor 30%,transparent);border-radius:16px;overflow:hidden}\
+B>span{padding:10px 22px;border:1px solid currentColor;border-radius:999px;font-weight:600;\
+background:color-mix(in srgb,currentColor 8%,transparent);user-select:none}",
+    ),
     (
         "pixels",
         "B{position:relative;width:100%;min-height:320px;overflow:hidden}",

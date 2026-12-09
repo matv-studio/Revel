@@ -3615,3 +3615,83 @@ Components, Media, Styles dans les paramètres de Revel.
   - Fenêtre « Delete permanently » pour un disque sans corbeille.
 - En suspens : réalisation des maquettes après validation ; suppression définitive quand le disque n'a pas
   de corbeille (maquette `delete-10`).
+
+## D-217 — Outils d'Eyecandy refaits, Horizontal scroll et Drag zone, repère des composants, aperçus du référencement, onglets de ressources séparés, suppression définitive (09/12/2026)
+
+Maquettes de D-216 validées par l'utilisateur le 09/12/2026 (« Je valide les maquettes […] tu peux lancer
+le code », puis « Ok je valide les deux autres maquettes » pour `open-11` et `copy-12`).
+
+- **Ticker** : un seul calque, replié, aperçu de ses textes ; plus de sous-calques à ouvrir.
+  - Éléments texte, image ou icône, saisis sur place (liste de Styles, boutons Text, Image, Icon).
+  - **Séparateur** : un seul enfant `data-revel-part="separator"` (aucun, texte ou icône), répété par la
+    génération après chaque élément (`eval.rs`) ; caché aux lecteurs d'écran ; un ajout se place avant lui.
+  - **Edit items** / **Edit separator** : tous les éléments choisis ensemble (`ed.group` : classe commune,
+    posée au besoin `ticker-item`) ; Styles écrit sur cette classe.
+  - Champ Text du conteneur retiré (ses textes sont ses éléments).
+- **Clock** : nom et icône de l'outil, valeur actuelle en tête ; Shows : Time, Date, Both, **Year**
+  (`yearonly`) ; fuseau `tz=` (celui du visiteur ou une ville, liste avec décalage UTC), langue `lang=`,
+  texte sans script. Plus de champ Text ni de lien aux informations du site sur une horloge.
+- **Horizontal scroll** (Insert › Interactive, `data-revel-hscroll`) : remplace les quatre calques (section
+  haute, cadre collant, fenêtre et piste à défilement personnalisé). L'élément reste épinglé pendant que
+  ses enfants avancent de côté. Réglages : direction, longueur (largeur du contenu ou hauteur choisie),
+  position épinglée (px ou centre), lissage, arrêt sur un élément, barre de progression, téléphones
+  (même chose, balayage, empilés), écart. Sans script, au mouvement réduit ou au balayage : rangée qui
+  défile au doigt (`toolcss.rs`) ; l'arrêt sur les éléments n'y vaut qu'avec `snap` (sinon le premier
+  élément collait au bord en ignorant la marge intérieure).
+- **Drag zone** (Insert › Interactive, `data-revel-dragzone`) : réglages pour tous ses éléments (axe, bord
+  élastique, élan, collisions, retour, premier plan, inclinaison au hasard) ; un élément ajouté en hérite.
+  Dans Effects › Drag d'un élément, valeurs héritées en orange ; changées sur lui (bleu) par son
+  `data-revel-drag` (`momentum=off` retire un réglage de la zone).
+- **Onglets** : calques nommés par leur rôle (« Tab bar », « Panel · Appear ») ; un cadre sans nom prend le
+  texte de son premier texte (« Tile · pop »).
+- **Calques** : un `span` de texte s'appelle **Text** (sans les classes) ; une icône de la bibliothèque montre
+  son nom (« Icon · menu »). Liste des éléments : une image écrite en balise (`<img draggable="false">`) est
+  nommée d'après son fichier (adresse sans paramètres).
+- **Repère des composants** : champ **Label** sur chaque utilisation (`data-revel-label`, jamais écrit dans
+  la page) ; vide, les variables choisies dans le composant (**Label from**, `Component.label_from`) ou, par
+  défaut, les variables texte dont la valeur diffère à chaque utilisation. Montré à côté du nom dans Layers.
+- **Bouton qui ouvre une surimpression** : **Text when open** et **Icon when open** (`data-revel-open-text`,
+  `data-revel-open-icon` : dessin de l'icône) changent le bouton tant qu'elle est ouverte (fondu tournant de
+  l'icône). Garder l'icône : choix « aucune » en tête de la grille (la maquette n'a pas de bouton ×, qui ne
+  tenait pas dans la ligne). **Copy the page address** : **Copied text** et sa durée
+  (`data-revel-copied`, `data-revel-copied-for`) au lieu de deux textes basculés par une classe.
+- **Référencement** :
+  - réglages d'une page : longueur du titre (60) et de la description (155), orange au-delà ; image de
+    partage en vignette (celle du site en orange) ; aperçu **Google** (icône, nom du site, adresse, titre,
+    description ; ordinateur ou téléphone) ou **lien partagé** (image 1,91:1, domaine, titre, description) ;
+  - Paramètres › SEO : partie **Preview** en tête (page choisie, les deux aperçus côte à côte, « Edit in
+    page settings ») ;
+  - valeurs reprises comme la génération : titre suivi du nom du site s'il ne le porte pas, description de
+    la page, sinon celle des réglages, sinon celle des informations du site (aussi en texte indicatif).
+- **Onglets de ressources séparés** : interrupteur dans Paramètres de Revel › Éditeur, même réglage que
+  celui du menu des panneaux (disposition enregistrée modifiée quand l'éditeur n'est pas ouvert) ; séparé,
+  l'onglet des fichiers s'appelle **Media** ; le fil d'Ariane des médias part de « Media ».
+- **Suppression d'un site** :
+  - **cause trouvée de « rien ne se passe »** : depuis le menu contextuel d'un site, l'action gardait le
+    chemin dans un `StoredValue` créé sous le menu ; le menu détruit avant la confirmation, la lecture
+    paniquait (« tried to access a reactive value which was … disposed »). Valeurs copiées dans l'action ;
+    essai de bout en bout par le menu contextuel ;
+  - **volume sans corbeille** (clé, disque réseau ou externe) : Windows refuse sans le dire de détruire ce
+    qui ne peut aller à la corbeille (`FOF_WANTNUKEWARNING` sans fenêtre, trash-rs) ; un dossier resté
+    libre après la corbeille donne l'erreur `error-trash-none`. Fenêtre de la maquette `delete-10` : titre
+    « “Nom” can't go to the trash », explication en info-bulle, **Cancel / Show folder / Delete
+    permanently** (rouge). Suppression définitive (`Core::delete_site_forever`) : dossier renommé d'abord
+    (`.revel-deleted`, nom libre), le site quitte la liste, puis le dossier est effacé ; un dossier voisin
+    au nom réservé n'est jamais touché.
+- **Eyecandy refait avec ces outils**, sans code : bandeaux en Ticker à séparateur ; horloge du tableau à
+  l'heure de Paris ; année du pied en horloge `yearonly` ; galerie en Horizontal scroll (au centre, lissée,
+  barre de progression) ; bureau d'autocollants en Drag zone (la note revient, sans élan ni collision) ;
+  composants **Stat**, **Showing** (variantes Now in, Delayed) et **Tile** (case à contenu) ; « + » des
+  questions en icône qui tourne à l'ouverture ; bouton Menu en texte et icône, menu en panneau sous la
+  barre (« Next to it », pour que le bouton Fermer reste visible) ; bouton « copier » à texte copié ;
+  apparitions en cascade (`stagger`) au lieu de délais écrits ; image de partage par défaut. Onglet choisi
+  du spécimen : classe `is-active` (le sélecteur `[aria-selected]` était perdu au passage aux calques).
+  `revel audit` à 0.
+- Écart à la maquette `open-11` : le menu d'Eyecandy passe de « Center » à « Next to it » : une surimpression
+  au centre couvre la barre de navigation (couche supérieure des popovers), et le bouton changé en
+  « Close » ne se voyait plus.
+- Essais : `tools/d217-e2e.mjs` (24 essais, site Eyecandy en anglais) ; `audit-d` attend le suffixe
+  redessiné ; essais du cœur (suppression définitive), du rendu (séparateur), de l'édition (défilement,
+  repère des composants).
+- En suspens : noms des icônes intégrées montrés en français (« croix ») dans une interface anglaise ;
+  `tools/editor-e2e.mjs` non relancé (site cobaye absent de cette session).

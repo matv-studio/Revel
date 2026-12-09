@@ -264,6 +264,8 @@ struct CompDef {
     props: Vec<PropDef>,
     #[serde(default)]
     variants: Vec<Variant>,
+    #[serde(default)]
+    label_from: Vec<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -850,6 +852,7 @@ fn component(c: &CompDef, body: Vec<Node>) -> Component {
         name: c.name.clone(),
         props: c.props.clone(),
         variants: c.variants.clone(),
+        label_from: c.label_from.clone(),
         body,
     }
 }

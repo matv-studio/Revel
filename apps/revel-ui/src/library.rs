@@ -917,8 +917,8 @@ pub fn Media() -> impl IntoView {
         (!cur.is_empty()).then(|| {
             let n = parts.len();
             view! {
-                <nav class="media-crumbs" aria-label=ui.t("panel-assets")>
-                    {crumb(String::new(), ui.now("panel-assets", &[]), false)}
+                <nav class="media-crumbs" aria-label=ui.t("panel-media")>
+                    {crumb(String::new(), ui.now("panel-media", &[]), false)}
                     {parts.into_iter().enumerate().map(|(i, p)| {
                         let label = name_of(&p).to_string();
                         view! { <span class="media-crumb-sep">"›"</span>{crumb(p, label, i + 1 == n)} }

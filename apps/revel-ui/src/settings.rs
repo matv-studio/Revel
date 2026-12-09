@@ -374,6 +374,7 @@ fn General() -> impl IntoView {
 #[component]
 fn EditorOptions() -> impl IntoView {
     let ui = expect_context::<Ui>();
+    let individual = RwSignal::new(crate::dock::individual_assets());
     view! {
         <section class="section settings-card" data-section="editor-options">
             <h2>{ui.t("settings-editor-options")}</h2>
@@ -414,6 +415,19 @@ fn EditorOptions() -> impl IntoView {
                             prop:disabled=move || ui.settings.with(|s| s.start_side)
                             aria-label=ui.t("settings-start-free")
                             on:change=move |e| { let on = event_target_checked(&e); update(ui, &|s| s.start_free = on) }/>
+                        <span class="switch-track"></span>
+                    </label>
+                    // Ressources séparées (D-209), aussi dans le menu des panneaux (D-217).
+                    <span class="label" title=ui.t("dock-individual-assets-help")>{ui.t("dock-individual-assets")}</span>
+                    <label class="switch">
+                        <input type="checkbox" class="settings-individual-assets"
+                            prop:checked=move || individual.get()
+                            aria-label=ui.t("dock-individual-assets")
+                            on:change=move |e| {
+                                let on = event_target_checked(&e);
+                                crate::dock::set_individual_assets(on);
+                                individual.set(on);
+                            }/>
                         <span class="switch-track"></span>
                     </label>
                     <span class="label" title=ui.t("settings-start-side-help")>{ui.t("settings-start-side")}</span>

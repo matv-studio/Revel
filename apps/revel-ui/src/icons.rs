@@ -774,6 +774,20 @@ pub fn progress() -> AnyView {
 }
 
 /// Horloge : cadran et aiguilles.
+/// Défilement de côté (D-217) : piste qui glisse dans un cadre.
+pub fn hscroll() -> AnyView {
+    svg(
+        r#"<rect x="1.5" y="3.5" width="13" height="9" rx="1.5"/><rect x="4" y="6" width="3" height="4" rx=".5"/><rect x="8.5" y="6" width="3" height="4" rx=".5"/><path d="M12.5 14.5h-9"/>"#,
+    )
+}
+
+/// Zone de glisser (D-217) : cadre pointillé, flèches dans les quatre sens.
+pub fn dragzone() -> AnyView {
+    svg(
+        r#"<rect x="1.5" y="1.5" width="13" height="13" rx="1.5" stroke-dasharray="2 2"/><path d="M8 4.5v7M4.5 8h7M8 4.5 6.8 5.7M8 4.5l1.2 1.2M8 11.5l-1.2-1.2M8 11.5l1.2-1.2M4.5 8l1.2-1.2M4.5 8l1.2 1.2M11.5 8l-1.2-1.2M11.5 8l-1.2 1.2"/>"#,
+    )
+}
+
 pub fn clock() -> AnyView {
     svg(r#"<circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.5 1.5"/>"#)
 }

@@ -195,6 +195,43 @@ struct Builder<'a> {
     /// Parcours dans les parties d'un élément construit fermé (D-159) : les parties n'ont pas
     /// de ligne (leur contenu remonte), leurs images non plus.
     chrome: bool,
+    /// Panneaux d'onglets (D-217) : identifiant du panneau -> texte de son onglet.
+    panels: std::collections::HashMap<String, String>,
+}
+
+/// Panneaux d'un élément à onglets et texte de leur onglet, dans l'ordre (D-217).
+fn tab_panels(n: &Node, out: &mut std::collections::HashMap<String, String>) {
+    let mut tabs = Vec::new();
+    let mut panels = Vec::new();
+    revel_model::ids::walk(std::slice::from_ref(n), &mut |c| {
+        if let Node::Element { attrs, .. } = c {
+            if attrs.iter().any(|a| a.name == "data-revel-tab") {
+                tabs.push(revel_edit::make::text_of(c).trim().to_string());
+            }
+            if attrs.iter().any(|a| a.name == "data-revel-panel")
+                && let Some(id) = revel_model::ids::node_id(c)
+            {
+                panels.push(id.to_string());
+            }
+        }
+    });
+    for (id, t) in panels.into_iter().zip(tabs) {
+        if !t.is_empty() {
+            out.insert(id, t);
+        }
+    }
+}
+
+/// Premier texte écrit sous un nœud (aperçu d'un cadre sans nom, D-217).
+fn first_text_deep(n: &Node) -> Option<String> {
+    if let Node::Text { text } = n {
+        let t = text.trim();
+        return (!t.is_empty()).then(|| t.to_string());
+    }
+    revel_model::ids::child_lists(n)
+        .into_iter()
+        .flat_map(|l| l.iter())
+        .find_map(first_text_deep)
 }
 
 impl<'a> Builder<'a> {
@@ -240,7 +277,16 @@ impl<'a> Builder<'a> {
                     ..
                 } => Kind::Element {
                     tag: tag.clone(),
-                    class: crate::names::with_base(class_of(attrs), attrs),
+                    // Parties des onglets (D-217) : barre et panneaux nommés par leur rôle.
+                    class: if attrs.iter().any(|a| a.name == "data-revel-panel") {
+                        "@tabs-panel".to_string()
+                    } else if attrs.iter().any(|a| {
+                        a.name == revel_model::PART_ATTR && a.value.as_deref() == Some("tablist")
+                    }) {
+                        "@tabs-bar".to_string()
+                    } else {
+                        crate::names::with_base(class_of(attrs), attrs)
+                    },
                     title: tag
                         .eq_ignore_ascii_case("section")
                         .then(|| first_heading(children))
@@ -365,10 +411,66 @@ impl<'a> Builder<'a> {
                             .find(|a| a.name == revel_model::BASE_ATTR)
                             .and_then(|a| a.value.clone())
                     }
+                    // Outils reconnus à leur réglage (D-217).
+                    Node::Element { attrs, .. } => revel_model::tool_of(attrs)
+                        .filter(|k| matches!(*k, "ticker" | "clock" | "hscroll" | "dragzone"))
+                        .map(str::to_string),
                     _ => None,
                 },
             });
             self.vis.push(vis);
+            // Onglets (D-217) : chaque panneau en aperçu porte le texte de son onglet ; un cadre
+            // sans nom ni texte à lui, son premier texte.
+            if let Node::Element { tag, attrs, .. } = n {
+                if attrs.iter().any(|a| a.name == "data-revel-tabs") {
+                    tab_panels(n, &mut self.panels);
+                }
+                if let Some(t) = id.as_ref().and_then(|i| self.panels.get(i)) {
+                    self.rows[at].preview = Some(short(t, 48));
+                } else if matches!(
+                    tag.to_ascii_lowercase().as_str(),
+                    "div" | "li" | "article" | "figure"
+                ) && revel_model::layer_name(n).is_none()
+                    && revel_model::tool_of(attrs).is_none()
+                    && let Node::Element { children, .. } = n
+                    && !children
+                        .iter()
+                        .any(|c| matches!(c, Node::Text { text } if !text.trim().is_empty()))
+                    && let Some(t) = first_text_deep(n)
+                {
+                    self.rows[at].preview = Some(short(&t, 48));
+                }
+            }
+            // Utilisation de composant (D-217) : son repère à côté du nom.
+            if matches!(n, Node::Use { .. }) {
+                self.rows[at].preview =
+                    revel_edit::make::use_label(self.doc, n).map(|l| short(&l, 48));
+            }
+            // Défilement (D-217) : ses éléments en aperçu, la ligne fermée par défaut.
+            if let Node::Element { children, .. } = n
+                && self.rows[at].tool.as_deref() == Some("ticker")
+            {
+                let texts: Vec<String> = children
+                    .iter()
+                    .filter(|c| !revel_model::is_separator(c))
+                    .map(|c| revel_edit::make::text_of(c).trim().to_string())
+                    .filter(|t| !t.is_empty())
+                    .collect();
+                if !texts.is_empty() {
+                    self.rows[at].preview = Some(short(&texts.join(", "), 48));
+                }
+            }
+            // Icône de la bibliothèque (D-217) : son nom en aperçu (« Icon · menu »).
+            if let Node::Element { tag, attrs, .. } = n
+                && tag.eq_ignore_ascii_case("svg")
+                && let Some(name) = attrs
+                    .iter()
+                    .find(|a| a.name == "data-icon")
+                    .and_then(|a| a.value.as_deref())
+                && self.rows[at].preview.is_none()
+            {
+                self.rows[at].preview = Some(crate::names::humanize(name).to_lowercase());
+            }
             // Image : nom du fichier sur sa ligne ; adresse venue des données : ligne liée.
             if let Node::Image(img) = n {
                 match image_file(&img.src) {
@@ -564,6 +666,7 @@ pub fn component_rows(doc: &Site, id: &str) -> Vec<Row> {
         vis: Vec::new(),
         stack: vec![c.id.clone()],
         chrome: false,
+        panels: Default::default(),
     };
     b.list(&c.body, &owner, Parent::root(owner.clone()), "", &[], 0);
     simplify(b.rows, b.vis)
@@ -610,6 +713,7 @@ fn tree(doc: &Site, page: &revel_protocol::EditorPageInfo) -> (Vec<Row>, Vec<Var
         vis: Vec::new(),
         stack: Vec::new(),
         chrome: false,
+        panels: Default::default(),
     };
     if let Some((o, body)) = inner.first().cloned() {
         b.list(body, &o, Parent::root(o.clone()), "", &[], 0);
@@ -1177,6 +1281,8 @@ pub fn Layers() -> impl IntoView {
         r.depth < 8
             && !matches!(&r.kind, Kind::Element { tag, .. } if tag.eq_ignore_ascii_case("head"))
             && !matches!(r.kind, Kind::Use(_))
+            // Défilement (D-217) : ses éléments se règlent dans sa liste.
+            && r.tool.as_deref() != Some("ticker")
     };
     let is_open = move |r: &Row, op: &HashSet<String>, cl: &HashSet<String>| {
         op.contains(&r.key) || (default_open(r) && !cl.contains(&r.key))
@@ -1601,6 +1707,12 @@ pub fn Layers() -> impl IntoView {
                                 }));
                                 return Some(value.filter(|v| !v.trim().is_empty()).unwrap_or(c));
                             }
+                            // Horloge (D-217) : son réglage (« Time · seconds »).
+                            if r.with_value(|r| r.tool.as_deref() == Some("clock"))
+                                && let Some(sum) = r.with_value(|r| r.id.clone()).and_then(|id| clock_summary(ui, ed, &id))
+                            {
+                                return Some(sum);
+                            }
                             if let Some(p) = prop.get() {
                                 return Some(p);
                             }
@@ -1799,6 +1911,7 @@ pub fn Layers() -> impl IntoView {
                                 }}
                                 {move || preview().map(|p| view! {
                                     <span class="layer-preview" class:is-prop=move || prop.with(Option::is_some) class:is-bound=bound
+                                        class:is-label=move || r.with_value(|r| matches!(r.kind, Kind::Use(_)))
                                         title=move || textual.then(|| ui.now("layers-edit-text", &[]))>{p}</span>
                                 })}
                                 {move || zone.get().map(|_| view! { <span class="layer-badge" title=ui.t("zone-site-help")>{ui.t("zone-site")}</span> })}
@@ -2071,4 +2184,45 @@ mod tests {
         assert_eq!(list_name("home.featured"), "Featured");
         assert_eq!(list_name("collections.blog | reverse"), "Blog");
     }
+}
+
+/// Réglage d'une horloge en mots (D-217) : « Time · seconds », « Date · year », « Year ».
+fn clock_summary(ui: Ui, ed: Ed, id: &str) -> Option<String> {
+    let v = ed.doc.with(|d| {
+        let d = d.as_ref()?;
+        let at = crate::editor::target_of(d, id)?;
+        match revel_edit::address::node(d, &at).ok()? {
+            Node::Element { attrs, .. } => attrs
+                .iter()
+                .find(|a| a.name == "data-revel-clock")
+                .and_then(|a| a.value.clone()),
+            _ => None,
+        }
+    })?;
+    let words: Vec<&str> = v.split_whitespace().collect();
+    let has = |w: &str| words.contains(&w);
+    let kind = if has("yearonly") {
+        "clock-yearonly"
+    } else if has("date") {
+        "clock-date"
+    } else if has("both") {
+        "clock-both"
+    } else {
+        "clock-time"
+    };
+    let mut parts = vec![ui.tx(kind, &[])];
+    for (w, k) in [
+        ("seconds", "clock-seconds"),
+        ("12h", "clock-12h"),
+        ("weekday", "clock-weekday"),
+        ("year", "clock-year"),
+    ] {
+        if has(w) && kind != "clock-yearonly" {
+            parts.push(ui.tx(k, &[]).to_lowercase());
+        }
+    }
+    if let Some(tz) = words.iter().find_map(|w| w.strip_prefix("tz=")) {
+        parts.push(tz.rsplit('/').next().unwrap_or(tz).replace('_', " "));
+    }
+    Some(parts.join(" · "))
 }

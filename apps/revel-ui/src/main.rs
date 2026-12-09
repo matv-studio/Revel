@@ -56,6 +56,7 @@ mod publish;
 mod publishbar;
 mod readable;
 mod richtext;
+mod seoview;
 mod settings;
 mod setup;
 mod site;
@@ -177,6 +178,9 @@ pub struct Ui {
     pub route: RwSignal<Route>,
     pub error: RwSignal<Option<Failure>>,
     pub recents: RwSignal<Vec<RecentSite>>,
+    /// Réglages d'une page à ouvrir dans l'éditeur (D-217, « Edit in page settings » de
+    /// Paramètres › SEO) : la liste des pages les ouvre puis l'efface.
+    pub page_settings_req: RwSignal<Option<String>>,
     /// Activité en cours (génération, publication) : fraction 0..1, `None` si aucune.
     pub activity: RwSignal<Option<f32>>,
     /// Environnement choisi en dernier (génération), utilisé par l'aperçu de la barre supérieure.
@@ -498,6 +502,7 @@ fn App() -> impl IntoView {
         route: RwSignal::new(Route::Home),
         error: RwSignal::new(None),
         recents: RwSignal::new(Vec::new()),
+        page_settings_req: RwSignal::new(None),
         activity: RwSignal::new(None),
         environment: RwSignal::new(None),
         ask: RwSignal::new(None),

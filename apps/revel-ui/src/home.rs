@@ -34,18 +34,30 @@ pub fn Home() -> impl IntoView {
         });
     };
     // Suppression d'un site : confirmée, dossier mis à la corbeille du système.
+    // Valeurs copiées dans l'action (pas de `StoredValue`) : le menu contextuel qui l'ouvre est
+    // détruit avant la confirmation, et ses valeurs avec lui.
     let delete = move |path: String, name: String| {
-        let p = StoredValue::new(path);
+        let n = name.clone();
         ui.ask.set(Some(
             crate::dialog::Ask::confirm(
                 ui.now("site-delete-title", &[("name", name.clone())]),
                 Some(ui.now("site-delete-body", &[])),
                 ui.now("site-delete-confirm", &[]),
                 move || {
-                    let path = p.get_value();
+                    let (path, n) = (path.clone(), n.clone());
                     spawn_local(async move {
                         match api::delete_site(&path).await {
                             Ok(()) => ui.reload_recents(),
+                            // Volume sans corbeille : suppression définitive proposée (D-217).
+                            Err(e)
+                                if matches!(e.key.as_str(), "error-trash" | "error-trash-none") =>
+                            {
+                                let why = crate::tr_failure(
+                                    &ui.settings.with_untracked(|s| s.lang.clone()),
+                                    &e,
+                                );
+                                no_trash(ui, path, n, why);
+                            }
                             Err(e) => ui.fail(e),
                         }
                     });
@@ -1146,4 +1158,36 @@ fn NewSite(close: Callback<()>) -> impl IntoView {
             </form>
         </div>
     }
+}
+
+/// Le dossier du site n'a pas pu aller à la corbeille : annuler, afficher le dossier, ou le
+/// supprimer définitivement (D-217).
+fn no_trash(ui: Ui, path: String, name: String, why: String) {
+    let p = path.clone();
+    ui.ask.set(Some(
+        crate::dialog::Ask::confirm(
+            ui.now("site-delete-forever-title", &[("name", name)]),
+            None,
+            ui.now("site-delete-forever", &[]),
+            move || {
+                let path = p.clone();
+                spawn_local(async move {
+                    match api::delete_site_forever(&path).await {
+                        Ok(()) => ui.reload_recents(),
+                        Err(e) => ui.fail(e),
+                    }
+                });
+            },
+        )
+        .with_extra(ui.now("export-reveal", &[]), move || {
+            let path = path.clone();
+            spawn_local(async move {
+                if let Err(e) = api::reveal(&path).await {
+                    ui.fail(e);
+                }
+            });
+        })
+        .with_help(format!("{why} {}", ui.now("site-delete-forever-body", &[])))
+        .danger(),
+    ));
 }

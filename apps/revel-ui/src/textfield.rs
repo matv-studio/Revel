@@ -39,7 +39,13 @@ fn selection_texts(ed: Ed) -> Memo<Vec<TextItem>> {
                             // Outil « Champ CMS » : pas de texte libre, tout passe par le champ
                             // choisi (retour du 24/11/2026).
                             .map(|n| {
-                                crate::tools::is_closed_tool(n) || crate::blocks::is_cms_field(n)
+                                crate::tools::is_closed_tool(n)
+                                    || crate::blocks::is_cms_field(n)
+                                    // Défilement (D-217) : ses textes sont ses éléments, réglés
+                                    // dans sa liste ; horloge : son texte sans script est réglé
+                                    // dans ses options (« Without script »).
+                                    || matches!(n, revel_model::Node::Element { attrs, .. }
+                                        if matches!(revel_model::tool_of(attrs), Some("ticker" | "clock")))
                             })
                     })
                     .unwrap_or(false)

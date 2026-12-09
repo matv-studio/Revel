@@ -1126,9 +1126,33 @@ pub fn Styles() -> impl IntoView {
         })
     };
 
+    // Éléments réglés ensemble (D-217) : pastille tant qu'un d'eux est choisi ; quitter la
+    // sélection la retire.
+    Effect::new(move |_| {
+        let id = ed.selected.with(|s| s.as_ref().map(|s| s.id.clone()));
+        if ed.group.with_untracked(|g| {
+            g.as_ref()
+                .is_some_and(|(_, ids)| id.as_ref().is_none_or(|i| !ids.contains(i)))
+        }) {
+            ed.group.set(None);
+        }
+    });
+    let group_chip = move || {
+        ed.group.get().map(|(class, ids)| {
+            let n = ids.len();
+            view! {
+                <div class="group-chip" title=ui.t("ticker-all-items-help")>
+                    <span>{ui.tx("ticker-all-items", &[("n", n.to_string())])}</span>
+                    <button class="icon-btn icon-btn--small" aria-label=ui.t("ticker-all-items-off") title=ui.t("ticker-all-items-off")
+                        on:click=move |_| { ed.group.set(None); let _ = class.clone(); }>{icons::close()}</button>
+                </div>
+            }
+        })
+    };
     view! {
         <div class="styles">
             {layer_bar}
+            {group_chip}
             // Contenu de l'élément (lien, image, composant, condition, liste) en tête, avec ses
             // textes (ceux d'une utilisation de composant après son nom) ; ses paramètres avancés
             // en bas (onglet Réglages fondu dans Styles).

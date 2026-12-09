@@ -545,6 +545,10 @@ pub struct Ed {
     /// Sélection multiple (Maj+clic) : tous les éléments sélectionnés, l'élément principal
     /// (`selected`) compris ; vide pour une sélection simple.
     pub multi: RwSignal<Vec<Selection>>,
+    /// Éléments réglés ensemble (D-217, « Edit items » d'un défilement) : classe commune et
+    /// éléments ; le panneau Styles écrit dans la classe commune tant qu'un de ces éléments est
+    /// choisi.
+    pub group: RwSignal<Option<(String, Vec<String>)>>,
     /// Cible du panneau de styles (classe ou combinaison, état), partagée avec les poignées de
     /// taille du canevas.
     pub style_sel: RwSignal<String>,
@@ -3195,6 +3199,7 @@ pub fn Editor(site: SiteSummary) -> impl IntoView {
         fit: RwSignal::new(1.0),
         selected: RwSignal::new(None),
         multi: RwSignal::new(Vec::new()),
+        group: RwSignal::new(None),
         style_sel: RwSignal::new(String::new()),
         style_state: RwSignal::new(String::new()),
         hovered: RwSignal::new(None),

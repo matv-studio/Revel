@@ -1185,6 +1185,13 @@ pub fn Pages() -> impl IntoView {
     let ed = expect_context::<Ed>();
     let q = RwSignal::new(String::new());
     let settings = RwSignal::new(None::<String>);
+    // Demande venue de Paramètres › SEO (D-217).
+    Effect::new(move |_| {
+        if let Some(id) = ui.page_settings_req.get() {
+            settings.set(Some(id));
+            ui.page_settings_req.set(None);
+        }
+    });
     let creating_page = RwSignal::new(None::<String>);
     let creating_folder = RwSignal::new(None::<String>);
     // Paramètres d'une page : par-dessus toute la colonne (ou la fenêtre) du panneau, pour avoir

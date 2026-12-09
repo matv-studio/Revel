@@ -906,7 +906,30 @@ impl<'a> Builder<'a> {
                             self.slots_in.borrow_mut().push((nodes, own_at));
                             r?;
                         }
-                        None => self.nodes(children, scope, out, mode, ctx, &inner)?,
+                        // Défilement à séparateur (D-217) : le séparateur, écrit une fois dans
+                        // le document, est posé après chaque élément.
+                        None => match ticker_separator(attrs, children) {
+                            Some(sep) => {
+                                for (i, c) in children.iter().enumerate() {
+                                    if i == sep {
+                                        continue;
+                                    }
+                                    self.node(c, i, scope, out, mode, ctx, &inner)?;
+                                    if is_ticker_item(c) {
+                                        self.node(
+                                            &children[sep],
+                                            sep,
+                                            scope,
+                                            out,
+                                            mode,
+                                            ctx,
+                                            &inner,
+                                        )?;
+                                    }
+                                }
+                            }
+                            None => self.nodes(children, scope, out, mode, ctx, &inner)?,
+                        },
                     }
                     out.push_str("</");
                     out.push_str(tag);
@@ -1176,7 +1199,12 @@ impl<'a> Builder<'a> {
                     // l'élément racine du composant.
                     // Attributs écrits avec des expressions (étiquettes d'un filtre de liste,
                     // D-202) : évalués ici, où le contenu de la liste est connu.
-                    let mut own_attrs = attrs.clone();
+                    // Repère des calques (D-217) : jamais écrit dans le site.
+                    let mut own_attrs: Vec<revel_model::Attr> = attrs
+                        .iter()
+                        .filter(|a| a.name != revel_model::LABEL_ATTR)
+                        .cloned()
+                        .collect();
                     for a in own_attrs.iter_mut() {
                         if let Some(v) = a
                             .value
@@ -1937,6 +1965,24 @@ fn choice_label_expr(expr: &str) -> Option<String> {
             .split('.')
             .all(|p| ident(p.split('[').next().unwrap_or_default()));
     plain.then(|| format!("{base}.labels.{field}"))
+}
+
+/// Rang du séparateur d'un défilement (D-217), s'il en a un.
+fn ticker_separator(attrs: &[revel_model::Attr], children: &[Node]) -> Option<usize> {
+    if revel_model::tool_of(attrs) != Some("ticker") {
+        return None;
+    }
+    children.iter().position(revel_model::is_separator)
+}
+
+/// Élément d'un défilement (suivi d'un séparateur) : tout sauf les blancs et les commentaires.
+fn is_ticker_item(n: &Node) -> bool {
+    match n {
+        Node::Text { text } => !text.trim().is_empty(),
+        Node::Html { html } => !html.trim().is_empty() && !html.trim_start().starts_with("<!--"),
+        Node::Set { .. } | Node::SetBlock { .. } => false,
+        _ => true,
+    }
 }
 
 #[cfg(test)]

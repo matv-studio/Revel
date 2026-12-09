@@ -821,8 +821,17 @@ pub struct Component {
     /// l'élément racine du composant (`.carte:hover .titre`, `.carte.is-sombre .titre`).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub variants: Vec<Variant>,
+    /// Repère des utilisations dans les calques (D-217) : propriétés dont la valeur suit le nom
+    /// du composant (« Room heading · Four moments. ») ; vide : les propriétés texte qui
+    /// diffèrent d'une utilisation à l'autre.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub label_from: Vec<String>,
     pub body: Vec<Node>,
 }
+
+/// Repère d'une utilisation de composant donné à la main (D-217) : montré à côté du nom du
+/// composant dans les calques, jamais écrit dans le site.
+pub const LABEL_ATTR: &str = "data-revel-label";
 
 impl Component {
     pub fn new(id: impl Into<String>, body: Vec<Node>) -> Self {
@@ -831,6 +840,7 @@ impl Component {
             name: None,
             props: Vec::new(),
             variants: Vec::new(),
+            label_from: Vec::new(),
             body,
         }
     }
@@ -1429,6 +1439,52 @@ pub const ITEM_ATTR: &str = "data-revel-item";
 /// Élément répété d'un élément construit ([`ITEM_ATTR`]).
 pub fn is_item(n: &Node) -> bool {
     matches!(n, Node::Element { attrs, .. } if attrs.iter().any(|a| a.name == ITEM_ATTR))
+}
+
+/// Nature d'un outil (D-217) : `data-revel-base`, sinon déduite de son réglage (un élément fait à
+/// la main ou importé avec le réglage d'un outil est nommé et réglé comme l'outil).
+pub fn tool_of(attrs: &[Attr]) -> Option<&str> {
+    let get = |n: &str| attrs.iter().find(|a| a.name == n && a.when.is_none());
+    if let Some(v) = get(BASE_ATTR).and_then(|a| a.value.as_deref()) {
+        return Some(v);
+    }
+    if get("data-revel-loop")
+        .and_then(|a| a.value.as_deref())
+        .is_some_and(|v| v.split_whitespace().next() == Some("ticker"))
+    {
+        return Some("ticker");
+    }
+    [
+        ("data-revel-clock", "clock"),
+        (HSCROLL_ATTR, "hscroll"),
+        (DRAGZONE_ATTR, "dragzone"),
+    ]
+    .into_iter()
+    .find(|(a, _)| get(a).is_some())
+    .map(|(_, k)| k)
+}
+
+/// Défilement de côté (D-217) : section épinglée dont la piste avance de côté avec le défilement
+/// de la page. Valeur : réglages `dir=right len=300vh top=64 smooth=0.2 snap progress
+/// phone=swipe|same|stack`.
+pub const HSCROLL_ATTR: &str = "data-revel-hscroll";
+
+/// Zone de glisser (D-217) : réglages du glisser de tous ses éléments (`axis=x|y elastic=40
+/// momentum collide back front tilt=8`) ; un élément les change par son propre `data-revel-drag`.
+pub const DRAGZONE_ATTR: &str = "data-revel-dragzone";
+
+/// Séparateur d'un défilement (D-217) : élément partie `separator`, posé par l'outil entre les
+/// éléments à la génération (une seule fois dans le document, stylé comme un calque).
+pub const SEPARATOR_PART: &str = "separator";
+
+/// Élément séparateur d'un défilement.
+pub fn is_separator(n: &Node) -> bool {
+    match n {
+        Node::Element { attrs, .. } => attrs
+            .iter()
+            .any(|a| a.name == PART_ATTR && a.value.as_deref() == Some(SEPARATOR_PART)),
+        _ => false,
+    }
 }
 
 /// `{{ content | safe }}` (ou `{{ content }}`) d'un gabarit -> emplacement de la page : la page

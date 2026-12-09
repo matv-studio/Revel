@@ -988,8 +988,50 @@ pub fn instance_settings(
             </div>
         }
     });
+    // Repère dans les calques (D-217) : écrit à la main, sinon celui que Revel déduit (en
+    // indication).
+    let (label_now, label_auto) = ed
+        .doc
+        .with_untracked(|d| {
+            let d = d.as_ref()?;
+            let n = revel_edit::address::node(d, &at.get_value()).ok()?;
+            let own = match n {
+                revel_model::Node::Use { attrs, .. } => attrs
+                    .iter()
+                    .find(|a| a.name == revel_model::LABEL_ATTR)
+                    .and_then(|a| a.value.clone()),
+                _ => None,
+            };
+            let mut plain = n.clone();
+            if let revel_model::Node::Use { attrs, .. } = &mut plain {
+                attrs.retain(|a| a.name != revel_model::LABEL_ATTR);
+            }
+            Some((own, revel_edit::make::use_label(d, &plain)))
+        })
+        .unwrap_or((None, None));
+    let label_row = view! {
+        <div class="style-row instance-label" data-setting="label">
+            <span class="style-label" class:is-here=label_now.is_some() title=ui.t("component-label-help")>
+                <span class="style-label-text">{ui.t("component-label")}</span>
+            </span>
+            <div class="style-control">
+                <input class="input" data-opt="label" aria-label=ui.t("component-label")
+                    placeholder=label_auto.clone().unwrap_or_default() prop:value=label_now.clone().unwrap_or_default()
+                    on:change=move |e| {
+                        let v = event_target_value(&e).trim().to_string();
+                        let cmd = if v.is_empty() {
+                            Command::RemoveAttr { at: at.get_value(), name: revel_model::LABEL_ATTR.into() }
+                        } else {
+                            Command::SetAttr { at: at.get_value(), name: revel_model::LABEL_ATTR.into(), value: Some(v) }
+                        };
+                        ed.apply(ui, cmd, false);
+                    }/>
+            </div>
+        </div>
+    };
     view! {
         <div class="stack instance">
+            {label_row}
             {variant_row}
             {slot_row}
             {has_props.then(|| view! {
@@ -1894,8 +1936,93 @@ pub fn props_section(ui: Ui, ed: Ed, holder: Holder) -> AnyView {
     } else {
         ("component-props", "component-props-empty")
     };
+    // Repère des utilisations dans les calques (D-217) : propriétés texte choisies ici (menu à
+    // cocher), sinon celles qui diffèrent à chaque utilisation.
+    let label_from = move || {
+        if layout {
+            return None;
+        }
+        let id = holder.with_value(|h| match h {
+            Holder::Component(c) => Some(c.clone()),
+            Holder::Layout(_) => None,
+        })?;
+        let (from, texts, auto) = ed.doc.with(|d| {
+            let d = d.as_ref()?;
+            let c = d.component(&id)?;
+            let texts: Vec<(String, String)> = c
+                .props
+                .iter()
+                .filter(|p| matches!(p.kind, revel_model::PropKind::Text))
+                .map(|p| (p.name.clone(), p.label().to_string()))
+                .collect();
+            Some((
+                c.label_from.clone(),
+                texts,
+                revel_edit::make::default_label_props(d, &id),
+            ))
+        })?;
+        if texts.is_empty() {
+            return None;
+        }
+        let shown: Vec<String> = if from.is_empty() {
+            auto.clone()
+        } else {
+            from.clone()
+        };
+        let names: Vec<String> = shown
+            .iter()
+            .filter_map(|n| texts.iter().find(|(k, _)| k == n).map(|(_, l)| l.clone()))
+            .collect();
+        let summary = if names.is_empty() {
+            ui.now("component-label-none", &[])
+        } else {
+            names.join(" + ")
+        };
+        let set_from = move |list: Vec<String>| {
+            ed.apply(
+                ui,
+                Command::SetComponentLabel {
+                    id: id.clone(),
+                    from: list,
+                },
+                false,
+            );
+        };
+        let open_menu = move |e: leptos::ev::MouseEvent| {
+            use crate::ctxmenu::{CtxItem, open};
+            let items: Vec<CtxItem> = texts
+                .iter()
+                .map(|(k, l)| {
+                    let on = shown.contains(k);
+                    let (k, cur, set_from) = (k.clone(), shown.clone(), set_from.clone());
+                    CtxItem::new(l.clone(), move || {
+                        let mut next = cur.clone();
+                        if on {
+                            next.retain(|x| x != &k)
+                        } else {
+                            next.push(k.clone())
+                        }
+                        set_from(next);
+                    })
+                    .icon(if on { icons::check } else { icons::blank })
+                })
+                .collect();
+            open(ui, &e, items);
+        };
+        Some(view! {
+            <div class="style-row" data-setting="label-from">
+                <span class="style-label" class:is-here=!from.is_empty() title=ui.t("component-label-from-help")>
+                    <span class="style-label-text">{ui.t("component-label-from")}</span>
+                </span>
+                <div class="style-control">
+                    <button class="input select-like" data-action="label-from" on:click=open_menu>{summary}</button>
+                </div>
+            </div>
+        })
+    };
     view! {
         <div class="insp-group component-props">
+            {label_from}
             <div class="component-props-head">
                 <p class="panel-title" title=ui.t(empty)>{ui.t(title)}</p>
                 <button class="icon-btn icon-btn--small" title=ui.t("component-prop-add") aria-label=ui.t("component-prop-add")

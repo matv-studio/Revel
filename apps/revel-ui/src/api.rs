@@ -156,6 +156,10 @@ pub async fn delete_site(path: &str) -> Res<()> {
     call("delete_site", &PathArg { path }).await
 }
 
+pub async fn delete_site_forever(path: &str) -> Res<()> {
+    call("delete_site_forever", &PathArg { path }).await
+}
+
 /// Sélection d'un dossier (fenêtre du système). `None` si annulé.
 pub async fn pick_folder() -> Res<Option<String>> {
     pick_folder_at(None).await

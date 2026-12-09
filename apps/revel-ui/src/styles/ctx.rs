@@ -630,9 +630,15 @@ impl Sx {
                 .doc
                 .with_untracked(|d| super::set_classes(d.as_ref(), &node));
             let sel = self.selector.get_untracked();
-            let own = super::candidates(&classes)
-                .last()
-                .is_some_and(|c| *c == sel)
+            // Éléments réglés ensemble (D-217) : la classe commune reste la cible.
+            let grouped = self.ed.group.with_untracked(|g| {
+                g.as_ref()
+                    .is_some_and(|(c, ids)| sel == format!(".{c}") && ids.contains(&at.node))
+            });
+            let own = !grouped
+                && super::candidates(&classes)
+                    .last()
+                    .is_some_and(|c| *c == sel)
                 && self.ed.doc.with_untracked(|d| {
                     d.as_ref()
                         .is_some_and(|d| super::combination_shared(d, &at, &classes))

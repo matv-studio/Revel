@@ -4485,3 +4485,4 @@ ov-lock-help = Halaman di belakang tidak bergulir selama terbuka; Tab tetap di d
 settings-logo = Logo
 settings-logo-help = Logo Revel di bilah atas, di kedua tema
 scroll-move-help = Piksel, atau persentase ukuran lapisan (ketik %, mis. -75%)
+error-trash-in-use = Situs tidak dihapus: salah satu filenya terbuka di program lain (editor, pemutar video, folder tersinkron…). Tutup program itu, lalu hapus lagi.

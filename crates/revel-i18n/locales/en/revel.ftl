@@ -4543,3 +4543,4 @@ ov-lock-help = The page behind doesn't scroll while the overlay is open; Tab sta
 settings-logo = Logo
 settings-logo-help = Revel logo shown in the top bar, in both themes
 scroll-move-help = Pixels, or a percentage of the layer's size (type %, e.g. -75%)
+error-trash-in-use = The site was not deleted: one of its files is open in another program (an editor, a video player, a synced folder…). Close it, then delete again.

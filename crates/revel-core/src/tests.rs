@@ -2653,6 +2653,30 @@ fn suppression_d_un_site_refusee_hors_site() {
     assert!(other.join("note.txt").is_file());
 }
 
+/// Windows : un fichier du site ouvert par un autre programme (sans partage) bloque la suppression
+/// avant tout déplacement : rien ne part à moitié, le site reste dans la liste, message clair.
+#[cfg(windows)]
+#[test]
+fn suppression_refusee_quand_un_fichier_est_ouvert() {
+    use std::os::windows::fs::OpenOptionsExt;
+    let d = tempfile::tempdir().unwrap();
+    let c = core(d.path());
+    let site = sample_site(d.path(), &c);
+    let path = site.display().to_string();
+    let f = site.join("ouvert.txt");
+    std::fs::write(&f, "x").unwrap();
+    let held = std::fs::OpenOptions::new()
+        .read(true)
+        .share_mode(0)
+        .open(&f)
+        .unwrap();
+    assert!(matches!(c.delete_site(&path), Err(CoreError::TrashInUse)));
+    assert!(site.join(revel_project::SITE_FILE).is_file() && f.is_file());
+    drop(held);
+    assert!(crate::folder_free(&site));
+    assert!(site.join(revel_project::SITE_FILE).is_file());
+}
+
 /// Mise à la corbeille réelle (dépend de la corbeille du système) : à lancer à la main avec
 /// `cargo test -p revel-core -- --ignored corbeille`.
 #[test]

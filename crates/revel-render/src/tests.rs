@@ -1556,6 +1556,15 @@ fn partage_et_navigateur_du_site() {
     let h = file(&out, "actu/index.html");
     assert_eq!(h.matches("og:title").count(), 1, "{h}");
     assert!(h.contains("Autre titre"));
+    s.pages[0].code.head.clear();
+    // Titre qui porte déjà le nom du site : pas répété (« Agence Test — Actu | Agence Test »).
+    s.pages[0]
+        .props
+        .insert("seo".into(), json!({ "title": "Agence test — Une actu" }));
+    let out = build(&input(&s, vec![])).unwrap();
+    let h = file(&out, "actu/index.html");
+    assert!(h.contains("<title>Agence test — Une actu</title>"), "{h}");
+    assert!(!h.contains("Une actu | Agence Test"), "{h}");
     // Icônes des thèmes clair et sombre (D-180) : choisies par le navigateur selon son thème.
     s.settings.seo.favicon_dark = Some("/media/icone-sombre.png".into());
     s.settings.seo.touch_icon = Some("/media/ecran.png".into());

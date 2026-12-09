@@ -3,6 +3,16 @@
 Release notes, in English. Each version's notes also live in `docs/notes/vX.Y.Z.md`, which the draft
 release takes automatically when the installers are built; the draft is published by the maintainer.
 
+## Next version (unreleased)
+
+### Fixes
+- **Deleting a site on Windows**: clicking "Move to trash" could do nothing. Deletion now runs off the
+  window's thread; Revel releases the site first (editor, canvas, preview) and checks before moving anything
+  that no file of the site is open in another program. If one is, nothing is moved and a message says which
+  kind of program to close. The folder is checked again after the trash.
+- **Shared title**: the site name is no longer added twice when the page title already contains it
+  ("MATV — Portfolio | MATV" becomes "MATV — Portfolio").
+
 ## v0.9.0
 
 ### Eyecandy Demo

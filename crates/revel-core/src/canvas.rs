@@ -319,6 +319,16 @@ impl Core {
         Ok(base_url().to_string())
     }
 
+    /// Canevas et aperçu d'un site lâchés (suppression du site : plus rien de Revel n'y lit).
+    pub(crate) fn canvas_release(&self, path: &Path) {
+        for m in [&self.canvas, &self.preview] {
+            let mut c = m.lock().unwrap_or_else(|e| e.into_inner());
+            if c.as_ref().is_some_and(|c| c.site == path) {
+                *c = None;
+            }
+        }
+    }
+
     /// Aperçu d'un site pour un environnement : pages rendues à la demande depuis le document en
     /// cours (session d'édition ouverte si besoin) ; renvoie l'adresse de base du protocole.
     pub fn preview_open(&self, path: &Path, environment: &str) -> Result<String> {

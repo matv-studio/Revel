@@ -486,8 +486,10 @@ fn variants(site: &Site, kinds: &[&str], base_url: &str) -> Vec<Site> {
                     *t = short.to_string();
                 }
             }
-            out.push(a);
+            // Titre court d'abord : le nom n'étant plus répété quand le titre le porte déjà, les
+            // deux façons donnent la même page ; la plus simple à modifier est gardée.
             out.push(b);
+            out.push(a);
         }
         // Sans le nom du site : titres seulement.
         let mut c = site.clone();

@@ -6,8 +6,51 @@ solutions, méthodes et pièges. Les emplacements propres à l'ordinateur de l'u
 `<dossier Revel du PC>` ; l'adresse du chat en cours est donnée par le rappel système de chaque nouveau chat.
 Produite par `tools/etat-public.py`, mise à jour en même temps que la note (règle de la section « Reprise »).
 
-Mis à jour le 01/12/2026 (modèles par calque, D-214 ; Eyecandy Demo et site de démonstration, D-215 ; version 0.9.0). Section « Reprise » ajoutée le 21/10/2026 pour continuer
+Mis à jour le 09/12/2026 (suppression d'un site sous Windows, titre partagé, maquettes D-216 ; modèles par calque, D-214 ; Eyecandy Demo et site de démonstration, D-215 ; version 0.9.0). Section « Reprise » ajoutée le 21/10/2026 pour continuer
 dans un nouveau chat du projet « Sites Webs » sans perdre la façon de travailler.
+
+## 09/12/2026 : portfolio MATV, suppression d'un site, maquettes des outils d'Eyecandy et du référencement (D-216)
+
+- **Demandes** :
+  - portfolio MATV passé aux styles par calque, avec ses défauts corrigés ;
+  - outils d'Eyecandy en un seul menu ;
+  - suppression d'un site qui ne fait rien ;
+  - image de partage ;
+  - aperçu Google et édition du référencement ;
+  - repère des composants ;
+  - onglets Components, Media, Styles séparés dans les réglages.
+- **Portfolio** (`matv-studio/portfolio-matv`, nouvelle adresse `Portfolio-matv`) :
+  - `c47716e` : `revel layers`, puis corrections par `pf-fix.py` dans le dossier de travail :
+    - monogramme et « + » en icônes (couleur du texte, visibles en clair) ;
+    - logos Framer, Unreal et Magnific adaptés au thème ;
+    - fautes, dont les traductions françaises, qui suivent ;
+    - écart de 16 px dans les cartes mobiles ;
+    - © 2026.
+  - `3251981` : icônes du site et image de partage.
+  - Vérifié : `revel audit` 0 ; styles calculés avant et après (écarts limités aux corrections) ; captures
+    en clair, en sombre, sur mobile et en FR.
+- **Revel** :
+  - `delete_site` asynchrone, `canvas_release`, `folder_free` (Windows), erreur `error-trash-in-use` ;
+  - titre partagé sans doublon (`revel-render`, `head.rs`) ;
+  - maquettes `docs/maquettes/2026-12-09` (`lot-d216.mjs`).
+- **Méthodes** :
+  - ponts sur Eyecandy créé par `revel new --template eyecandy` (port 8190), et non sur `catalog/` brut, qui
+    garde les deux langues `[[fr||en]]` ;
+  - portfolio copié dans `/tmp/pfc` (port 8191) ;
+  - compilation croisée Windows : `rustup target add x86_64-pc-windows-gnu`, paquet
+    `gcc-mingw-w64-x86-64` (`ring`), `cargo check --target x86_64-pc-windows-gnu -p revel-core --tests`,
+    puis supprimer `target/x86_64-pc-windows-gnu`.
+- **Pièges** :
+  - une commande Tauri sans `async` tourne sur le fil de la fenêtre ;
+  - le crate `trash` ne signale pas un fichier ouvert sous Windows ;
+  - e2e panneaux : le dossier `modele-essai` (pages à importer) doit exister dans le dossier où tourne
+    l'essai.
+- **Vérifié** :
+  - fmt ;
+  - clippy (espace de travail et interface en wasm32) ;
+  - tests Rust (43 ensembles) ;
+  - e2e : modèles 26/26, panneaux 46/46, audit 22/22, audit-b 16/16, audit-c 12/12, audit-d 19/19,
+    scripts 31/31, animations.
 
 ## 01/12/2026 : modèles par calque (D-214), Eyecandy Demo (D-215), version 0.9.0
 

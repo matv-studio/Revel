@@ -4543,3 +4543,4 @@ ov-lock-help = A página por trás não rola enquanto estiver aberta; Tab fica d
 settings-logo = Logótipo
 settings-logo-help = Logótipo do Revel na barra superior, em ambos os temas
 scroll-move-help = Pixels, ou percentagem do tamanho da camada (digite %, ex. -75%)
+error-trash-in-use = O site não foi excluído: um dos seus arquivos está aberto em outro programa (editor, player de vídeo, pasta sincronizada…). Feche-o e exclua novamente.

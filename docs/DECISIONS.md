@@ -3560,3 +3560,58 @@ première installation de revel »).**
 - En suspens : afficher le titre et l'image du contenu voisin (outil « contenu voisin » à créer) ; mode
   « moins de mouvement » de la galerie épinglée (sans animation, la piste se fait défiler à la main dans
   le cadre).
+
+## D-216 — Suppression d'un site sous Windows, titre partagé sans doublon, maquettes des outils d'Eyecandy et du référencement (09/12/2026)
+
+Demandes du 09/12/2026 : « la suppression d'un site et de ses fichiers semble ne plus fonctionner (rien ne se
+passe après avoir cliqué) » ; image de partage réglable dans les paramètres du site ; dans le référencement,
+« comment apparaît une page dans Google » et l'édition du titre, de la description, de l'image, de l'icône ;
+outils d'Eyecandy mal construits (Ticker en sous-calques, horloge, défilement de côté, bureau à autocollants,
+spécimen de mouvement) ; repère pour distinguer les utilisations d'un composant ; onglets séparés pour
+Components, Media, Styles dans les paramètres de Revel.
+
+- **Suppression d'un site** (fait) :
+  - Cause : la commande Tauri `delete_site` était synchrone, donc lancée sur le fil principal de la fenêtre
+    (« `#[command] fn` runs on the main thread », journal de Tauri). La corbeille de Windows
+    (`IFileOperation`, crate `trash` 5.2.9) y bloque ou échoue sans rien dire. Le crate ne signale pas non
+    plus l'échec quand un fichier du dossier est ouvert par un autre programme (trash-rs, issue 104).
+  - Correction :
+    - commande `async`, travail dans `spawn_blocking` ;
+    - avant la suppression, Revel lâche ce qu'il tient du site : session d'édition, canevas et aperçu
+      (`Core::canvas_release`) ;
+    - sous Windows, le dossier est renommé puis remis à son nom (`folder_free`). Un dossier dont un fichier
+      est ouvert ailleurs ne se renomme pas (« renaming a directory that has open files in the tree fails
+      with access denied », MoveFile) : la suppression est arrêtée avant tout déplacement, donc rien ne part
+      à moitié. Cinq essais espacés de 200 ms laissent passer un antivirus ;
+    - après la corbeille, le dossier doit avoir disparu ; sinon, erreur.
+  - Nouvelle erreur `error-trash-in-use` (15 langues) : « un de ses fichiers est ouvert dans un autre
+    programme ; fermez-le, puis supprimez de nouveau ».
+  - Essai Windows `suppression_refusee_quand_un_fichier_est_ouvert` (fichier ouvert sans partage) : lancé
+    par la CI ; vérifié ici par compilation croisée `x86_64-pc-windows-gnu`.
+- **Titre partagé** (fait) : le nom du site n'est plus ajouté (`og:title`, `twitter:title`, `<title>` écrit
+  par Revel) quand le titre de la page le contient déjà. Exemple : le site MATV donnait
+  « MATV — Portfolio | MATV ». Conversion d'un en-tête écrit à la main : la forme courte du titre (nom
+  retiré) passe d'abord, les deux formes donnant la même page.
+- **Image de partage et icônes** : déjà dans Paramètres › SEO :
+  - image de partage par défaut ;
+  - couleur du navigateur ;
+  - icône SVG, icône PNG et icône d'écran d'accueil, en clair et en sombre ;
+  - et, par page : titre, description, image, visibilité.
+
+  Le portfolio MATV n'en avait aucune : ajoutées à son dépôt (monogramme clair/sombre, PNG 192 px, écran
+  d'accueil 180 px, image 1200 × 630).
+- **Maquettes à valider** (`docs/maquettes/2026-12-09`, `tools/maquettes/lot-d216.mjs`) :
+  - Ticker en un seul menu : éléments texte, image ou icône ; séparateur posé par l'outil, sans calque ;
+    style commun.
+  - Horloge : nom, aperçu, année seule, fuseau, langue.
+  - Outils **Horizontal scroll** et **Drag zone** (réglages pour tous les éléments, hérités en orange sur
+    chaque élément).
+  - Calques des onglets nommés par leur rôle et leur texte.
+  - Champ **Label** des utilisations de composant et « Label from » dans le composant.
+  - Aperçu Google fidèle et aperçu du lien partagé : dans les réglages de la page (longueurs, image en
+    vignette héritée) et en tête de Paramètres › SEO.
+  - Interrupteur « Separate asset tabs » dans Réglages › Éditeur : même réglage que « Individual assets »
+    du menu des panneaux ; l'onglet séparé des fichiers s'appelle Media.
+  - Fenêtre « Delete permanently » pour un disque sans corbeille.
+- En suspens : réalisation des maquettes après validation ; suppression définitive quand le disque n'a pas
+  de corbeille (maquette `delete-10`).

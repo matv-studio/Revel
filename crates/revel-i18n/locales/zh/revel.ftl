@@ -4485,3 +4485,4 @@ ov-lock-help = 打开时后方页面不滚动；Tab 键停留在其中
 settings-logo = 标志
 settings-logo-help = 顶部栏显示的 Revel 标志（两种主题通用）
 scroll-move-help = 像素，或图层尺寸的百分比（输入 %，如 -75%）
+error-trash-in-use = 网站未删除：其中一个文件正在被其他程序使用（编辑器、视频播放器、同步文件夹……）。请关闭该程序后再次删除。

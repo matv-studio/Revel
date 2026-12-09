@@ -4691,3 +4691,4 @@ ov-lock-help = Strona pod spodem nie przewija się, gdy jest otwarta; Tab zostaj
 settings-logo = Logo
 settings-logo-help = Logo Revel na górnym pasku, w obu motywach
 scroll-move-help = Piksele lub procent rozmiaru warstwy (wpisz %, np. -75%)
+error-trash-in-use = Witryna nie została usunięta: jeden z jej plików jest otwarty w innym programie (edytor, odtwarzacz wideo, folder synchronizowany…). Zamknij go i usuń ponownie.

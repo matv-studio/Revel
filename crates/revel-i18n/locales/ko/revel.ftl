@@ -4485,3 +4485,4 @@ ov-lock-help = 열려 있는 동안 뒤 페이지가 스크롤되지 않고 Tab�
 settings-logo = 로고
 settings-logo-help = 상단 막대에 표시되는 Revel 로고(두 테마 모두)
 scroll-move-help = 픽셀 또는 레이어 크기의 백분율(% 입력, 예: -75%)
+error-trash-in-use = 사이트가 삭제되지 않았습니다. 파일 하나가 다른 프로그램(편집기, 동영상 플레이어, 동기화 폴더 등)에서 열려 있습니다. 닫은 뒤 다시 삭제하세요.

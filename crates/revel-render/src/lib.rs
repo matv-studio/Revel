@@ -1178,9 +1178,12 @@ fn seo_meta(site: &Site, j: &Job, html: String) -> String {
     };
     let site_title = opt(&cfg.site_title);
     let title = seo_text("title").or_else(|| data_text(&j.data, "title"));
-    // Titre complet (« Page | Nom du site ») quand le nom affiché du site est réglé.
+    // Titre complet (« Page | Nom du site ») quand le nom affiché du site est réglé ; pas de
+    // doublon quand le titre de la page le porte déjà (« MATV — Portfolio »).
     let full_title = match (&title, &site_title) {
-        (Some(t), Some(st)) if t != st => Some(format!("{t} | {st}")),
+        (Some(t), Some(st)) if !t.to_lowercase().contains(&st.to_lowercase()) => {
+            Some(format!("{t} | {st}"))
+        }
         (None, Some(st)) => Some(st.clone()),
         (t, _) => t.clone(),
     };

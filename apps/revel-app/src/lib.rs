@@ -300,9 +300,15 @@ fn save_site_thumb(s: State<AppState>, path: String, data: String) -> Res<()> {
 }
 
 /// Site supprimé depuis l'accueil : dossier mis à la corbeille du système.
+/// Hors du fil principal : la corbeille de Windows (IFileOperation) bloquerait la fenêtre, et
+/// les commandes sans `async` y tournent.
 #[tauri::command]
-fn delete_site(s: State<AppState>, path: String) -> Res<()> {
-    s.core.delete_site(&path).map_err(err)
+async fn delete_site(s: State<'_, AppState>, path: String) -> Res<()> {
+    let core = s.core.clone();
+    tauri::async_runtime::spawn_blocking(move || core.delete_site(&path))
+        .await
+        .map_err(sys)?
+        .map_err(err)
 }
 
 #[tauri::command]

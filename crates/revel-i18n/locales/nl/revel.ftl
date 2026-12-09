@@ -4543,3 +4543,4 @@ ov-lock-help = De pagina erachter scrolt niet zolang het open is; Tab blijft eri
 settings-logo = Logo
 settings-logo-help = Revel-logo in de bovenbalk, in beide thema's
 scroll-move-help = Pixels, of een percentage van de laaggrootte (typ %, bv. -75%)
+error-trash-in-use = De site is niet verwijderd: een van de bestanden is geopend in een ander programma (editor, videospeler, gesynchroniseerde map…). Sluit het en verwijder opnieuw.

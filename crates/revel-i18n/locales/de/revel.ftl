@@ -4543,3 +4543,4 @@ ov-lock-help = Die Seite dahinter scrollt nicht, solange es offen ist; Tab bleib
 settings-logo = Logo
 settings-logo-help = Revel-Logo in der oberen Leiste, in beiden Designs
 scroll-move-help = Pixel oder Prozent der Ebenengröße (% eingeben, z. B. -75%)
+error-trash-in-use = Die Website wurde nicht gelöscht: Eine ihrer Dateien ist in einem anderen Programm geöffnet (Editor, Videoplayer, synchronisierter Ordner…). Schließen Sie es und löschen Sie erneut.

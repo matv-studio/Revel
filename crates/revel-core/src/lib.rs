@@ -95,6 +95,10 @@ pub enum CoreError {
     NotASite,
     #[error("mise à la corbeille impossible : {0}")]
     Trash(String),
+    /// Dossier encore présent après la mise à la corbeille : un fichier ouvert par un autre
+    /// programme (Windows ne déplace pas un dossier dont un fichier est ouvert).
+    #[error("dossier encore utilisé par un autre programme")]
+    TrashInUse,
     #[error("pas de traduction automatique de « {0} » vers « {1} »")]
     NoTranslation(String, String),
     #[error("traduction automatique : {0}")]
@@ -248,6 +252,7 @@ impl CoreError {
             Self::Feed(detail) => Failure::new("error-feed").arg("detail", detail.clone()),
             Self::NotASite => Failure::new("error-not-a-site"),
             Self::Trash(detail) => Failure::new("error-trash").arg("detail", detail.clone()),
+            Self::TrashInUse => Failure::new("error-trash-in-use"),
             Self::NoTranslation(from, to) => Failure::new("error-translate-pair")
                 .arg("from", revel_model::language_name(from))
                 .arg("to", revel_model::language_name(to)),
@@ -340,6 +345,22 @@ pub struct Core {
     /// Source d'un import de pages ou de composants (D-206), lue une fois pour la fenêtre
     /// d'import (liste, bilan, import).
     import_source: Mutex<Option<transfer::Cached>>,
+}
+
+/// Windows : vrai quand aucun fichier du dossier n'est ouvert ailleurs (le dossier se renomme,
+/// puis reprend son nom).
+#[cfg(windows)]
+fn folder_free(dir: &Path) -> bool {
+    let Some(name) = dir.file_name() else {
+        return true;
+    };
+    let mut probe = name.to_os_string();
+    probe.push(".revel-delete");
+    let tmp = dir.with_file_name(probe);
+    if tmp.exists() || std::fs::rename(dir, &tmp).is_err() {
+        return false;
+    }
+    std::fs::rename(&tmp, dir).is_ok()
 }
 
 /// Dossier de sortie d'un environnement : `<site>/.revel/out/<env>`.
@@ -511,7 +532,22 @@ impl Core {
         if !dir.join(revel_project::SITE_FILE).is_file() {
             return Err(CoreError::NotASite);
         }
+        // Tout ce que Revel garde du site est lâché avant (édition, canevas, aperçu).
         self.edit_close(dir);
+        self.canvas_release(dir);
+        // Windows : un dossier dont un fichier est ouvert ailleurs ne se renomme pas ; vérifié
+        // avant de rien déplacer (sinon une partie seulement partirait à la corbeille, et la
+        // corbeille du système ne le signale pas toujours : trash-rs, issue 104).
+        // Quelques essais : un antivirus ou l'indexation tiennent un fichier un court instant.
+        #[cfg(windows)]
+        if !(0..5).any(|i| {
+            if i > 0 {
+                std::thread::sleep(std::time::Duration::from_millis(200));
+            }
+            folder_free(dir)
+        }) {
+            return Err(CoreError::TrashInUse);
+        }
         #[cfg(target_os = "macos")]
         let ctx = {
             // Sans passer par le Finder (pas d'autorisation d'automatisation demandée).
@@ -524,6 +560,10 @@ impl Core {
         let ctx = trash::TrashContext::default();
         ctx.delete(dir)
             .map_err(|e| CoreError::Trash(e.to_string()))?;
+        // Corbeille muette sur un échec : le site reste dans la liste tant que son dossier est là.
+        if dir.join(revel_project::SITE_FILE).exists() {
+            return Err(CoreError::TrashInUse);
+        }
         self.forget_site(path);
         Ok(())
     }

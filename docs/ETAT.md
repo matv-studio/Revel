@@ -48,6 +48,8 @@ dans un nouveau chat du projet « Sites Webs » sans perdre la façon de travail
   - e2e : modèles 26/26, panneaux 46/46, audit 22/22, audit-b 16/16, audit-c 12/12, audit-d 19/19,
     D-217 24/24 (sombre et clair), scripts 31/31, animations 17/17 ;
   - Eyecandy : `revel audit` 0, captures ordinateur et téléphone, clair et sombre.
+- **CI** : `989b844` (flux 48398450995, tâche Windows relancée après un échec d'installation du
+  runner, puis verte) et `3fe40ef` (flux 48414201774) entièrement réussis, macOS compris.
 - **Suite possible** : noms des icônes intégrées traduits ; `editor-e2e.mjs` sur un site d'après un modèle.
 
 ## 09/12/2026 : portfolio MATV, suppression d'un site, maquettes des outils d'Eyecandy et du référencement (D-216)

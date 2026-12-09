@@ -138,12 +138,16 @@ pub fn page_seo(p: &revel_model::Page) -> (String, String, String) {
 }
 
 /// Adresse montrée par Google : domaine puis chemin en « › ».
+/// Domaine montré tant que l'adresse publique du site n'est pas réglée.
+const NO_HOST: &str = "example.com";
+
 fn breadcrumb(url: &str) -> String {
     let rest = url
         .trim_start_matches("https://")
         .trim_start_matches("http://");
     let mut parts = rest.split('/').filter(|p| !p.is_empty());
-    let host = parts.next().unwrap_or_default();
+    // Adresse publique pas encore réglée : domaine d'exemple (montré estompé).
+    let host = parts.next().unwrap_or(NO_HOST);
     let path: Vec<&str> = parts.collect();
     if path.is_empty() {
         format!("https://{host}")
@@ -155,6 +159,7 @@ fn breadcrumb(url: &str) -> String {
 /// Résultat de Google.
 fn google(ui: Ui, d: SeoData, phone: bool) -> AnyView {
     let empty_desc = d.description.trim().is_empty();
+    let no_host = !d.url.contains("://");
     view! {
         <div class="seo-google" class:is-phone=phone aria-label=ui.t("seo-preview-google")>
             <div class="seo-g-site">
@@ -166,7 +171,7 @@ fn google(ui: Ui, d: SeoData, phone: bool) -> AnyView {
                 </span>
                 <span class="seo-g-who">
                     <span class="seo-g-name">{d.site.clone()}</span>
-                    <span class="seo-g-url">{breadcrumb(&d.url)}</span>
+                    <span class="seo-g-url" class:is-empty=no_host title=no_host.then(|| ui.tx("seo-preview-no-url", &[]))>{breadcrumb(&d.url)}</span>
                 </span>
             </div>
             <span class="seo-g-title">{d.title.clone()}</span>
@@ -188,6 +193,8 @@ fn shared(ui: Ui, d: SeoData) -> AnyView {
         .next()
         .unwrap_or_default()
         .to_string();
+    let no_host = host.is_empty();
+    let host = if no_host { NO_HOST.to_string() } else { host };
     view! {
         <div class="seo-og" aria-label=ui.t("seo-preview-shared")>
             {match d.image {
@@ -195,7 +202,7 @@ fn shared(ui: Ui, d: SeoData) -> AnyView {
                 None => view! { <div class="seo-og-image is-empty" title=ui.t("seo-preview-no-image")>{icons::image()}</div> }.into_any(),
             }}
             <div class="seo-og-text">
-                <span class="seo-og-domain">{host}</span>
+                <span class="seo-og-domain" class:is-empty=no_host title=no_host.then(|| ui.tx("seo-preview-no-url", &[]))>{host}</span>
                 <span class="seo-og-title">{d.title.clone()}</span>
                 <span class="seo-og-desc">{d.description.clone()}</span>
             </div>

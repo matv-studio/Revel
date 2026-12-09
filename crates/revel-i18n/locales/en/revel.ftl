@@ -4661,3 +4661,4 @@ error-trash-none = This drive has no trash (network drive, USB stick or external
 site-delete-forever-title = “{ $name }” can’t go to the trash
 site-delete-forever-body = Its folder and all its files will be erased and can't be recovered.
 site-delete-forever = Delete permanently
+seo-preview-no-url = Example address: set the site's public address in Settings › General

@@ -4603,3 +4603,4 @@ error-trash-none = Drive ini tidak punya tempat sampah (drive jaringan, flashdis
 site-delete-forever-title = “{ $name }” tidak bisa masuk ke tempat sampah
 site-delete-forever-body = Folder dan semua filenya akan dihapus dan tidak bisa dipulihkan.
 site-delete-forever = Hapus permanen
+seo-preview-no-url = Alamat contoh: atur alamat publik situs di Pengaturan › Umum

@@ -4661,3 +4661,4 @@ error-trash-none = Esta unidad no tiene papelera (unidad de red, memoria USB o d
 site-delete-forever-title = «{ $name }» no puede ir a la papelera
 site-delete-forever-body = Su carpeta y todos sus archivos se borrarán sin posibilidad de recuperarlos.
 site-delete-forever = Eliminar definitivamente
+seo-preview-no-url = Dirección de ejemplo: define la dirección pública del sitio en Ajustes › General

@@ -3663,6 +3663,8 @@ le code », puis « Ok je valide les deux autres maquettes » pour `open-11` et 
     page settings ») ;
   - valeurs reprises comme la génération : titre suivi du nom du site s'il ne le porte pas, description de
     la page, sinon celle des réglages, sinon celle des informations du site (aussi en texte indicatif).
+  - adresse publique pas encore réglée : domaine d'exemple « example.com » estompé, la marche à suivre
+    en info-bulle.
 - **Onglets de ressources séparés** : interrupteur dans Paramètres de Revel › Éditeur, même réglage que
   celui du menu des panneaux (disposition enregistrée modifiée quand l'éditeur n'est pas ouvert) ; séparé,
   l'onglet des fichiers s'appelle **Media** ; le fil d'Ariane des médias part de « Media ».

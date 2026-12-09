@@ -4603,3 +4603,4 @@ error-trash-none = このドライブにはごみ箱がありません（ネッ�
 site-delete-forever-title = 「{ $name }」をごみ箱に移動できません
 site-delete-forever-body = フォルダーとすべてのファイルが消去され、元に戻せません。
 site-delete-forever = 完全に削除
+seo-preview-no-url = 例のアドレスです。設定 › 一般 でサイトの公開アドレスを設定してください

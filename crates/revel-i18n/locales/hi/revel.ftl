@@ -4658,3 +4658,4 @@ error-trash-none = इस ड्राइव में ट्रैश नही
 site-delete-forever-title = “{ $name }” ट्रैश में नहीं जा सकता
 site-delete-forever-body = इसका फ़ोल्डर और सभी फ़ाइलें मिटा दी जाएँगी और वापस नहीं आ सकेंगी।
 site-delete-forever = स्थायी रूप से हटाएँ
+seo-preview-no-url = उदाहरण पता: सेटिंग्स › सामान्य में साइट का सार्वजनिक पता सेट करें

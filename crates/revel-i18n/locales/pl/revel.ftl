@@ -4809,3 +4809,4 @@ error-trash-none = Ten dysk nie ma kosza (dysk sieciowy, pendrive lub dysk zewn�
 site-delete-forever-title = „{ $name }” nie może trafić do kosza
 site-delete-forever-body = Folder i wszystkie pliki zostaną usunięte bez możliwości odzyskania.
 site-delete-forever = Usuń trwale
+seo-preview-no-url = Przykładowy adres: ustaw publiczny adres witryny w Ustawienia › Ogólne

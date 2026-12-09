@@ -4640,3 +4640,4 @@ error-trash-none = Bu sürücüde çöp kutusu yok (ağ sürücüsü, USB bellek
 site-delete-forever-title = “{ $name }” çöp kutusuna taşınamıyor
 site-delete-forever-body = Klasörü ve tüm dosyaları silinir ve geri alınamaz.
 site-delete-forever = Kalıcı olarak sil
+seo-preview-no-url = Örnek adres: sitenin genel adresini Ayarlar › Genel'de belirleyin

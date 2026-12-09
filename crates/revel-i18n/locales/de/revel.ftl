@@ -4661,3 +4661,4 @@ error-trash-none = Dieses Laufwerk hat keinen Papierkorb (Netzlaufwerk, USB-Stic
 site-delete-forever-title = „{ $name }“ kann nicht in den Papierkorb
 site-delete-forever-body = Ihr Ordner und alle Dateien werden gelöscht und lassen sich nicht wiederherstellen.
 site-delete-forever = Endgültig löschen
+seo-preview-no-url = Beispieladresse: die öffentliche Adresse der Website in Einstellungen › Allgemein festlegen

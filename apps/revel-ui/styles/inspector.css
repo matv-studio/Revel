@@ -1286,3 +1286,4 @@
 .seo-preview-top { display: flex; align-items: center; gap: var(--s-2); }
 .seo-preview-top h2 { margin-right: auto; }
 .seo-preview-page { width: 220px; }
+.seo-g-url.is-empty, .seo-og-domain.is-empty { opacity: .55; font-style: italic; }

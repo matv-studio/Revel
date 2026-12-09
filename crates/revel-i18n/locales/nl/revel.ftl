@@ -4661,3 +4661,4 @@ error-trash-none = Dit station heeft geen prullenbak (netwerkstation, usb-stick 
 site-delete-forever-title = “{ $name }” kan niet naar de prullenbak
 site-delete-forever-body = De map en alle bestanden worden gewist en zijn niet te herstellen.
 site-delete-forever = Definitief verwijderen
+seo-preview-no-url = Voorbeeldadres: stel het openbare adres van de site in bij Instellingen › Algemeen

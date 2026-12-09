@@ -4661,3 +4661,4 @@ error-trash-none = Questa unità non ha cestino (unità di rete, chiavetta USB o
 site-delete-forever-title = «{ $name }» non può andare nel cestino
 site-delete-forever-body = La cartella e tutti i suoi file saranno cancellati senza possibilità di recupero.
 site-delete-forever = Elimina definitivamente
+seo-preview-no-url = Indirizzo di esempio: imposta l'indirizzo pubblico del sito in Impostazioni › Generale

@@ -4664,3 +4664,4 @@ error-trash-none = Ce lecteur n’a pas de corbeille (lecteur réseau, clé USB 
 site-delete-forever-title = « { $name } » ne peut pas aller à la corbeille
 site-delete-forever-body = Son dossier et tous ses fichiers seront effacés, sans retour possible.
 site-delete-forever = Supprimer définitivement
+seo-preview-no-url = Adresse d'exemple : réglez l'adresse publique du site dans Paramètres › Général

@@ -4603,3 +4603,4 @@ error-trash-none = 此驱动器没有回收站（网络驱动器、U 盘或外�
 site-delete-forever-title = “{ $name }”无法移入回收站
 site-delete-forever-body = 其文件夹及所有文件将被清除，无法恢复。
 site-delete-forever = 永久删除
+seo-preview-no-url = 示例地址：请在 设置 › 常规 中设置网站的公开地址

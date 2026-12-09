@@ -4661,3 +4661,4 @@ error-trash-none = Esta unidade não tem lixeira (unidade de rede, pen drive ou 
 site-delete-forever-title = “{ $name }” não pode ir para a lixeira
 site-delete-forever-body = A pasta e todos os arquivos serão apagados sem possibilidade de recuperação.
 site-delete-forever = Excluir permanentemente
+seo-preview-no-url = Endereço de exemplo: defina o endereço público do site em Configurações › Geral

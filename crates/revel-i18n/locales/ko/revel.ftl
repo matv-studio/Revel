@@ -4603,3 +4603,4 @@ error-trash-none = 이 드라이브에는 휴지통이 없습니다(네트워크
 site-delete-forever-title = “{ $name }”을(를) 휴지통으로 옮길 수 없습니다
 site-delete-forever-body = 폴더와 모든 파일이 지워지며 복구할 수 없습니다.
 site-delete-forever = 영구 삭제
+seo-preview-no-url = 예시 주소입니다. 설정 › 일반에서 사이트 공개 주소를 지정하세요

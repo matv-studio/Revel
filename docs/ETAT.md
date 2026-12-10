@@ -31,6 +31,11 @@ dans un nouveau chat du projet « Sites Webs » sans perdre la façon de travail
   - un essai sans objet sur le site se déclare par `skip(nom, raison)` (compté à part).
 - **Version 1.0.0** préparée (versions, README, `docs/notes/v1.0.0.md`) ; brouillon d'une version stable
   plus marqué préversion (`release.yml`), sinon la mise à jour (`releases/latest`) ne l'aurait pas vu.
+- **Revel 1.0.0** : CI verte sur `c835d2e` (essai 48553132713, tous systèmes), étiquette `v1.0.0` posée
+  par `tag.yml` (un premier lancement a reçu une erreur 500 de l'API, le second est passé), installateurs
+  construits par `release.yml` (essai 48557892787) : brouillon « Revel v1.0.0 », 17 fichiers (Windows
+  setup et MSI, macOS Intel et Apple Silicon, deb, rpm, AppImage, signatures, `latest.json`), non marqué
+  préversion. **À publier par l'utilisateur** dans GitHub › Releases.
 - **CI de la 1.0** (D-219, fin) : Geist cyrillique livré, 30 libellés raccourcis avec une marge
   (`/home/claude/work/slack.mjs UI PONT [seuil]` : place maximale de chaque libellé moins largeur du
   texte, dans les quinze langues), horloge d'un bloc gardée telle quelle, trunk sans bash sur Windows.

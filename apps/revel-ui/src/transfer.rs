@@ -95,6 +95,8 @@ fn ImportBox(mode: Mode) -> impl IntoView {
     let list = RwSignal::new(None::<ImportList>);
     let loading = RwSignal::new(false);
     let checked = RwSignal::new(Vec::<String>::new());
+    // Collections du CMS choisies (D-218, site Revel, import de pages).
+    let cols = RwSignal::new(Vec::<String>::new());
     let bring = RwSignal::new(true);
     let plan = RwSignal::new(None::<ImportPlan>);
     let busy = RwSignal::new(false);
@@ -126,6 +128,7 @@ fn ImportBox(mode: Mode) -> impl IntoView {
     });
     // Source changée : liste relue ; fichiers donnés cochés d'office, pages d'un site au choix.
     Effect::new(move |_| {
+        cols.set(Vec::new());
         let Some(src) = source.get() else {
             list.set(None);
             checked.set(Vec::new());
@@ -170,6 +173,7 @@ fn ImportBox(mode: Mode) -> impl IntoView {
                 uses: b,
                 styles: b,
                 media: b,
+                collections: cols.get(),
             },
             // Fichiers HTML : leurs styles toujours repris, leurs images et polices au choix.
             (true, _) => ImportChoice {
@@ -178,6 +182,7 @@ fn ImportBox(mode: Mode) -> impl IntoView {
                 uses: true,
                 styles: true,
                 media: b,
+                collections: Vec::new(),
             },
             (false, _) => ImportChoice {
                 pages: Vec::new(),
@@ -185,6 +190,7 @@ fn ImportBox(mode: Mode) -> impl IntoView {
                 uses: true,
                 styles: b,
                 media: b,
+                collections: Vec::new(),
             },
         }
     };
@@ -208,6 +214,17 @@ fn ImportBox(mode: Mode) -> impl IntoView {
         });
     });
     let count = move || checked.with(Vec::len);
+    // Collections importées : choisies, ou lues par les pages choisies (bilan du cœur).
+    let brought = move |id: &str| {
+        plan.with(|p| {
+            p.as_ref()
+                .is_some_and(|p| p.collections.iter().any(|(s, _)| s == id))
+        })
+    };
+    let ncols = move || {
+        plan.with(|p| p.as_ref().map(|p| p.collections.len()).unwrap_or(0))
+            .max(cols.with(Vec::len))
+    };
     let set_tab = move |t: Tab| {
         if tab.get_untracked() != t {
             files.set(Vec::new());
@@ -332,7 +349,9 @@ fn ImportBox(mode: Mode) -> impl IntoView {
             return;
         };
         let c = untrack(choice);
-        if busy.get_untracked() || (c.pages.is_empty() && c.components.is_empty()) {
+        if busy.get_untracked()
+            || (c.pages.is_empty() && c.components.is_empty() && c.collections.is_empty())
+        {
             return;
         }
         busy.set(true);
@@ -373,16 +392,54 @@ fn ImportBox(mode: Mode) -> impl IntoView {
     // nombre de variables (composants).
     let rows = move || {
         let l = list.get()?;
+        let collections = if pages && tab.get_untracked() == Tab::Site {
+            l.collections.clone()
+        } else {
+            Vec::new()
+        };
         let items = if pages { l.pages } else { l.components };
-        if items.is_empty() {
+        if items.is_empty() && collections.is_empty() {
             return Some(
                 view! { <p class="import-empty muted">{ui.t(if pages { "import-no-pages" } else { "import-no-components" })}</p> }
                     .into_any(),
             );
         }
+        let sections = !collections.is_empty();
+        let col_rows = collections.into_iter().map(|it| {
+            let id = StoredValue::new(it.id.clone());
+            let chosen = move || id.with_value(|i| cols.with(|c| c.contains(i)));
+            // Lue par les pages choisies : cochée d'office, sans décocher (info-bulle).
+            let used = move || !chosen() && id.with_value(|i| brought(i));
+            let path = it.path.replace("{{ ", "{").replace(" }}", "}");
+            let entries = it.entries;
+            view! {
+                <label class="import-item import-collection" data-id=it.id.clone()
+                    title=move || used().then(|| ui.tx("import-collection-used", &[]))>
+                    <input type="checkbox" class="check"
+                        prop:checked=move || chosen() || used()
+                        prop:disabled=used
+                        on:change=move |e| {
+                            let on = event_target_checked(&e);
+                            cols.update(|c| {
+                                c.retain(|x| id.with_value(|i| x != i));
+                                if on {
+                                    c.push(id.get_value());
+                                }
+                            });
+                        }/>
+                    <span class="import-item-name">{it.name.clone()}
+                        <span class="chip import-entries">{ui.tx("import-entries", &[("count", entries.to_string())])}</span>
+                    </span>
+                    <span class="import-item-detail mono">{path}</span>
+                </label>
+            }
+        }).collect_view();
         Some(
             view! {
                 <div class="import-items" role="group">
+                    <Show when=move || sections>
+                        <p class="import-sec">{ui.t("import-sec-pages")}</p>
+                    </Show>
                     {items.into_iter().map(|it| {
                         let id = StoredValue::new(it.id.clone());
                         let label = match (&it.file, tab.get_untracked()) {
@@ -413,6 +470,10 @@ fn ImportBox(mode: Mode) -> impl IntoView {
                             </label>
                         }
                     }).collect_view()}
+                    <Show when=move || sections>
+                        <p class="import-sec" title=move || ui.tx("import-sec-collections-help", &[])>{ui.t("import-sec-collections")}</p>
+                    </Show>
+                    {col_rows}
                 </div>
             }
             .into_any(),
@@ -426,7 +487,18 @@ fn ImportBox(mode: Mode) -> impl IntoView {
         let n = count();
         let mut parts = Vec::new();
         if pages {
-            parts.push(ui.tx("import-count-pages", &[("count", n.to_string())]));
+            if n > 0 || ncols() == 0 {
+                parts.push(ui.tx("import-count-pages", &[("count", n.to_string())]));
+            }
+            let k = ncols();
+            if k > 0 {
+                let e = p.as_ref().map(|p| p.entries).unwrap_or(0);
+                parts.push(format!(
+                    "{} ({})",
+                    ui.tx("import-count-collections", &[("count", k.to_string())]),
+                    ui.tx("import-entries", &[("count", e.to_string())])
+                ));
+            }
             let c = p.as_ref().map(|p| p.components.len()).unwrap_or(0);
             if c > 0 {
                 parts.push(ui.tx("import-count-components", &[("count", c.to_string())]));
@@ -452,8 +524,14 @@ fn ImportBox(mode: Mode) -> impl IntoView {
                     ("vars", p.vars.to_string()),
                 ],
             )];
+            if p.layouts > 0 {
+                v.push(ui.tx("import-plan-layouts", &[("count", p.layouts.to_string())]));
+            }
             for (a, b) in &p.renamed {
                 v.push(format!(".{a} → .{b}"));
+            }
+            for (a, b) in p.collections.iter().filter(|(a, b)| a != b) {
+                v.push(format!("{a} → {b}"));
             }
             Some(v.join("\n"))
         })
@@ -535,9 +613,13 @@ fn ImportBox(mode: Mode) -> impl IntoView {
                     <span class="import-summary muted" title=summary_tip>{summary}</span>
                     <button type="button" class="btn" on:click=move |_| close()>{ui.t("action-cancel")}</button>
                     <button type="button" class="btn btn--primary import-go"
-                        prop:disabled=move || busy.get() || count() == 0 || plan.with(Option::is_none)
+                        prop:disabled=move || busy.get() || count() + ncols() == 0 || plan.with(Option::is_none)
                         on:click=go>
-                        {move || ui.tx(if pages { "import-pages-go" } else { "import-components-go" }, &[("count", count().to_string())])}
+                        {move || if ncols() > 0 {
+                            ui.tx("import-go", &[])
+                        } else {
+                            ui.tx(if pages { "import-pages-go" } else { "import-components-go" }, &[("count", count().to_string())])
+                        }}
                     </button>
                 </div>
             </div>

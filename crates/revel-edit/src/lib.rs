@@ -16,6 +16,7 @@ pub mod classes;
 pub mod collection;
 pub mod command;
 pub mod convert;
+pub mod cssnum;
 pub mod dates;
 pub mod editable;
 pub mod entryprops;

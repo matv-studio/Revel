@@ -4123,8 +4123,8 @@ import-variables = { $count ->
         [one] { $count } वेरिएबल
        *[other] { $count } वेरिएबल
     }
-import-bring-pages = ये पेज जो इस्तेमाल करते हैं वह भी लाएँ (कंपोनेंट, स्टाइल, मीडिया)
-import-bring-pages-help = बंद: इस साइट में न मौजूद कंपोनेंट उनकी सामग्री से बदल दिए जाते हैं; स्टाइल और मीडिया कॉपी नहीं होते।
+import-bring-pages = ये पेज जो उपयोग करते हैं वह लाएँ (कंपोनेंट, संग्रह, स्टाइल, मीडिया)
+import-bring-pages-help = बंद: इस साइट में न मौजूद कंपोनेंट उनकी सामग्री से बदले जाते हैं; संग्रह, स्टाइल और मीडिया कॉपी नहीं होते।
 import-bring-files = उनकी इमेज और फ़ॉन्ट एसेट में कॉपी करें
 import-bring-files-help = बंद: इमेज और फ़ॉन्ट कॉपी नहीं होते और उनके पते वही रहते हैं। स्टाइल हमेशा इम्पोर्ट होते हैं।
 import-bring-components = उनके स्टाइल और मीडिया भी लाएँ
@@ -4754,3 +4754,38 @@ icon-palette = पैलेट
 icon-pinceau = ब्रश
 icon-graphique = चार्ट
 icon-tendance = रुझान
+import-sec-pages = पेज
+import-sec-collections = संग्रह
+import-sec-collections-help = संग्रह अपने आइटम, उनके फ़ील्ड, उनके पेजों का टेम्पलेट और उनके द्वारा उपयोग किया गया मीडिया लाता है
+import-collection-used = चुने गए पेज इसे पढ़ते हैं: उनके साथ आयात होगा
+import-entries = { $count ->
+        [one] { $count } आइटम
+       *[other] { $count } आइटम
+    }
+import-count-collections = { $count ->
+        [one] { $count } संग्रह
+       *[other] { $count } संग्रह
+    }
+import-go = आयात करें
+import-plan-layouts = जोड़े गए पेज टेम्पलेट: { $count }
+insert-prevnext = पिछला / अगला
+insert-help-prevnext = इस पेज से पहले या बाद वाले आइटम का लिंक, उसके फ़ील्ड (शीर्षक, चित्र) के साथ
+insert-text-prevnext = अगला
+prevnext-next-item = अगला आइटम
+prevnext-prev-item = पिछला आइटम
+prevnext-this-page = { $name } · यह पेज
+prevnext-collection-help = वह संग्रह जिसका पेज यह ब्लॉक दिखाता है
+prevnext-item = आइटम
+prevnext-item-help = दिखाया गया आइटम: संग्रह के क्रम में इस पेज से पहले या बाद वाला
+prevnext-previous = पिछला
+prevnext-next = अगला
+prevnext-ends = सिरों पर
+prevnext-hide = छिपाएँ
+prevnext-hide-help = पहला और अंतिम आइटम: ब्लॉक नहीं दिखता
+prevnext-loop = लूप
+prevnext-loop-help = अंतिम आइटम के बाद पहला आता है
+prevnext-order-help = संग्रह का क्रम: बिना अपने क्रम वाली उसकी सूचियों का भी
+styles-beaten = एक ज़्यादा मज़बूत नियम लागू है
+styles-beaten-shows = यह { $value } देता है: पेज { $mine } नहीं, { $value } दिखाता है।
+styles-beaten-go = नियम पर जाएँ
+styles-beaten-set = वहाँ { $value } रखें

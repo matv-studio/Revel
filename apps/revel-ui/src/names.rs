@@ -208,6 +208,7 @@ const BASE_NAMES: &[(&str, &str)] = &[
     ("model", "insert-model"),
     ("mview", "insert-model"),
     ("cms-field", "insert-cms-field"),
+    ("prevnext", "insert-prevnext"),
     ("hscroll", "insert-hscroll"),
     ("tabs-panel", "tabs-panel"),
     ("tabs-bar", "tabs-bar"),
@@ -233,6 +234,37 @@ pub fn with_base(class: String, attrs: &[revel_model::Attr]) -> String {
         .and_then(|a| a.value.as_deref())
         .map(|k| format!("@{k}"))
         .unwrap_or(class)
+}
+
+/// Nom de l'outil « Previous / Next » (D-218) d'après le sens de sa boucle : « Next item » ou
+/// « Previous item » (calques, en-tête de Styles).
+pub fn prev_next_name(ui: Ui, n: &revel_model::Node) -> Option<String> {
+    let revel_model::Node::Element {
+        attrs, children, ..
+    } = n
+    else {
+        return None;
+    };
+    if !attrs
+        .iter()
+        .any(|a| a.name == revel_model::BASE_ATTR && a.value.as_deref() == Some("prevnext"))
+    {
+        return None;
+    }
+    let next = children.iter().find_map(|c| match c {
+        revel_model::Node::Each { expr, .. } => {
+            revel_edit::collection::Query::parse(expr).and_then(|q| q.neighbor)
+        }
+        _ => None,
+    })?;
+    Some(ui.tx(
+        if next.next {
+            "prevnext-next-item"
+        } else {
+            "prevnext-prev-item"
+        },
+        &[],
+    ))
 }
 
 /// Nom affiché d'un élément : classe principale rendue lisible, sinon sa nature.
@@ -382,6 +414,7 @@ pub fn tool_icon(base: &str) -> Option<AnyView> {
         "reveal" => icons::eye(),
         "clock" => icons::clock(),
         "cms-field" => icons::database(),
+        "prevnext" => icons::prevnext(),
         "hscroll" => icons::hscroll(),
         "dragzone" => icons::dragzone(),
         _ => return None,

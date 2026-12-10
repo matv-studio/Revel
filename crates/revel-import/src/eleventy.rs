@@ -856,6 +856,7 @@ fn known_filters(_site: &Site) -> Vec<&'static str> {
         "without",
         "by_slug",
         "by_slugs",
+        "neighbor",
         "where_contains",
         "find_by",
         "date",

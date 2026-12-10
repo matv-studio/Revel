@@ -1540,6 +1540,42 @@ fn register_filters(env: &mut Environment<'static>, input: &BuildInput) {
             items[j as usize].clone()
         });
     }
+    // Outil « Previous / Next » (D-218, nom de Framer) : contenu voisin en liste d'un élément (ou
+    // vide), pour qu'une boucle le montre avec les champs de ce contenu et disparaisse aux bouts.
+    // `collections.pieces | neighbor(page, "next", true)` ; `true` : du dernier au premier.
+    env.add_filter(
+        "neighbor",
+        |v: Value, page: Value, dir: Option<String>, wrap: Option<bool>| {
+            let items = items_of(&v);
+            let url = if page.as_str().is_some() {
+                page.clone()
+            } else {
+                path(&page, "url")
+            };
+            let Some(i) = items.iter().position(|it| path(it, "url") == url) else {
+                return Value::from(Vec::<Value>::new());
+            };
+            let step: isize = if dir.as_deref() == Some("previous") {
+                -1
+            } else {
+                1
+            };
+            let n = items.len() as isize;
+            let j = i as isize + step;
+            let j = if wrap.unwrap_or(false) {
+                j.rem_euclid(n)
+            } else if (0..n).contains(&j) {
+                j
+            } else {
+                return Value::from(Vec::<Value>::new());
+            };
+            // Une collection d'un seul contenu ne se montre pas comme son propre voisin.
+            if j as usize == i {
+                return Value::from(Vec::<Value>::new());
+            }
+            Value::from(vec![items[j as usize].clone()])
+        },
+    );
     // Contenu d'une collection par son identifiant (outil « Champ CMS » hors d'une liste, D-196) :
     // `entry("projets", "atlas").data.client`. Écrit sans filtre ni parenthèse autour, pour que
     // les réglages d'un texte relié le lisent comme un champ.

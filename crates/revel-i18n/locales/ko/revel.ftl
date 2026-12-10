@@ -4121,8 +4121,8 @@ import-no-components = 가져올 컴포넌트 없음
 import-variables = { $count ->
        *[other] 변수 { $count }개
     }
-import-bring-pages = 이 페이지들이 사용하는 것도 가져오기 (컴포넌트, 스타일, 미디어)
-import-bring-pages-help = 끔: 이 사이트에 없는 컴포넌트는 내용으로 바뀌고, 스타일과 미디어는 복사되지 않습니다.
+import-bring-pages = 이 페이지가 사용하는 것도 가져오기 (컴포넌트, 컬렉션, 스타일, 미디어)
+import-bring-pages-help = 끄기: 이 사이트에 없는 컴포넌트는 내용으로 바뀌고 컬렉션, 스타일, 미디어는 복사되지 않습니다.
 import-bring-files = 이미지와 글꼴을 에셋으로 복사
 import-bring-files-help = 끔: 이미지와 글꼴은 복사되지 않고 주소가 그대로 유지됩니다. 스타일은 항상 가져옵니다.
 import-bring-components = 스타일과 미디어도 가져오기
@@ -4699,3 +4699,36 @@ icon-palette = 팔레트
 icon-pinceau = 붓
 icon-graphique = 차트
 icon-tendance = 추세
+import-sec-pages = 페이지
+import-sec-collections = 컬렉션
+import-sec-collections-help = 컬렉션은 항목, 필드, 페이지 템플릿과 사용하는 미디어를 함께 가져옵니다
+import-collection-used = 선택한 페이지가 읽으므로 함께 가져옵니다
+import-entries = { $count ->
+       *[other] { $count }개 항목
+    }
+import-count-collections = { $count ->
+       *[other] 컬렉션 { $count }개
+    }
+import-go = 가져오기
+import-plan-layouts = 추가된 페이지 템플릿: { $count }
+insert-prevnext = 이전 / 다음
+insert-help-prevnext = 이 페이지 앞이나 뒤 항목으로 가는 링크 (제목, 이미지 필드 포함)
+insert-text-prevnext = 다음
+prevnext-next-item = 다음 항목
+prevnext-prev-item = 이전 항목
+prevnext-this-page = { $name } · 이 페이지
+prevnext-collection-help = 이 블록을 보여 주는 페이지의 컬렉션
+prevnext-item = 항목
+prevnext-item-help = 표시할 항목: 컬렉션 순서에서 이 페이지의 앞 또는 뒤 항목
+prevnext-previous = 이전
+prevnext-next = 다음
+prevnext-ends = 끝에서
+prevnext-hide = 숨기기
+prevnext-hide-help = 첫 항목과 마지막 항목: 블록이 표시되지 않습니다
+prevnext-loop = 반복
+prevnext-loop-help = 마지막 항목 다음에는 첫 항목이 옵니다
+prevnext-order-help = 컬렉션 순서: 자체 정렬이 없는 목록에도 적용됩니다
+styles-beaten = 더 강한 규칙이 적용됩니다
+styles-beaten-shows = { $value }(으)로 지정되어 페이지에 { $mine }이(가) 아닌 { $value }이(가) 표시됩니다.
+styles-beaten-go = 규칙으로 이동
+styles-beaten-set = 그곳을 { $value }(으)로 설정

@@ -223,6 +223,41 @@ fn tab_panels(n: &Node, out: &mut std::collections::HashMap<String, String>) {
 }
 
 /// Premier texte écrit sous un nœud (aperçu d'un cadre sans nom, D-217).
+/// Un texte écrit ou une valeur lue (`{{ site.title }}`) se trouve-t-il dedans ?
+fn text_like(n: &Node) -> bool {
+    match n {
+        Node::Text { text } => !text.trim().is_empty(),
+        Node::Out { .. } => true,
+        _ => revel_model::ids::child_lists(n)
+            .into_iter()
+            .flat_map(|l| l.iter())
+            .any(text_like),
+    }
+}
+
+/// Outil « Previous / Next » (D-218) : élément dont la seule boucle lit le contenu voisin ;
+/// (suivant, expression de la boucle).
+fn prev_next_of(n: &Node) -> Option<(bool, String)> {
+    let Node::Element {
+        attrs, children, ..
+    } = n
+    else {
+        return None;
+    };
+    if !attrs
+        .iter()
+        .any(|a| a.name == revel_model::BASE_ATTR && a.value.as_deref() == Some("prevnext"))
+    {
+        return None;
+    }
+    children.iter().find_map(|c| match c {
+        Node::Each { expr, .. } => revel_edit::collection::Query::parse(expr)
+            .and_then(|q| q.neighbor)
+            .map(|nb| (nb.next, expr.clone())),
+        _ => None,
+    })
+}
+
 fn first_text_deep(n: &Node) -> Option<String> {
     if let Node::Text { text } = n {
         let t = text.trim();
@@ -297,7 +332,7 @@ impl<'a> Builder<'a> {
                         "@tabs-bar".to_string()
                     } else if tag.eq_ignore_ascii_case("span")
                         && revel_model::tool_of(attrs).is_none()
-                        && first_text_deep(n).is_some()
+                        && text_like(n)
                         && use_context::<crate::Ui>()
                             .is_some_and(|u| !u.settings.with_untracked(|s| s.classes))
                     {
@@ -307,10 +342,13 @@ impl<'a> Builder<'a> {
                     } else {
                         crate::names::with_base(class_of(attrs), attrs)
                     },
-                    title: tag
-                        .eq_ignore_ascii_case("section")
-                        .then(|| first_heading(children))
-                        .flatten(),
+                    title: if tag.eq_ignore_ascii_case("section") {
+                        first_heading(children)
+                    } else {
+                        // Précédent / suivant (D-218) : sens lu dans sa boucle.
+                        prev_next_of(n)
+                            .map(|(next, _)| if next { "next" } else { "previous" }.to_string())
+                    },
                 },
                 Node::Text { text } => Kind::Text(short(text, 40)),
                 Node::Out { expr } => Kind::Expr(short(expr, 40)),
@@ -390,6 +428,13 @@ impl<'a> Builder<'a> {
                 Node::Each {
                     children, empty, ..
                 } if data_only(children, empty) => Vis::Hide,
+                // Boucle de l'outil « Previous / Next » (D-218) : réglée depuis l'outil, sans ligne.
+                Node::Each { expr, .. }
+                    if revel_edit::collection::Query::parse(expr)
+                        .is_some_and(|q| q.neighbor.is_some()) =>
+                {
+                    Vis::Through
+                }
                 Node::If {
                     then, otherwise, ..
                 } if data_only(then, otherwise) => Vis::Hide,
@@ -474,6 +519,10 @@ impl<'a> Builder<'a> {
                 && revel_model::layer_name(n).is_none_or(|name| !name.trim().eq_ignore_ascii_case(label))
             {
                 self.rows[at].preview = Some(short(label, 48));
+            }
+            // Précédent / suivant (D-218) : la collection en aperçu (« Next item · Pieces »).
+            if let Some((_, expr)) = prev_next_of(n) {
+                self.rows[at].preview = Some(list_label(&expr));
             }
             // Utilisation de composant (D-217) : son repère à côté du nom.
             if matches!(n, Node::Use { .. }) {
@@ -1038,6 +1087,14 @@ fn list_label(expr: &str) -> String {
 
 pub fn label(ui: Ui, k: &Kind) -> String {
     match k {
+        Kind::Element { class, title, .. } if class == "@prevnext" => ui.tx(
+            if title.as_deref() == Some("previous") {
+                "prevnext-prev-item"
+            } else {
+                "prevnext-next-item"
+            },
+            &[],
+        ),
         Kind::Element { tag, class, title } => match title {
             // Sans les classes (D-207) : une section porte le texte de son titre.
             Some(t) if !ui.settings.with(|s| s.classes) && !class.starts_with('@') => t.clone(),

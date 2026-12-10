@@ -4126,8 +4126,8 @@ import-variables = { $count ->
         [one] { $count } Variable
        *[other] { $count } Variablen
     }
-import-bring-pages = Mitbringen, was diese Seiten verwenden (Komponenten, Stile, Medien)
-import-bring-pages-help = Aus: In dieser Website fehlende Komponenten werden durch ihren Inhalt ersetzt; Stile und Medien werden nicht kopiert.
+import-bring-pages = Mitbringen, was diese Seiten nutzen (Komponenten, Sammlungen, Stile, Medien)
+import-bring-pages-help = Aus: In dieser Website fehlende Komponenten werden durch ihren Inhalt ersetzt; Sammlungen, Stile und Medien werden nicht kopiert.
 import-bring-files = Ihre Bilder und Schriften in Assets kopieren
 import-bring-files-help = Aus: Bilder und Schriften werden nicht kopiert und behalten ihre Adressen. Stile werden immer importiert.
 import-bring-components = Ihre Stile und Medien mitbringen
@@ -4757,3 +4757,38 @@ icon-palette = Palette
 icon-pinceau = Pinsel
 icon-graphique = Diagramm
 icon-tendance = Trend
+import-sec-pages = Seiten
+import-sec-collections = Sammlungen
+import-sec-collections-help = Eine Sammlung bringt ihre Einträge, deren Felder, die Vorlage ihrer Seiten und die verwendeten Medien mit
+import-collection-used = Von den gewählten Seiten gelesen: wird mit ihnen importiert
+import-entries = { $count ->
+        [one] { $count } Eintrag
+       *[other] { $count } Einträge
+    }
+import-count-collections = { $count ->
+        [one] { $count } Sammlung
+       *[other] { $count } Sammlungen
+    }
+import-go = Importieren
+import-plan-layouts = Hinzugefügte Seitenvorlagen: { $count }
+insert-prevnext = Zurück / Weiter
+insert-help-prevnext = Link zum Eintrag vor oder nach dieser Seite, mit seinen Feldern (Titel, Bild)
+insert-text-prevnext = Weiter
+prevnext-next-item = Nächster Eintrag
+prevnext-prev-item = Vorheriger Eintrag
+prevnext-this-page = { $name } · diese Seite
+prevnext-collection-help = Sammlung der Seite, die diesen Block zeigt
+prevnext-item = Eintrag
+prevnext-item-help = Angezeigter Eintrag: der vor oder nach dieser Seite in der Reihenfolge der Sammlung
+prevnext-previous = Zurück
+prevnext-next = Weiter
+prevnext-ends = An den Enden
+prevnext-hide = Ausblenden
+prevnext-hide-help = Erster und letzter Eintrag: Der Block wird nicht angezeigt
+prevnext-loop = Schleife
+prevnext-loop-help = Nach dem letzten Eintrag kommt der erste
+prevnext-order-help = Reihenfolge der Sammlung: auch die ihrer Listen ohne eigene Sortierung
+styles-beaten = Eine stärkere Regel gewinnt
+styles-beaten-shows = Sie setzt { $value }: Die Seite zeigt { $value }, nicht { $mine }.
+styles-beaten-go = Zur Regel
+styles-beaten-set = Dort { $value } setzen

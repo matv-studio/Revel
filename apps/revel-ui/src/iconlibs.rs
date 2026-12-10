@@ -204,6 +204,17 @@ pub fn IconLibrariesCard() -> impl IntoView {
     for l in libs() {
         check(l, false);
     }
+    // Connexion revenue : bibliothèques injoignables relues (liste des noms, licence).
+    let on_online = window_event_listener(leptos::ev::online, move |_| {
+        for l in libs() {
+            let failed =
+                states.with_untracked(|m| matches!(m.get(&l.key()), Some(State::Failed(_))));
+            if failed {
+                check(l, false);
+            }
+        }
+    });
+    on_cleanup(move || on_online.remove());
     let suggested = move || {
         let on = libs();
         revel_protocol::suggested_icon_libraries()
@@ -233,11 +244,15 @@ pub fn IconLibrariesCard() -> impl IntoView {
         bad.set(false);
         repo.set(String::new());
         dir.set(String::new());
+        // Licence connue d'une bibliothèque courante : montrée dès l'ajout, même hors connexion.
+        let license = revel_protocol::known_icon_license(&r)
+            .unwrap_or_default()
+            .to_string();
         add_lib(IconLibrary {
             name: name_of(&r),
             repo: r,
             dir: d,
-            license: String::new(),
+            license,
         });
     };
     let revel_count = revel_edit::icons::ICONS.len();

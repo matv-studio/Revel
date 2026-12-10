@@ -93,6 +93,23 @@ fn shown(v: &str, unit: &str) -> String {
         .to_string()
 }
 
+/// Largeur d'écran d'une colonne : ordinateur 1280 px (largeur de base du canevas), sinon celle
+/// de son point de rupture.
+fn column_width(media: Option<&str>) -> f64 {
+    media
+        .and_then(|m| {
+            m.split(':')
+                .nth(1)?
+                .trim()
+                .trim_end_matches(')')
+                .trim_end_matches("px")
+                .trim()
+                .parse::<f64>()
+                .ok()
+        })
+        .unwrap_or(1280.0)
+}
+
 /// Un style : classe, nom, valeurs pour l'en-tête de sa ligne.
 #[derive(Clone, PartialEq)]
 struct Row {
@@ -100,8 +117,8 @@ struct Row {
     name: String,
     meta: String,
     sample_style: String,
-    /// Taille à chaque largeur : (valeur, écrite à cette largeur).
-    sizes: Vec<(String, bool)>,
+    /// Taille à chaque largeur : (valeur montrée, écrite à cette largeur, formule en info-bulle).
+    sizes: Vec<(String, bool, String)>,
     uses: usize,
     sample: String,
 }
@@ -152,19 +169,41 @@ pub fn TextStyles(s: DocSession) -> impl IntoView {
                             })
                         })
                         .collect();
+                    // Taille calculée à la largeur de la colonne (D-218) : `clamp()`, `vw`,
+                    // variables ; la formule en info-bulle.
                     let sizes = order
                         .iter()
-                        .map(
-                            |m| match ts::value(d, &t.class, m.as_deref(), "font-size") {
-                                Some(v) => (shown(&v, "px"), true),
-                                None => (
-                                    ts::effective(d, &t.class, m.as_deref(), "font-size")
-                                        .map(|x| shown(&x.0, "px"))
-                                        .unwrap_or_default(),
-                                    false,
-                                ),
-                            },
-                        )
+                        .map(|m| {
+                            let (raw, here) =
+                                match ts::value(d, &t.class, m.as_deref(), "font-size") {
+                                    Some(v) => (v, true),
+                                    None => (
+                                        ts::effective(d, &t.class, m.as_deref(), "font-size")
+                                            .map(|x| x.0)
+                                            .unwrap_or_default(),
+                                        false,
+                                    ),
+                                };
+                            let width = column_width(m.as_deref());
+                            let var = |name: &str| {
+                                let find = |media: &Option<String>| {
+                                    revel_edit::style::root_vars(d, media)
+                                        .into_iter()
+                                        .find(|v| v.prop == name)
+                                        .map(|v| v.value)
+                                };
+                                find(m).or_else(|| find(&None))
+                            };
+                            // Nombre écrit tel quel (`20px`, `20`) : montré sans calcul.
+                            let plain = shown(&raw, "px").parse::<f64>().is_ok();
+                            match revel_edit::cssnum::px(&raw, width, &var) {
+                                Some(n) if !plain => {
+                                    let n = (n * 10.0).round() / 10.0;
+                                    (format!("{n}"), here, raw.split_whitespace().collect())
+                                }
+                                _ => (shown(&raw, "px"), here, String::new()),
+                            }
+                        })
                         .collect();
                     let info = inv.iter().find(|i| i.name == t.class);
                     let mut sample = String::new();
@@ -186,6 +225,15 @@ pub fn TextStyles(s: DocSession) -> impl IntoView {
                 .collect::<Vec<_>>()
         })
     });
+    let reorder = move |from: usize, to: usize| {
+        let styles = s.doc.with_untracked(|d| {
+            d.as_ref()
+                .map(|d| crate::sortable::moved(d.settings.text_styles.clone(), from, to))
+        });
+        if let Some(styles) = styles {
+            s.apply.run(Command::SetTextStyles { styles });
+        }
+    };
     let run = move |cmds: Vec<Command>| {
         if !cmds.is_empty() {
             s.apply.run(Command::Batch { commands: cmds });
@@ -327,8 +375,9 @@ pub fn TextStyles(s: DocSession) -> impl IntoView {
         <section class="section settings-card ts-settings" data-section="text-styles" style=cols>
             <style>{css}</style>
             {move || (!rows.with(Vec::is_empty)).then(|| view! {
-                <div class="ts-table" role="table" aria-label=ui.t("textstyles-title")>
+                <div class="ts-table" role="table" aria-label=ui.t("textstyles-title") data-sort-list="">
                     <div class="ts-head" role="row">
+                        <span></span>
                         <span class="label" role="columnheader">{ui.t("textstyle-name")}</span>
                         <span class="label" role="columnheader">{ui.t("textstyle-preview")}</span>
                         {move || medias.get().into_iter().map(|m| view! {
@@ -348,20 +397,26 @@ pub fn TextStyles(s: DocSession) -> impl IntoView {
                             let is_open = Memo::new(move |_| open.with(|o| o.as_deref() == Some(c1.as_str())));
                             let sample = if r.sample.is_empty() { r.name.clone() } else { r.sample.clone() };
                             view! {
-                                <div class="ts-item" class:is-open=is_open data-style=data_style>
+                                <div class="ts-item" class:is-open=is_open data-style=data_style data-sort-row="">
                                     <div class="ts-line" role="row" tabindex="0" aria-expanded=move || is_open.get().to_string()
                                         on:click=move |_| open.update(|o| *o = if o.as_deref() == Some(c2.as_str()) { None } else { Some(c2.clone()) })
                                         on:keydown=move |e: web_sys::KeyboardEvent| if e.key() == "Enter" || e.key() == " " {
                                             e.prevent_default();
                                             open.update(|o| *o = if o.as_deref() == Some(c3.as_str()) { None } else { Some(c3.clone()) });
                                         }>
+                                        // Rangés par glisser (D-218) : l'ordre des menus de styles.
+                                        <span class="ts-grip" role="cell" on:click=|e| e.stop_propagation()
+                                            on:keydown=|e: web_sys::KeyboardEvent| e.stop_propagation()>
+                                            {crate::sortable::grip(ui, Callback::new(move |(from, to): (usize, usize)| reorder(from, to)))}
+                                        </span>
                                         <span class="ts-name" role="cell">
                                             <span class="ts-name-text">{r.name.clone()}</span>
                                             <span class="ts-meta">{r.meta.clone()}</span>
                                         </span>
                                         <span class="ts-sample" role="cell" style=r.sample_style.clone()>{sample}</span>
-                                        {r.sizes.iter().map(|(v, here)| view! {
-                                            <span class="ts-num ts-size" class:is-inherited=!here role="cell">{v.clone()}</span>
+                                        {r.sizes.iter().map(|(v, here, formula)| view! {
+                                            <span class="ts-num ts-size" class:is-inherited=!here class:is-computed=!formula.is_empty()
+                                                title=(!formula.is_empty()).then(|| formula.clone()) role="cell">{v.clone()}</span>
                                         }).collect_view()}
                                         <span class="ts-num ts-uses" role="cell">{uses}</span>
                                         <span class="ts-row-menu" role="cell" on:click=|e| e.stop_propagation()>

@@ -4126,8 +4126,8 @@ import-variables = { $count ->
         [one] { $count } variável
        *[other] { $count } variáveis
     }
-import-bring-pages = Trazer o que estas páginas usam (componentes, estilos, mídias)
-import-bring-pages-help = Desativado: os componentes ausentes deste site são substituídos pelo seu conteúdo; estilos e mídias não são copiados.
+import-bring-pages = Trazer o que estas páginas usam (componentes, coleções, estilos, media)
+import-bring-pages-help = Desativado: os componentes em falta neste site são substituídos pelo seu conteúdo; coleções, estilos e media não são copiados.
 import-bring-files = Copiar suas imagens e fontes para Recursos
 import-bring-files-help = Desativado: imagens e fontes não são copiadas e mantêm seus endereços. Os estilos são sempre importados.
 import-bring-components = Trazer seus estilos e mídias
@@ -4757,3 +4757,38 @@ icon-palette = Paleta
 icon-pinceau = Pincel
 icon-graphique = Gráfico
 icon-tendance = Tendência
+import-sec-pages = Páginas
+import-sec-collections = Coleções
+import-sec-collections-help = Uma coleção traz os seus itens, os seus campos, o modelo das suas páginas e os media que usam
+import-collection-used = Lida pelas páginas escolhidas: importada com elas
+import-entries = { $count ->
+        [one] { $count } item
+       *[other] { $count } itens
+    }
+import-count-collections = { $count ->
+        [one] { $count } coleção
+       *[other] { $count } coleções
+    }
+import-go = Importar
+import-plan-layouts = Modelos de página adicionados: { $count }
+insert-prevnext = Anterior / Seguinte
+insert-help-prevnext = Ligação ao item antes ou depois desta página, com os seus campos (título, imagem)
+insert-text-prevnext = Seguinte
+prevnext-next-item = Item seguinte
+prevnext-prev-item = Item anterior
+prevnext-this-page = { $name } · esta página
+prevnext-collection-help = Coleção da página que mostra este bloco
+prevnext-item = Item
+prevnext-item-help = Item mostrado: o anterior ou o seguinte a esta página na ordem da coleção
+prevnext-previous = Anterior
+prevnext-next = Seguinte
+prevnext-ends = Nas extremidades
+prevnext-hide = Ocultar
+prevnext-hide-help = Primeiro e último item: o bloco não é mostrado
+prevnext-loop = Ciclo
+prevnext-loop-help = Depois do último item vem o primeiro
+prevnext-order-help = Ordem da coleção: também a das suas listas sem ordenação própria
+styles-beaten = Uma regra mais forte prevalece
+styles-beaten-shows = Define { $value }: a página mostra { $value }, não { $mine }.
+styles-beaten-go = Ir para a regra
+styles-beaten-set = Definir { $value } lá

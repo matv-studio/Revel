@@ -4121,8 +4121,8 @@ import-no-components = 没有可导入的组件
 import-variables = { $count ->
        *[other] { $count } 个变量
     }
-import-bring-pages = 一并导入这些页面使用的内容（组件、样式、媒体）
-import-bring-pages-help = 关闭：本网站缺少的组件会替换为其内容，样式和媒体不会复制。
+import-bring-pages = 带上这些页面使用的内容（组件、集合、样式、媒体）
+import-bring-pages-help = 关闭：本网站缺少的组件会替换为其内容；集合、样式和媒体不会复制。
 import-bring-files = 将其图片和字体复制到素材
 import-bring-files-help = 关闭：图片和字体不会复制，保留原地址。样式始终会导入。
 import-bring-components = 一并导入其样式和媒体
@@ -4699,3 +4699,36 @@ icon-palette = 调色板
 icon-pinceau = 画笔
 icon-graphique = 图表
 icon-tendance = 趋势
+import-sec-pages = 页面
+import-sec-collections = 集合
+import-sec-collections-help = 集合会带上其条目、字段、页面模板以及它们使用的媒体
+import-collection-used = 所选页面读取此集合：将一并导入
+import-entries = { $count ->
+       *[other] { $count } 个条目
+    }
+import-count-collections = { $count ->
+       *[other] { $count } 个集合
+    }
+import-go = 导入
+import-plan-layouts = 新增页面模板：{ $count }
+insert-prevnext = 上一个 / 下一个
+insert-help-prevnext = 指向本页前一个或后一个条目的链接，带其字段（标题、图片）
+insert-text-prevnext = 下一个
+prevnext-next-item = 下一个条目
+prevnext-prev-item = 上一个条目
+prevnext-this-page = { $name } · 本页
+prevnext-collection-help = 显示此区块的页面所属的集合
+prevnext-item = 条目
+prevnext-item-help = 显示的条目：按集合顺序位于本页之前或之后的条目
+prevnext-previous = 上一个
+prevnext-next = 下一个
+prevnext-ends = 首尾处
+prevnext-hide = 隐藏
+prevnext-hide-help = 第一个和最后一个条目：不显示此区块
+prevnext-loop = 循环
+prevnext-loop-help = 最后一个条目之后是第一个
+prevnext-order-help = 集合的顺序：也是其未单独排序的列表的顺序
+styles-beaten = 更强的规则生效
+styles-beaten-shows = 它设为 { $value }：页面显示 { $value }，而不是 { $mine }。
+styles-beaten-go = 转到该规则
+styles-beaten-set = 在那里设为 { $value }

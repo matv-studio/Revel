@@ -1908,6 +1908,11 @@ textarea.loc-input { resize: vertical; min-height: 64px; }
 .import-item { display: flex; align-items: center; gap: var(--s-2); min-height: 30px; padding: 0 var(--s-2);
   border-radius: var(--radius-sm); font-size: var(--text-sm); cursor: default; }
 .import-item:hover { background: var(--surface-hover); }
+.import-sec { margin: var(--s-2) 2px var(--s-1); font-size: var(--text-xs); font-weight: var(--weight-medium);
+  color: var(--text-faint); }
+.import-sec:first-child { margin-top: 2px; }
+.import-entries { margin-left: 6px; }
+.import-collection input:disabled { opacity: .6; }
 .import-item input { margin: 0; accent-color: var(--primary); flex: none; }
 .import-item-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
 .import-item-detail { flex: none; max-width: 50%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;

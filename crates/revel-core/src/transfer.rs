@@ -33,8 +33,15 @@ const SOURCE_MAX: u64 = 512 * 1024 * 1024;
 /// Pages HTML lues au plus.
 const HTML_MAX: usize = 400;
 
-/// Fusion préparée : bilan, fusion, fichiers à copier (source, arrivée).
-type Prepared = (ImportPlan, Merge, Vec<(PathBuf, PathBuf)>);
+/// Fusion préparée : bilan, fusion, fichiers à copier (source, arrivée), contenus des
+/// collections à écrire (arrivée, texte ou octets) et dossiers qu'ils créent.
+struct Prepared {
+    plan: ImportPlan,
+    merge: Merge,
+    copies: Vec<(PathBuf, PathBuf)>,
+    entries: Vec<(PathBuf, Vec<u8>)>,
+    folders: Vec<PathBuf>,
+}
 
 /// Source lue, gardée pour la fenêtre d'import.
 pub(crate) struct Cached {
@@ -584,6 +591,13 @@ fn plan_of(sel: &Selection, source: &Site, m: &Merge) -> ImportPlan {
         vars: m.vars.len(),
         media: 0,
         renamed: m.renamed.clone(),
+        collections: m
+            .collections
+            .iter()
+            .map(|c| (c.from_id.clone(), c.def.id.clone()))
+            .collect(),
+        entries: 0,
+        layouts: m.layouts.len(),
     }
 }
 
@@ -594,7 +608,182 @@ fn selection(c: &ImportChoice) -> Selection {
         uses: c.uses,
         styles: c.styles,
         media: c.media,
+        collections: c.collections.clone(),
+        cms: true,
+        taken_folders: BTreeSet::new(),
     }
+}
+
+/// Description de chaque collection dans `.pages.yml` (par dossier), champs `component`
+/// remplacés par leur définition : le site ouvert n'a pas les composants de Pages CMS de la
+/// source.
+fn cms_items(dir: &Path) -> HashMap<String, serde_json::Value> {
+    let text = revel_project::pagesyml::read(dir)
+        .ok()
+        .flatten()
+        .unwrap_or_default();
+    let doc = revel_project::parse_yaml(&text).unwrap_or_default();
+    let comps = doc
+        .get("components")
+        .and_then(|c| c.as_object())
+        .cloned()
+        .unwrap_or_default();
+    fn inline(
+        v: &mut serde_json::Value,
+        comps: &serde_json::Map<String, serde_json::Value>,
+        depth: usize,
+    ) {
+        match v {
+            serde_json::Value::Object(o) => {
+                if depth < 8
+                    && let Some(def) = o
+                        .get("component")
+                        .and_then(|c| c.as_str())
+                        .and_then(|c| comps.get(c))
+                        .and_then(|d| d.as_object())
+                {
+                    let own = std::mem::take(o);
+                    *o = def.clone();
+                    o.extend(own.into_iter().filter(|(k, _)| k != "component"));
+                    return inline(v, comps, depth + 1);
+                }
+                for x in o.values_mut() {
+                    inline(x, comps, depth);
+                }
+            }
+            serde_json::Value::Array(a) => {
+                for x in a {
+                    inline(x, comps, depth);
+                }
+            }
+            _ => {}
+        }
+    }
+    let mut out = HashMap::new();
+    for item in doc
+        .get("content")
+        .and_then(|c| c.as_array())
+        .cloned()
+        .unwrap_or_default()
+    {
+        let Some(path) = item.get("path").and_then(|p| p.as_str()) else {
+            continue;
+        };
+        let mut item = item.clone();
+        inline(&mut item, &comps, 0);
+        out.insert(crate::pagescms::norm_path(path), item);
+    }
+    out
+}
+
+/// Libellé d'une collection : celui de `.pages.yml`, sinon son identifiant lisible.
+fn collection_name(
+    c: &revel_model::Collection,
+    items: &HashMap<String, serde_json::Value>,
+) -> String {
+    items
+        .get(&crate::pagescms::norm_path(&c.folder))
+        .and_then(|i| i.get("label"))
+        .and_then(|l| l.as_str())
+        .filter(|l| !l.trim().is_empty())
+        .map(str::to_string)
+        .unwrap_or_else(|| pretty(&c.id))
+}
+
+/// Dossiers déjà présents dans le site ouvert parmi ceux qu'une collection importée pourrait
+/// prendre (`content/pieces`, `content/pieces_2`…).
+fn taken_folders(target: &Path, source: &Site) -> BTreeSet<String> {
+    let mut out = BTreeSet::new();
+    for c in source.collections.iter().filter(|c| c.source.is_folder()) {
+        let base = crate::pagescms::norm_path(&c.folder);
+        let (parent, last) = base.rsplit_once('/').unwrap_or(("", &base));
+        for n in 1..=64 {
+            let f = match (n, parent) {
+                (1, _) => base.clone(),
+                (_, "") => format!("{last}_{n}"),
+                _ => format!("{parent}/{last}_{n}"),
+            };
+            if target.join(&f).exists() {
+                out.insert(f);
+            }
+        }
+    }
+    out
+}
+
+/// Fichier texte d'un dossier de contenus (adresses des médias suivies).
+fn is_text(p: &Path) -> bool {
+    p.extension().and_then(|e| e.to_str()).is_some_and(|e| {
+        matches!(
+            e.to_ascii_lowercase().as_str(),
+            "md" | "markdown" | "json" | "yml" | "yaml" | "txt" | "html" | "njk"
+        )
+    })
+}
+
+/// Adresses de fichiers d'un texte (`/media/a.jpg`, dans le Markdown, le front matter ou du
+/// HTML) remplacées par `place` (médias copiés dans le site ouvert).
+fn rewrite_urls(text: &str, place: &mut dyn FnMut(&str) -> Option<String>) -> String {
+    let b = text.as_bytes();
+    let mut out = String::with_capacity(text.len());
+    let mut last = 0;
+    let mut i = 0;
+    let stop = |c: u8| c.is_ascii_whitespace() || b"\"'()[]<>,`".contains(&c);
+    while i < b.len() {
+        let starts = b[i] == b'/'
+            && b.get(i + 1).is_some_and(|c| *c != b'/' && !stop(*c))
+            && (i == 0 || stop(b[i - 1]) || b[i - 1] == b':' || b[i - 1] == b'=');
+        if !starts {
+            i += 1;
+            continue;
+        }
+        let mut j = i;
+        while j < b.len() && !stop(b[j]) {
+            j += 1;
+        }
+        let url = &text[i..j];
+        let (path, tail) = match url.find(['?', '#']) {
+            Some(k) => (&url[..k], &url[k..]),
+            None => (url, ""),
+        };
+        if path.rsplit('/').next().is_some_and(|f| f.contains('.'))
+            && let Some(to) = place(&percent_decode(path))
+            && to != path
+        {
+            out.push_str(&text[last..i]);
+            out.push_str(&to);
+            out.push_str(tail);
+            last = j;
+        }
+        i = j;
+    }
+    out.push_str(&text[last..]);
+    out
+}
+
+/// Fichiers d'un dossier, de proche en proche (chemins relatifs).
+fn files_under(dir: &Path) -> Vec<PathBuf> {
+    let mut out = Vec::new();
+    let mut todo = vec![PathBuf::new()];
+    while let Some(rel) = todo.pop() {
+        let Ok(rd) = std::fs::read_dir(dir.join(&rel)) else {
+            continue;
+        };
+        for e in rd.flatten() {
+            let name = e.file_name();
+            if name.to_string_lossy().starts_with('.') {
+                continue;
+            }
+            let Ok(t) = e.file_type() else { continue };
+            if t.is_dir() {
+                todo.push(rel.join(&name));
+            } else if t.is_file() {
+                out.push(rel.join(&name));
+            }
+        }
+    }
+    out.sort();
+    out
 }
 
 /// Site vide qui reçoit des composants (export, import de fichiers HTML en composants).
@@ -706,6 +895,7 @@ impl Core {
                 path: p.path.clone(),
                 props: 0,
                 file: s.files.get(&p.id).cloned(),
+                entries: 0,
             })
             .collect();
         if matches!(src, ImportSource::Html { .. }) {
@@ -722,12 +912,35 @@ impl Core {
                 path: String::new(),
                 props: c.props.len(),
                 file: s.files.get(&c.id).cloned(),
+                entries: 0,
+            })
+            .collect();
+        // Collections d'un site Revel (dossier de contenus).
+        let items = cms_items(&s.project.dir);
+        let collections = s
+            .project
+            .site
+            .collections
+            .iter()
+            .filter(|c| c.source.is_folder() && !c.folder.is_empty())
+            .map(|c| ImportItem {
+                id: c.id.clone(),
+                name: collection_name(c, &items),
+                path: c.path.clone().unwrap_or_default(),
+                props: 0,
+                file: None,
+                entries: s
+                    .project
+                    .entries_of(&c.folder)
+                    .map(|e| e.len())
+                    .unwrap_or(0),
             })
             .collect();
         Ok(ImportList {
             name: s.name.clone(),
             pages,
             components,
+            collections,
             warnings: s.warnings.clone(),
         })
     }
@@ -747,14 +960,53 @@ impl Core {
             })
         })?;
         let (dir, prefix) = media_target(&target);
-        let sel = selection(choice);
+        let mut sel = selection(choice);
+        sel.taken_folders = taken_folders(&target.dir, &source.project.site);
         let mut placer = Placer::new(&source.project, &target, dir, prefix);
-        let m = merge::merge(&target.site, &source.project.site, &sel, &mut |u| {
+        let mut m = merge::merge(&target.site, &source.project.site, &sel, &mut |u| {
             placer.place(u)
         });
+        // Collections : description de `.pages.yml` et contenus (adresses des médias suivies).
+        let items = cms_items(&source.project.dir);
+        let mut entries = Vec::new();
+        let mut folders = Vec::new();
+        let mut count = 0;
+        for c in &mut m.collections {
+            c.config = items
+                .get(&crate::pagescms::norm_path(&c.from_folder))
+                .cloned()
+                .unwrap_or_else(|| serde_json::json!({ "label": pretty(&c.from_id) }));
+            let from = source.project.dir.join(&c.from_folder);
+            let to = target.dir.join(&c.def.folder);
+            folders.push(to.clone());
+            for rel in files_under(&from) {
+                let f = from.join(&rel);
+                let bytes = std::fs::read(&f)?;
+                if rel
+                    .extension()
+                    .is_some_and(|e| e == "md" || e == "markdown")
+                    && rel.components().count() == 1
+                {
+                    count += 1;
+                }
+                let bytes = match (choice.media && is_text(&rel), String::from_utf8(bytes)) {
+                    (true, Ok(t)) => rewrite_urls(&t, &mut |u| placer.place(u)).into_bytes(),
+                    (_, Ok(t)) => t.into_bytes(),
+                    (_, Err(e)) => e.into_bytes(),
+                };
+                entries.push((to.join(&rel), bytes));
+            }
+        }
         let mut plan = plan_of(&sel, &source.project.site, &m);
         plan.media = placer.copies.len();
-        Ok((plan, m, placer.copies))
+        plan.entries = count;
+        Ok(Prepared {
+            plan,
+            merge: m,
+            copies: placer.copies,
+            entries,
+            folders,
+        })
     }
 
     /// Ce que l'import ajoutera (bilan affiché avant l'import).
@@ -764,7 +1016,7 @@ impl Core {
         src: &ImportSource,
         choice: &ImportChoice,
     ) -> Result<ImportPlan> {
-        Ok(self.import_prepare(site, src, choice)?.0)
+        Ok(self.import_prepare(site, src, choice)?.plan)
     }
 
     /// Importe les pages et composants choisis dans le site ouvert (une étape d'annulation).
@@ -778,32 +1030,59 @@ impl Core {
             // Dossier des médias créé et déclaré s'il manque.
             self.media_dir(site)?;
         }
-        let (plan, m, copies) = self.import_prepare(site, src, choice)?;
+        let Prepared {
+            plan,
+            merge: m,
+            copies,
+            entries,
+            folders,
+        } = self.import_prepare(site, src, choice)?;
         // Tout est déjà là à l'identique (composant réimporté) : rien à ajouter.
         if m.is_empty() {
             return Ok((self.session_state(site)?, plan));
         }
         let mut written = Vec::new();
+        // Échec : fichiers copiés retirés, dossiers des collections (créés ici) aussi.
+        let undo = |written: &[PathBuf]| {
+            for f in written {
+                let _ = std::fs::remove_file(f);
+            }
+            for d in &folders {
+                let _ = std::fs::remove_dir_all(d);
+            }
+        };
+        for d in &folders {
+            if d.exists() {
+                return Err(file_err(d.display()));
+            }
+        }
         for (from, to) in &copies {
             if let Some(p) = to.parent() {
                 std::fs::create_dir_all(p)?;
             }
             if let Err(e) = std::fs::copy(from, to) {
-                for f in &written {
-                    let _ = std::fs::remove_file(f);
-                }
+                undo(&written);
                 return Err(e.into());
             }
             written.push(to.clone());
+        }
+        // Contenus écrits avant la collection : sa description les retrouve.
+        for (to, bytes) in &entries {
+            let r = to
+                .parent()
+                .map_or(Ok(()), std::fs::create_dir_all)
+                .and_then(|_| std::fs::write(to, bytes));
+            if let Err(e) = r {
+                undo(&written);
+                return Err(e.into());
+            }
         }
         let target = self.with_project(site, |p| Ok(p.site.clone()))?;
         let commands = merge::commands(&target, &m);
         match self.edit_apply(site, revel_edit::Command::Batch { commands }, false) {
             Ok(state) => Ok((state, plan)),
             Err(e) => {
-                for f in &written {
-                    let _ = std::fs::remove_file(f);
-                }
+                undo(&written);
                 Err(e)
             }
         }

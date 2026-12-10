@@ -782,6 +782,13 @@ pub fn hscroll() -> AnyView {
 }
 
 /// Zone de glisser (D-217) : cadre pointillé, flèches dans les quatre sens.
+/// Précédent / suivant (D-218) : une fiche entre deux chevrons.
+pub fn prevnext() -> AnyView {
+    svg(
+        r#"<rect x="5" y="3" width="6" height="10" rx="1"/><path d="M3 6 1.5 8 3 10M13 6l1.5 2-1.5 2"/>"#,
+    )
+}
+
 pub fn dragzone() -> AnyView {
     svg(
         r#"<rect x="1.5" y="1.5" width="13" height="13" rx="1.5" stroke-dasharray="2 2"/><path d="M8 4.5v7M4.5 8h7M8 4.5 6.8 5.7M8 4.5l1.2 1.2M8 11.5l-1.2-1.2M8 11.5l1.2-1.2M4.5 8l1.2-1.2M4.5 8l1.2 1.2M11.5 8l-1.2-1.2M11.5 8l-1.2 1.2"/>"#,

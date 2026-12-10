@@ -189,6 +189,12 @@ pub fn Label(
     let ui = sx.ui;
     let id = menu_id();
     let origin = Memo::new(move |_| group_origin(sx, props));
+    let warn_id = menu_id();
+    let beaten = Memo::new(move |_| {
+        props
+            .iter()
+            .find_map(|p| sx.beaten(p).map(|b| (p.to_string(), b)))
+    });
     let drag = Scrub::new();
     let click = move |alt: bool| {
         if alt {
@@ -247,7 +253,53 @@ pub fn Label(
             }
             on:click=move |e: ev::MouseEvent| { if scrub.is_none() { click(e.alt_key()) } }>
             <span class="style-label-text">{ui.t(key)}</span>
+            // Valeur battue par une règle plus forte (D-218) : alerte, explication et remèdes.
+            {move || beaten.get().map(|_| view! {
+                <button type="button" class="style-beaten" class:is-open=move || sx.menu.get() == Some(warn_id)
+                    title=ui.t("styles-beaten") aria-label=ui.t("styles-beaten")
+                    on:pointerdown=|e: ev::PointerEvent| e.stop_propagation()
+                    on:pointerup=|e: ev::PointerEvent| e.stop_propagation()
+                    on:click=move |e: ev::MouseEvent| { e.stop_propagation(); sx.toggle_menu(warn_id); }>
+                    {crate::icons::warning()}
+                </button>
+            })}
         </span>
+        <Pop sx id=warn_id>
+            {move || beaten.get().map(|(prop, b)| {
+                let sel = b.selector.clone();
+                let rule = b.rule.clone();
+                let mine = b.mine.clone();
+                view! {
+                    <div class="pop-beaten">
+                        <p class="pop-beaten-title">{ui.t("styles-beaten")}</p>
+                        <p class="pop-text"><code class="pop-beaten-sel">{b.selector.clone()}</code>
+                            {(!b.source.is_empty()).then(|| format!(" · {}", b.source))}</p>
+                        <p class="pop-text">{ui.tx("styles-beaten-shows", &[("value", b.value.clone()), ("mine", b.mine.clone())])}</p>
+                        <div class="pop-beaten-acts">
+                            <button type="button" class="btn btn--small" data-action="beaten-go"
+                                on:click=move |_| { sx.menu.set(None); sx.selector.set(sel.clone()); }>
+                                {ui.t("styles-beaten-go")}</button>
+                            {rule.map(|id| {
+                                let prop = prop.clone();
+                                let label = ui.tx("styles-beaten-set", &[("value", mine.clone())]);
+                                view! {
+                                    <button type="button" class="btn btn--small" data-action="beaten-set"
+                                        on:click=move |_| {
+                                            sx.menu.set(None);
+                                            sx.ed.apply(sx.ui, revel_edit::Command::SetDecl {
+                                                rule: id.clone(),
+                                                prop: prop.clone(),
+                                                value: Some(mine.clone()),
+                                                important: false,
+                                            }, false);
+                                        }>{label}</button>
+                                }
+                            })}
+                        </div>
+                    </div>
+                }
+            })}
+        </Pop>
         <Pop sx id>
             <div class="pop-origin">
                 <p class="pop-text">{move || sx.origin_text(&origin.get().0)}</p>

@@ -678,6 +678,15 @@ fn groups() -> Vec<(&'static str, Vec<Item>)> {
                     false,
                 ),
                 item(
+                    Preset::PrevNext,
+                    "insert-prevnext",
+                    "insert-help-prevnext",
+                    "insert-text-prevnext",
+                    icons::prevnext,
+                    "div",
+                    true,
+                ),
+                item(
                     Preset::ListFilters,
                     "insert-filters",
                     "insert-help-filters",
@@ -1235,6 +1244,29 @@ fn insert_at(ui: Ui, ed: Ed, preset: Preset, text_key: &str, parent: Parent, ind
     // Champ CMS (D-182) : relié d'emblée au premier champ de texte lisible à cet endroit.
     if preset == Preset::CmsField
         && let Some(node) = crate::blocks::cms_field_node(ed, &parent)
+    {
+        ed.apply(
+            ui,
+            Command::Insert {
+                parent,
+                index,
+                node,
+            },
+            false,
+        );
+        return;
+    }
+    // Précédent / suivant (D-218) : sur la collection des pages du gabarit où il est posé.
+    if preset == Preset::PrevNext
+        && let Some(node) = ed.doc.with_untracked(|d| {
+            let d = d.as_ref()?;
+            let at = revel_edit::Target {
+                owner: parent.owner.clone(),
+                node: parent.node.clone().unwrap_or_default(),
+            };
+            let col = crate::blocks::template_collection(d, &at)?;
+            Some(revel_edit::make::prev_next(d, &col, &text))
+        })
     {
         ed.apply(
             ui,

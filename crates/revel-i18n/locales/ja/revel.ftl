@@ -4121,8 +4121,8 @@ import-no-components = 読み込めるコンポーネントはありません
 import-variables = { $count ->
        *[other] 変数 { $count } 個
     }
-import-bring-pages = これらのページが使うもの（コンポーネント、スタイル、メディア）も読み込む
-import-bring-pages-help = オフ：このサイトにないコンポーネントは中身に置き換えられ、スタイルとメディアはコピーされません。
+import-bring-pages = これらのページが使うものも取り込む（コンポーネント、コレクション、スタイル、メディア）
+import-bring-pages-help = オフ：このサイトにないコンポーネントは中身に置き換えられ、コレクション、スタイル、メディアはコピーされません。
 import-bring-files = 画像とフォントをアセットにコピー
 import-bring-files-help = オフ：画像とフォントはコピーされず、アドレスはそのままです。スタイルは常に読み込まれます。
 import-bring-components = スタイルとメディアも読み込む
@@ -4699,3 +4699,36 @@ icon-palette = パレット
 icon-pinceau = ブラシ
 icon-graphique = グラフ
 icon-tendance = トレンド
+import-sec-pages = ページ
+import-sec-collections = コレクション
+import-sec-collections-help = コレクションは項目、そのフィールド、ページのテンプレート、使用するメディアをまとめて取り込みます
+import-collection-used = 選択したページが読み込むため、一緒に取り込まれます
+import-entries = { $count ->
+       *[other] { $count } 件
+    }
+import-count-collections = { $count ->
+       *[other] { $count } コレクション
+    }
+import-go = 取り込む
+import-plan-layouts = 追加されたページテンプレート：{ $count }
+insert-prevnext = 前へ / 次へ
+insert-help-prevnext = このページの前後の項目へのリンク（タイトル、画像などのフィールド付き）
+insert-text-prevnext = 次へ
+prevnext-next-item = 次の項目
+prevnext-prev-item = 前の項目
+prevnext-this-page = { $name } · このページ
+prevnext-collection-help = このブロックを表示するページのコレクション
+prevnext-item = 項目
+prevnext-item-help = 表示する項目：コレクションの順でこのページの前または次のもの
+prevnext-previous = 前
+prevnext-next = 次
+prevnext-ends = 端では
+prevnext-hide = 隠す
+prevnext-hide-help = 最初と最後の項目ではブロックを表示しません
+prevnext-loop = ループ
+prevnext-loop-help = 最後の項目の次は最初の項目
+prevnext-order-help = コレクションの順序：独自の並べ替えがないリストにも適用
+styles-beaten = より強いルールが優先されています
+styles-beaten-shows = { $value } を指定しているため、ページには { $mine } ではなく { $value } が表示されます。
+styles-beaten-go = ルールへ移動
+styles-beaten-set = そこを { $value } にする

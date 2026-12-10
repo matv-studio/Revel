@@ -1287,3 +1287,20 @@
 .seo-preview-top h2 { margin-right: auto; }
 .seo-preview-page { width: 220px; }
 .seo-g-url.is-empty, .seo-og-domain.is-empty { opacity: .55; font-style: italic; }
+
+/* Précédent / suivant (D-218) : ordre de la collection, champ et sens. */
+.style-control.prevnext-order { flex-direction: row; align-items: center; gap: var(--s-1); }
+.style-control.prevnext-order > .select { flex: 1; min-width: 0; width: auto; }
+.style-control.prevnext-order .prevnext-dir { flex: none; }
+
+/* Valeur battue par une règle plus forte (D-218, maquette override-5). */
+.style-label .style-beaten { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-left: 2px; padding: 0;
+  border: 0; border-radius: var(--radius-sm); background: none; color: var(--warning-text); cursor: pointer; vertical-align: middle; }
+.style-label .style-beaten:hover, .style-label .style-beaten.is-open { background: var(--surface-hover); }
+.style-label .style-beaten svg.icon { width: 13px; height: 13px; }
+.style-label:has(.style-beaten) { display: inline-flex; align-items: center; }
+.pop-beaten { display: flex; flex-direction: column; gap: var(--s-2); max-width: 260px; }
+.pop-beaten-title { margin: 0; font-weight: var(--weight-medium); color: var(--text); }
+.pop-beaten .pop-text { margin: 0; }
+.pop-beaten-sel { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--text); }
+.pop-beaten-acts { display: flex; flex-wrap: wrap; gap: var(--s-1); }

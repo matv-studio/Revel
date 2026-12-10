@@ -118,6 +118,28 @@ pub fn suggested_icon_libraries() -> Vec<IconLibrary> {
     ]
 }
 
+/// Licence connue d'une bibliothèque d'icônes courante (identifiant SPDX, vérifiée le
+/// 10/12/2026) : montrée dès l'ajout, même sans connexion ; celle lue sur le dépôt l'emporte.
+pub fn known_icon_license(repo: &str) -> Option<&'static str> {
+    const KNOWN: &[(&str, &str)] = &[
+        ("lucide-icons/lucide", "ISC"),
+        ("tabler/tabler-icons", "MIT"),
+        ("phosphor-icons/core", "MIT"),
+        ("tailwindlabs/heroicons", "MIT"),
+        ("feathericons/feather", "MIT"),
+        ("ionic-team/ionicons", "MIT"),
+        ("primer/octicons", "MIT"),
+        ("iconoir-icons/iconoir", "MIT"),
+        ("twbs/icons", "MIT"),
+        ("radix-ui/icons", "MIT"),
+        ("simple-icons/simple-icons", "CC0-1.0"),
+        ("google/material-design-icons", "Apache-2.0"),
+        ("templarian/materialdesign", "Apache-2.0"),
+    ];
+    let r = repo.trim().trim_matches('/').to_ascii_lowercase();
+    KNOWN.iter().find(|(k, _)| *k == r).map(|(_, l)| *l)
+}
+
 fn default_icon_libraries() -> Vec<IconLibrary> {
     suggested_icon_libraries().into_iter().take(1).collect()
 }
@@ -153,6 +175,9 @@ pub struct ImportItem {
     /// Fichier HTML d'origine (import de fichiers HTML).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub file: Option<String>,
+    /// Collection : nombre de contenus (D-218).
+    #[serde(default, skip_serializing_if = "is_zero_usize")]
+    pub entries: usize,
 }
 
 /// Contenu d'une source d'import.
@@ -162,6 +187,9 @@ pub struct ImportList {
     pub name: String,
     pub pages: Vec<ImportItem>,
     pub components: Vec<ImportItem>,
+    /// Collections du CMS (site Revel) : libellé, adresse de leurs pages, nombre de contenus.
+    #[serde(default)]
+    pub collections: Vec<ImportItem>,
     #[serde(default)]
     pub warnings: Vec<String>,
 }
@@ -182,6 +210,10 @@ pub struct ImportChoice {
     /// Fichiers des médias copiés.
     #[serde(default)]
     pub media: bool,
+    /// Collections du CMS choisies (avec `uses`, celles que lisent les pages viennent aussi),
+    /// avec leurs contenus et le gabarit de leurs pages (D-218).
+    #[serde(default)]
+    pub collections: Vec<String>,
 }
 
 /// Bilan d'un import (prévu, ou fait).
@@ -201,6 +233,15 @@ pub struct ImportPlan {
     pub media: usize,
     /// Classes renommées (avant, après).
     pub renamed: Vec<(String, String)>,
+    /// Collections ajoutées : identifiant dans la source → identifiant dans le site ouvert.
+    #[serde(default)]
+    pub collections: Vec<(String, String)>,
+    /// Contenus copiés avec elles.
+    #[serde(default)]
+    pub entries: usize,
+    /// Gabarits ajoutés.
+    #[serde(default)]
+    pub layouts: usize,
 }
 
 /// Noms des icônes d'une bibliothèque (D-205), gardés sur l'ordinateur.
@@ -1527,6 +1568,20 @@ pub struct SyncConflictItem {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn licences_connues() {
+        assert_eq!(known_icon_license("Ionic-Team/ionicons/"), Some("MIT"));
+        assert_eq!(
+            known_icon_license("simple-icons/simple-icons"),
+            Some("CC0-1.0")
+        );
+        assert_eq!(known_icon_license("someone/icons"), None);
+        // Bibliothèques proposées : même licence que la table.
+        for l in suggested_icon_libraries() {
+            assert_eq!(known_icon_license(&l.repo), Some(l.license.as_str()));
+        }
+    }
 
     #[test]
     fn evenements_json() {

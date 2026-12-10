@@ -37,6 +37,7 @@
     if (!hid) {
       hid = document.createElement("style");
       hid.setAttribute("data-rv-hidden", "");
+      hid.setAttribute("data-rv-ui", "");
       hid.textContent = "[data-revel-hidden]{display:none!important}";
       document.head.appendChild(hid);
     }
@@ -101,6 +102,7 @@
   // Canevas d'un composant : emplacement du contenu (D-118) montré en pointillé.
   if (STAGE) {
     const st = document.createElement("style");
+    st.setAttribute("data-rv-ui", "");
     st.textContent = "[data-revel-slot]{outline:1px dashed rgba(124,92,255,.75);outline-offset:-1px;min-height:24px}";
     document.head.appendChild(st);
   }
@@ -484,6 +486,7 @@
   };
   // Pointeur de la page : flèche de redimensionnement sur une poignée.
   const cursorStyle = document.createElement("style");
+  cursorStyle.setAttribute("data-rv-ui", "");
   let cursorAxis = null;
   const setCursor = (axis) => {
     if (axis === cursorAxis) return;
@@ -641,6 +644,93 @@
     }
     return s;
   };
+  // Règle qui l'emporte pour chaque propriété suivie (D-218) : règles des feuilles du site qui
+  // visent l'élément, à la largeur du canevas ; importance, spécificité, puis ordre. Le panneau
+  // signale une valeur réglée sur la classe mais battue par une règle plus forte.
+  const specOf = (sel) => {
+    let a = 0, b = 0, c = 0;
+    let s = sel.replace(/:where\((?:[^()]|\([^()]*\))*\)/g, " ");
+    s = s.replace(/:(is|not|has|matches)\(((?:[^()]|\([^()]*\))*)\)/g, (_, f, arg) => {
+      const best = arg.split(",").map(specOf).reduce((x, y) => (cmpSpec(x, y) >= 0 ? x : y), [0, 0, 0]);
+      a += best[0]; b += best[1]; c += best[2];
+      return " ";
+    });
+    s = s.replace(/\[[^\]]*\]/g, () => { b += 1; return " "; });
+    s = s.replace(/::[\w-]+(\([^)]*\))?/g, () => { c += 1; return " "; });
+    s = s.replace(/#[\w-]+/g, () => { a += 1; return " "; });
+    s = s.replace(/\.[\w-]+/g, () => { b += 1; return " "; });
+    s = s.replace(/:[\w-]+(\([^)]*\))?/g, () => { b += 1; return " "; });
+    c += (s.match(/(^|[\s>+~(])[a-zA-Z][\w-]*/g) || []).length;
+    return [a, b, c];
+  };
+  const cmpSpec = (x, y) => (x[0] - y[0]) || (x[1] - y[1]) || (x[2] - y[2]);
+  // Clé (importance, spécificité, ordre) plus forte que l'autre.
+  const later = (x, y) => { for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; };
+  const splitTop = (t) => {
+    const out = []; let depth = 0, cur = "";
+    for (const ch of t) {
+      if (ch === "(" || ch === "[") depth += 1;
+      else if (ch === ")" || ch === "]") depth -= 1;
+      if (ch === "," && depth === 0) { out.push(cur.trim()); cur = ""; } else cur += ch;
+    }
+    if (cur.trim()) out.push(cur.trim());
+    return out;
+  };
+  const winners = (el, props) => {
+    const best = {};
+    let order = 0;
+    const consider = (rule, media) => {
+      let spec = null, matched = "";
+      for (const part of splitTop(rule.selectorText || "")) {
+        if (part.includes("::")) continue;
+        let ok = false;
+        try { ok = el.matches(part); } catch (_) { ok = false; }
+        if (!ok) continue;
+        const sp = specOf(part);
+        if (!spec || cmpSpec(sp, spec) > 0) { spec = sp; matched = part; }
+      }
+      order += 1;
+      if (!spec) return;
+      const file = rule.parentStyleSheet && rule.parentStyleSheet.href
+        ? decodeURIComponent(rule.parentStyleSheet.href.split(/[?#]/)[0].split("/").pop() || "") : "";
+      for (const p of props) {
+        const v = rule.style.getPropertyValue(p);
+        if (!v) continue;
+        const imp = rule.style.getPropertyPriority(p) === "important" ? 1 : 0;
+        const key = [imp, spec[0], spec[1], spec[2], order];
+        const cur = best[p];
+        if (!cur || later(key, cur.key)) {
+          best[p] = { key, sel: matched, media, value: v.trim(), file };
+        }
+      }
+    };
+    const walk = (rules, media) => {
+      for (const r of rules) {
+        if (r.type === 1) consider(r, media);
+        else if (r.type === 4) {
+          let ok = false;
+          try { ok = window.matchMedia(r.media.mediaText).matches; } catch (_) { ok = false; }
+          if (ok) walk(r.cssRules, r.media.mediaText);
+        } else if (r.cssRules && (r.type === 12 || (r.constructor && /Layer|Supports|Container/.test(r.constructor.name)))) {
+          walk(r.cssRules, media);
+        }
+      }
+    };
+    for (const sheet of document.styleSheets) {
+      if (sheet.ownerNode && sheet.ownerNode.hasAttribute && sheet.ownerNode.hasAttribute("data-rv-ui")) continue;
+      let rules = null;
+      try { rules = sheet.cssRules; } catch (_) { rules = null; }
+      if (rules) walk(rules, "");
+    }
+    const out = {};
+    for (const p of props) {
+      // Style écrit sur l'élément : il l'emporte sur les règles non importantes.
+      const inline = el.style && el.style.getPropertyValue(p);
+      if (inline && !(best[p] && best[p].key[0] === 1)) { out[p] = ["[style]", "", inline.trim(), ""]; continue; }
+      if (best[p]) out[p] = [best[p].sel, best[p].media, best[p].value, best[p].file];
+    }
+    return out;
+  };
   let stateNow = "";
   const sendComputed = () => {
     clearTimeout(computedTimer);
@@ -662,6 +752,7 @@
       }
       values["--rv-background"] = bg || "rgb(255, 255, 255)";
       values["--rv-states"] = statesOf(styled(selected)).join("\n");
+      values["--rv-win"] = part ? "{}" : JSON.stringify(winners(styled(selected), watched));
       post({ type: "computed", id: selected.getAttribute("data-rv"), values });
     }, 30);
   };

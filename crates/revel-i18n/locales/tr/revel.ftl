@@ -4123,8 +4123,8 @@ import-variables = { $count ->
         [one] { $count } değişken
        *[other] { $count } değişken
     }
-import-bring-pages = Bu sayfaların kullandıklarını getir (bileşenler, stiller, medya)
-import-bring-pages-help = Kapalı: bu sitede olmayan bileşenler içerikleriyle değiştirilir; stiller ve medya kopyalanmaz.
+import-bring-pages = Bu sayfaların kullandıklarını getir (bileşenler, koleksiyonlar, stiller, medya)
+import-bring-pages-help = Kapalı: bu sitede olmayan bileşenler içerikleriyle değiştirilir; koleksiyonlar, stiller ve medya kopyalanmaz.
 import-bring-files = Görsellerini ve yazı tiplerini Varlıklar’a kopyala
 import-bring-files-help = Kapalı: görseller ve yazı tipleri kopyalanmaz, adreslerini korur. Stiller her zaman içe aktarılır.
 import-bring-components = Stillerini ve medyalarını getir
@@ -4736,3 +4736,38 @@ icon-palette = Palet
 icon-pinceau = Fırça
 icon-graphique = Grafik
 icon-tendance = Eğilim
+import-sec-pages = Sayfalar
+import-sec-collections = Koleksiyonlar
+import-sec-collections-help = Bir koleksiyon öğelerini, alanlarını, sayfalarının şablonunu ve kullandıkları medyayı getirir
+import-collection-used = Seçilen sayfalar tarafından okunuyor: onlarla birlikte içe aktarılır
+import-entries = { $count ->
+        [one] { $count } öğe
+       *[other] { $count } öğe
+    }
+import-count-collections = { $count ->
+        [one] { $count } koleksiyon
+       *[other] { $count } koleksiyon
+    }
+import-go = İçe aktar
+import-plan-layouts = Eklenen sayfa şablonları: { $count }
+insert-prevnext = Önceki / Sonraki
+insert-help-prevnext = Bu sayfadan önceki veya sonraki öğeye bağlantı, alanlarıyla (başlık, görsel)
+insert-text-prevnext = Sonraki
+prevnext-next-item = Sonraki öğe
+prevnext-prev-item = Önceki öğe
+prevnext-this-page = { $name } · bu sayfa
+prevnext-collection-help = Bu bloğu gösteren sayfanın koleksiyonu
+prevnext-item = Öğe
+prevnext-item-help = Gösterilen öğe: koleksiyon sırasında bu sayfadan önceki veya sonraki
+prevnext-previous = Önceki
+prevnext-next = Sonraki
+prevnext-ends = Uçlarda
+prevnext-hide = Gizle
+prevnext-hide-help = İlk ve son öğe: blok gösterilmez
+prevnext-loop = Döngü
+prevnext-loop-help = Son öğeden sonra ilk öğe gelir
+prevnext-order-help = Koleksiyonun sırası: kendi sıralaması olmayan listelerinin de sırası
+styles-beaten = Daha güçlü bir kural geçerli
+styles-beaten-shows = { $value } değerini veriyor: sayfa { $mine } değil { $value } gösteriyor.
+styles-beaten-go = Kurala git
+styles-beaten-set = Orada { $value } yap

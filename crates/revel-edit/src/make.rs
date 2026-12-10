@@ -611,6 +611,9 @@ pub enum Preset {
     SiteFooter,
     /// Champ CMS (D-182) : texte, image ou lien lu dans un champ du contenu de l'endroit.
     CmsField,
+    /// Précédent / suivant (D-218, « Previous / Next » de Framer) : lien vers le contenu qui
+    /// précède ou suit celui de la page dans l'ordre de la collection, avec son titre.
+    PrevNext,
     /// Sélecteur de langue : un lien par langue du site vers la même page (3.8).
     LocaleSwitch,
     /// Blocs prêts à l'emploi (sections complètes, [`crate::ready`]).
@@ -705,7 +708,7 @@ impl Preset {
         })
     }
 
-    pub const ALL: [Preset; 52] = [
+    pub const ALL: [Preset; 53] = [
         Preset::Section,
         Preset::Container,
         Preset::Heading,
@@ -725,6 +728,7 @@ impl Preset {
         Preset::Accordion,
         Preset::CollectionList,
         Preset::CmsField,
+        Preset::PrevNext,
         Preset::SiteHeader,
         Preset::SiteFooter,
         Preset::LocaleSwitch,
@@ -1828,6 +1832,16 @@ impl Preset {
                     }],
                 )
             }
+            Preset::PrevNext => {
+                let col = site
+                    .collections
+                    .iter()
+                    .find(|c| c.path.is_some())
+                    .or(site.collections.first())
+                    .map(|c| c.id.clone())
+                    .unwrap_or_else(|| "all".into());
+                prev_next_raw(&mut id, &col, text)
+            }
             Preset::CollectionList => {
                 let col = site
                     .collections
@@ -1880,6 +1894,83 @@ impl Preset {
     }
 }
 
+/// Bloc « Previous / Next » (D-218) : boucle sur le contenu voisin (un seul, ou aucun aux
+/// extrémités), lien vers sa page avec un libellé et son titre. `text` : libellé (« Next »).
+fn prev_next_raw(id: &mut dyn FnMut() -> Option<String>, collection: &str, text: &str) -> Node {
+    let el = |id: Option<String>, tag: &str, class: &str, children: Vec<Node>| Node::Element {
+        id,
+        tag: tag.into(),
+        attrs: vec![Attr {
+            name: "class".into(),
+            value: Some(class.into()),
+            when: None,
+        }],
+        children,
+    };
+    let q = crate::collection::Query {
+        collection: collection.to_string(),
+        neighbor: Some(crate::collection::Neighbor {
+            next: true,
+            wrap: false,
+        }),
+        ..Default::default()
+    };
+    let (w, each, a, l, t) = (id(), id(), id(), id(), id());
+    let mut link = el(
+        a,
+        "a",
+        "voisin__lien",
+        vec![
+            el(
+                l,
+                "span",
+                "voisin__libelle",
+                vec![Node::Text { text: text.into() }],
+            ),
+            el(
+                t,
+                "span",
+                "voisin__titre",
+                vec![Node::Out {
+                    expr: "item.data.title".into(),
+                }],
+            ),
+        ],
+    );
+    if let Node::Element { attrs, .. } = &mut link {
+        attrs.push(Attr {
+            name: "href".into(),
+            value: Some("{{ item.url }}".into()),
+            when: None,
+        });
+    }
+    el(
+        w,
+        "div",
+        "voisin",
+        vec![Node::Each {
+            id: each,
+            expr: q.to_expr(),
+            item: "item".into(),
+            children: vec![link],
+            empty: vec![],
+        }],
+    )
+}
+
+/// Bloc « Previous / Next » pour la collection `collection` (celle des pages du gabarit où il
+/// est posé), identifiants libres dans `site`.
+pub fn prev_next(site: &Site, collection: &str, text: &str) -> Node {
+    let mut taken = site.node_ids();
+    let mut id = || {
+        let i = fresh(&taken);
+        taken.insert(i.clone());
+        Some(i)
+    };
+    let n = prev_next_raw(&mut id, collection, text);
+    Preset::PrevNext.finish(n)
+}
+
 /// Place d'un élément d'une construction, d'après la classe qu'elle lui donnait.
 #[derive(Clone, Copy, PartialEq)]
 enum Role {
@@ -1913,6 +2004,8 @@ fn role_of(class: &str) -> Option<Role> {
         "scene-marmoset" => Base("mview"),
         "code-html" => Base("embed"),
         "liste-collection" => Base("collection"),
+        "voisin" => Base("prevnext"),
+        "voisin__lien" | "voisin__libelle" | "voisin__titre" => Content,
         "liste-collection__element" => Content,
         "revele" => Base("reveal"),
         "barre-progression" => Base("progress"),

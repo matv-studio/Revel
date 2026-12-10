@@ -740,6 +740,7 @@ fn liste_de_collection() {
             contains: None,
             first: None,
             first_full: false,
+            neighbor: None,
             offset: 0,
             also: Vec::new(),
         }
@@ -820,6 +821,40 @@ fn contenu_voisin_d_une_collection() {
     let home = file(&out, "index.html");
     assert!(
         home.contains(r#"<p id="v">Bêta|aucun|Alpha|Gamma</p>"#),
+        "{home}"
+    );
+}
+
+#[test]
+fn contenu_voisin_en_boucle_d_un_element() {
+    // Outil « Previous / Next » (D-218) : liste d'un contenu (ou vide) lue par une boucle.
+    let mut s = site();
+    let l = |at: &str, dir: &str, wrap: &str| {
+        format!(
+            "{{% for item in collections.projets | neighbor((collections.projets | {at}).url, \"{dir}\"{wrap}) %}}{{{{ item.data.title }}}}{{% else %}}-{{% endfor %}}"
+        )
+    };
+    let src = format!(
+        "<p id=\"v\">{}|{}|{}|{}|{}</p>",
+        l("first", "next", ""),
+        l("last", "next", ""),
+        l("last", "next", ", true"),
+        l("first", "previous", ""),
+        l("first", "previous", ", true"),
+    );
+    s.pages[0].body.extend(parse(&src));
+    let out = build(&input(
+        &s,
+        vec![
+            entry("a", json!({"slug": "a", "title": "Alpha"})),
+            entry("b", json!({"slug": "b", "title": "Bêta"})),
+            entry("c", json!({"slug": "c", "title": "Gamma"})),
+        ],
+    ))
+    .unwrap();
+    let home = file(&out, "index.html");
+    assert!(
+        home.contains(r#"<p id="v">Bêta|-|Alpha|-|Gamma</p>"#),
         "{home}"
     );
 }

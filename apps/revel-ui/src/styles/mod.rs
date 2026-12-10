@@ -1062,6 +1062,7 @@ pub fn Styles() -> impl IntoView {
         // Même nom que dans les calques : nom du calque, sinon classe lisible ou nature (D-124).
         let name = revel_model::layer_name(&n)
             .map(str::to_string)
+            .or_else(|| crate::names::prev_next_name(ui, &n))
             .or_else(|| match &n {
                 Node::Element { tag, attrs, .. } => Some(crate::names::element_name(
                     ui,

@@ -390,6 +390,10 @@ pub struct ImportArg {
     /// Components to import (ids in the source).
     #[serde(default)]
     pub components: Vec<String>,
+    /// CMS collections to import from a Revel site (ids in the source), with their entries and
+    /// the layout of their pages. With bring, the collections the imported pages read come too.
+    #[serde(default)]
+    pub collections: Vec<String>,
     /// HTML files become components (their body) instead of pages.
     #[serde(default)]
     pub html_as_components: bool,
@@ -453,7 +457,7 @@ pub struct InsertHtmlArg {
 pub struct InsertPresetArg {
     /// Element of Revel's Add panel: section, container, heading, paragraph, link, button, image,
     /// list, grid, columns, rich_text, video, icon, embed, lottie, tabs, accordion,
-    /// collection_list, locale_switch, navbar, ticker, carousel, slideshow, block_hero,
+    /// collection_list, prev_next (link to the next or previous item of the page's collection), locale_switch, navbar, ticker, carousel, slideshow, block_hero,
     /// block_features, block_text_image, block_cta, block_testimonial, block_faq, block_contact,
     /// block_form, video_player, list_filters, consent, switch, theme_switch, scroll_progress,
     /// model (3D, GLB/glTF), mview (Marmoset scene).
@@ -1676,7 +1680,7 @@ impl Revel {
     }
 
     #[tool(
-        description = "Import pages or components into the site from another Revel site, HTML files or a .revel-component file, with what they use (components, styles of their classes, variables, media). Conflicts are resolved without touching the site: taken addresses get -2, identical components and files are reused, classes whose styles differ are renamed. Call with empty pages and components to list the source first. One undo step."
+        description = "Import pages, components or CMS collections into the site from another Revel site, HTML files or a .revel-component file, with what they use (components, styles of their classes, variables, media, the collections the pages read with their entries and page layout). Conflicts are resolved without touching the site: taken addresses get -2, identical components, layouts and files are reused, classes whose styles differ are renamed, a taken collection id or folder gets _2. Call with empty pages, components and collections to list the source first. One undo step."
     )]
     async fn import_into_site(&self, Parameters(a): Parameters<ImportArg>) -> CallToolResult {
         let Some(first) = a.from.first() else {
@@ -1708,7 +1712,7 @@ impl Revel {
             Ok(v) => serde_json::from_value(v).unwrap_or_default(),
             Err(e) => return fail(e),
         };
-        if a.pages.is_empty() && a.components.is_empty() {
+        if a.pages.is_empty() && a.components.is_empty() && a.collections.is_empty() {
             let mut out = format!("Source \"{}\"\n", list.name);
             out.push_str(&format!("Pages ({}):\n", list.pages.len()));
             for p in &list.pages {
@@ -1720,6 +1724,15 @@ impl Revel {
                     "- {} \"{}\" ({} properties)\n",
                     c.id, c.name, c.props
                 ));
+            }
+            if !list.collections.is_empty() {
+                out.push_str(&format!("Collections ({}):\n", list.collections.len()));
+                for c in &list.collections {
+                    out.push_str(&format!(
+                        "- {} \"{}\" {} ({} entries)\n",
+                        c.id, c.name, c.path, c.entries
+                    ));
+                }
             }
             return ok(out);
         }
@@ -1733,6 +1746,11 @@ impl Revel {
         for want in &a.components {
             if !list.components.iter().any(|c| c.id == *want) {
                 return fail(format!("No component {want} in the source."));
+            }
+        }
+        for want in &a.collections {
+            if !list.collections.iter().any(|c| c.id == *want) {
+                return fail(format!("No collection {want} in the source."));
             }
         }
         let bring = a.bring.unwrap_or(true);
@@ -1749,6 +1767,7 @@ impl Revel {
             uses: bring || html_pages || !a.components.is_empty(),
             styles: bring || html_pages,
             media: bring,
+            collections: a.collections.clone(),
         };
         match self
             .call(
@@ -1770,6 +1789,19 @@ impl Revel {
                 }
                 for c in &plan.components {
                     out.push_str(&format!("- component {c}\n"));
+                }
+                for (from, to) in &plan.collections {
+                    if from == to {
+                        out.push_str(&format!("- collection {to}\n"));
+                    } else {
+                        out.push_str(&format!("- collection {from} as {to}\n"));
+                    }
+                }
+                if !plan.collections.is_empty() {
+                    out.push_str(&format!(
+                        "{} entries and {} layouts added.\n",
+                        plan.entries, plan.layouts
+                    ));
                 }
                 out.push_str(&format!(
                     "{} identical components reused, {} style rules, {} variables, {} media files added.\n",

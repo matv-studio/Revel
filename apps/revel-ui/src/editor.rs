@@ -2984,7 +2984,8 @@ fn writes_entries(c: &Command) -> bool {
         | Command::SetPageDraft { .. }
         | Command::SetPageName { .. }
         | Command::SetPageProp { .. }
-        | Command::SetCollectionPages { .. } => true,
+        | Command::SetCollectionPages { .. }
+        | Command::SetCollectionDef { .. } => true,
         _ => false,
     }
 }

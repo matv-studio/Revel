@@ -12,7 +12,7 @@
 use crate::Command;
 use crate::make::{free_component_id, free_page_path, refresh_ids};
 use revel_model::ids::{child_lists_mut, node_id_mut};
-use revel_model::{Component, Decl, Node, Page, Site, StyleItem, StyleRule};
+use revel_model::{Collection, Component, Decl, Layout, Node, Page, Site, StyleItem, StyleRule};
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 
 /// Ce qui est importé.
@@ -29,6 +29,29 @@ pub struct Selection {
     pub styles: bool,
     /// Fichiers des médias, copiés dans les médias du site ouvert.
     pub media: bool,
+    /// Collections du CMS (identifiants dans le site source), avec leurs contenus et le gabarit
+    /// de leurs pages (D-218).
+    pub collections: Vec<String>,
+    /// Avec `uses`, les collections que lisent les pages, composants et gabarits apportés
+    /// viennent aussi (import d'un site ; pas d'export de composants, qui n'a pas de contenus).
+    pub cms: bool,
+    /// Dossiers déjà présents sur le disque du site ouvert : une collection importée n'y écrit
+    /// pas (son dossier prend `_2`).
+    pub taken_folders: BTreeSet<String>,
+}
+
+/// Collection apportée par un import (D-218).
+#[derive(Debug, Clone)]
+pub struct CollectionIn {
+    /// Réglages dans le site ouvert (identifiant, dossier, adresse et gabarit éventuellement
+    /// renommés).
+    pub def: Collection,
+    /// Identifiant et dossier dans le site source (contenus à copier).
+    pub from_id: String,
+    pub from_folder: String,
+    /// Description de la collection dans `.pages.yml` de la source (libellé, champs, nom des
+    /// fichiers, tableau…), lue par le cœur.
+    pub config: serde_json::Value,
 }
 
 /// Résultat d'une fusion : éléments à ajouter au site ouvert.
@@ -46,6 +69,9 @@ pub struct Merge {
     pub media: BTreeMap<String, String>,
     /// Classes renommées (avant, après).
     pub renamed: Vec<(String, String)>,
+    /// Collections apportées et gabarits de leurs pages (D-218).
+    pub collections: Vec<CollectionIn>,
+    pub layouts: Vec<Layout>,
 }
 
 impl Selection {
@@ -57,6 +83,7 @@ impl Selection {
             uses: bring,
             styles: bring,
             media: bring,
+            ..Default::default()
         }
     }
 }
@@ -65,6 +92,7 @@ impl Merge {
     /// Rien à ajouter.
     pub fn is_empty(&self) -> bool {
         self.pages.is_empty()
+            && self.collections.is_empty()
             && self.components.is_empty()
             && self.styles.is_empty()
             && self.vars.is_empty()
@@ -338,6 +366,100 @@ fn body_print(nodes: &[Node]) -> String {
     serde_json::to_string(&v).unwrap_or_default()
 }
 
+/// Collections lues par un texte (`collections.pieces`, `entry("pieces", …)`).
+fn collections_in_text(text: &str, out: &mut BTreeSet<String>) {
+    let ident = |rest: &str| -> String {
+        rest.chars()
+            .take_while(|c| c.is_ascii_alphanumeric() || *c == '_')
+            .collect()
+    };
+    for (i, _) in text.match_indices("collections.") {
+        let id = ident(&text[i + 12..]);
+        if !id.is_empty() {
+            out.insert(id);
+        }
+    }
+    for q in ['"', '\''] {
+        let pat = format!("entry({q}");
+        for (i, _) in text.match_indices(&pat) {
+            let rest = &text[i + pat.len()..];
+            if let Some(end) = rest.find(q) {
+                out.insert(rest[..end].to_string());
+            }
+        }
+    }
+}
+
+/// Collections lues par des nœuds (expressions, attributs, arguments).
+fn collections_in(nodes: &[Node], out: &mut BTreeSet<String>) {
+    let v = serde_json::to_value(nodes).unwrap_or_default();
+    strings_of(&v, &mut |t| collections_in_text(t, out));
+}
+
+fn strings_of(v: &serde_json::Value, f: &mut dyn FnMut(&str)) {
+    match v {
+        serde_json::Value::String(t) => f(t),
+        serde_json::Value::Array(l) => l.iter().for_each(|x| strings_of(x, f)),
+        serde_json::Value::Object(o) => o.values().for_each(|x| strings_of(x, f)),
+        _ => {}
+    }
+}
+
+fn strings_mut(v: &mut serde_json::Value, f: &mut dyn FnMut(&str) -> Option<String>) {
+    match v {
+        serde_json::Value::String(t) => {
+            if let Some(n) = f(t) {
+                *t = n;
+            }
+        }
+        serde_json::Value::Array(l) => l.iter_mut().for_each(|x| strings_mut(x, f)),
+        serde_json::Value::Object(o) => o.values_mut().for_each(|x| strings_mut(x, f)),
+        _ => {}
+    }
+}
+
+/// Collection renommée dans un texte (`collections.a` → `collections.b`, `entry("a"`).
+fn rename_collection_text(text: &str, from: &str, to: &str) -> Option<String> {
+    let mut out = String::with_capacity(text.len());
+    let mut changed = false;
+    let mut rest = text;
+    let dotted = format!("collections.{from}");
+    while let Some(i) = rest.find(&dotted) {
+        let after = &rest[i + dotted.len()..];
+        let boundary = !after
+            .chars()
+            .next()
+            .is_some_and(|c| c.is_ascii_alphanumeric() || c == '_');
+        out.push_str(&rest[..i]);
+        if boundary {
+            out.push_str(&format!("collections.{to}"));
+            changed = true;
+        } else {
+            out.push_str(&dotted);
+        }
+        rest = after;
+    }
+    out.push_str(rest);
+    for q in ['"', '\''] {
+        let a = format!("entry({q}{from}{q}");
+        if out.contains(&a) {
+            out = out.replace(&a, &format!("entry({q}{to}{q}"));
+            changed = true;
+        }
+    }
+    changed.then_some(out)
+}
+
+fn rename_collection_in(nodes: &mut Vec<Node>, from: &str, to: &str) {
+    let Ok(mut v) = serde_json::to_value(&*nodes) else {
+        return;
+    };
+    strings_mut(&mut v, &mut |t| rename_collection_text(t, from, to));
+    if let Ok(n) = serde_json::from_value(v) {
+        *nodes = n;
+    }
+}
+
 /// Composants utilisés par un arbre, directement ou non (dans le site source).
 fn used_components(source: &Site, nodes: &[Node], out: &mut BTreeSet<String>) {
     let mut todo = Vec::new();
@@ -415,11 +537,75 @@ pub fn merge(
         .iter()
         .filter_map(|id| source.pages.iter().find(|p| &p.id == id).cloned())
         .collect();
+    // Collections (D-218) : choisies, et avec « ce qu'elles utilisent » celles que lisent les
+    // pages, les composants et les gabarits apportés ; gabarits de leurs pages (et leurs parents).
+    let mut cols: BTreeSet<String> = sel
+        .collections
+        .iter()
+        .filter(|id| {
+            source
+                .collections
+                .iter()
+                .any(|c| &c.id == *id && c.source.is_folder())
+        })
+        .cloned()
+        .collect();
+    let mut lay_ids: Vec<String> = Vec::new();
+    loop {
+        let mut more = BTreeSet::new();
+        if sel.uses && sel.cms {
+            for p in &pages {
+                collections_in(&p.body, &mut more);
+            }
+            for c in &sel.components {
+                if let Some(comp) = source.component(c) {
+                    collections_in(&comp.body, &mut more);
+                }
+            }
+            for l in &lay_ids {
+                if let Some(x) = source.layouts.iter().find(|x| &x.id == l) {
+                    collections_in(&x.body, &mut more);
+                }
+            }
+        }
+        let before = (cols.len(), lay_ids.len());
+        for id in more {
+            if source
+                .collections
+                .iter()
+                .any(|c| c.id == id && c.source.is_folder())
+            {
+                cols.insert(id);
+            }
+        }
+        for c in source.collections.iter().filter(|c| cols.contains(&c.id)) {
+            let mut l = c.layout.clone();
+            while let Some(id) = l {
+                if lay_ids.contains(&id) {
+                    break;
+                }
+                let x = source.layouts.iter().find(|x| x.id == id);
+                lay_ids.push(id);
+                l = x.and_then(|x| x.parent.clone());
+            }
+        }
+        if (cols.len(), lay_ids.len()) == before {
+            break;
+        }
+    }
+    let mut layouts: Vec<Layout> = lay_ids
+        .iter()
+        .filter_map(|id| source.layouts.iter().find(|x| &x.id == id).cloned())
+        .collect();
+
     let mut wanted: BTreeSet<String> = sel.components.iter().cloned().collect();
     if sel.uses {
         let mut extra = BTreeSet::new();
         for p in &pages {
             used_components(source, &p.body, &mut extra);
+        }
+        for l in &layouts {
+            used_components(source, &l.body, &mut extra);
         }
         for c in &sel.components {
             if let Some(comp) = source.component(c) {
@@ -430,6 +616,9 @@ pub fn merge(
     } else {
         for p in &mut pages {
             inline_missing(&mut p.body, source, target, 0);
+        }
+        for l in &mut layouts {
+            inline_missing(&mut l.body, source, target, 0);
         }
     }
     let mut comps: Vec<Component> = source
@@ -481,6 +670,139 @@ pub fn merge(
     for p in &mut pages {
         retarget(&mut p.body);
     }
+    for l in &mut layouts {
+        retarget(&mut l.body);
+    }
+
+    // Collections : identifiant, dossier et adresse des pages libres dans le site ouvert.
+    let mut col_map: BTreeMap<String, String> = BTreeMap::new();
+    for c in source.collections.iter().filter(|c| cols.contains(&c.id)) {
+        let mut def = c.clone();
+        let taken_id = |id: &str| work.collections.iter().any(|x| x.id == id);
+        if taken_id(&def.id) {
+            let mut n = 2;
+            while taken_id(&format!("{}_{n}", c.id)) {
+                n += 1;
+            }
+            def.id = format!("{}_{n}", c.id);
+        }
+        let folder_taken = |f: &str| {
+            let f = f.trim_matches('/');
+            sel.taken_folders.contains(f)
+                || work
+                    .collections
+                    .iter()
+                    .any(|x| x.folder.trim_matches('/') == f)
+        };
+        if def.id != c.id || folder_taken(&def.folder) {
+            let base = c.folder.trim_matches('/');
+            let (parent, last) = base.rsplit_once('/').unwrap_or(("", base));
+            let mut n = 2;
+            let mut f = String::new();
+            for k in n.. {
+                n = k;
+                let name = format!("{last}_{n}");
+                f = if parent.is_empty() {
+                    name
+                } else {
+                    format!("{parent}/{name}")
+                };
+                if !folder_taken(&f) {
+                    break;
+                }
+            }
+            def.folder = f;
+        }
+        if let Some(path) = def.path.clone() {
+            // Partie fixe de l'adresse (`/pieces/`) déjà prise : `/pieces-2/`.
+            let fixed = path.split("{{").next().unwrap_or("").to_string();
+            let busy = |prefix: &str| {
+                !prefix.trim_matches('/').is_empty()
+                    && (work
+                        .pages
+                        .iter()
+                        .any(|p| p.path.starts_with(prefix) && p.path != prefix)
+                        || work.collections.iter().any(|x| {
+                            x.path
+                                .as_deref()
+                                .is_some_and(|q| q.split("{{").next() == Some(prefix))
+                        }))
+            };
+            if busy(&fixed) {
+                let t = fixed.trim_end_matches('/');
+                let mut n = 2;
+                while busy(&format!("{t}-{n}/")) {
+                    n += 1;
+                }
+                def.path = Some(path.replacen(&fixed, &format!("{t}-{n}/"), 1));
+            }
+        }
+        if def.id != c.id {
+            col_map.insert(c.id.clone(), def.id.clone());
+        }
+        work.collections.push(def.clone());
+        m.collections.push(CollectionIn {
+            def,
+            from_id: c.id.clone(),
+            from_folder: c.folder.clone(),
+            config: serde_json::Value::Null,
+        });
+    }
+    // Références aux collections renommées, dans les gabarits apportés avant de les comparer : un
+    // gabarit qui lit `pieces_2` n'est pas celui du site ouvert qui lit `pieces`.
+    for (from, to) in &col_map {
+        for l in &mut layouts {
+            rename_collection_in(&mut l.body, from, to);
+        }
+    }
+    // Gabarits : identique présent → réutilisé ; même identifiant, contenu différent → `-2`.
+    let mut lay_map: BTreeMap<String, String> = BTreeMap::new();
+    let mut new_layouts: Vec<Layout> = Vec::new();
+    for l in layouts {
+        match work.layouts.iter().find(|x| x.id == l.id) {
+            Some(t) if body_print(&t.body) == body_print(&l.body) && t.props == l.props => {}
+            Some(_) => {
+                let mut n = 2;
+                let mut id = format!("{}-{n}", l.id);
+                while work.layouts.iter().any(|x| x.id == id) {
+                    n += 1;
+                    id = format!("{}-{n}", l.id);
+                }
+                lay_map.insert(l.id.clone(), id.clone());
+                let mut l2 = l;
+                l2.id = id;
+                work.layouts.push(l2.clone());
+                new_layouts.push(l2);
+            }
+            None => {
+                work.layouts.push(l.clone());
+                new_layouts.push(l);
+            }
+        }
+    }
+    for l in &mut new_layouts {
+        if let Some(p) = l.parent.as_ref().and_then(|p| lay_map.get(p)) {
+            l.parent = Some(p.clone());
+        }
+    }
+
+    // Gabarit des pages de chaque collection : celui retenu.
+    for c in &mut m.collections {
+        if let Some(l) = c.def.layout.as_ref().and_then(|l| lay_map.get(l)) {
+            c.def.layout = Some(l.clone());
+            if let Some(w) = work.collections.iter_mut().find(|x| x.id == c.def.id) {
+                w.layout = c.def.layout.clone();
+            }
+        }
+    }
+    for (from, to) in &col_map {
+        for p in &mut pages {
+            rename_collection_in(&mut p.body, from, to);
+        }
+        for c in &mut keep {
+            rename_collection_in(&mut c.body, from, to);
+        }
+    }
 
     // Styles : règles des classes portées par ce qui est importé.
     let mut used = BTreeSet::new();
@@ -489,6 +811,9 @@ pub fn merge(
     }
     for c in &keep {
         classes_in(&c.body, &mut used);
+    }
+    for l in &new_layouts {
+        classes_in(&l.body, &mut used);
     }
     let src_rules = rules(source);
     let tgt_rules = rules(target);
@@ -553,6 +878,9 @@ pub fn merge(
             }
             for c in &mut keep {
                 rename_class_in(&mut c.body, from, to);
+            }
+            for l in &mut new_layouts {
+                rename_class_in(&mut l.body, from, to);
             }
         }
         m.renamed = renames;
@@ -672,6 +1000,9 @@ pub fn merge(
                 }
             }
         }
+        for l in &new_layouts {
+            urls_of_tree(&l.body, &mut urls);
+        }
         for c in &keep {
             urls_of_tree(&c.body, &mut urls);
             for p in &c.props {
@@ -710,6 +1041,9 @@ pub fn merge(
                         *v = serde_json::Value::String(s);
                     }
                 }
+            }
+            for l in &mut new_layouts {
+                urls_in_tree(&mut l.body, &map);
             }
             for c in &mut keep {
                 urls_in_tree(&mut c.body, &map);
@@ -750,6 +1084,12 @@ pub fn merge(
             refresh_ids(n, &mut taken);
         }
     }
+    for l in &mut new_layouts {
+        for n in l.body.iter_mut() {
+            refresh_ids(n, &mut taken);
+        }
+    }
+    m.layouts = new_layouts;
     let layout = crate::make::usual_layout(&work);
     for mut p in pages {
         for n in p.body.iter_mut() {
@@ -782,6 +1122,9 @@ pub fn merge(
         };
         p.path = free_page_path(&work, folder, &slug);
         p.id = crate::make::free_page_id(&work, &p.id);
+        if let Some(l) = p.layout.as_ref().and_then(|l| lay_map.get(l)) {
+            p.layout = Some(l.clone());
+        }
         if p.layout
             .as_ref()
             .is_some_and(|l| !work.layouts.iter().any(|x| &x.id == l))
@@ -798,6 +1141,76 @@ pub fn merge(
 /// Commandes qui ajoutent la fusion au site ouvert (une seule étape d'annulation).
 pub fn commands(target: &Site, m: &Merge) -> Vec<Command> {
     let mut out: Vec<Command> = Vec::new();
+    let mut cms: Vec<Command> = Vec::new();
+    // Gabarits (parents d'abord), puis collections : leurs pages en ont besoin.
+    let mut placed: BTreeSet<&str> = target.layouts.iter().map(|l| l.id.as_str()).collect();
+    let mut todo: Vec<&Layout> = m.layouts.iter().collect();
+    while !todo.is_empty() {
+        let before = todo.len();
+        todo.retain(|l| {
+            let ready = l.parent.as_deref().is_none_or(|p| placed.contains(p));
+            if ready {
+                cms.push(Command::AddLayout {
+                    layout: (*l).clone(),
+                    index: None,
+                });
+                placed.insert(l.id.as_str());
+            }
+            !ready
+        });
+        if todo.len() == before {
+            // Parent introuvable : ajoutés tels quels (la commande le refusera s'il manque).
+            for l in todo.drain(..) {
+                cms.push(Command::AddLayout {
+                    layout: l.clone(),
+                    index: None,
+                });
+            }
+        }
+    }
+    for c in &m.collections {
+        let text = |k: &str| {
+            c.config
+                .get(k)
+                .and_then(|v| v.as_str())
+                .unwrap_or_default()
+                .to_string()
+        };
+        let label = match text("label") {
+            l if l.is_empty() => c.def.id.clone(),
+            l => l,
+        };
+        cms.push(Command::CreateCmsCollection {
+            id: c.def.id.clone(),
+            label,
+            folder: c.def.folder.clone(),
+            fields: c
+                .config
+                .get("fields")
+                .cloned()
+                .unwrap_or(serde_json::json!([])),
+        });
+        // Autres réglages de la source (nom des fichiers, tableau, tri…).
+        if let Some(obj) = c.config.as_object() {
+            let rest: serde_json::Map<String, serde_json::Value> = obj
+                .iter()
+                .filter(|(k, _)| {
+                    !matches!(k.as_str(), "name" | "label" | "type" | "path" | "fields")
+                })
+                .map(|(k, v)| (k.clone(), v.clone()))
+                .collect();
+            if !rest.is_empty() {
+                cms.push(Command::SetCmsCollection {
+                    folder: c.def.folder.clone(),
+                    patch: serde_json::Value::Object(rest),
+                });
+            }
+        }
+        cms.push(Command::SetCollectionDef {
+            id: c.def.id.clone(),
+            def: Box::new(c.def.clone()),
+        });
+    }
     for c in &m.components {
         out.push(Command::AddComponent {
             component: c.clone(),
@@ -855,6 +1268,7 @@ pub fn commands(target: &Site, m: &Merge) -> Vec<Command> {
         out.push(Command::InsertStyle { index: n, item });
         n += 1;
     }
+    out.extend(cms);
     for p in &m.pages {
         out.push(Command::AddPage {
             page: p.clone(),
@@ -920,6 +1334,176 @@ mod tests {
             items,
         });
         s
+    }
+
+    fn collection(id: &str, folder: &str, path: &str, layout: &str) -> Collection {
+        serde_json::from_value(serde_json::json!({
+            "id": id, "folder": folder, "path": path, "layout": layout,
+            "sort": { "field": "order" }
+        }))
+        .unwrap()
+    }
+
+    fn layout(id: &str, parent: Option<&str>, body: Vec<Node>) -> Layout {
+        Layout {
+            id: id.into(),
+            parent: parent.map(str::to_string),
+            props: Default::default(),
+            fields: Vec::new(),
+            body,
+        }
+    }
+
+    fn each(id: &str, expr: &str) -> Node {
+        Node::Each {
+            id: Some(id.into()),
+            expr: expr.into(),
+            item: "e".into(),
+            children: vec![Node::Out {
+                expr: "e.data.title".into(),
+            }],
+            empty: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn collections_importees_avec_leur_gabarit() {
+        let mut src = site(Vec::new());
+        src.layouts.push(layout("base", None, vec![Node::Slot]));
+        src.layouts.push(layout(
+            "piece",
+            Some("base"),
+            vec![el(
+                "lp",
+                "article",
+                "piece",
+                vec![each("ln", "collections.pieces | neighbor(page)")],
+            )],
+        ));
+        src.collections.push(collection(
+            "pieces",
+            "content/pieces",
+            "/pieces/{{ slug }}/",
+            "piece",
+        ));
+        src.collections.push(collection(
+            "notes",
+            "content/notes",
+            "/notes/{{ slug }}/",
+            "base",
+        ));
+        src.pages.push(page(
+            "travaux",
+            "/travaux/",
+            vec![
+                each("e1", "collections.pieces"),
+                Node::Out {
+                    expr: "entry('pieces', 'a').data.title".into(),
+                },
+            ],
+        ));
+        // Site ouvert : même gabarit `base`, un autre `piece`, une collection `pieces` et un
+        // dossier `content/pieces_2` déjà sur le disque.
+        let mut dst = site(Vec::new());
+        dst.layouts.push(layout("base", None, vec![Node::Slot]));
+        dst.layouts.push(layout("piece", None, vec![Node::Slot]));
+        dst.collections.push(collection(
+            "pieces",
+            "content/pieces",
+            "/pieces/{{ slug }}/",
+            "piece",
+        ));
+        let sel = Selection {
+            pages: vec!["travaux".into()],
+            uses: true,
+            cms: true,
+            taken_folders: ["content/pieces_2".to_string()].into(),
+            ..Default::default()
+        };
+        let m = merge(&dst, &src, &sel, &mut |_| None);
+        // Seule la collection lue vient ; renommée, dossier et adresse libres.
+        assert_eq!(m.collections.len(), 1);
+        let c = &m.collections[0];
+        assert_eq!(
+            (c.from_id.as_str(), c.def.id.as_str()),
+            ("pieces", "pieces_2")
+        );
+        assert_eq!(c.def.folder, "content/pieces_3");
+        assert_eq!(c.def.path.as_deref(), Some("/pieces-2/{{ slug }}/"));
+        // `base` identique réutilisé ; `piece` différent renommé, parent gardé.
+        assert_eq!(m.layouts.len(), 1);
+        assert_eq!(m.layouts[0].id, "piece-2");
+        assert_eq!(m.layouts[0].parent.as_deref(), Some("base"));
+        assert_eq!(c.def.layout.as_deref(), Some("piece-2"));
+        // Références renommées dans la page et le gabarit.
+        let page = serde_json::to_string(&m.pages[0].body).unwrap();
+        assert!(page.contains("collections.pieces_2\""), "{page}");
+        assert!(page.contains("entry('pieces_2'"), "{page}");
+        let lay = serde_json::to_string(&m.layouts[0].body).unwrap();
+        assert!(lay.contains("collections.pieces_2 | neighbor"), "{lay}");
+        // Commandes : gabarit, collection, réglages, puis la page.
+        let cmds = commands(&dst, &m);
+        let kinds: Vec<&str> = cmds
+            .iter()
+            .map(|c| match c {
+                Command::AddLayout { .. } => "layout",
+                Command::CreateCmsCollection { .. } => "create",
+                Command::SetCmsCollection { .. } => "config",
+                Command::SetCollectionDef { .. } => "def",
+                Command::AddPage { .. } => "page",
+                _ => "other",
+            })
+            .collect();
+        assert_eq!(kinds, vec!["layout", "create", "def", "page"]);
+
+        // Sans « ce qu'elles utilisent » : aucune collection ; choisie : elle vient.
+        let m = merge(
+            &dst,
+            &src,
+            &Selection {
+                uses: false,
+                ..sel.clone()
+            },
+            &mut |_| None,
+        );
+        assert!(m.collections.is_empty());
+        let only = Selection {
+            collections: vec!["notes".into()],
+            ..Default::default()
+        };
+        let m = merge(&dst, &src, &only, &mut |_| None);
+        assert_eq!(m.collections[0].def.id, "notes");
+        assert_eq!(m.collections[0].def.folder, "content/notes");
+        assert!(m.layouts.is_empty());
+
+        // Même gabarit des deux côtés, mais la collection importée est renommée : le gabarit qui
+        // la lit est apporté à part (il lirait sinon celle du site ouvert).
+        let mut dst2 = dst.clone();
+        dst2.layouts[1] = src.layouts[1].clone();
+        let m = merge(&dst2, &src, &sel, &mut |_| None);
+        assert_eq!(m.collections[0].def.id, "pieces_2");
+        assert_eq!(m.layouts.len(), 1);
+        assert_eq!(m.layouts[0].id, "piece-2");
+        assert_eq!(m.collections[0].def.layout.as_deref(), Some("piece-2"));
+        // Collection non renommée : le même gabarit est réutilisé.
+        let mut dst3 = dst2.clone();
+        dst3.collections.clear();
+        let m = merge(
+            &dst3,
+            &src,
+            &Selection {
+                taken_folders: Default::default(),
+                ..sel.clone()
+            },
+            &mut |_| None,
+        );
+        assert_eq!(m.collections[0].def.id, "pieces");
+        assert!(
+            m.layouts.is_empty(),
+            "{:?}",
+            m.layouts.iter().map(|l| &l.id).collect::<Vec<_>>()
+        );
+        assert_eq!(m.collections[0].def.layout.as_deref(), Some("piece"));
     }
 
     #[test]
@@ -1011,6 +1595,7 @@ mod tests {
             uses: true,
             styles: true,
             media: true,
+            ..Default::default()
         };
         let m = merge(&tgt, &src, &sel, &mut |u| {
             u.starts_with("/media/")
@@ -1075,6 +1660,7 @@ mod tests {
             uses: true,
             styles: true,
             media: true,
+            ..Default::default()
         };
         let m = merge(&tgt, &src, &sel, &mut |_| None);
         assert_eq!((m.reused, m.components.len(), m.styles.len()), (1, 0, 0));
@@ -1115,6 +1701,7 @@ mod tests {
                 uses: false,
                 styles: false,
                 media: false,
+                ..Default::default()
             },
             &mut |_| Some("/x".into()),
         );

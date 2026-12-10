@@ -3697,3 +3697,79 @@ le code », puis « Ok je valide les deux autres maquettes » pour `open-11` et 
   repère des composants).
 - En suspens : noms des icônes intégrées montrés en français (« croix ») dans une interface anglaise ;
   `tools/editor-e2e.mjs` non relancé (site cobaye absent de cette session).
+
+## D-218 — Relecture du portfolio MATV, noms des icônes traduits, outil Previous / Next, import des collections du CMS, détails mineurs (10/12/2026)
+
+Demande du 10/12/2026 : relire le portfolio MATV, traduire les noms des icônes, ajouter le contenu voisin
+« en respectant la nomenclature de Framer », l'import des collections et de leurs pages, les détails
+mineurs ; puis porter `tools/editor-e2e.mjs` sur un site Eyecandy (point 4) et construire la 1.0.
+Maquettes `docs/maquettes/2026-12-10/` (`prevnext-1`, `prevnext-2`, `cmsimport-3`, `textstyles-4`,
+`override-5`, deux thèmes) validées par l'utilisateur le 10/12/2026.
+
+- **Relecture MATV** : site sans défaut à corriger (`revel audit` à 0). Défauts de Revel trouvés et
+  corrigés :
+  - repère par défaut d'un composant : une seule variable texte, pas un nombre (`Quatre` et non
+    `Quatre · 4`) ;
+  - aperçu d'un calque : nom donné aux lecteurs d'écran (`aria-label`) d'abord (titre en monogramme
+    « atthis Verniory » → « Matthis Verniory »), jamais répété s'il vaut le nom du calque ;
+  - `span` vide (pastille) : garde son nom ; seul un `span` qui contient un texte ou une valeur lue
+    s'appelle **Text**.
+- **Noms des icônes intégrées traduits** (95 noms, 15 langues, clés `icon-<nom>`) : grille, info-bulles,
+  séparateur du Ticker, calques. Recherche dans la langue de l'interface, en anglais et par identifiant,
+  sans accents ; `find_icons` (assistants) rend aussi le nom anglais.
+- **Previous / Next** (Insert › CMS, après CMS field, nom et place de Framer : liens « précédent » et
+  « suivant » d'une page de contenu, dans l'ordre de la collection, sans boucle par défaut) :
+  - moteur : filtre `neighbor(page, "next"|"previous"[, true])` qui rend une liste d'un contenu (ou
+    vide aux extrémités, ou en boucle avec `true`), lue par une boucle ; donc les champs du voisin
+    (titre, image) se relient comme dans une liste. Nom ajouté aux filtres connus de l'import Eleventy ;
+  - outil : élément `data-revel-base="prevnext"` contenant la boucle, un lien vers la page du voisin,
+    un libellé (« Next ») et son titre. Posé dans le gabarit des pages d'une collection, il lit cette
+    collection ;
+  - calques : « Next item · Pieces » (ou « Previous item »), icône de l'outil ; la boucle n'a pas de
+    ligne (réglée par l'outil) ;
+  - réglages (Styles) : **Collection** (« Pieces · this page »), **Item** Previous / Next, **At the
+    ends** Hide / Loop, **Order** ;
+  - écart à la maquette : **Order** devient réglable (champ et sens) au lieu d'une valeur en lecture
+    avec un lien vers les réglages de la collection. Revel n'a pas d'autre endroit où régler l'ordre
+    publié d'une collection (`Collection.sort`), le lien n'aurait mené nulle part. L'info-bulle dit
+    que cet ordre vaut aussi pour les listes sans tri propre. Commande `SetCollectionDef` (réglages
+    d'une collection remplacés, inverse : les anciens) ;
+  - **Eyecandy** : bloc « Next piece » refait avec l'outil, il montre le titre de l'œuvre suivante et
+    boucle de la dernière à la première.
+- **Import des collections du CMS** (fenêtre « Import pages », site Revel) :
+  - sections **Pages** et **Collections** (libellé, nombre de contenus, adresse de leurs pages) ; une
+    collection lue par les pages cochées est cochée d'office avec « Bring what these pages use »
+    (case grisée, info-bulle) ; bilan « 1 page · 1 collection (8 items) · … », gabarits ajoutés et
+    collections renommées en info-bulle ; bouton « Import » ;
+  - moteur (`revel_edit::merge`) : collections choisies, et celles que lisent les pages, composants et
+    gabarits apportés (jusqu'à stabilité) ; gabarit de leurs pages et ses parents : identique →
+    réutilisé, même identifiant mais contenu différent → `-2` ; identifiant pris → `_2` ; dossier pris
+    (collection du site ou dossier sur le disque) → `_2` ; partie fixe de l'adresse prise (`/pieces/`)
+    → `/pieces-2/` ; références renommées (`collections.x`, `entry("x"`) dans les pages, composants et
+    gabarits ;
+  - cœur : contenus copiés (tout le dossier, adresses des médias suivies dans les textes), écrits avant
+    la collection ; description de `.pages.yml` de la source reprise (libellé, champs, nom des fichiers,
+    tableau), champs `component` remplacés par leur définition (le site ouvert n'a pas ces composants de
+    Pages CMS) ; échec : fichiers et dossiers créés retirés. Une étape d'annulation ; annuler retire la
+    collection et laisse ses contenus sur le disque (comme `RemoveCmsCollection`) ;
+  - assistants : `import_into_site` liste les collections et en importe (`collections`).
+- **Détails mineurs** :
+  - **licences des bibliothèques d'icônes** : table des licences des bibliothèques courantes (Lucide
+    ISC ; Tabler, Phosphor, Heroicons, Feather, Ionicons, Octicons, Iconoir, Bootstrap Icons, Radix MIT ;
+    Simple Icons CC0-1.0 ; Material Design Icons Apache-2.0, vérifiées le 10/12/2026) : montrée dès
+    l'ajout, même sans connexion, et quand GitHub ne la reconnaît pas (`NOASSERTION`) ; les
+    bibliothèques injoignables sont relues quand la connexion revient ;
+  - **styles de texte rangés par glisser** (poignée, comme les autres listes, D-200) ; **tailles
+    calculées** à la largeur de chaque colonne (ordinateur 1 280 px, sinon celle du point de rupture) pour
+    `clamp()`, `vw`, `rem`, `calc()`, variables (`revel_edit::cssnum`) ; la formule en info-bulle ;
+  - **règle plus forte** (mode classes) : le canevas calcule, pour l'élément sélectionné, la règle qui
+    l'emporte pour chaque propriété suivie (feuilles du site, écran du canevas, importance, spécificité,
+    ordre ; style écrit sur l'élément) ; une valeur réglée sur la classe mais battue montre une alerte
+    orange à côté de son libellé. Fenêtre : sélecteur, feuille et écran, « the page shows 48px, not
+    32px », **Go to the rule** (cette règle réglée dans le panneau) et **Set 32px there** (si la règle
+    est dans les styles du site). Rien pour un état ou une partie (`:hover`, `::before`).
+- Ce que Framer appelle ainsi : vérifié le 10/12/2026 (Framer : propriétés surlignées dans un point de
+  rupture qui diffèrent du principal, « Reset Override » ; Revel garde le modèle de Webflow : bleu réglé
+  ici, orange hérité, Alt+clic remet à zéro).
+- En suspens : une page importée dont la collection change d'adresse (`/pieces-2/`) garde ses liens
+  écrits à la main vers l'ancienne adresse.

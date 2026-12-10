@@ -4233,8 +4233,8 @@ import-variables = { $count ->
         [many] { $count } переменных
        *[other] { $count } переменной
     }
-import-bring-pages = Взять то, что используют эти страницы (компоненты, стили, медиа)
-import-bring-pages-help = Выключено: компоненты, которых нет на этом сайте, заменяются их содержимым; стили и медиа не копируются.
+import-bring-pages = Перенести то, что используют эти страницы (компоненты, коллекции, стили, медиа)
+import-bring-pages-help = Выключено: отсутствующие в этом сайте компоненты заменяются их содержимым; коллекции, стили и медиа не копируются.
 import-bring-files = Скопировать их изображения и шрифты в Ресурсы
 import-bring-files-help = Выключено: изображения и шрифты не копируются и сохраняют свои адреса. Стили импортируются всегда.
 import-bring-components = Взять их стили и медиа
@@ -4901,3 +4901,42 @@ icon-palette = Палитра
 icon-pinceau = Кисть
 icon-graphique = График
 icon-tendance = Тренд
+import-sec-pages = Страницы
+import-sec-collections = Коллекции
+import-sec-collections-help = Коллекция переносит свои элементы, их поля, шаблон их страниц и используемые медиафайлы
+import-collection-used = Используется выбранными страницами: импортируется вместе с ними
+import-entries = { $count ->
+        [one] { $count } элемент
+        [few] { $count } элемента
+        [many] { $count } элементов
+       *[other] { $count } элемента
+    }
+import-count-collections = { $count ->
+        [one] { $count } коллекция
+        [few] { $count } коллекции
+        [many] { $count } коллекций
+       *[other] { $count } коллекции
+    }
+import-go = Импортировать
+import-plan-layouts = Добавлено шаблонов страниц: { $count }
+insert-prevnext = Предыдущий / Следующий
+insert-help-prevnext = Ссылка на элемент до или после этой страницы, с его полями (заголовок, изображение)
+insert-text-prevnext = Следующий
+prevnext-next-item = Следующий элемент
+prevnext-prev-item = Предыдущий элемент
+prevnext-this-page = { $name } · эта страница
+prevnext-collection-help = Коллекция страницы, на которой показан этот блок
+prevnext-item = Элемент
+prevnext-item-help = Показываемый элемент: предыдущий или следующий за этой страницей в порядке коллекции
+prevnext-previous = Предыдущий
+prevnext-next = Следующий
+prevnext-ends = На краях
+prevnext-hide = Скрыть
+prevnext-hide-help = Первый и последний элемент: блок не показывается
+prevnext-loop = По кругу
+prevnext-loop-help = После последнего элемента идёт первый
+prevnext-order-help = Порядок коллекции: также порядок её списков без собственной сортировки
+styles-beaten = Действует более сильное правило
+styles-beaten-shows = Оно задаёт { $value }: на странице { $value }, а не { $mine }.
+styles-beaten-go = К правилу
+styles-beaten-set = Задать там { $value }

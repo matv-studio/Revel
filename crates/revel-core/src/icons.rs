@@ -127,6 +127,7 @@ impl Core {
         let license = info["license"]["spdx_id"]
             .as_str()
             .filter(|l| *l != "NOASSERTION")
+            .or_else(|| revel_protocol::known_icon_license(repo))
             .unwrap_or_default()
             .to_string();
         let mut tree = get(&format!("/repos/{repo}/git/trees/{branch}"))?;

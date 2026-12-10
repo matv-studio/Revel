@@ -3981,6 +3981,109 @@ fn bibliotheque_icones() {
 }
 
 #[test]
+fn import_d_une_collection_et_de_ses_pages() {
+    use revel_protocol::{ImportChoice, ImportSource};
+    let d = tempfile::tempdir().unwrap();
+    let c = core(d.path());
+    let cible = d.path().join("cible");
+    c.new_site_template(&cible, "Carnet", "fr", "blog", "auto")
+        .unwrap();
+    let source = d.path().join("source");
+    c.new_site_template(&source, "Eyecandy", "en", "eyecandy", "auto")
+        .unwrap();
+    // Un dossier `content/pieces` déjà présent dans le site ouvert (hors collection).
+    std::fs::create_dir_all(cible.join("content/pieces")).unwrap();
+    std::fs::write(
+        cible.join("content/pieces/note.md"),
+        "---\ntitle: Note\n---\n",
+    )
+    .unwrap();
+    c.edit_open(&cible).unwrap();
+    let src = ImportSource::Site {
+        path: source.display().to_string(),
+    };
+    let list = c.import_list(&cible, &src).unwrap();
+    let pieces = list
+        .collections
+        .iter()
+        .find(|x| x.id == "pieces")
+        .expect("collection listée");
+    let src_proj = revel_project::Project::open(&source).unwrap();
+    let n = src_proj.entries_of("content/pieces").unwrap().len();
+    assert!(n > 0);
+    assert_eq!(pieces.entries, n);
+    assert_eq!(pieces.path, "/pieces/{{ slug }}/");
+    assert!(!pieces.name.is_empty());
+    // La page qui liste les pièces, avec ce qu'elle utilise : la collection vient.
+    let page = list.pages.iter().find(|p| p.path == "/pieces/").unwrap();
+    let choice = ImportChoice {
+        pages: vec![page.id.clone()],
+        uses: true,
+        styles: true,
+        media: true,
+        ..Default::default()
+    };
+    let plan = c.import_plan(&cible, &src, &choice).unwrap();
+    assert_eq!(plan.collections, vec![("pieces".into(), "pieces".into())]);
+    assert_eq!(plan.entries, n);
+    assert!(plan.layouts >= 1, "{plan:?}");
+    let (_, done) = c.import_apply(&cible, &src, &choice).unwrap();
+    assert_eq!(done.collections, plan.collections);
+    let v = revel_project::Project::open(&cible).unwrap();
+    let col = v
+        .site
+        .collections
+        .iter()
+        .find(|x| x.id == "pieces")
+        .unwrap();
+    // Dossier pris : `_2` ; gabarit des pages présent ; contenus copiés et lus.
+    assert_eq!(col.folder, "content/pieces_2");
+    assert_eq!(col.path.as_deref(), Some("/pieces/{{ slug }}/"));
+    let lay = col.layout.clone().unwrap();
+    assert!(v.site.layouts.iter().any(|l| l.id == lay), "{lay}");
+    assert_eq!(v.entries_of("content/pieces_2").unwrap().len(), n);
+    assert!(cible.join("content/pieces/note.md").is_file());
+    let yml = std::fs::read_to_string(cible.join(".pages.yml")).unwrap();
+    assert!(yml.contains("content/pieces_2"), "{yml}");
+    // Médias des contenus copiés dans le site ouvert.
+    let entries = v.entries_of("content/pieces_2").unwrap();
+    let text = serde_json::to_string(&entries[0].data).unwrap();
+    let (dir, prefix) = super::transfer::tests_media(&v);
+    if let Some(i) = text.find(&format!("{prefix}/")) {
+        let url: String = text[i..].chars().take_while(|c| *c != '"').collect();
+        let file = dir.join(url.trim_start_matches(&format!("{prefix}/")));
+        assert!(file.is_file(), "{url}");
+    }
+    // Le site se construit, une page par contenu.
+    c.build(&cible, "production", false, &|_| {}).unwrap();
+    let out = super::out_dir(&cible, "production");
+    let first = &entries[0];
+    let slug = first
+        .data
+        .get("slug")
+        .and_then(|s| s.as_str())
+        .unwrap_or(&first.file_stem)
+        .to_string();
+    assert!(
+        out.join("pieces").join(&slug).join("index.html").is_file(),
+        "{slug}"
+    );
+    // Annuler : la collection et la page retirées.
+    c.edit_undo(&cible).unwrap();
+    let v = revel_project::Project::open(&cible).unwrap();
+    assert!(!v.site.collections.iter().any(|x| x.id == "pieces"));
+    // Choisie seule (sans page) : même collection, sans conflit d'identifiant.
+    let seule = ImportChoice {
+        collections: vec!["pieces".into()],
+        media: true,
+        ..Default::default()
+    };
+    let plan = c.import_plan(&cible, &src, &seule).unwrap();
+    assert_eq!(plan.collections.len(), 1);
+    assert!(plan.pages.is_empty());
+}
+
+#[test]
 fn imports_de_pages_et_composants() {
     use revel_protocol::{ImportChoice, ImportSource, SiteTemplate};
     let d = tempfile::tempdir().unwrap();
@@ -4026,6 +4129,7 @@ fn imports_de_pages_et_composants() {
         uses: true,
         styles: true,
         media: true,
+        ..Default::default()
     };
     let plan = c.import_plan(&cible, &src, &all).unwrap();
     assert_eq!(plan.pages.len(), 3);
@@ -4114,6 +4218,7 @@ fn imports_de_pages_et_composants() {
         uses: true,
         styles: true,
         media: true,
+        ..Default::default()
     };
     let plan = c.import_plan(&cible, &html, &choice).unwrap();
     let paths: Vec<&str> = plan.pages.iter().map(|(_, p)| p.as_str()).collect();
@@ -4178,6 +4283,7 @@ fn imports_de_pages_et_composants() {
         uses: true,
         styles: true,
         media: true,
+        ..Default::default()
     };
     c.import_apply(&vide, &cf, &choice).unwrap();
     let v = revel_project::Project::open(&vide).unwrap();
@@ -4201,6 +4307,7 @@ fn imports_de_pages_et_composants() {
         uses: true,
         styles: true,
         media: true,
+        ..Default::default()
     };
     let plan = c.import_plan(&vide, &hc, &choice).unwrap();
     // Styles et images identiques déjà dans le site : réutilisés.

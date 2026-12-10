@@ -287,6 +287,12 @@ pub enum Command {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         layout: Option<String>,
     },
+    /// Réglages entiers d'une collection du site (adresse et gabarit de ses pages, tri, filtre,
+    /// variables, champs), par exemple apportés par un import (D-218). Inverse : les anciens.
+    SetCollectionDef {
+        id: String,
+        def: Box<revel_model::Collection>,
+    },
     /// Redirections du site remplacées.
     SetRedirects {
         redirects: Vec<revel_model::Redirect>,
@@ -1497,6 +1503,29 @@ pub fn apply(site: &mut Site, cmd: &Command) -> Result<Command, EditError> {
                 id: id.clone(),
                 path: std::mem::replace(&mut c.path, path.clone()),
                 layout: std::mem::replace(&mut c.layout, layout.clone()),
+            })
+        }
+        Command::SetCollectionDef { id, def } => {
+            if let Some(p) = &def.path
+                && (!p.starts_with('/') || !p.contains("{{"))
+            {
+                return Err(EditError::InvalidPath(p.clone()));
+            }
+            if let Some(l) = &def.layout
+                && !site.layouts.iter().any(|x| &x.id == l)
+            {
+                return Err(EditError::NotFound(format!("gabarit {l}")));
+            }
+            let c = site
+                .collections
+                .iter_mut()
+                .find(|c| &c.id == id)
+                .ok_or_else(|| EditError::NotFound(format!("collection {id}")))?;
+            let mut new = (**def).clone();
+            new.id = id.clone();
+            Ok(Command::SetCollectionDef {
+                id: id.clone(),
+                def: Box::new(std::mem::replace(c, new)),
             })
         }
         Command::SetRedirects { redirects } => {

@@ -122,6 +122,21 @@ pub enum Origin {
     None,
 }
 
+/// Valeur réglée ici mais battue par une règle plus forte (D-218).
+#[derive(Debug, Clone, PartialEq)]
+pub struct Beaten {
+    /// Sélecteur de la règle qui l'emporte (`.hero h1`).
+    pub selector: String,
+    /// Feuille et écran de cette règle (`site.css · (max-width: 991px)`).
+    pub source: String,
+    /// Valeur en vigueur (celle de cette règle).
+    pub value: String,
+    /// Valeur réglée ici.
+    pub mine: String,
+    /// Identifiant de cette règle dans les styles du site, si elle s'y trouve (on peut y écrire).
+    pub rule: Option<String>,
+}
+
 /// Valeur d'une propriété pour le panneau.
 #[derive(Debug, Clone, PartialEq)]
 pub struct PropValue {
@@ -510,6 +525,66 @@ impl Sx {
                 }
             }
         }
+    }
+
+    /// Règle plus forte qui l'emporte sur la valeur réglée ici (D-218) : (sélecteur, source,
+    /// valeur en vigueur, valeur réglée ici). Lue dans le canevas (règles qui visent l'élément à
+    /// sa largeur) ; rien pour un état ou une partie (`:hover`, `::before`).
+    pub fn beaten(self, prop: &str) -> Option<Beaten> {
+        if !self.state.get().is_empty() {
+            return None;
+        }
+        let pv = self.get(prop);
+        if pv.origin != Origin::Here {
+            return None;
+        }
+        let mine = pv.here.clone()?;
+        let win = self.ed.computed.with(|c| {
+            let v: serde_json::Value = serde_json::from_str(c.get("--rv-win")?).ok()?;
+            let a = v.get(prop)?.as_array()?;
+            let s = |i: usize| {
+                a.get(i)
+                    .and_then(|x| x.as_str())
+                    .unwrap_or_default()
+                    .to_string()
+            };
+            Some((s(0), s(1), s(2), s(3)))
+        })?;
+        let norm = |x: &str| {
+            x.split_whitespace()
+                .collect::<Vec<_>>()
+                .join(" ")
+                .replace(" > ", ">")
+                .replace("\"", "'")
+                .to_ascii_lowercase()
+        };
+        let own = norm(&self.full_selector());
+        let (sel, media, value, file) = win;
+        if norm(&sel) == own || norm(&value) == norm(&mine) {
+            return None;
+        }
+        // Règle du site modifiable (même sélecteur et même écran) : on peut y écrire la valeur.
+        let rule = self.ed.doc.with(|d| {
+            let d = d.as_ref()?;
+            let m = (!media.trim().is_empty()).then(|| norm(&media));
+            d.style_rules()
+                .filter(|r| norm(&r.selector).split(',').any(|p| p.trim() == norm(&sel)))
+                .filter(|r| r.media.as_deref().map(norm) == m)
+                .last()
+                .and_then(|r| r.id.clone())
+        });
+        let source = [file, media]
+            .into_iter()
+            .filter(|x| !x.trim().is_empty())
+            .collect::<Vec<_>>()
+            .join(" · ");
+        Some(Beaten {
+            selector: sel,
+            source,
+            value,
+            mine,
+            rule,
+        })
     }
 
     /// Texte de l'origine d'une valeur (menu du libellé).

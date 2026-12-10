@@ -4126,8 +4126,8 @@ import-variables = { $count ->
         [one] { $count } variabele
        *[other] { $count } variabelen
     }
-import-bring-pages = Meenemen wat deze pagina’s gebruiken (componenten, stijlen, media)
-import-bring-pages-help = Uit: componenten die in deze site ontbreken worden vervangen door hun inhoud; stijlen en media worden niet gekopieerd.
+import-bring-pages = Meenemen wat deze pagina's gebruiken (componenten, collecties, stijlen, media)
+import-bring-pages-help = Uit: componenten die in deze site ontbreken worden door hun inhoud vervangen; collecties, stijlen en media worden niet gekopieerd.
 import-bring-files = Hun afbeeldingen en lettertypen naar Assets kopiëren
 import-bring-files-help = Uit: afbeeldingen en lettertypen worden niet gekopieerd en houden hun adressen. Stijlen worden altijd geïmporteerd.
 import-bring-components = Hun stijlen en media meenemen
@@ -4757,3 +4757,38 @@ icon-palette = Palet
 icon-pinceau = Penseel
 icon-graphique = Grafiek
 icon-tendance = Trend
+import-sec-pages = Pagina's
+import-sec-collections = Collecties
+import-sec-collections-help = Een collectie neemt haar items mee, met hun velden, de sjabloon van hun pagina's en de media die ze gebruiken
+import-collection-used = Gelezen door de gekozen pagina's: wordt mee geïmporteerd
+import-entries = { $count ->
+        [one] { $count } item
+       *[other] { $count } items
+    }
+import-count-collections = { $count ->
+        [one] { $count } collectie
+       *[other] { $count } collecties
+    }
+import-go = Importeren
+import-plan-layouts = Toegevoegde paginasjablonen: { $count }
+insert-prevnext = Vorige / Volgende
+insert-help-prevnext = Link naar het item voor of na deze pagina, met zijn velden (titel, afbeelding)
+insert-text-prevnext = Volgende
+prevnext-next-item = Volgend item
+prevnext-prev-item = Vorig item
+prevnext-this-page = { $name } · deze pagina
+prevnext-collection-help = Collectie van de pagina die dit blok toont
+prevnext-item = Item
+prevnext-item-help = Getoond item: het item voor of na deze pagina in de volgorde van de collectie
+prevnext-previous = Vorige
+prevnext-next = Volgende
+prevnext-ends = Aan de uiteinden
+prevnext-hide = Verbergen
+prevnext-hide-help = Eerste en laatste item: het blok wordt niet getoond
+prevnext-loop = Lus
+prevnext-loop-help = Na het laatste item komt het eerste
+prevnext-order-help = Volgorde van de collectie: ook die van haar lijsten zonder eigen sortering
+styles-beaten = Een sterkere regel wint
+styles-beaten-shows = Ze zet { $value }: de pagina toont { $value }, niet { $mine }.
+styles-beaten-go = Naar de regel
+styles-beaten-set = Daar { $value } zetten

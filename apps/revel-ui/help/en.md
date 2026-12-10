@@ -20,7 +20,7 @@ A Revel site opens with **Open a site**, or by dropping its folder on the home s
 
 At the end, the dialog shows what was brought in and the points to check, then opens the site in the editor.
 
-**Into an open site**: **Pages › Import pages…** (right-click in the panel, or the button at its foot) brings pages from another Revel site or from HTML files; **Components › Import component…** brings components from a Revel site, a component file (`.revel-component`) or HTML files (each file becomes a component). What they use comes along (components, the styles of their classes, variables, images and fonts); nothing in your site is overwritten: a taken address gets `-2`, an identical component or file is reused, a class whose styles differ is renamed. Imported HTML pages take your site's layout. **Export component…** (right-click a component) writes a component file to share. One undo cancels the whole import.
+**Into an open site**: **Pages › Import pages…** (right-click in the panel, or the button at its foot) brings pages from another Revel site or from HTML files; **Components › Import component…** brings components from a Revel site, a component file (`.revel-component`) or HTML files (each file becomes a component). What they use comes along (components, the styles of their classes, variables, images and fonts); nothing in your site is overwritten: a taken address gets `-2`, an identical component or file is reused, a class whose styles differ is renamed. Imported HTML pages take your site's layout. From a Revel site, the dialog also lists its **collections**: tick one to bring it with its items, fields and page template; a collection the chosen pages read comes with them (with “Bring what these pages use”). A taken collection name or folder gets `_2`. **Export component…** (right-click a component) writes a component file to share. One undo cancels the whole import.
 
 ## The editor
 
@@ -58,13 +58,13 @@ The look is set in **Styles**, per **layer**: setting an element only changes it
 
 **States**: the menu next to the layer's name sets hover, pressed, focus, or “Current page” on a link; it also offers the states of the two layers around it (“Hover on Card”). The canvas shows the state while you set it. **Effects › Hover** and **Press** presets write into these states.
 
-**Text styles**: shared text settings (font, size per screen, line height…). The **Text style** row at the top of **Text** applies one, detaches the layer from it (its look is kept), updates the style with the layer's values, or creates one from the layer. A value set on the layer changes this layer only. **Settings › Styles › Text styles** lists, edits, renames, duplicates and deletes them.
+**Text styles**: shared text settings (font, size per screen, line height…). The **Text style** row at the top of **Text** applies one, detaches the layer from it (its look is kept), updates the style with the layer's values, or creates one from the layer. A value set on the layer changes this layer only. **Settings › Styles › Text styles** lists, edits, renames, duplicates and deletes them; drag the handle of a row to reorder them. Sizes show the value at each screen width (hover for the formula).
 
 **Colors and themes**: in a color picker, **+** adds the color to the site colors. **Settings › Styles › Colors** lists the themes (light, dark, and themes you add, such as a pink one) with their luminance and contrast, then every color with one column per theme. **New theme** builds a palette from a tint and a main color; click a color to adjust it. **Visitors see** chooses the theme of the first visit. The **Theme switch** tool lets visitors choose (button, menu or icons), and the moon button of the toolbar shows the site in any theme. Fonts are managed in **Settings › Styles › Fonts**.
 
 **Masonry**: the grid layout button stacks items of different heights in columns, without gaps; “Columns in turn” places them in order, one column after the other.
 
-**Classes (advanced)**: **Settings › Editor › Classes** brings back styles per class, as in Webflow: every element with the same class changes together, and the **Classes** panel lists them. A site built with classes is offered **Switch to per-layer styles** when it opens (the published site stays the same; one undo step); **Settings › Styles › Classes** offers it again, and **Group layers into classes** goes the other way.
+**Classes (advanced)**: **Settings › Editor › Classes** brings back styles per class, as in Webflow: every element with the same class changes together, and the **Classes** panel lists them. When a stronger rule elsewhere wins over a value set on the class, an orange alert appears next to its label: it names that rule and offers to go to it or to set your value there. A site built with classes is offered **Switch to per-layer styles** when it opens (the published site stays the same; one undo step); **Settings › Styles › Classes** offers it again, and **Group layers into classes** goes the other way.
 
 ## Text
 
@@ -96,6 +96,7 @@ The CMS is for content that has its own page (projects, articles); blocks of a p
 2. Add **items**: each one is a file of the site, also editable with Pages CMS.
 3. In the editor, add a **Collection list**: one element per item. Select a text or an image of the list and link it to a field in **Styles › Linked to the entry**.
 4. Each item has its **page**, made from a shared template created with the collection: set it once for all from **Pages**.
+5. On that template, **Insert › CMS › Previous / Next** adds a link to the item before or after the page, with its title: choose **Previous** or **Next**, and whether the last item leads back to the first (**Loop**). **Order** is the order of the collection.
 
 A long list can **show first** only a few items (list setting): the rest appears when the visitor reaches the bottom.
 

@@ -3632,6 +3632,208 @@ fn picks_editor(
     .into_any()
 }
 
+/// Réglages de l'outil « Previous / Next » (D-218, maquette `prevnext-1` validée le
+/// 10/12/2026) : collection, contenu montré, extrémités, ordre de la collection.
+fn prev_next_settings(ui: Ui, ed: Ed, each_at: Target, q: Query) -> AnyView {
+    let cols = collections(ed);
+    let at = StoredValue::new(each_at);
+    let q = StoredValue::new(q);
+    let n = q.with_value(|q| q.neighbor.unwrap_or_default());
+    let write = move |f: Box<dyn Fn(&mut Query)>| {
+        let mut nq = q.get_value();
+        f(&mut nq);
+        ed.apply(
+            ui,
+            Command::SetLogic {
+                at: at.get_value(),
+                cond: None,
+                expr: Some(nq.to_expr()),
+                item: None,
+            },
+            false,
+        );
+    };
+    let col_id = q.with_value(|q| q.collection.clone());
+    // Collection des pages du gabarit ouvert : « Pieces · this page ».
+    let here = ed
+        .doc
+        .with_untracked(|d| template_collection(d.as_ref()?, &at.get_value()));
+    let options = {
+        let here = here.clone();
+        move || {
+            cols.with(|cs| {
+                plain_collections(cs)
+                    .iter()
+                    .map(|c| {
+                        let l = label_of(c);
+                        let l = if here.as_deref() == Some(c.id.as_str()) {
+                            ui.now("prevnext-this-page", &[("name", l)])
+                        } else {
+                            l
+                        };
+                        (c.id.clone(), l)
+                    })
+                    .collect::<Vec<_>>()
+            })
+        }
+    };
+    // Ordre de la collection (réglage du site, `Collection.sort`) : champ et sens.
+    let def = ed.doc.with_untracked(|d| {
+        d.as_ref()?
+            .collections
+            .iter()
+            .find(|c| c.id == col_id)
+            .cloned()
+    });
+    let def = StoredValue::new(def);
+    let sort_now = def.with_value(|d| {
+        d.as_ref()
+            .and_then(|d| d.sort.clone())
+            .map(|s| {
+                let key = if s.field == "date" {
+                    String::new()
+                } else {
+                    format!("data.{}", s.field)
+                };
+                (key, s.descending)
+            })
+            .unwrap_or_default()
+    });
+    let (sort_key, desc) = sort_now;
+    let col_for_fields = col_id.clone();
+    let fields = move || {
+        cols.with(|cs| {
+            fields_of(ui, cs.iter().find(|c| c.id == col_for_fields))
+                .into_iter()
+                .filter(|(k, _)| k != "date")
+                .collect::<Vec<_>>()
+        })
+    };
+    let col_for_kind = StoredValue::new(col_id.clone());
+    let set_sort = move |key: String, desc: bool| {
+        let Some(mut d) = def.get_value() else {
+            return;
+        };
+        let field = key.strip_prefix("data.").unwrap_or("date").to_string();
+        let kind = match cols.with_untracked(|cs| {
+            cs.iter()
+                .find(|c| col_for_kind.with_value(|k| c.id == *k))
+                .and_then(|c| c.fields.iter().find(|f| f.name == field))
+                .and_then(|f| f.kind.clone())
+        }) {
+            _ if field == "date" => revel_model::SortKind::Date,
+            Some(k) if k == "number" => revel_model::SortKind::Number,
+            Some(k) if k == "date" || k == "datetime" => revel_model::SortKind::Date,
+            _ => revel_model::SortKind::Text,
+        };
+        // Date croissante : l'ordre de base (comme Eleventy), sans tri écrit.
+        d.sort = (field != "date" || desc).then_some(revel_model::Sort {
+            field,
+            descending: desc,
+            kind,
+        });
+        ed.apply(
+            ui,
+            Command::SetCollectionDef {
+                id: d.id.clone(),
+                def: Box::new(d),
+            },
+            false,
+        );
+    };
+    let sk = sort_key.clone();
+    let seg = move |key: &'static str,
+                    opts: [(bool, &'static str, Option<&'static str>); 2],
+                    on: bool,
+                    here: bool,
+                    set: Box<dyn Fn(bool)>| {
+        let set = std::rc::Rc::new(set);
+        view! {
+            <div class="style-row" data-prevnext=key>
+                <span class="style-label" class:is-here=here title=ui.tx(&format!("{key}-help"), &[])>
+                    <span class="style-label-text">{ui.t(key)}</span>
+                </span>
+                <div class="style-control">
+                    <div class="seg seg--small" role="radiogroup" aria-label=ui.t(key)>
+                        {opts.into_iter().map(|(v, k, tip)| {
+                            let is = v == on;
+                            let set = set.clone();
+                            view! {
+                                <button type="button" role="radio" data-value=k class:is-on=is aria-checked=is.to_string()
+                                    title=tip.map(|t| ui.tx(t, &[]))
+                                    on:click=move |_| if !is { set(v) }>
+                                    <span>{ui.t(k)}</span>
+                                </button>
+                            }
+                        }).collect_view()}
+                    </div>
+                </div>
+            </div>
+        }
+    };
+    view! {
+        <div class="insp-group prevnext-settings">
+            <p class="panel-title tool-head"><span class="tool-icon">{icons::prevnext()}</span><span>{ui.t("insert-prevnext")}</span></p>
+            <div class="style-row" data-prevnext="collection">
+                <span class="style-label" title=ui.tx("prevnext-collection-help", &[])><span class="style-label-text">{ui.t("block-list-collection")}</span></span>
+                <div class="style-control">
+                    <div class="select">
+                        <select class="input" aria-label=ui.t("block-list-collection") on:change=move |e| {
+                            let v = event_target_value(&e);
+                            write(Box::new(move |q| q.collection = v.clone()))
+                        }>
+                            {move || {
+                                let cur = col_id.clone();
+                                options().into_iter().map(|(v, l)| {
+                                    let on = v == cur;
+                                    view! { <option value=v prop:selected=on>{l}</option> }
+                                }).collect_view()
+                            }}
+                        </select>
+                    </div>
+                </div>
+            </div>
+            {seg("prevnext-item",
+                [(false, "prevnext-previous", None), (true, "prevnext-next", None)],
+                n.next, true,
+                Box::new(move |v| write(Box::new(move |q| if let Some(x) = q.neighbor.as_mut() { x.next = v }))))}
+            {seg("prevnext-ends",
+                [(false, "prevnext-hide", Some("prevnext-hide-help")), (true, "prevnext-loop", Some("prevnext-loop-help"))],
+                n.wrap, n.wrap,
+                Box::new(move |v| write(Box::new(move |q| if let Some(x) = q.neighbor.as_mut() { x.wrap = v }))))}
+            <div class="style-row" data-prevnext="order">
+                <span class="style-label" class:is-here=!sort_key.is_empty() || desc title=ui.tx("prevnext-order-help", &[])>
+                    <span class="style-label-text">{ui.t("block-list-order")}</span>
+                </span>
+                <div class="style-control prevnext-order">
+                    <div class="select">
+                        <select class="input" aria-label=ui.t("block-list-order") on:change=move |e| set_sort(event_target_value(&e), desc)>
+                            <option value="" prop:selected=sk.is_empty()>{ui.t("block-list-date")}</option>
+                            {move || {
+                                let sk = sk.clone();
+                                fields().into_iter().map(|(k, l)| {
+                                    let on = k == sk;
+                                    view! { <option value=k prop:selected=on>{l}</option> }
+                                }).collect_view()
+                            }}
+                        </select>
+                    </div>
+                    <button type="button" class="icon-btn prevnext-dir" data-dir=if desc { "desc" } else { "asc" }
+                        title=ui.tx(if desc { "block-list-desc" } else { "block-list-asc" }, &[])
+                        aria-label=ui.tx(if desc { "block-list-desc" } else { "block-list-asc" }, &[])
+                        on:click={
+                            let key = sort_key.clone();
+                            move |_| set_sort(key.clone(), !desc)
+                        }>
+                        {if desc { icons::arrow_down() } else { icons::arrow_up() }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+    .into_any()
+}
+
 fn collection_list(ui: Ui, ed: Ed, each_at: Target, expr: String) -> AnyView {
     let source = list_source(ui, ed, each_at.clone(), expr.clone());
     let Some(q) = Query::parse(&expr) else {
@@ -3653,6 +3855,9 @@ fn collection_list(ui: Ui, ed: Ed, each_at: Target, expr: String) -> AnyView {
         }
         .into_any();
     };
+    if q.neighbor.is_some() {
+        return prev_next_settings(ui, ed, each_at, q);
+    }
     let nested = source.is_some();
     let cols = collections(ed);
     let at = StoredValue::new(each_at);

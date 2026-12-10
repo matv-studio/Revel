@@ -4126,8 +4126,8 @@ import-variables = { $count ->
         [one] { $count } variable
        *[other] { $count } variables
     }
-import-bring-pages = Bring what these pages use (components, styles, media)
-import-bring-pages-help = Off: components missing from this site are replaced by their content; styles and media are not copied.
+import-bring-pages = Bring what these pages use (components, collections, styles, media)
+import-bring-pages-help = Off: components missing from this site are replaced by their content; collections, styles and media are not copied.
 import-bring-files = Copy their images and fonts into Assets
 import-bring-files-help = Off: images and fonts are not copied and keep their addresses. Styles are always imported.
 import-bring-components = Bring their styles and media
@@ -4757,3 +4757,38 @@ icon-palette = Palette
 icon-pinceau = Brush
 icon-graphique = Chart
 icon-tendance = Trend
+import-sec-pages = Pages
+import-sec-collections = Collections
+import-sec-collections-help = A collection brings its items, their fields, the template of their pages and the media they use
+import-collection-used = Read by the chosen pages: imported with them
+import-entries = { $count ->
+        [one] { $count } item
+       *[other] { $count } items
+    }
+import-count-collections = { $count ->
+        [one] { $count } collection
+       *[other] { $count } collections
+    }
+import-go = Import
+import-plan-layouts = Page templates added: { $count }
+insert-prevnext = Previous / Next
+insert-help-prevnext = Link to the item before or after this page, with its fields (title, image)
+insert-text-prevnext = Next
+prevnext-next-item = Next item
+prevnext-prev-item = Previous item
+prevnext-this-page = { $name } · this page
+prevnext-collection-help = Collection of the page that shows this block
+prevnext-item = Item
+prevnext-item-help = Item shown: the one before or after this page in the collection order
+prevnext-previous = Previous
+prevnext-next = Next
+prevnext-ends = At the ends
+prevnext-hide = Hide
+prevnext-hide-help = First and last item: the block is not shown
+prevnext-loop = Loop
+prevnext-loop-help = After the last item comes the first one
+prevnext-order-help = Order of the collection: also that of its lists without their own sort
+styles-beaten = A stronger rule wins
+styles-beaten-shows = It sets { $value }: the page shows { $value }, not { $mine }.
+styles-beaten-go = Go to the rule
+styles-beaten-set = Set { $value } there

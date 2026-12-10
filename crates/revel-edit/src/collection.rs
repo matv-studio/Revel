@@ -50,6 +50,21 @@ pub struct Query {
     /// sinon la liste ordinaire.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub first_full: bool,
+    /// Contenu voisin de celui de la page (outil « Previous / Next », D-218) : liste d'un seul
+    /// contenu, celui qui précède ou suit dans l'ordre de la collection (vide aux extrémités,
+    /// sauf en boucle). Les autres réglages ne s'y appliquent pas.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub neighbor: Option<Neighbor>,
+}
+
+/// Contenu voisin (D-218).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Neighbor {
+    /// Suivant (sinon précédent).
+    pub next: bool,
+    /// Du dernier au premier (et inversement) ; sinon rien aux extrémités.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub wrap: bool,
 }
 
 fn is_zero(n: &usize) -> bool {
@@ -190,6 +205,14 @@ impl Query {
             format!("({})", all.join(" + "))
         };
         let mut e = base;
+        if let Some(n) = self.neighbor {
+            let dir = if n.next { "next" } else { "previous" };
+            let wrap = if n.wrap { ", true" } else { "" };
+            return format!(
+                "{} | neighbor(page, \"{dir}\"{wrap})",
+                one(&self.collection)
+            );
+        }
         if !self.pick.is_empty() {
             let list: Vec<String> = self.pick.iter().map(|p| crate::canvas::quote(p)).collect();
             e.push_str(&format!(" | by_slugs([{}])", list.join(", ")));
@@ -315,6 +338,27 @@ impl Query {
             let args = args.strip_suffix(')')?;
             let args = split_top(args, ',');
             match name.trim() {
+                // Seul filtre, sur une seule collection.
+                "neighbor"
+                    if filters.len() == 1
+                        && q.also.is_empty()
+                        && q.limit.is_none()
+                        && q.offset == 0
+                        && (2..=3).contains(&args.len())
+                        && args[0].trim() == "page" =>
+                {
+                    let next = match crate::canvas::literal(&args[1]).as_deref() {
+                        Some("next") => true,
+                        Some("previous") => false,
+                        _ => return None,
+                    };
+                    let wrap = match args.get(2).map(|a| a.trim()) {
+                        None | Some("false") => false,
+                        Some("true") => true,
+                        _ => return None,
+                    };
+                    q.neighbor = Some(Neighbor { next, wrap });
+                }
                 "by_slugs"
                     if q.pick.is_empty()
                         && q.filter.is_none()
@@ -534,6 +578,30 @@ mod tests {
     use super::*;
 
     #[test]
+    fn contenu_voisin() {
+        for (e, next, wrap) in [
+            ("collections.pieces | neighbor(page, \"next\")", true, false),
+            (
+                "collections.pieces | neighbor(page, \"previous\", true)",
+                false,
+                true,
+            ),
+        ] {
+            let q = Query::parse(e).unwrap();
+            assert_eq!(q.collection, "pieces");
+            assert_eq!(q.neighbor, Some(Neighbor { next, wrap }));
+            assert_eq!(q.to_expr(), e);
+            assert_eq!(q.key(), "pieces");
+        }
+        // Avec d'autres filtres, ou une autre forme : pas un voisin réglable.
+        assert!(Query::parse("collections.a | neighbor(page, \"up\")").is_none());
+        assert!(Query::parse("collections.a | neighbor(page.url, \"next\")").is_none());
+        assert!(
+            Query::parse("collections.a | without(page.url) | neighbor(page, \"next\")").is_none()
+        );
+    }
+
+    #[test]
     fn lien_vers_le_contenu_voisin() {
         let e = neighbor_expr("modeles", true);
         assert_eq!(
@@ -586,6 +654,7 @@ mod tests {
                 contains: None,
                 first: None,
                 first_full: false,
+                neighbor: None,
                 offset: 0,
                 also: Vec::new(),
             },
@@ -599,6 +668,7 @@ mod tests {
                 contains: None,
                 first: None,
                 first_full: false,
+                neighbor: None,
                 offset: 0,
                 also: Vec::new(),
             },
@@ -676,6 +746,7 @@ mod tests {
                 contains: None,
                 first: None,
                 first_full: false,
+                neighbor: None,
                 also: Vec::new(),
                 offset: 0,
             }

@@ -6,8 +6,49 @@ solutions, méthodes et pièges. Les emplacements propres à l'ordinateur de l'u
 `<dossier Revel du PC>` ; l'adresse du chat en cours est donnée par le rappel système de chaque nouveau chat.
 Produite par `tools/etat-public.py`, mise à jour en même temps que la note (règle de la section « Reprise »).
 
-Mis à jour le 09/12/2026 (outils d'Eyecandy refaits, aperçus du référencement, suppression définitive, D-217 ; suppression d'un site sous Windows, titre partagé, maquettes D-216 ; modèles par calque, D-214 ; Eyecandy Demo et site de démonstration, D-215 ; version 0.9.0). Section « Reprise » ajoutée le 21/10/2026 pour continuer
+Mis à jour le 10/12/2026 (relecture MATV, noms des icônes traduits, outil Previous / Next, import des collections, détails mineurs, D-218 ; outils d'Eyecandy refaits, aperçus du référencement, suppression définitive, D-217 ; suppression d'un site sous Windows, titre partagé, maquettes D-216 ; modèles par calque, D-214 ; Eyecandy Demo et site de démonstration, D-215 ; version 0.9.0). Section « Reprise » ajoutée le 21/10/2026 pour continuer
 dans un nouveau chat du projet « Sites Webs » sans perdre la façon de travailler.
+
+## 10/12/2026 : MATV relu, icônes traduites, Previous / Next, import des collections, détails mineurs (D-218)
+
+- **Demande** : relire le portfolio MATV ; traduire les noms des icônes ; contenu voisin « nomenclature de
+  Framer » ; import des collections du CMS et de leurs pages ; détails mineurs ; puis porter
+  `tools/editor-e2e.mjs` sur un site Eyecandy (point 4) et construire la 1.0. Maquettes D-218
+  (`docs/maquettes/2026-12-10/`) validées le 10/12.
+- **Code** (détail dans D-218) :
+  - commits `69d0361` (relecture MATV : repère, aperçu `aria-label`, `span` vide) et `204cd01` (noms des
+    icônes : `names::icon_label`, `icon_matches`, 95 clés `icon-*`) ;
+  - rendu : filtre `neighbor` (`eval.rs`) ; nom ajouté aux filtres connus de l'import Eleventy ;
+  - édition : `collection::Neighbor` (`Query.neighbor`), `make::Preset::PrevNext` et `make::prev_next`,
+    commande `SetCollectionDef`, `merge.rs` (collections, gabarits, renommages), `cssnum.rs` (longueur CSS en
+    pixels) ;
+  - protocole : `ImportList.collections`, `ImportItem.entries`, `ImportChoice.collections`,
+    `ImportPlan.{collections, entries, layouts}`, `known_icon_license` ;
+  - cœur : `transfer.rs` (`cms_items`, `taken_folders`, `rewrite_urls`, contenus copiés avant la
+    collection) ; `icons.rs` (licence connue) ; `canvas.js` (règle qui l'emporte, `--rv-win`) ;
+  - interface : `transfer.rs` (sections, collection lue cochée d'office), `blocks.rs`
+    (`prev_next_settings`), `insert.rs`, `layers.rs`, `names.rs`, `textstyles.rs` (poignée, tailles
+    calculées), `styles/ctx.rs` (`beaten`), `styles/controls.rs` (alerte) ; MCP : `collections` de
+    `import_into_site`, `prev_next` ;
+  - Eyecandy : bloc « Next piece » refait avec l'outil (titre de l'œuvre suivante, en boucle).
+- **Méthodes** :
+  - `ftl.py` accepte un pluriel (`{"one": …, "few": …, "other": …}`) ;
+  - `templates-compile` renouvelle les identifiants de tous les modèles : ne garder que le modèle modifié
+    (`git checkout` des autres) ;
+  - essais `tools/d218-e2e.mjs` (Eyecandy en anglais + un second site Eyecandy comme source d'import ;
+    `REVEL_SITE_DIR` : dossier du site ouvert) ajoutés à `run-e2e.sh`.
+- **Pièges** :
+  - Insert : un clic n'ajoute rien, c'est le double-clic (comme Webflow) ;
+  - un gabarit identique des deux côtés mais qui lit une collection renommée doit être apporté à part :
+    références renommées avant de comparer ;
+  - le champ `.sel-chip.is-on` donne la classe réglée ; l'élément cliqué peut être un enfant.
+- **Vérifié** : fmt, clippy (espace de travail, interface en wasm32) ; tests Rust 535+, interface 45 ;
+  e2e modèles 26/26, panneaux 46/46, audit 22/22, audit-b 16/16, audit-c 12/12, audit-d 19/19, D-217 24/24,
+  D-218 27/27 (sombre et clair), scripts 31/31, animations 17/17 ; Eyecandy `revel audit` 0.
+- **Charte** : `charte-design-apps.md` (§ 3, § 6 : « Valeur battue », « Valeur calculée », « Liste à cocher
+  en sections », § 14) dans les documents du projet et dans `_memoire` ; canevas : planches « Ajouts D-217,
+  D-218 » (sombre, clair) sur la page Composants.
+- **Suite** : point 4, `tools/editor-e2e.mjs` sur un site Eyecandy ; puis version 1.0.0.
 
 ## 09/12/2026 (suite) : maquettes D-216 réalisées, Eyecandy refait (D-217)
 

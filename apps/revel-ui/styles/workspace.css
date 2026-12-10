@@ -578,7 +578,7 @@ input.colors-label { min-width: 0; }
 .ts-table { display: flex; flex-direction: column; }
 .ts-head, .ts-line {
   display: grid; align-items: center; column-gap: var(--s-3);
-  grid-template-columns: minmax(112px, 1fr) minmax(0, 1.6fr) repeat(var(--ts-cols, 3), 48px) 48px 28px;
+  grid-template-columns: 18px minmax(112px, 1fr) minmax(0, 1.6fr) repeat(var(--ts-cols, 3), 48px) 48px 28px;
 }
 .ts-head { padding: 0 var(--s-2) var(--s-2); border-bottom: var(--border) solid var(--line); }
 .ts-item { border-bottom: var(--border) solid var(--line); }
@@ -595,6 +595,8 @@ input.colors-label { min-width: 0; }
 .ts-num { text-align: right; font-size: var(--text-sm); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .ts-head .ts-num { color: var(--text-muted); }
 .ts-size.is-inherited { color: var(--text-faint); }
+.ts-size.is-computed { cursor: help; }
+.ts-grip { display: grid; place-items: center; margin-left: calc(var(--s-1) * -1); }
 .ts-row-menu { position: relative; display: flex; justify-content: flex-end; }
 .ts-row-menu > .icon-btn { opacity: 0; }
 .ts-line:hover .ts-row-menu > .icon-btn, .ts-row-menu > .icon-btn[aria-expanded="true"], .ts-row-menu > .icon-btn:focus-visible { opacity: 1; }

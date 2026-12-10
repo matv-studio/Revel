@@ -4121,8 +4121,8 @@ import-no-components = Tidak ada komponen untuk diimpor
 import-variables = { $count ->
        *[other] { $count } variabel
     }
-import-bring-pages = Bawa yang dipakai halaman ini (komponen, gaya, media)
-import-bring-pages-help = Mati: komponen yang tidak ada di situs ini diganti dengan isinya; gaya dan media tidak disalin.
+import-bring-pages = Bawa yang digunakan halaman ini (komponen, koleksi, gaya, media)
+import-bring-pages-help = Mati: komponen yang tidak ada di situs ini diganti isinya; koleksi, gaya, dan media tidak disalin.
 import-bring-files = Salin gambar dan fonnya ke Aset
 import-bring-files-help = Mati: gambar dan fon tidak disalin dan alamatnya tetap. Gaya selalu diimpor.
 import-bring-components = Bawa gaya dan medianya
@@ -4699,3 +4699,38 @@ icon-palette = Palet
 icon-pinceau = Kuas
 icon-graphique = Grafik
 icon-tendance = Tren
+import-sec-pages = Halaman
+import-sec-collections = Koleksi
+import-sec-collections-help = Koleksi membawa itemnya, kolomnya, templat halamannya, dan media yang digunakan
+import-collection-used = Dibaca oleh halaman yang dipilih: diimpor bersamanya
+import-entries = { $count ->
+        [one] { $count } item
+       *[other] { $count } item
+    }
+import-count-collections = { $count ->
+        [one] { $count } koleksi
+       *[other] { $count } koleksi
+    }
+import-go = Impor
+import-plan-layouts = Templat halaman ditambahkan: { $count }
+insert-prevnext = Sebelumnya / Berikutnya
+insert-help-prevnext = Tautan ke item sebelum atau sesudah halaman ini, dengan kolomnya (judul, gambar)
+insert-text-prevnext = Berikutnya
+prevnext-next-item = Item berikutnya
+prevnext-prev-item = Item sebelumnya
+prevnext-this-page = { $name } · halaman ini
+prevnext-collection-help = Koleksi halaman yang menampilkan blok ini
+prevnext-item = Item
+prevnext-item-help = Item yang ditampilkan: sebelum atau sesudah halaman ini dalam urutan koleksi
+prevnext-previous = Sebelumnya
+prevnext-next = Berikutnya
+prevnext-ends = Di ujung
+prevnext-hide = Sembunyikan
+prevnext-hide-help = Item pertama dan terakhir: blok tidak ditampilkan
+prevnext-loop = Berulang
+prevnext-loop-help = Setelah item terakhir datang item pertama
+prevnext-order-help = Urutan koleksi: juga urutan daftarnya yang tanpa pengurutan sendiri
+styles-beaten = Aturan yang lebih kuat berlaku
+styles-beaten-shows = Aturan itu memberi { $value }: halaman menampilkan { $value }, bukan { $mine }.
+styles-beaten-go = Ke aturan
+styles-beaten-set = Setel { $value } di sana

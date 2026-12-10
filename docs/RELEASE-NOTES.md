@@ -25,6 +25,20 @@ release takes automatically when the installers are built; the draft is publishe
   **Settings › SEO**.
 - **Separate asset tabs** in Revel settings › Editor: Components, Media and Styles in tabs of their own.
 - **Eyecandy Demo rebuilt** with these tools, without code.
+- **Previous / Next** (Insert › CMS): on the page template of a collection, a link to the item before or
+  after the page, with its fields (title, image). Choose Previous or Next, whether the last item leads back
+  to the first (Loop), and the collection's order. Eyecandy's "Next piece" now shows the next piece's title.
+- **Import CMS collections**: "Import pages" from another Revel site lists its collections too. A collection
+  comes with its items, fields, page template and the media its items use; a collection read by the pages
+  you import comes with them. Nothing in your site is overwritten: a taken name or folder gets `_2`, a taken
+  address `-2`. Assistants can import collections too (`import_into_site`).
+- **Text styles**: reorder them by dragging; sizes show their value at each screen width (the formula in a
+  tooltip).
+- **A stronger rule wins** (classes mode): when another rule overrides a value set on the class, an orange
+  alert next to its label names that rule and offers to go to it or to set your value there.
+- **Built-in icon names** are translated into the interface language, and searchable in it and in English.
+- **Icon library licenses** are shown as soon as a well-known library is added, even offline; libraries
+  that could not be reached are read again when the connection comes back.
 
 ### Fixes
 - **Deleting a site from its right-click menu** did nothing: the menu was gone before the confirmation and the
@@ -35,6 +49,8 @@ release takes automatically when the installers are built; the draft is publishe
   window's thread; Revel releases the site first (editor, canvas, preview) and checks before moving anything
   that no file of the site is open in another program. If one is, nothing is moved and a message says which
   kind of program to close. The folder is checked again after the trash.
+- **Layer names**: a title drawn as a monogram shows its spoken name (`aria-label`); an empty `span` keeps
+  its name; a component's default label is one text, not a number.
 - **Shared title**: the site name is no longer added twice when the page title already contains it
   ("MATV — Portfolio | MATV" becomes "MATV — Portfolio").
 

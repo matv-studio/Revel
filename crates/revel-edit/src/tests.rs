@@ -3564,9 +3564,14 @@ fn repere_des_utilisations_de_composant() {
     s.ensure_ids();
     assert_eq!(
         crate::make::default_label_props(&s, "salle"),
-        vec!["titre".to_string(), "accent".to_string()]
+        vec!["titre".to_string()]
     );
     let first = s.pages[0].body[0].clone();
+    assert_eq!(
+        crate::make::use_label(&s, &first).as_deref(),
+        Some("Quatre")
+    );
+    s.components[0].label_from = vec!["titre".into(), "accent".into()];
     assert_eq!(
         crate::make::use_label(&s, &first).as_deref(),
         Some("Quatre moments.")

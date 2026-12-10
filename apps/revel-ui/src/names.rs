@@ -175,6 +175,8 @@ const BASE_NAMES: &[(&str, &str)] = &[
     ("tabs-panel", "tabs-panel"),
     ("tabs-bar", "tabs-bar"),
     ("dragzone", "insert-dragzone"),
+    // Texte dans une ligne (D-217) : « Text », comme un paragraphe ; posé par les calques.
+    ("text-span", "el-p"),
 ];
 
 /// Classes d'un élément pour son nom : sans classe, sa nature (`@switch`) s'il en a une.
@@ -221,10 +223,6 @@ pub fn element_name(ui: Ui, tag: &str, classes: &str) -> String {
         });
         if matches!(tag.as_str(), "a" | "button") && buttonish {
             return ui.tx("el-button", &[]);
-        }
-        // Texte dans une ligne (D-217) : « Text », comme un paragraphe.
-        if tag == "span" {
-            return ui.tx("el-p", &[]);
         }
         return type_name(ui, &tag);
     }

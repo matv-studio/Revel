@@ -3723,13 +3723,15 @@ pub fn default_label_props(site: &Site, component: &str) -> Vec<String> {
                 .filter_map(|a| a.get(&p.name).and_then(|v| crate::canvas::literal(v)))
                 .map(|v| v.trim().to_string())
                 .collect();
-            let numeric = vals.iter().all(|v| {
-                v.chars()
-                    .all(|ch| ch.is_ascii_digit() || ch == '.' || ch == ',')
-            });
+            // Sans lettre (« 6 », « 40+ », « 0.19 % ») : un chiffre ne dit pas de quelle
+            // utilisation il s'agit.
+            let numeric = vals.iter().all(|v| !v.chars().any(char::is_alphabetic));
             let distinct: std::collections::HashSet<&String> = vals.iter().collect();
             !vals.is_empty() && !numeric && (uses.len() < 2 || distinct.len() == vals.len())
         })
+        // La première seulement : un repère court (« 3D tools », pas le nom, la description et
+        // la liste mis bout à bout). « Label from » en choisit d'autres.
+        .take(1)
         .map(|p| p.name.clone())
         .collect()
 }

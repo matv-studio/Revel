@@ -228,6 +228,17 @@ fn first_text_deep(n: &Node) -> Option<String> {
         let t = text.trim();
         return (!t.is_empty()).then(|| t.to_string());
     }
+    // Nom donné aux lecteurs d'écran (titre fait d'un monogramme et d'un texte) : c'est lui qui se lit.
+    if let Node::Element { attrs, .. } = n
+        && let Some(label) = attrs
+            .iter()
+            .find(|a| a.name == "aria-label")
+            .and_then(|a| a.value.as_deref())
+            .map(str::trim)
+            .filter(|t| !t.is_empty() && !t.contains("{{"))
+    {
+        return Some(label.to_string());
+    }
     revel_model::ids::child_lists(n)
         .into_iter()
         .flat_map(|l| l.iter())
@@ -284,6 +295,15 @@ impl<'a> Builder<'a> {
                         a.name == revel_model::PART_ATTR && a.value.as_deref() == Some("tablist")
                     }) {
                         "@tabs-bar".to_string()
+                    } else if tag.eq_ignore_ascii_case("span")
+                        && revel_model::tool_of(attrs).is_none()
+                        && first_text_deep(n).is_some()
+                        && use_context::<crate::Ui>()
+                            .is_some_and(|u| !u.settings.with_untracked(|s| s.classes))
+                    {
+                        // Texte dans une ligne (D-217) : « Text » ; un `span` vide (pastille)
+                        // garde son nom.
+                        "@text-span".to_string()
                     } else {
                         crate::names::with_base(class_of(attrs), attrs)
                     },
@@ -440,6 +460,20 @@ impl<'a> Builder<'a> {
                 {
                     self.rows[at].preview = Some(short(&t, 48));
                 }
+            }
+            // Élément nommé pour les lecteurs d'écran (titre en monogramme) : ce nom en aperçu.
+            if self.rows[at].preview.is_none()
+                && let Node::Element { attrs, .. } = n
+                && let Some(label) = attrs
+                    .iter()
+                    .find(|a| a.name == "aria-label")
+                    .and_then(|a| a.value.as_deref())
+                    .map(str::trim)
+                    .filter(|t| !t.is_empty() && !t.contains("{{"))
+                // Même texte que le nom du calque (« Clients · Clients ») : rien à ajouter.
+                && revel_model::layer_name(n).is_none_or(|name| !name.trim().eq_ignore_ascii_case(label))
+            {
+                self.rows[at].preview = Some(short(label, 48));
             }
             // Utilisation de composant (D-217) : son repère à côté du nom.
             if matches!(n, Node::Use { .. }) {

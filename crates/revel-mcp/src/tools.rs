@@ -1629,11 +1629,14 @@ impl Revel {
         let wanted = a.library.clone().unwrap_or_default();
         let mut out: Vec<Value> = Vec::new();
         if wanted.is_empty() || wanted.eq_ignore_ascii_case("revel") {
+            // Icônes intégrées : identifiant français (« croix ») ou nom anglais (« Close »).
+            let en = revel_i18n::Localizer::new("en");
             out.extend(
                 revel_edit::icons::ICONS
                     .iter()
-                    .filter(|(n, _)| hit(n))
-                    .map(|(n, _)| json!({ "icon": n, "library": "Revel" })),
+                    .map(|(n, _)| (*n, en.t(&format!("icon-{n}"), &[])))
+                    .filter(|(n, label)| hit(&format!("{} {label}", n.replace('-', " "))))
+                    .map(|(n, label)| json!({ "icon": n, "name": label, "library": "Revel" })),
             );
         }
         let libs: Vec<revel_protocol::IconLibrary> = if wanted.is_empty() {

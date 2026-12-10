@@ -947,12 +947,12 @@ fn source_look(ui: Ui, ed: Ed, at: Target, copy: bool) -> AnyView {
         })
     });
     // Nom d'une icône de la bibliothèque d'après son dessin.
-    let name_of = |markup: &str| {
+    let name_of = move |markup: &str| {
         revel_edit::icons::GROUPS
             .iter()
             .flat_map(|(_, l)| l.iter())
             .find(|n| revel_edit::icons::icon(n) == Some(markup))
-            .map(|n| crate::names::humanize(n))
+            .map(|n| crate::names::icon_label(ui, n))
     };
     let picking = RwSignal::new(false);
     view! {
@@ -967,7 +967,7 @@ fn source_look(ui: Ui, ed: Ed, at: Target, copy: bool) -> AnyView {
                 view! {
                     {row("act-open-icon", "act-open-icon-help", Signal::derive(move || ico.get().is_some()), view! {
                         <div class="act-icon-swap">
-                            <span class="act-icon-tile" title=crate::names::humanize(&from)>{icon_markup(from.as_str())}</span>
+                            <span class="act-icon-tile" title=crate::names::icon_label(ui, &from)>{icon_markup(from.as_str())}</span>
                             <span class="act-icon-arrow">"→"</span>
                             <span class="act-icon-tile" class:is-empty=move || ico.get().is_none()
                                 title=move || ico.get().and_then(|m| name_of(&m)).unwrap_or_default()>
@@ -988,7 +988,7 @@ fn source_look(ui: Ui, ed: Ed, at: Target, copy: bool) -> AnyView {
                             {revel_edit::icons::GROUPS.iter().flat_map(|(_, l)| l.iter()).filter(|n| revel_edit::icons::icon(n).is_some()).map(|n| {
                                 let markup = revel_edit::icons::icon(n).unwrap_or_default();
                                 view! {
-                                    <button class="act-icon-pick" role="option" title=crate::names::humanize(n)
+                                    <button class="act-icon-pick" role="option" title=crate::names::icon_label(ui, n)
                                         class:is-on=move || ico.get().as_deref() == Some(markup)
                                         on:click=move |_| { set("data-revel-open-icon", Some(markup.to_string())); picking.set(false); }>
                                         {svg_of(markup)}
@@ -1570,7 +1570,7 @@ pub fn TickerSettings(at: Target) -> impl IntoView {
                     </div>
                 }.into_any(),
                 revel_edit::make::Separator::Icon(name) => {
-                    let label = crate::names::humanize(name.rsplit(['/', ':']).next().unwrap_or(&name));
+                    let label = crate::names::icon_label(ui, name.rsplit(['/', ':']).next().unwrap_or(&name));
                     view! {
                         <div class="style-row" data-setting="separator-icon">
                             <span class="style-label is-here"><span class="style-label-text">{ui.t("ticker-sep-icon")}</span></span>

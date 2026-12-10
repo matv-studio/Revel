@@ -74,6 +74,43 @@ pub fn main_class(classes: &str) -> Option<&str> {
 }
 
 /// `hero__media` -> « Hero media ».
+/// Nom d'une icône dans la langue de l'interface : icône intégrée de Revel traduite (« croix » →
+/// « Close »), sinon nom tiré du fichier (icônes importées, bibliothèques en ligne).
+pub fn icon_label(ui: Ui, name: &str) -> String {
+    if revel_edit::icons::icon(name).is_some() {
+        return ui.tx(&format!("icon-{name}"), &[]);
+    }
+    humanize(name)
+}
+
+/// Une icône intégrée répond-elle à la recherche ? Son nom dans la langue de l'interface, en
+/// anglais, ou son identifiant ; chaque mot cherché doit s'y trouver (sans accents ni casse).
+pub fn icon_matches(ui: Ui, name: &str, query: &str) -> bool {
+    let fold = |t: &str| -> String {
+        t.to_lowercase()
+            .chars()
+            .map(|c| match c {
+                'à' | 'â' | 'ä' | 'á' | 'ã' => 'a',
+                'é' | 'è' | 'ê' | 'ë' => 'e',
+                'î' | 'ï' | 'í' => 'i',
+                'ô' | 'ö' | 'ó' | 'õ' => 'o',
+                'ù' | 'û' | 'ü' | 'ú' => 'u',
+                'ç' => 'c',
+                'ñ' => 'n',
+                'œ' => 'o',
+                c => c,
+            })
+            .collect()
+    };
+    let hay = fold(&format!(
+        "{} {} {}",
+        icon_label(ui, name),
+        crate::tr("en", &format!("icon-{name}"), &[]),
+        name.replace('-', " ")
+    ));
+    fold(query).split_whitespace().all(|t| hay.contains(t))
+}
+
 pub fn humanize(class: &str) -> String {
     let words: Vec<&str> = class.split(['-', '_']).filter(|w| !w.is_empty()).collect();
     let s = words.join(" ");

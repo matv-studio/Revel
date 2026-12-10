@@ -503,7 +503,10 @@ impl<'a> Builder<'a> {
                     .and_then(|a| a.value.as_deref())
                 && self.rows[at].preview.is_none()
             {
-                self.rows[at].preview = Some(crate::names::humanize(name).to_lowercase());
+                self.rows[at].preview = Some(match use_context::<crate::Ui>() {
+                    Some(ui) => crate::names::icon_label(ui, name),
+                    None => crate::names::humanize(name),
+                });
             }
             // Image : nom du fichier sur sa ligne ; adresse venue des données : ligne liée.
             if let Node::Image(img) = n {

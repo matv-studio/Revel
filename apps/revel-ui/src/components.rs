@@ -145,7 +145,7 @@ fn icon_choice(
                             let on = on.clone();
                             let sel = current == *name;
                             view! {
-                                <button type="button" class="icon-choice" class:is-on=sel title=*name aria-label=*name data-icon=*name
+                                <button type="button" class="icon-choice" class:is-on=sel title=crate::names::icon_label(ui, name) aria-label=crate::names::icon_label(ui, name) data-icon=*name
                                     on:click=move |_| on(name.to_string())>
                                     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
                                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" inner_html=*path></svg>

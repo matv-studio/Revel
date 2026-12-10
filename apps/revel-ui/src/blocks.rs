@@ -981,14 +981,14 @@ pub(crate) fn IconPicker(
         }
         revel_edit::icons::ICONS
             .iter()
-            .filter(|(n, _)| q.split_whitespace().all(|t| n.contains(t)))
+            .filter(|(n, _)| crate::names::icon_matches(ui, n, &q))
             .copied()
             .collect()
     };
     let revel_button = move |name: &'static str, path: &'static str| {
         let on = move || current.with(|c| c == name);
         view! {
-            <button type="button" class="icon-choice" class:is-on=on title=name aria-label=name data-icon=name
+            <button type="button" class="icon-choice" class:is-on=on title=crate::names::icon_label(ui, name) aria-label=crate::names::icon_label(ui, name) data-icon=name
                 on:click=move |_| choose(name, path)>
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" inner_html=path></svg>

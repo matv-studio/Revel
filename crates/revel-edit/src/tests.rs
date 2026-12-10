@@ -3594,3 +3594,46 @@ fn repere_des_utilisations_de_composant() {
         Some("Arrivée")
     );
 }
+
+/// Données écrites dans le document (informations du site, menus) : proposées à la traduction
+/// avec leur chemin, traduites comme les textes des pages (même clé), adresses laissées.
+#[test]
+fn donnees_du_document_traduites() {
+    let mut s = sample();
+    s.data.insert(
+        "site".into(),
+        serde_json::json!({
+            "address": "Paris, France",
+            "email": "hello@exemple.invalid",
+            "menus": { "main": [ { "label": "Œuvres", "url": "/oeuvres/" } ] }
+        }),
+    );
+    let mut texts = std::collections::BTreeMap::new();
+    texts.insert("Œuvres".to_string(), "Works".to_string());
+    let list = crate::locale::document_data_texts(&s, &texts);
+    let k = |x: &str| crate::canvas::Seg::Key(x.into());
+    let label = list.iter().find(|t| t.source == "Œuvres").unwrap();
+    assert_eq!(
+        label.path,
+        vec![
+            k("site"),
+            k("menus"),
+            k("main"),
+            crate::canvas::Seg::Index(0),
+            k("label")
+        ]
+    );
+    assert!(label.doc && label.text.as_deref() == Some("Works"));
+    assert_eq!(label.key(), "text:Œuvres");
+    let address = list.iter().find(|t| t.source == "Paris, France").unwrap();
+    assert!(address.text.is_none() && !address.done(&Default::default()));
+    assert!(
+        !list
+            .iter()
+            .any(|t| t.source.contains('@') || t.source.starts_with('/'))
+    );
+    let en = crate::locale::translate_site(&s, &texts);
+    assert_eq!(en.data["site"]["menus"]["main"][0]["label"], "Works");
+    assert_eq!(en.data["site"]["menus"]["main"][0]["url"], "/oeuvres/");
+    assert_eq!(en.data["site"]["address"], "Paris, France");
+}

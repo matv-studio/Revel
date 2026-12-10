@@ -596,7 +596,12 @@ pub fn problem(ui: Ui, f: &CmsField, v: &Option<Value>) -> Option<String> {
         && !s.is_empty()
         && !matches_pattern(p, s)
     {
-        return Some(ui.now("cms-pattern", &[]));
+        // Message du schéma s'il y en a un (Pages CMS : `pattern: { regex, message }`).
+        return Some(
+            f.pattern_message
+                .clone()
+                .unwrap_or_else(|| ui.now("cms-pattern", &[])),
+        );
     }
     None
 }

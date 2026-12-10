@@ -6,8 +6,36 @@ solutions, méthodes et pièges. Les emplacements propres à l'ordinateur de l'u
 `<dossier Revel du PC>` ; l'adresse du chat en cours est donnée par le rappel système de chaque nouveau chat.
 Produite par `tools/etat-public.py`, mise à jour en même temps que la note (règle de la section « Reprise »).
 
-Mis à jour le 10/12/2026 (relecture MATV, noms des icônes traduits, outil Previous / Next, import des collections, détails mineurs, D-218 ; outils d'Eyecandy refaits, aperçus du référencement, suppression définitive, D-217 ; suppression d'un site sous Windows, titre partagé, maquettes D-216 ; modèles par calque, D-214 ; Eyecandy Demo et site de démonstration, D-215 ; version 0.9.0). Section « Reprise » ajoutée le 21/10/2026 pour continuer
+Mis à jour le 10/12/2026 (essais de l'éditeur sur Eyecandy et défauts corrigés, D-219 ; relecture MATV, noms des icônes traduits, outil Previous / Next, import des collections, détails mineurs, D-218 ; outils d'Eyecandy refaits, aperçus du référencement, suppression définitive, D-217 ; suppression d'un site sous Windows, titre partagé, maquettes D-216 ; modèles par calque, D-214 ; Eyecandy Demo et site de démonstration, D-215 ; version 0.9.0). Section « Reprise » ajoutée le 21/10/2026 pour continuer
 dans un nouveau chat du projet « Sites Webs » sans perdre la façon de travailler.
+
+## 10/12/2026 (suite) : essais de l'éditeur sur Eyecandy, défauts corrigés (D-219)
+
+- **Demande** : point 4, porter `tools/editor-e2e.mjs` sur Eyecandy (le site d'essai importé n'existe
+  plus), régler les problèmes trouvés, puis construire la 1.0.
+- **Résultat** : 415 vérifications réussies sur un site Eyecandy neuf, 4 « sans objet » (fonctions des
+  sites importés : champ HTML, blocs, tri par date et références du schéma, réglages lisibles des fichiers
+  `_data`). Étape ajoutée à la CI et à `/home/claude/work/run-e2e.sh`.
+- **Défauts corrigés** (détail dans D-219) : barre de l'aperçu cachée par la barre de l'éditeur
+  (`shell.css`, couche 46) ; 59 libellés tronqués dans treize langues (`ftl.py` +
+  `/home/claude/work/i18n/d219-short.json`) ; message du motif d'un champ (`CmsField.pattern_message`,
+  `cmsfields::problem`) ; données du document traduisibles (`locale::document_data_texts`,
+  `DataText.doc`/`key()`/`done()`, `translate_site` sur `site.data`, `Project::locale_data_texts`,
+  `locales.rs`, `autotr` par `Unit::Text`) ; `panels-e2e.mjs` mis au bouton « Import » de D-218.
+- **Méthodes** :
+  - `bash /home/claude/work/run-editor.sh` : site Eyecandy neuf (`/tmp/e2e/editor/cobaye`), `--prepare`,
+    pont 8162 et assistants 8163, puis comparaison avec la copie d'avant (les seules différences sont l'ordre
+    des clés réécrites) ; environ 7 minutes ;
+  - `/home/claude/work/trunc.mjs UI PONT [propositions.json]` : libellés tronqués du panneau Styles dans les
+    quinze langues, place et largeur de chaque proposition à la police de l'élément ;
+  - un essai sans objet sur le site se déclare par `skip(nom, raison)` (compté à part).
+- **Pièges** :
+  - le canevas a la hauteur de la fenêtre : un texte sous la ligne de flottaison n'est pas trouvé par
+    `slotPoint` tant qu'il n'est pas amené dans le cadre ;
+  - la sélection d'un texte en capitales (`text-transform`) se lit en capitales (`Selection.toString()`) ;
+  - `.pages.yml` d'Eyecandy écrit les champs simples en une ligne (`- { name: … }`) : choisir un champ écrit
+    en bloc pour les essais qui lisent ses lignes ;
+  - une barre de mise en forme collée au bord gauche du canevas n'est plus centrée sur le mot.
 
 ## 10/12/2026 : MATV relu, icônes traduites, Previous / Next, import des collections, détails mineurs (D-218)
 

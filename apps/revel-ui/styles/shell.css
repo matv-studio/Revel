@@ -334,9 +334,10 @@
 .pub-loading { margin: var(--s-4); flex: none; }
 .pub-error { margin: 0; padding: var(--s-3); font-size: var(--text-sm); color: var(--danger-text); }
 
-/* Aperçu dans l'espace de travail : par-dessus la vue en cours. */
+/* Aperçu dans l'espace de travail : par-dessus la vue en cours, barre de l'éditeur comprise (45),
+   sous les boîtes de dialogue (50). */
 .preview-pane {
-  position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column;
+  position: absolute; inset: 0; z-index: 46; display: flex; flex-direction: column;
   background: var(--bg); animation: view-in var(--normal) var(--ease) backwards;
 }
 .preview-bar {

@@ -392,7 +392,15 @@ impl Project {
         code: &str,
     ) -> Result<Vec<revel_edit::locale::DataText>, ProjectError> {
         use revel_edit::canvas::Seg;
-        let mut out = Vec::new();
+        // Données écrites dans le document (`site.data`) d'abord : traduites comme les textes.
+        let texts = self
+            .site
+            .locales
+            .iter()
+            .find(|l| l.code == code)
+            .map(|l| l.texts.clone())
+            .unwrap_or_default();
+        let mut out = revel_edit::locale::document_data_texts(&self.site, &texts);
         let Some(d) = &self.site.data_dir else {
             return Ok(out);
         };
@@ -431,6 +439,7 @@ impl Project {
                         path: path.clone(),
                         source: s.clone(),
                         text: other.and_then(|o| o.as_str()).map(str::to_string),
+                        doc: false,
                     });
                 }
                 Value::Array(a) => {

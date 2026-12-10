@@ -98,6 +98,72 @@ pub struct DataText {
     /// Valeur dans le fichier de la langue ; `None` : fichier ou valeur absents (non traduit).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub text: Option<String>,
+    /// Donnée écrite dans le document du site (`site.data`, sans dossier de données) : traduite
+    /// comme un texte des pages ([`revel_model::Locale::texts`], même clé que son texte).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub doc: bool,
+}
+
+impl DataText {
+    /// Marque « à relire » de la valeur : celle de son texte (donnée du document) ou de son
+    /// chemin (fichier de données).
+    pub fn key(&self) -> String {
+        if self.doc {
+            text_key(&self.source)
+        } else {
+            data_key(&self.path)
+        }
+    }
+
+    /// Traduite : valeur de la langue différente du texte d'origine, ou gardée telle quelle ;
+    /// donnée du document : traduction présente (le texte gardé y est écrit tel quel).
+    pub fn done(&self, kept: &std::collections::BTreeSet<String>) -> bool {
+        if self.doc {
+            return self.text.is_some();
+        }
+        self.text.as_ref().is_some_and(|x| x != &self.source) || kept.contains(&self.key())
+    }
+}
+
+/// Textes des données écrites dans le document du site (`site.data`), avec leur traduction dans
+/// `texts` (traductions de la langue, clé : texte regroupé), dans l'ordre des clés.
+pub fn document_data_texts(site: &Site, texts: &BTreeMap<String, String>) -> Vec<DataText> {
+    fn leaves(
+        v: &Value,
+        path: &mut Vec<crate::canvas::Seg>,
+        texts: &BTreeMap<String, String>,
+        out: &mut Vec<DataText>,
+    ) {
+        match v {
+            Value::String(s) if text_like(s) => out.push(DataText {
+                path: path.clone(),
+                source: normalize(s),
+                text: texts.get(&normalize(s)).cloned(),
+                doc: true,
+            }),
+            Value::Array(a) => {
+                for (i, x) in a.iter().enumerate() {
+                    path.push(crate::canvas::Seg::Index(i));
+                    leaves(x, path, texts, out);
+                    path.pop();
+                }
+            }
+            Value::Object(m) => {
+                for (k, x) in m {
+                    path.push(crate::canvas::Seg::Key(k.clone()));
+                    leaves(x, path, texts, out);
+                    path.pop();
+                }
+            }
+            _ => {}
+        }
+    }
+    let mut out = Vec::new();
+    for (k, v) in &site.data {
+        let mut path = vec![crate::canvas::Seg::Key(k.clone())];
+        leaves(v, &mut path, texts, &mut out);
+    }
+    out
 }
 
 /// Endroit d'un texte traduisible, désigné depuis le canevas ou l'inspecteur.
@@ -328,6 +394,8 @@ pub fn translate_site(site: &Site, texts: &BTreeMap<String, String>) -> Site {
         l.props.values_mut().for_each(|v| translate_value(texts, v));
         translate_nodes(texts, &props, &mut l.body);
     }
+    // Données du document (informations du site, menus) : traduites comme les textes.
+    s.data.values_mut().for_each(|v| translate_value(texts, v));
     for c in &mut s.components {
         for p in &mut c.props {
             if p.kind == revel_model::PropKind::Text

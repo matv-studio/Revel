@@ -124,8 +124,7 @@ fn session(ui: Ui, path: String) -> LocSession {
 
 /// Valeur traduite d'un texte de données : différente du texte d'origine.
 fn data_done(t: &DataText, kept: &std::collections::BTreeSet<String>) -> bool {
-    t.text.as_ref().is_some_and(|x| x != &t.source)
-        || kept.contains(&revel_edit::locale::data_key(&t.path))
+    t.done(kept)
 }
 
 /// Titre d'un contenu (champ titre habituel, sinon nom du fichier).
@@ -143,7 +142,7 @@ fn progress(
     data: Option<&Vec<DataText>>,
     cms: Option<&Vec<CmsCollection>>,
 ) -> (usize, usize, usize) {
-    use revel_edit::locale::{data_key, entry_key, text_key};
+    use revel_edit::locale::{entry_key, text_key};
     let mut done = 0;
     let mut auto = 0;
     for t in texts.iter().filter(|t| l.texts.contains_key(&t.source)) {
@@ -155,7 +154,7 @@ fn progress(
         total += d.len();
         for t in d.iter().filter(|t| data_done(t, &l.kept)) {
             done += 1;
-            auto += usize::from(l.machine.contains(&data_key(&t.path)));
+            auto += usize::from(l.machine.contains(&t.key()));
         }
     }
     for c in cms.into_iter().flatten() {
@@ -188,13 +187,26 @@ fn untranslated(
             source: t.source.clone(),
         })
         .collect();
+    // Donnée du document : traduite comme un texte (une fois, même texte qu'une page compris).
+    let mut seen = std::collections::BTreeSet::new();
     let data = data
         .into_iter()
         .flatten()
         .filter(|t| !data_done(t, &l.kept))
-        .map(|t| Unit::Data {
-            path: t.path.clone(),
-            text: t.source.clone(),
+        .filter(|t| {
+            !t.doc || (!texts.iter().any(|x| x.source == t.source) && seen.insert(t.source.clone()))
+        })
+        .map(|t| {
+            if t.doc {
+                Unit::Text {
+                    source: t.source.clone(),
+                }
+            } else {
+                Unit::Data {
+                    path: t.path.clone(),
+                    text: t.source.clone(),
+                }
+            }
         })
         .collect();
     let mut entries = Vec::new();
@@ -852,9 +864,7 @@ fn DataTexts(
                 .unwrap_or_default()
                 .into_iter()
                 .filter(|t| !todo_only.get() || !data_done(t, &kept))
-                .filter(|t| {
-                    !review_only.get() || machine.contains(&revel_edit::locale::data_key(&t.path))
-                })
+                .filter(|t| !review_only.get() || machine.contains(&t.key()))
                 .filter(|t| {
                     q.is_empty()
                         || t.source.to_lowercase().contains(&q)
@@ -876,14 +886,15 @@ fn DataTexts(
                     let machine = machine();
                     let auto_keys: Vec<String> = list
                         .iter()
-                        .map(|t| revel_edit::locale::data_key(&t.path))
+                        .map(DataText::key)
                         .filter(|k| machine.contains(k))
                         .collect();
                     let kept = kept();
                     let rows = list.into_iter().map(|t| {
                         let done = data_done(&t, &kept);
                         let path = t.path.clone();
-                        let key = revel_edit::locale::data_key(&t.path);
+                        let key = t.key();
+                        let doc = t.doc;
                         let auto = done && machine.contains(&key);
                         let value = t.text.clone().filter(|_| done);
                         view! {
@@ -897,7 +908,17 @@ fn DataTexts(
                                     // créée, chemins sans liste).
                                     let write = {
                                         let path = path.clone();
+                                        let source = t.source.clone();
                                         move |v: String| {
+                                            // Donnée du document : traduite comme un texte des pages.
+                                            if doc {
+                                                return Command::SetTranslation {
+                                                    locale: code.get_value(),
+                                                    source: source.clone(),
+                                                    text: Some(v),
+                                                    machine: false,
+                                                };
+                                            }
                                             let binding = Binding {
                                                 source: Source::LocaleData { locale: code.get_value() },
                                                 path: path.clone(),
@@ -914,10 +935,13 @@ fn DataTexts(
                                     let (src, k2) = (t.source.clone(), key.clone());
                                     // Garder le texte d'origine : écrit tel quel et marqué gardé (une étape).
                                     let keep: std::rc::Rc<dyn Fn()> = std::rc::Rc::new(move || {
-                                        s.apply.run(Command::Batch { commands: vec![
-                                            write2(src.clone()),
-                                            Command::MarkKept { locale: code.get_value(), keys: vec![k2.clone()], on: true },
-                                        ] })
+                                        // Donnée du document : texte d'origine écrit comme traduction (comme
+                                        // les textes des pages) ; fichier de données : marqué gardé.
+                                        let mut commands = vec![write2(src.clone())];
+                                        if !doc {
+                                            commands.push(Command::MarkKept { locale: code.get_value(), keys: vec![k2.clone()], on: true });
+                                        }
+                                        s.apply.run(Command::Batch { commands })
                                     });
                                     translation_input(ui, &t.source, value, move |v| s.apply.run(write(v)), Some(keep))
                                 }

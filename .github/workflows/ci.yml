@@ -258,6 +258,23 @@ jobs:
           sleep 2
           echo "## Panneaux et composants" >> "$GITHUB_STEP_SUMMARY"
           node tools/panels-e2e.mjs http://127.0.0.1:8170 http://127.0.0.1:8168 captures-ecarts/panneaux | tee -a "$GITHUB_STEP_SUMMARY"
+      # Éditeur complet (D-219) : site Eyecandy neuf préparé par `--prepare` (en-tête en composant,
+      # section, pages, collection, variables et médias d'essai fictifs), assistants (MCP) compris.
+      - name: Éditeur complet, de bout en bout
+        shell: bash
+        env:
+          REVEL_NO_DEMO: "1"
+          REVEL_MCP_TOKEN: essai-e2e-0123456789abcdef0123456789abcdef
+        run: |
+          git config --global user.name >/dev/null || git config --global user.name "Essai CI"
+          git config --global user.email >/dev/null || git config --global user.email "essai@exemple.invalid"
+          target/release/revel new editeur-essai --name "Eyecandy Demo" --template eyecandy
+          export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
+          node tools/editor-e2e.mjs --prepare editeur-essai
+          REVEL_MODELS=/nonexistent target/release/revel canvas-serve editeur-essai --port 8162 --bridge --mcp-port 8163 > pont-editeur.log 2>&1 &
+          sleep 2
+          echo "## Éditeur complet" >> "$GITHUB_STEP_SUMMARY"
+          REVEL_E2E_MCP=http://127.0.0.1:8163/mcp node tools/editor-e2e.mjs http://127.0.0.1:8170 http://127.0.0.1:8162 captures-ecarts/editeur "$PWD/editeur-essai" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Captures en écart
         if: failure()
         uses: actions/upload-artifact@v7

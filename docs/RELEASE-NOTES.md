@@ -39,8 +39,17 @@ release takes automatically when the installers are built; the draft is publishe
 - **Built-in icon names** are translated into the interface language, and searchable in it and in English.
 - **Icon library licenses** are shown as soon as a well-known library is added, even offline; libraries
   that could not be reached are read again when the connection comes back.
+- **Translate the site's information and menus**: in Localization › Data, a site's own information and
+  menus (address, link labels…) are listed and translated like page texts; a translation is used wherever
+  the same text appears (machine translation and review included).
 
 ### Fixes
+- **Preview in the workspace**: its bar (screen sizes, reload, open in a window, Close) was hidden under the
+  editor toolbar. Fixed.
+- **Truncated labels** in the Styles panel in thirteen languages (German to Turkish): shorter words, measured
+  in the interface font, so every label and button reads in full.
+- **Pattern message**: a field whose pattern has its own message (`pattern: { regex, message }`, as Pages
+  CMS allows, and as Revel writes for Color fields) now shows that message instead of "Invalid format".
 - **Deleting a site from its right-click menu** did nothing: the menu was gone before the confirmation and the
   action lost the site's path. Fixed.
 - **Drives without a trash** (USB stick, network or external drive): instead of silently failing, Revel offers

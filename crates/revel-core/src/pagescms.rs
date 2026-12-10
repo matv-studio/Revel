@@ -118,6 +118,13 @@ fn field(v: &Value, components: &Map<String, Value>, depth: usize) -> Option<Cms
             Some(Value::Object(o)) => o.get("regex").and_then(Value::as_str).map(str::to_string),
             _ => None,
         },
+        pattern_message: v
+            .get("pattern")
+            .and_then(|p| p.get("message"))
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|m| !m.is_empty())
+            .map(str::to_string),
         fields,
         name,
         component,
@@ -443,6 +450,11 @@ content:
       - name: published
         type: boolean
         default: true
+      - name: code
+        type: string
+        pattern:
+          regex: "^[A-Z]{3}-\\d{4}$"
+          message: "Use format ABC-1234"
       - name: intro
         type: rich-text
         options:
@@ -478,6 +490,13 @@ content:
         let f = |n: &str| p.fields.iter().find(|f| f.name == n).unwrap();
         assert!(f("title").required);
         assert_eq!(f("slug").pattern.as_deref(), Some("^[a-z0-9-]+$"));
+        assert_eq!(f("slug").pattern_message, None);
+        // Motif en objet (Pages CMS) : expression et message montré au refus.
+        assert_eq!(f("code").pattern.as_deref(), Some("^[A-Z]{3}-\\d{4}$"));
+        assert_eq!(
+            f("code").pattern_message.as_deref(),
+            Some("Use format ABC-1234")
+        );
         assert_eq!(f("published").default, Some(Value::Bool(true)));
         assert_eq!(f("intro").kind.as_deref(), Some("rich_text"));
         assert_eq!(f("intro").options["format"], "html");

@@ -123,7 +123,7 @@ Champs **Couleur** (pastille ou code hexadécimal), **Lien** (adresse, texte, no
 
 ## Langues
 
-**Localisation** ajoute une langue au site. Les textes se traduisent à la main ou automatiquement, sur votre ordinateur (langue téléchargée dans **Réglages › Traduction automatique**). Une traduction automatique est marquée en violet tant qu'elle n'est pas relue.
+**Localisation** ajoute une langue au site. Les textes se traduisent à la main ou automatiquement, sur votre ordinateur (langue téléchargée dans **Réglages › Traduction automatique**). Une traduction automatique est marquée en violet tant qu'elle n'est pas relue. L'onglet **Données** liste les informations du site et les menus (adresse, libellés des liens…) : une fois traduites, elles servent partout où le même texte apparaît.
 
 ## Publier
 

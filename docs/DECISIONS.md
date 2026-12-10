@@ -3773,3 +3773,49 @@ Maquettes `docs/maquettes/2026-12-10/` (`prevnext-1`, `prevnext-2`, `cmsimport-3
   ici, orange hérité, Alt+clic remet à zéro).
 - En suspens : une page importée dont la collection change d'adresse (`/pieces-2/`) garde ses liens
   écrits à la main vers l'ancienne adresse.
+
+## D-219 — Essais de l'éditeur sur Eyecandy, défauts trouvés et corrigés (10/12/2026)
+
+**Demande (point 4 du 10/12)** : « fait le point 4 (si ça fait toujours sens) comme le fichier cobaye
+n'existe plus, utilise le template eye candy ». Les essais de l'éditeur (`tools/editor-e2e.mjs`, plus de
+400 vérifications) tournaient sur un site importé qui n'existe plus ; ils tournent désormais sur un site
+Eyecandy neuf, et ce passage a trouvé des défauts réels, corrigés ici.
+
+- **Site d'essai** : `editor-e2e.mjs --prepare DOSSIER` sur un site `revel new … --template eyecandy`
+  ajoute des éléments fictifs : en-tête du gabarit en composant « Header », section « atelier » (titre,
+  pastille, texte, deux liens côte à côte, règles de style), pages Agence et Contact, fichier `.htaccess`
+  à balises, boîte `#contenu` autour du contenu des pages, variables `canonical` et `courante`, collection
+  « notes » sans pages (un carnet qui cite une vidéo YouTube et une Vimeo), trois images et un PDF à la
+  racine des médias, classe du corps de l'accueil. Valeurs du site respectées (thème des visiteurs,
+  transition, défilement doux : changés puis rendus).
+- **Essais devenus faux** depuis les décisions récentes, remis à jour : « Pile » (D-209), éléments sous
+  « N de plus » d'Insert (D-209), emplacement réservé aux boîtes (D-210), nouvelle action « montrer ou
+  cacher » (D-210), couleurs par thème et tailles retirées (D-207), parties de Paramètres (code dans
+  Général, polices dans Styles), aperçus Google (D-217), changements en clair des versions (D-209),
+  « Groupe » sous « Avancé », rail de onze parties (D-205), bouton « Import » (D-218, aussi dans
+  `panels-e2e.mjs`, échec de la CI du 10/12).
+- **Fonctions propres aux sites importés** (fichiers `_data`, champs HTML ou blocs du schéma de Pages CMS,
+  tri par date, références) : passées et signalées « sans objet » (4) quand le site ne les a pas ; le
+  cœur les vérifie par ses propres essais. Le reste a son équivalent sur Eyecandy (schéma `.pages.yml`
+  d'Eyecandy : titre obligatoire, motif de la teinte, liste de choix ; menus du site ; données du site).
+- **Défauts trouvés et corrigés** :
+  - **Aperçu dans l'espace de travail** : depuis D-209, la barre de l'éditeur (couche 45) passait
+    au-dessus de l'aperçu (30) et cachait sa barre (tailles d'écran, recharger, fenêtre, Fermer). Aperçu
+    en couche 46, sous les boîtes de dialogue (50) ;
+  - **libellés tronqués** du panneau Styles dans treize langues (59 libellés et boutons, de l'allemand au
+    turc) : traductions raccourcies, mesurées à la police de l'interface (Geist 11 px ; 82 px pour un
+    libellé, 48 ou 54 px pour un bouton) ; « Rangées ajoutées » devient « Rangées auto ». L'essai vérifie
+    désormais les quinze langues ;
+  - **message d'un motif** (`pattern: { regex, message }` de Pages CMS, vérifié sur pagescms.org le
+    10/12) : Revel l'écrivait pour les champs Couleur mais affichait toujours « Format non valide » ; le
+    message du schéma est montré (`CmsField.pattern_message`) ;
+  - **données écrites dans le document du site** (`site.data` : informations du site, menus ; c'est le
+    cas d'Eyecandy et des modèles) : l'onglet Localisation › Données était vide et ces textes restaient
+    dans la langue principale sur `/en/`. Ils y sont listés avec leur chemin et se traduisent comme les
+    textes des pages (même clé, `Locale::texts`) : une traduction sert partout où le même texte apparaît,
+    traduction automatique, relecture et avancement compris (`locale::document_data_texts`,
+    `DataText.doc`, `translate_site` traduit `site.data`).
+- **Écarts constatés, laissés tels quels** : dans le canevas, le menu et la fenêtre de contact
+  d'Eyecandy (surimpressions, D-212) sont montrés à leur place pour être modifiables ; une saisie de
+  teinte en minuscules est réécrite en majuscules.
+- `editor-e2e.mjs` ajouté à la CI (étape « Éditeur complet, de bout en bout ») et aux essais locaux.

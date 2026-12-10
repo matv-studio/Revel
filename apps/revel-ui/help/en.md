@@ -123,7 +123,7 @@ A linked date is written the way you want (October 16, 2026, 16.10.2026…); an 
 
 ## Languages
 
-**Localization** adds a language to the site. Texts are translated by hand or automatically, on your computer (language downloaded in **Settings › Automatic translation**). A machine translation is marked in purple until it is reviewed.
+**Localization** adds a language to the site. Texts are translated by hand or automatically, on your computer (language downloaded in **Settings › Automatic translation**). A machine translation is marked in purple until it is reviewed. The **Data** tab lists the site information and menus (address, link labels…): once translated, they are used wherever the same text appears.
 
 ## Publish
 

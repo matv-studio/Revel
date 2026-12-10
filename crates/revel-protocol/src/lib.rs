@@ -593,6 +593,9 @@ pub struct CmsField {
     /// Motif (expression régulière) d'un texte.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pattern: Option<String>,
+    /// Message montré quand le motif n'est pas respecté (`pattern: { regex, message }`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pattern_message: Option<String>,
     /// Champs d'un objet.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub fields: Vec<CmsField>,

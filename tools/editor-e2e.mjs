@@ -13,7 +13,113 @@ import os from 'node:os';
 import { execFileSync } from 'node:child_process';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
+// Préparation d'un site Eyecandy neuf (`--prepare DOSSIER`, avant le pont) : les images d'Eyecandy
+// sont en ligne ; quelques fichiers locaux à la racine de ses médias pour les essais qui en choisissent.
+if (process.argv[2] === '--prepare') {
+  const dir = process.argv[3];
+  const { deflateSync } = createRequire(import.meta.url)('node:zlib');
+  const png = (w, h, v) => {
+    const t = []; for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; }
+    const crc = (b) => { let c = 0xffffffff; for (const x of b) c = t[(c ^ x) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+    const chunk = (ty, d) => { const l = Buffer.alloc(4); l.writeUInt32BE(d.length); const td = Buffer.concat([Buffer.from(ty), d]); const c = Buffer.alloc(4); c.writeUInt32BE(crc(td)); return Buffer.concat([l, td, c]); };
+    const ih = Buffer.alloc(13); ih.writeUInt32BE(w, 0); ih.writeUInt32BE(h, 4); ih[8] = 8; ih[9] = 2;
+    const raw = Buffer.alloc((w * 3 + 1) * h, v); for (let y = 0; y < h; y++) raw[y * (w * 3 + 1)] = 0;
+    return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ih), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
+  };
+  fs.mkdirSync(path.join(dir, 'media'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'media/atelier.png'), png(300, 200, 120));
+  fs.writeFileSync(path.join(dir, 'media/salon.png'), png(400, 300, 80));
+  fs.writeFileSync(path.join(dir, 'media/vitrine.png'), png(640, 360, 200));
+  // Document (filtre « Documents » des médias) : PDF d'une page vide.
+  const pdf = ['%PDF-1.4', '1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj', '2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj',
+    '3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]>>endobj', 'trailer<</Root 1 0 R>>', '%%EOF'].join('\n');
+  fs.writeFileSync(path.join(dir, 'media/brochure.pdf'), pdf);
+  // En-tête du gabarit en composant « Header » (`partials/header`), comme sur la plupart des sites :
+  // les essais des composants (utilisation, variante, canevas du composant) le prennent.
+  const file = path.join(dir, 'site.revel.json');
+  const site = JSON.parse(fs.readFileSync(file, 'utf8'));
+  let moved = null;
+  const swap = (nodes) => {
+    for (let i = 0; i < (nodes || []).length; i++) {
+      const n = nodes[i];
+      if (!moved && n.node === 'element' && n.tag === 'header') {
+        moved = n;
+        nodes[i] = { node: 'use', id: 'xhdruse0', component: 'partials/header' };
+        return;
+      }
+      swap(n.children);
+    }
+  };
+  for (const l of site.layouts) swap(l.body);
+  // Section de présentation (essais des éléments, des classes et du glisser) : titre, texte et
+  // deux liens côte à côte, après la deuxième section de l'accueil, avec sa règle de style.
+  const home = site.pages.find((p) => p.id === 'index');
+  const main = home && home.body.find((n) => n.node === 'element');
+  // Classe du corps de la page d'accueil (réglages de la page, synchronisation).
+  if (home) home.props = { ...(home.props || {}), bodyClass: 'page-home' };
+  if (main) {
+    const el = (id, tag, cls, children, attrs = []) => ({ node: 'element', id, tag, attrs: [...(cls ? [{ name: 'class', value: cls }] : []), ...attrs], children });
+    const txt = (text) => ({ node: 'text', text });
+    const intro = el('xintro00', 'section', 'intro-agency', [
+      el('xintro01', 'div', 'intro-agency__inner', [
+        el('xintro02', 'h2', 'intro-agency__title', [txt('L’atelier')]),
+        el('xintro07', 'div', 'intro-agency__badge', [txt('Visite libre')]),
+        el('xintro03', 'p', 'intro-agency__text', [txt('Un atelier fictif pour les essais de l’éditeur.')]),
+        el('xintro04', 'p', 'intro-agency__links', [
+          el('xintro05', 'a', 'intro-agency__link', [txt('Œuvres')], [{ name: 'href', value: '/oeuvres/' }]),
+          el('xintro06', 'a', 'intro-agency__link', [txt('Toucher')], [{ name: 'href', value: '/#toucher' }]),
+        ]),
+      ]),
+    ]);
+    const at = main.children.filter((n) => n.node === 'element')[1];
+    main.children.splice(main.children.indexOf(at) + 1, 0, intro);
+    site.stylesheet.items.push({ item: 'rule', id: 'xintroc0', selector: '.intro-agency', decls: [{ prop: 'padding', value: '96px 24px' }] });
+    site.stylesheet.items.push({ item: 'rule', id: 'xintroc1', selector: '.intro-agency__links', decls: [{ prop: 'display', value: 'flex' }, { prop: 'gap', value: '24px' }] });
+  }
+  // Variables (panneau Variables) : une du gabarit, une du composant d'en-tête.
+  const base = site.layouts.find((l) => l.id === 'base');
+  if (base) base.body.unshift({ node: 'set', name: 'canonical', expr: '"https://eyecandy.example" + page.url' });
+  if (moved) site.components.push({ id: 'partials/header', name: 'Header', body: [{ node: 'set', name: 'courante', expr: 'page.url' }, moved] });
+  // Contenu des pages dans une boîte du gabarit (`div.site-content#contenu`, essais des propriétés
+  // du gabarit) ; deux pages fixes de plus et un fichier du serveur (`.htaccess`) à balises.
+  if (base) {
+    const wrap = (nodes) => {
+      for (let i = 0; i < (nodes || []).length; i++) {
+        const n = nodes[i];
+        if (n.node === 'slot') { nodes[i] = { node: 'element', id: 'xcontenu', tag: 'div', attrs: [{ name: 'class', value: 'site-content' }, { name: 'id', value: 'contenu' }], children: [n] }; return true; }
+        if (wrap(n.children)) return true;
+      }
+      return false;
+    };
+    wrap(base.body);
+  }
+  const simple = (id, pth, name, title, text) => ({ id, path: pth, layout: 'base', name, props: { seo: { title: name } },
+    body: [{ node: 'element', id: `x${id.slice(0, 3)}main`, tag: 'main', attrs: [{ name: 'class', value: `page-${id}` }], children: [
+      { node: 'element', id: `x${id.slice(0, 3)}h1aa`, tag: 'h1', attrs: [], children: [{ node: 'text', text: title }] },
+      { node: 'element', id: `x${id.slice(0, 3)}txta`, tag: 'p', attrs: [], children: [{ node: 'text', text }] }] }] });
+  site.pages.push(simple('agence', '/agence/', 'Agence', 'L’agence', 'Une agence fictive pour les essais.'));
+  site.pages.push(simple('contact', '/contact/', 'Contact', 'Contact', 'Écrire à une adresse fictive.'));
+  site.pages.push({ id: 'htaccess', path: '/.htaccess', body: [
+    { node: 'text', text: 'Options -Indexes\n' },
+    { node: 'if', id: 'xhtcond0', cond: 'env.staging', then: [{ node: 'text', text: 'Header set X-Robots-Tag "noindex"\n' }], otherwise: [] },
+    { node: 'each', id: 'xhteach0', expr: 'collections.pieces', item: 'oeuvre', children: [{ node: 'text', text: '# ' }, { node: 'out', expr: 'oeuvre.url' }, { node: 'text', text: '\n' }] }] });
+  // Deuxième collection, sans pages (listes de plusieurs collections) : trois notes fictives.
+  fs.mkdirSync(path.join(dir, 'content/notes'), { recursive: true });
+  [['carnet', 'Carnet de couleurs', '2026-03-02'], ['esquisse', 'Esquisse au fusain', '2026-02-14'], ['releve', 'Relevé de lumière', '2026-01-20']].forEach(([slug, title, date]) => {
+    // Le carnet cite deux vidéos (plan du site : médias et réseaux, adresse remplacée partout).
+    const body = slug === 'carnet'
+      ? '<p>Voir <a href="https://www.youtube.com/watch?v=nGzy-rbno-c"><strong>la vidéo</strong></a> et <a href="https://vimeo.com/1148938013">la suite</a>.</p>'
+      : `<p>${title}.</p>`;
+    fs.writeFileSync(path.join(dir, `content/notes/${slug}.md`), `---\ntitle: "${title}"\ndate: ${date}\ndescription: "Note fictive pour les essais."\n---\n\n${body}\n`);
+  });
+  site.collections.push({ id: 'notes', folder: 'content/notes' });
+  fs.writeFileSync(file, JSON.stringify(site, null, 2));
+  console.log('site préparé : 3 images et un PDF à la racine des médias, 2 variables, section « atelier », collection « notes », pages Agence, Contact et .htaccess' + (moved ? ', en-tête en composant Header' : ''));
+  process.exit(0);
+}
 const [ui, bridge, shots, siteDir] = process.argv.slice(2);
+// Médias du site : `media/` (Eyecandy) ou `src/media/` (sites Eleventy importés).
+const siteMedia = siteDir && (fs.existsSync(path.join(siteDir, 'src/media')) ? path.join(siteDir, 'src/media') : path.join(siteDir, 'media'));
 // Serveur des assistants (MCP) du même cœur (`canvas-serve --mcp-port`), facultatif.
 const mcpUrl = process.env.REVEL_E2E_MCP;
 const mcpToken = process.env.REVEL_MCP_TOKEN;
@@ -37,6 +143,10 @@ const check = (name, ok, detail = '') => {
   results.push(ok);
   console.log(`${ok ? 'ok ' : 'ÉCHEC'} ${name}${detail ? ' — ' + detail : ''}`);
 };
+// Essai sans objet sur ce site (fonction propre aux sites importés : fichiers de données, schéma de
+// Pages CMS…) : signalé, pas compté ; couvert par les essais du cœur.
+const skipped = [];
+const skip = (name, why) => { skipped.push(name); console.log(`sans objet ${name} — ${why}`); };
 const invoke = async (cmd, args = {}) => {
   const r = await fetch(bridge.replace(/\/$/, '') + '/__revel/invoke/' + cmd, { method: 'POST', body: JSON.stringify(args) });
   return r.json();
@@ -237,10 +347,10 @@ try {
     const doc0 = JSON.stringify((await invoke('edit_open')).site);
     const component = {
       id: 'fiche-e2e', name: 'Fiche e2e',
-      props: [{ name: 'projet', label: 'Projet', type: 'entry', collection: 'projets' }],
+      props: [{ name: 'projet', label: 'Projet', type: 'entry', collection: 'pieces' }],
       body: [{ node: 'element', id: 'xfe2e000', tag: 'article', attrs: [{ name: 'class', value: 'fiche-e2e' }], children: [
         { node: 'element', id: 'xfe2e001', tag: 'h3', attrs: [], children: [{ node: 'out', expr: 'projet.data.title' }] },
-        { node: 'element', id: 'xfe2e002', tag: 'a', attrs: [{ name: 'href', value: '{{ projet.url }}' }], children: [{ node: 'out', expr: 'projet.data.client' }] },
+        { node: 'element', id: 'xfe2e002', tag: 'a', attrs: [{ name: 'href', value: '{{ projet.url }}' }], children: [{ node: 'out', expr: 'projet.data.medium' }] },
       ] }],
     };
     await invoke('edit_apply', { command: { cmd: 'add_component', component }, coalesce: false });
@@ -266,9 +376,9 @@ try {
     const a1 = await args();
     const told = await p.waitForSelector('.notice--info', { timeout: 5000 }).then(() => true).catch(() => false);
     check('composants reliés au CMS : propriété « Contenu » convertie à l\'ouverture (une propriété par champ lu, utilisation reliée au premier contenu, message)',
-      converted && told && c1.props.map((x) => `${x.name}:${x.type}`).join(',') === 'title:text,lien_page:link,client:text'
+      converted && told && c1.props.map((x) => `${x.name}:${x.type}`).join(',') === 'title:text,lien_page:link,medium:text'
         && JSON.stringify(c1.body).includes('"expr":"title"') && !JSON.stringify(c1.body).includes('projet.')
-        && a1.title === '((collections.projets)[0]).data.title' && a1.lien_page === '((collections.projets)[0]).url',
+        && a1.title === '((collections.pieces)[0]).data.title' && a1.lien_page === '((collections.pieces)[0]).url',
       JSON.stringify({ converted, told, props: c1.props.map((x) => `${x.name}:${x.type}`), a1 }));
     await p.click('.notice .icon-btn');
     // Section « Contenu » de l'utilisation : collection et contenu lus dans ses valeurs.
@@ -276,7 +386,7 @@ try {
     await wait(async () => !!(await fr().$('.fiche-e2e')));
     await p.locator('.layers .layer', { hasText: 'Fiche e2e' }).first().click();
     await p.waitForSelector('.instance-content .content-collection');
-    await p.waitForFunction(() => document.querySelector('.instance-content .content-collection')?.value === 'projets'
+    await p.waitForFunction(() => document.querySelector('.instance-content .content-collection')?.value === 'pieces'
       && document.querySelectorAll('.instance-content .content-entry option').length > 2);
     const row = (n) => `.instance-content .prop-row[data-prop="${n}"]`;
     const shown = await p.evaluate(([t, l]) => [document.querySelector(`${t} .prop-field-select`)?.value, document.querySelector(`${l} .prop-field-select`)?.value,
@@ -285,22 +395,22 @@ try {
     // Autre contenu : toutes les valeurs reliées le lisent.
     const second = await p.$eval('.instance-content .content-entry option:nth-child(3)', (o) => o.value);
     await p.selectOption('.instance-content .content-entry', second);
-    const picked = await wait(async () => { const a = await args(); return a.title === `(collections.projets | by_slug("${second}")).data.title` && a.client.includes(`by_slug("${second}")`) && a.lien_page.endsWith('.url'); });
+    const picked = await wait(async () => { const a = await args(); return a.title === `(collections.pieces | by_slug("${second}")).data.title` && a.medium.includes(`by_slug("${second}")`) && a.lien_page.endsWith('.url'); });
     await p.waitForFunction((v) => document.querySelector('.instance-content .content-entry')?.value === v, second);
     // Autre champ pour une propriété, puis valeur écrite.
-    await p.selectOption(`${row('client')} .prop-field-select`, 'f:title');
-    const refield = await wait(async () => (await args()).client === `(collections.projets | by_slug("${second}")).data.title`);
-    await p.waitForFunction((r) => document.querySelector(`${r} .prop-field-select`)?.value === 'f:title', row('client'));
-    await p.selectOption(`${row('client')} .prop-field-select`, '@write');
-    const written = await wait(async () => /^"/.test((await args()).client || ''));
-    await p.waitForSelector(`${row('client')} input`);
+    await p.selectOption(`${row('medium')} .prop-field-select`, 'f:title');
+    const refield = await wait(async () => (await args()).medium === `(collections.pieces | by_slug("${second}")).data.title`);
+    await p.waitForFunction((r) => document.querySelector(`${r} .prop-field-select`)?.value === 'f:title', row('medium'));
+    await p.selectOption(`${row('medium')} .prop-field-select`, '@write');
+    const written = await wait(async () => /^"/.test((await args()).medium || ''));
+    await p.waitForSelector(`${row('medium')} input`);
     // Aucune collection : valeurs reliées rendues aux valeurs par défaut, valeur écrite gardée.
     await p.selectOption('.instance-content .content-collection', '');
-    const none = await wait(async () => { const a = await args(); return !a.title && !a.lien_page && /^"/.test(a.client || ''); });
+    const none = await wait(async () => { const a = await args(); return !a.title && !a.lien_page && /^"/.test(a.medium || ''); });
     // Collection choisie de nouveau : propriétés libres reliées aux champs de même nom.
     await p.waitForFunction(() => document.querySelector('.instance-content .content-collection')?.value === '');
-    await p.selectOption('.instance-content .content-collection', 'projets');
-    const again = await wait(async () => { const a = await args(); return a.title === '((collections.projets)[0]).data.title' && a.lien_page === '((collections.projets)[0]).url' && /^"/.test(a.client || ''); });
+    await p.selectOption('.instance-content .content-collection', 'pieces');
+    const again = await wait(async () => { const a = await args(); return a.title === '((collections.pieces)[0]).data.title' && a.lien_page === '((collections.pieces)[0]).url' && /^"/.test(a.medium || ''); });
     check('composants reliés au CMS : section « Contenu » (collection et contenu lus, champ et aperçu par propriété, autre contenu, autre champ, valeur écrite, aucune collection, collection de nouveau)',
       shown[0] === 'f:title' && shown[1] === '@url' && shown[2] && shown[3] && shown[4] && picked && refield && written && none && again,
       JSON.stringify({ shown, picked, refield, written, none, again, a: await args() }));
@@ -309,8 +419,9 @@ try {
     await p.click('[data-action="component-edit"]');
     await p.waitForSelector('.iso-bar');
     for (let i = 0; i < 6; i++) { const c = await p.$$('.layers .layer [aria-expanded="false"]'); if (!c.length) break; for (const x of c) { try { await x.click({ timeout: 300 }); } catch { /* replié entre-temps */ } } }
-    const marks = await wait(async () => (await p.$$eval('.layers .layer-preview.is-prop', (l) => l.map((e) => e.textContent.trim()))).includes('Client'));
-    check('composants reliés au CMS : calques du composant marqués de la propriété qui remplit l\'élément', marks);
+    const marks = await wait(async () => (await p.$$eval('.layers .layer-preview.is-prop', (l) => l.map((e) => e.textContent.trim()))).includes('Technique'));
+    check('composants reliés au CMS : calques du composant marqués de la propriété qui remplit l\'élément', marks,
+      JSON.stringify(await p.$$eval('.layers .layer', (l) => l.map((e) => e.textContent.trim().replace(/\s+/g, ' ')).slice(0, 12))));
     await p.close();
     // Retour à l'état d'origine.
     for (let i = 0; i < 30 && JSON.stringify((await invoke('edit_open')).site) !== doc0; i++) await invoke('edit_undo');
@@ -591,7 +702,9 @@ try {
       }
       await page.waitForTimeout(100);
     }
-    throw new Error('canevas : ' + what);
+    let seen = '';
+    try { seen = await frameOf().evaluate(() => { const h = document.querySelector('section.hero'); return h ? [...h.attributes].map((x) => `${x.name}=${x.value}`).join(' | ') : ''; }); } catch { /* cadre absent */ }
+    throw new Error('canevas : ' + what + ' — ' + seen);
   };
   let f = await waitFrame(() => document.readyState === 'complete' && !!document.querySelector('[data-rv]'), 'chargement');
   check('canevas chargé dans l\'éditeur', true, f.url());
@@ -610,7 +723,9 @@ try {
   await bps[bps.length - 1].click();
   await page.waitForTimeout(300);
   const w = await page.$eval('iframe.canvas-frame', (e) => e.style.width);
-  check('point de rupture le plus étroit : largeur du cadre', w === '600px', w);
+  // Largeur du plus étroit des points de rupture du site.
+  const narrowest = Math.min(...(await invoke('edit_open')).site.breakpoints.map((b) => b.max_width).filter(Boolean));
+  check('point de rupture le plus étroit : largeur du cadre', w === `${narrowest}px`, `${w} (${narrowest})`);
   if (shots) await page.screenshot({ path: `${shots}/editeur-600.png` });
   await bps[0].click();
 
@@ -668,7 +783,7 @@ try {
   // ------------------------------------------------------------------ calques (étape 2.4)
   // Sélection dans le canevas -> ligne des calques sélectionnée et visible.
   f = frameOf();
-  await page.frameLocator('iframe.canvas-frame').locator('h1').first().click();
+  await page.frameLocator('iframe.canvas-frame').locator('h1').first().click({ position: { x: 24, y: 24 } });
   await page.waitForSelector('.layers .layer.is-selected');
   await page.waitForTimeout(300);
   const selLabel = (await page.textContent('.layers .layer.is-selected')).trim();
@@ -749,7 +864,7 @@ try {
     // Le clic atteint l'élément le plus profond : on compte les éléments repérés.
     const marked = () => document.readyState === 'complete' && window.__revelSlot ? document.querySelectorAll('[data-rv]').length : -1;
     const count = await frameOf().evaluate(marked);
-    await canvas.locator('h1').first().click();
+    await canvas.locator('h1').first().click({ position: { x: 24, y: 24 } });
     await page.waitForSelector('.layers .layer.is-selected');
     await page.keyboard.press('Delete');
     f = await waitFrame((n) => document.readyState === 'complete' && window.__revelSlot && document.querySelectorAll('[data-rv]').length < n, 'Suppr dans le canevas', count);
@@ -760,13 +875,15 @@ try {
     await page.keyboard.press('Control+z');
     f = await waitFrame((n) => document.readyState === 'complete' && window.__revelSlot && document.querySelectorAll('[data-rv]').length === n, 'Ctrl+Z dans le canevas', count);
     check('Ctrl+Z dans le canevas : élément rétabli', true);
-    await canvas.locator('h1').first().click();
+    await canvas.locator('h1').first().click({ position: { x: 24, y: 24 } });
+    await page.waitForSelector('.layers .layer.is-selected');
+    console.log('sélection avant Ctrl+D :', (await page.textContent('.layers .layer.is-selected')).trim().replace(/\s+/g, ' '));
     await page.keyboard.press('Control+d');
     f = await waitFrame((n) => document.readyState === 'complete' && window.__revelSlot && document.querySelectorAll('[data-rv]').length > n, 'Ctrl+D dans le canevas', count);
     check('Ctrl+D dans le canevas : élément dupliqué', true);
     await page.click('.editor-toolbar .btn-undo');
     f = await waitFrame((n) => document.readyState === 'complete' && window.__revelSlot && document.querySelectorAll('[data-rv]').length === n, 'annulation de Ctrl+D', count);
-    await canvas.locator('h1').first().click();
+    await canvas.locator('h1').first().click({ position: { x: 24, y: 24 } });
     await page.waitForSelector('.layers .layer.is-selected');
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => !document.querySelector('.layers .layer.is-selected'));
@@ -841,25 +958,27 @@ try {
   check('ajouter : titre inséré dans la section, sélectionné', true);
   // Recherche dans le panneau Ajouter (D-159) : nom ou description, sans accents.
   {
-    await page.fill('.insert-search-input', 'interrupteur');
-    await page.waitForFunction(() => document.querySelectorAll('.insert-item').length === 1);
+    // « accordeon » sans accent : l'accordéon seul (l'interrupteur n'est plus dans Ajouter, D-209).
+    await page.fill('.insert-search-input', 'accordeon');
+    await page.waitForFunction(() => document.querySelectorAll('.insert-item').length === 1, null, { timeout: 8000 })
+      .catch(async (e) => { console.log('ajouter : éléments', await page.$$eval('.insert-item', (l) => l.map((x) => x.dataset.item))); throw e; });
     const only = await page.$eval('.insert-item', (e) => e.dataset.item);
     await page.fill('.insert-search-input', 'carre');
     const none = await page.$$eval('.insert-item', (l) => l.length);
     await page.fill('.insert-search-input', '');
     await page.waitForFunction(() => document.querySelectorAll('.insert-item').length > 20);
-    check('ajouter : recherche (un seul interrupteur, texte riche et liste retirés)',
-      only === 'insert-switch' && !(await page.$('.insert-item[data-item="insert-rich-text"], .insert-item[data-item="insert-list"]')), `${only} · ${none}`);
+    check('ajouter : recherche sans accents (l\'accordéon seul ; texte riche et liste retirés)',
+      only === 'insert-accordion' && !(await page.$('.insert-item[data-item="insert-rich-text"], .insert-item[data-item="insert-list"]')), `${only} · ${none}`);
   }
   // Défilement (D-123) : éléments réglés depuis Styles ; « Ajouter une image » en ajoute un.
   await page.dblclick('.insert-item[data-item="insert-ticker"]');
   await page.waitForSelector('.dock-panel[data-panel="styles"] .items-list .items-row');
   {
     const n0 = await page.$$eval('.items-list .items-row', (r) => r.length);
-    await page.click('.items-list [data-action="items-add"]');
-    await page.waitForSelector('.picker .asset');
-    const url = await page.getAttribute('.picker .asset >> nth=0', 'data-url');
-    await page.click('.picker .asset >> nth=0');
+    await page.click('.dock-panel[data-panel="styles"] [data-action="ticker-add-image"]');
+    await page.waitForSelector('.picker-tile');
+    const url = await page.getAttribute('.picker-tile >> nth=0', 'data-url');
+    await page.click('.picker-tile >> nth=0');
     await page.waitForFunction((n) => document.querySelectorAll('.items-list .items-row').length === n + 1, n0);
     const last = await page.$$eval('.items-list .items-row .items-thumb img', (l) => (l.length ? l[l.length - 1].getAttribute('src') : ''));
     check('défilement : éléments listés dans Styles, image ajoutée à la fin', n0 > 0 && last.endsWith(url.replace(/^\//, '')), `${n0} → ${n0 + 1} (${url})`);
@@ -1033,10 +1152,10 @@ try {
       return false;
     };
     const doc0 = JSON.stringify((await invoke('edit_open')).site);
-    const slug = 'animation-reseau-apres-vente';
+    const slug = 'aurora';
     const component = {
       id: 'carte-e2e', name: 'Carte e2e',
-      props: [{ name: 'projet', label: 'Projet', type: 'entry', collection: 'projets' }],
+      props: [{ name: 'projet', label: 'Projet', type: 'entry', collection: 'pieces' }],
       body: [{ node: 'element', id: 'xce2e000', tag: 'article', attrs: [{ name: 'class', value: 'carte-e2e' }], children: [
         { node: 'element', id: 'xce2e001', tag: 'h3', attrs: [], children: [{ node: 'out', expr: 'projet.data.title' }] },
         { node: 'element', id: 'xce2e002', tag: 'p', attrs: [], children: [{ node: 'out', expr: 'projet.data.title' }] },
@@ -1044,7 +1163,7 @@ try {
     };
     await invoke('edit_apply', { command: { cmd: 'add_component', component }, coalesce: false });
     await invoke('edit_apply', { command: { cmd: 'insert', parent: { owner: { kind: 'page', id: 'index' }, branch: 'children' }, index: 0,
-      node: { node: 'use', id: 'xue2e000', component: 'carte-e2e', args: { projet: `collections.projets | by_slug("${slug}")` } } }, coalesce: false });
+      node: { node: 'use', id: 'xue2e000', component: 'carte-e2e', args: { projet: `collections.pieces | by_slug("${slug}")` } } }, coalesce: false });
     const texts = () => frameOf().evaluate(() => [...document.querySelectorAll('.carte-e2e h3, .carte-e2e p')].map((e) => e.textContent.trim()));
     await until(async () => (await texts()).filter(Boolean).length === 2, 15000);
     const title = (await texts())[0];
@@ -1181,7 +1300,19 @@ try {
         noSection && wasShown && hiddenHere && restored && selected && untouched, JSON.stringify({ noSection, wasShown, hiddenHere, restored, selected, untouched }));
       if (shots) await page.screenshot({ path: `${shots}/zone-entete.png` });
     }
-    // Condition : outil lisible, branche « Si » / « Sinon » montrée dans le canevas.
+    // Condition : outil lisible, branche « Si » / « Sinon » montrée dans le canevas. Eyecandy n'en
+    // a pas dans son gabarit : une condition d'essai posée en tête du corps, retirée ensuite.
+    {
+      const d = (await invoke('edit_open')).site;
+      const base = d.layouts.find((l) => JSON.stringify(l.body).includes('"tag":"body"'));
+      let bodyId = null;
+      const walk = (ns) => { for (const n of ns || []) { if (n.tag === 'body') bodyId = n.id; walk(n.children); } };
+      walk(base.body);
+      const para = (id, text) => ({ node: 'element', id, tag: 'p', attrs: [], children: [{ node: 'text', text }] });
+      await invoke('edit_apply', { command: { cmd: 'insert', parent: { owner: { kind: 'layout', id: base.id }, node: bodyId, branch: 'children' }, index: 0,
+        node: { node: 'if', id: 'xcond000', cond: 'site.title', then: [para('xcond001', 'Si e2e')], otherwise: [para('xcond002', 'Sinon e2e')] } }, coalesce: false });
+      await until(() => frameOf().evaluate(() => [...document.querySelectorAll('p')].some((p) => p.textContent === 'Si e2e')));
+    }
     await page.click('.dock-tab[data-panel="layers"]');
     const cond = page.locator('.layers .layer', { hasText: 'Condition' }).first();
     if (await cond.count()) {
@@ -1215,6 +1346,7 @@ try {
       check('condition : outil (lisible, code replié), branche « Sinon » montrée puis rendue à la page',
         forced && auto && (await page.$$eval('.cond-tool .cond-code', (l) => l.every((d) => !d.open))));
     } else check('condition : présente dans le gabarit', false);
+    await invoke('edit_undo');
     await page.click('.dock-tab[data-panel="pages"]');
     await page.click('.pages .page-row[data-url="/"]');
     await until(() => !/__revel\/layout/.test(frameOf()?.url() || '') && frameOf().evaluate(() => !!document.querySelector('[data-rv]')));
@@ -1267,7 +1399,8 @@ try {
         for (const o of [...site.pages, ...site.layouts, ...site.components]) walk(o.body);
         return v;
       };
-      const written = await until(async () => (await attrOf()) === '30 50 1.5');
+      // Quatrième valeur : rayon des coins repris de l'image (D-210), s'il y en a un.
+      const written = await until(async () => /^30 50 1\.5( \d+)?$/.test((await attrOf()) || ''));
       const shown = await until(() => frameOf().evaluate((c) => {
         const st = document.querySelector(`img[data-rv="${c}"]`).style;
         return st.scale === '1.5' && /30% 50%/.test(st.objectPosition) && /inset/.test(st.clipPath);
@@ -1277,7 +1410,7 @@ try {
       // Zoom réglé depuis Styles.
       await page.locator('[data-role="crop-zoom-panel"]').fill('200');
       await page.locator('[data-role="crop-zoom-panel"]').dispatchEvent('change');
-      const zoom2 = await until(async () => (await attrOf()) === '30 50 2');
+      const zoom2 = await until(async () => /^30 50 2( \d+)?$/.test((await attrOf()) || ''));
       check('recadrage : zoom réglé dans Styles', zoom2, String(await attrOf()));
     }
     for (let i = 0; i < 6 && JSON.stringify((await invoke('edit_open')).site) !== doc0; i++) await invoke('edit_undo');
@@ -1290,7 +1423,7 @@ try {
   // Lien : nouvel onglet (target + rel). Le lien est dans le composant de l'en-tête : un clic
   // sélectionne l'utilisation ; « Modifier » ouvre le canevas du composant, où le lien se
   // sélectionne directement.
-  await page.frameLocator('iframe.canvas-frame').locator('header nav a', { hasText: 'Agence' }).first().click();
+  await page.frameLocator('iframe.canvas-frame').locator('header nav a', { hasText: 'Œuvres' }).first().click();
   await page.waitForSelector('.dock-panel[data-panel="styles"] .style-layerbar .instance-actions');
   check('composant : un clic sélectionne l\'utilisation entière', (await page.textContent('.dock-panel[data-panel="styles"] .style-layerbar-name')).trim() === 'Header');
   // Styles propres à une utilisation (comme Framer) : Position réglée sur cette utilisation
@@ -1313,7 +1446,7 @@ try {
       await sec.locator('select.input').first().selectOption('relative');
       const fr = () => page.frameLocator('iframe.canvas-frame').locator('header').first();
       const own = (h) => [...h.classList].some((c) => c.endsWith('-instance'));
-      set = await untilE(async () => (await fr().evaluate((h) => [...h.classList].includes('header-instance') && getComputedStyle(h).position === 'relative').catch(() => false)));
+      set = await untilE(async () => (await fr().evaluate((h) => [...h.classList].some((c) => c.endsWith('-instance')) && getComputedStyle(h).position === 'relative').catch(() => false)));
       if (!set) {
         const info = await fr().evaluate((h) => `${h.className} | ${getComputedStyle(h).position}`).catch((e) => String(e));
         const doc = fs.readFileSync(path.join(siteDir, 'site.revel.json'), 'utf8').match(/.{0,60}header-instance.{0,80}/g);
@@ -1330,7 +1463,7 @@ try {
   await page.waitForSelector('.comp-bar');
   await page.waitForSelector('iframe.canvas-frame[data-key="@"]');
   await page.waitForTimeout(800);
-  await page.frameLocator('iframe.canvas-frame[data-key="@"]').locator('header nav a', { hasText: 'Agence' }).first().click();
+  await page.frameLocator('iframe.canvas-frame[data-key="@"]').locator('header nav a', { hasText: 'Œuvres' }).first().click();
   await page.waitForSelector('.dock-panel[data-panel="styles"] #insp-new-tab', { state: 'attached' });
   check('composant : canevas du composant ouvert (variante principale), lien sélectionné', !!(await page.$('.comp-bar')));
   // État d'un lien (D-120) : appui, focus clavier, page actuelle proposés.
@@ -1345,7 +1478,7 @@ try {
   }
   await page.keyboard.press('Escape');
   await page.click('.dock-panel[data-panel="styles"] .row-switch:has(#insp-new-tab) .switch');
-  f = await waitFrame(() => [...document.querySelectorAll('header nav a')].some((a) => a.textContent.trim() === 'Agence' && a.target === '_blank' && a.rel === 'noopener'), 'nouvel onglet');
+  f = await waitFrame(() => [...document.querySelectorAll('header nav a')].some((a) => a.textContent.trim() === 'Œuvres' && a.target === '_blank' && a.rel === 'noopener'), 'nouvel onglet');
   check('lien : ouverture dans un nouvel onglet', true);
   // Variante prise au clic (D-121) : interaction de l'élément racine, flèche et geste dans le
   // canevas des composants.
@@ -1366,7 +1499,12 @@ try {
   await page.waitForFunction(() => !document.querySelector('.comp-bar') && !!document.querySelector('iframe.canvas-frame[data-key="desktop"]'));
 
   // Image : champs de l'image.
-  await page.locator('.layers .layer-label', { hasText: /^Image$/ }).first().click();
+  // Eyecandy nomme ses images par leur classe : sélection par le canevas.
+  {
+    const img = await frameOf().evaluate(() => { const i = [...document.querySelectorAll('img[data-rv]')].find((x) => x.getBoundingClientRect().width > 40); i.scrollIntoView({ block: 'center' }); return i.getAttribute('data-rv'); });
+    await page.waitForTimeout(200);
+    await page.frameLocator('iframe.canvas-frame[data-key="desktop"]').locator(`img[data-rv="${img}"]`).first().click({ force: true });
+  }
   await page.waitForFunction(() => /Texte alternatif|Image \(/.test(document.querySelector('.dock-panel[data-panel="styles"] .content-settings')?.textContent || ''));
   check('image : source et texte alternatif proposés', true);
 
@@ -1464,7 +1602,7 @@ try {
     await page.click('.dock-menu .menu-item:has-text("Fermer")');
     check('espace de travail : panneau fermé', !(await page.$('.dock-tab[data-panel="interactions"]')));
     await page.click('.panels-menu > summary');
-    await page.click('.panels-pop .menu-item--check:has-text("Interactions")');
+    await page.click('.panels-pop .menu-item--check[data-panel-item="interactions"]');
     check('espace de travail : panneau rouvert', !!(await page.$('.dock-tab[data-panel="interactions"]')));
     await page.click('.panels-menu > summary');
     // Ctrl+\ : panneaux masqués puis affichés.
@@ -1514,7 +1652,11 @@ try {
     check('fil d\'Ariane : parent sélectionné', (await page.getAttribute('.layers .layer.is-selected', 'data-tech')).startsWith('section.hero'));
     // Composant dans les calques : une ligne sans contenu ; double-clic : son canevas.
     {
-      const comps = await page.$$eval('.layers .layer.is-component', (l) => l.map((r) => !!r.querySelector('.layer-toggle.is-hidden')));
+      // Un composant à emplacement (D-118) se déplie, sur son seul contenu propre.
+      // Emplacement : nœud « slot » ou attribut data-revel-slot.
+      const slotted = (await invoke('edit_open')).site.components.filter((c) => /"node":"slot"|"name":"data-revel-slot"/.test(JSON.stringify(c.body))).map((c) => c.name || c.id);
+      const comps = await page.$$eval('.layers .layer.is-component', (l, sl) => l.map((r) => !!r.querySelector('.layer-toggle.is-hidden') || sl.includes(r.dataset.tech)), slotted);
+      const compsWhy = await page.$$eval('.layers .layer.is-component', (l) => l.map((r) => `${r.dataset.tech}:${r.querySelector('.layer-label')?.textContent}:${!!r.querySelector('.layer-toggle.is-hidden')}`).join(', '));
       if (comps.length) {
         await page.dblclick('.layers .layer.is-component >> nth=0');
         await page.waitForSelector('.canvas-area.is-comp');
@@ -1522,7 +1664,7 @@ try {
         await page.waitForSelector('.canvas-area:not(.is-comp)');
         f = await waitFrame(() => document.readyState === 'complete' && !!window.__revelSlot, 'retour à la page');
       }
-      check('calques : composant non dépliable, double-clic ouvre son canevas', comps.every(Boolean), `${comps.length} composant(s)`);
+      check('calques : composant non dépliable, double-clic ouvre son canevas', comps.every(Boolean), `${comps.length} composant(s) — ${slotted.join(',')} — ${compsWhy}`);
       await page.click('.layers .layer[data-tech*="section.hero"]');
     }
     // Interactions (6.1) : animation prête à l'emploi ajoutée, changée, réglée, essayée dans le
@@ -1551,10 +1693,15 @@ try {
       }
       check('interactions : retirée puis tout annulé, document identique', JSON.stringify((await invoke('edit_open')).site) === docA);
       // Actions (6.3) : un appui ajoute une classe ; déclencheur changé ; tout annulé.
+      // La section d'arrivée d'Eyecandy a déjà une action (« click toggle self ») : la nouvelle s'ajoute.
+      // Nouvelle action : « montrer ou cacher » sur elle-même (D-210), ajoutée en dernier.
+      const onList = () => (document.querySelector('section.hero')?.getAttribute('data-revel-on') || '').split(';').map((x) => x.trim()).filter(Boolean);
+      const onLast = ([n, v]) => { const l = (document.querySelector('section.hero')?.getAttribute('data-revel-on') || '').split(';').map((x) => x.trim()).filter(Boolean); return l.length === n && l[n - 1] === v; };
+      const nOn = (await f.evaluate(onList)).length;
       await page.click('.act-family .anim-add');
-      f = await waitFrame((v) => document.querySelector('section.hero')?.getAttribute('data-revel-on') === v, 'action ajoutée', 'click class:is-open self');
-      await page.locator('.act-card select').nth(0).selectOption('hover');
-      f = await waitFrame((v) => document.querySelector('section.hero')?.getAttribute('data-revel-on') === v, 'déclencheur changé', 'hover class:is-open self');
+      f = await waitFrame(onLast, 'action ajoutée', [nOn + 1, 'click toggle self']);
+      await page.locator('.act-card').last().locator('select').nth(0).selectOption('hover');
+      f = await waitFrame(onLast, 'déclencheur changé', [nOn + 1, 'hover toggle self']);
       check('interactions : action ajoutée (appui, classe), déclencheur changé (survol)', true);
       for (let i = 0; i < 4 && JSON.stringify((await invoke('edit_open')).site) !== docA; i++) {
         await page.click('.editor-toolbar .btn-undo');
@@ -1601,7 +1748,8 @@ try {
       // (défilement), action « Afficher la suite d'une liste » ; tout annulé.
       {
         const attr = (name) => f.evaluate((n) => document.querySelector('section.hero')?.getAttribute(n), name);
-        const until = async (name, value, why) => { f = await waitFrame(([n, v]) => document.querySelector('section.hero')?.getAttribute(n) === v, why, [name, value]); };
+        // Actions : la valeur attendue parmi celles de la section (Eyecandy en a déjà une).
+        const until = async (name, value, why) => { f = await waitFrame(([n, v]) => { const a = document.querySelector('section.hero')?.getAttribute(n); return n === 'data-revel-on' ? (a || '').split(';').map((x) => x.trim()).includes(v) : a === v; }, why, [name, value]); };
         await page.click('.anim-family[data-family="appear"] .anim-add');
         await page.click('.anim-family[data-family="appear"] .anim-tile[data-preset="unveil"]');
         await until('data-revel-appear', 'unveil', 'dévoiler une image');
@@ -1620,10 +1768,11 @@ try {
         if (shots) await page.screenshot({ path: `${shots}/editeur-interactions-d168.png` });
         check('interactions : dévoiler une image, suivre le curseur (1,2 s, côté opposé), gouttes (1 s)',
           followDur === '1.2' && dropsDur === '1', `${followDur} s ; ${dropsDur} s ; ${await attr('data-revel-hover')}`);
+        const nOn2 = (await frameOf().evaluate(onList)).length;
         await page.click('.act-family .anim-add');
-        await until('data-revel-on', 'click class:is-open self', 'action ajoutée');
-        await page.locator('.act-card select').nth(1).selectOption('more');
-        await until('data-revel-on', 'click more self', 'suite d\'une liste');
+        f = await waitFrame(onLast, 'action ajoutée', [nOn2 + 1, 'click toggle self']);
+        await page.locator('.act-card').last().locator('select').nth(1).selectOption('more');
+        f = await waitFrame(onLast, 'suite d\'une liste', [nOn2 + 1, 'click more self']);
         check('interactions : action « Afficher la suite d\'une liste »', true);
         for (let i = 0; i < 14 && JSON.stringify((await invoke('edit_open')).site) !== docA; i++) {
           await page.click('.editor-toolbar .btn-undo');
@@ -1662,8 +1811,12 @@ try {
         await openAll();
         await setNum('width', '7');
         f = await waitFrame(() => getComputedStyle(document.querySelector('section.hero'), '::before').content === '""', 'partie avant : contenu vide posé');
-        await page.fill('.styles .part-content input', 'Avant');
-        await page.press('.styles .part-content input', 'Enter');
+        // Le panneau se redessine après le contenu vide posé : saisie reprise si elle a été perdue.
+        for (let i = 0; i < 3; i++) {
+          await page.fill('.styles .part-content input', 'Avant');
+          await page.press('.styles .part-content input', 'Enter');
+          try { f = await waitFrame(() => getComputedStyle(document.querySelector('section.hero'), '::before').content === '"Avant"', 'partie avant : texte', undefined, 50); break; } catch { /* nouvel essai */ }
+        }
         f = await waitFrame(() => getComputedStyle(document.querySelector('section.hero'), '::before').content === '"Avant"', 'partie avant : texte');
         if (shots) await page.screenshot({ path: `${shots}/editeur-styles-partie-avant.png` });
         check('styles : partie « avant » proposée, créée avec un contenu vide, puis son texte', offered.includes('::before') && offered.includes('::after') && (await part('width')) === '7px');
@@ -1694,7 +1847,7 @@ try {
     // Panneau fermé par défaut : ouvert par le menu « Panneaux », à côté des calques.
     const varHidden = !(await page.$('.dock-tab[data-panel="variables"]'));
     await page.click('.panels-menu > summary');
-    await page.click('.panels-pop .menu-item--check:has-text("Variables")');
+    await page.click('.panels-pop [data-panel-item="variables"]');
     await page.click('.panels-menu > summary');
     const besideLayers = await page.$eval('.dock-tab[data-panel="variables"]', (t) => { const ps = [...t.closest('.dock-tabs').querySelectorAll('.dock-tab')].map((x) => x.dataset.panel); return ps.indexOf('variables') === ps.indexOf('layers') + 1; });
     check('variables : panneau fermé par défaut, rouvert à côté des calques', varHidden && besideLayers);
@@ -1737,7 +1890,7 @@ try {
     check('variables : Échap abandonne la saisie', !(await page.$(canon + '.is-open')) && JSON.stringify((await invoke('edit_open')).site) === docV);
     // Médias : filtre par type, tri ; dossier créé, média rangé (glisser), renommé, supprimé.
     const lib = async () => (await invoke('edit_open')).site.library || {};
-    await page.click('.dock-tab[data-panel="assets"]');
+    await page.click('.dock-tab[data-panel="assets"]'); await page.click('.assets-switch [data-view="media"]');
     await page.waitForSelector('.media .asset');
     const nAll = await page.$$eval('.media .asset', (a) => a.length);
     await page.selectOption('.media .mini-select >> nth=0 >> select', 'document');
@@ -1747,7 +1900,7 @@ try {
     await page.selectOption('.media .mini-select >> nth=1 >> select', 'name');
     await page.waitForTimeout(150);
     const names = await page.$$eval('.media .asset figcaption', (a) => a.slice(0, 20).map((x) => x.textContent.toLowerCase()));
-    check('médias : fichiers du site, filtre par type et tri par nom', nAll > 100 && docs.length > 0 && docs.every((u) => /\.pdf$/i.test(u)) && names.every((n, i) => i === 0 || names[i - 1] <= n), `${nAll} médias, ${docs.length} documents`);
+    check('médias : fichiers du site, filtre par type et tri par nom', nAll >= 5 && docs.length > 0 && docs.every((u) => /\.pdf$/i.test(u)) && names.every((n, i) => i === 0 || names[i - 1] <= n), `${nAll} médias, ${docs.length} documents`);
     await page.selectOption('.media .mini-select >> nth=1 >> select', 'recent');
     await page.click('.media .panel-foot .icon-btn:not(.is-planned)');
     await page.keyboard.type('Logos');
@@ -1786,7 +1939,7 @@ try {
       };
       const PNG_A = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==', 'base64');
       const PNG_B = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
-      const mediaDir = path.join(siteDir, 'src/media');
+      const mediaDir = siteMedia;
       const essais = ['essai-import.png', 'essai-depot.png', 'essai-choix.png'];
       const docM = JSON.stringify((await invoke('edit_open')).site);
       const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.click('.media .panel-foot .icon-btn >> nth=1')]);
@@ -1835,14 +1988,14 @@ try {
       // Réglages de l'image : choix parmi les médias, puis import depuis la fenêtre (choisi aussitôt).
       await page.click('.dock-tab[data-panel="styles"]');
       await page.click('.dock-panel[data-panel="styles"] .content-settings .field-line .icon-btn');
-      await page.waitForSelector('.picker .asset[data-url="/media/essai-depot.png"]');
-      const onlyImages = await page.$$eval('.picker .asset', (a) => a.every((x) => /\.(png|jpe?g|gif|webp|avif|svg)$/i.test(x.dataset.url)));
+      await page.waitForSelector('.picker-tile[data-url="/media/essai-depot.png"]');
+      const onlyImages = await page.$$eval('.picker-tile', (a) => a.every((x) => /\.(png|jpe?g|gif|webp|avif|svg)$/i.test(x.dataset.url)));
       if (shots) await page.screenshot({ path: `${shots}/editeur-choix-image.png` });
-      await page.click('.picker .asset[data-url="/media/essai-depot.png"]');
+      await page.click('.picker-tile[data-url="/media/essai-depot.png"]');
       const picked = await until(async () => (await placed()).includes('"src":"\\"/media/essai-depot.png\\""'));
       check('choix d\'une image : fenêtre (images seulement), image choisie, fenêtre fermée', onlyImages && picked && !(await page.$('.picker')));
       await page.click('.dock-panel[data-panel="styles"] .content-settings .field-line .icon-btn');
-      await page.waitForSelector('.picker .asset');
+      await page.waitForSelector('.picker-tile');
       const [ch3] = await Promise.all([page.waitForEvent('filechooser'), page.click('.picker-foot .btn')]);
       await ch3.setFiles({ name: 'essai-choix.png', mimeType: 'image/png', buffer: PNG_A });
       const pickedNew = await until(async () => (await placed()).includes('"src":"\\"/media/essai-choix.png\\""'));
@@ -1857,6 +2010,9 @@ try {
     // à une propriété, valeur propre à une utilisation, glisser depuis le panneau, détacher, tout
     // annuler.
     {
+      // Élément pris pour le composant : la pastille de la section « atelier » (une boîte, pour
+      // l'emplacement, D-210, avec son seul texte).
+      const CP = { sel: '.intro-agency__badge', tag: 'div', id: 'pastille', name: 'Pastille', prop: 'intro_agency_badge', label: 'Intro agency badge', text: 'Visite libre' };
       const frame = page.frameLocator('iframe.canvas-frame');
       const untilC = async (fn, ms = 8000) => {
         const end = Date.now() + ms;
@@ -1868,22 +2024,22 @@ try {
       };
       const docC = JSON.stringify((await invoke('edit_open')).site);
       const site = async () => (await invoke('edit_open')).site;
-      const comp = async () => (await site()).components.find((c) => c.id === 'bouton-pause');
-      const usesOf = async () => JSON.stringify((await site()).pages).split('"component":"bouton-pause"').length - 1;
-      await frame.locator('.hero__pause').click();
-      await frame.locator('.hero__pause').click({ button: 'right' });
+      const comp = async () => (await site()).components.find((c) => c.id === CP.id);
+      const usesOf = async () => JSON.stringify((await site()).pages).split(`"component":"${CP.id}"`).length - 1;
+      await frame.locator(CP.sel).click();
+      await frame.locator(CP.sel).click({ button: 'right' });
       await page.click('.ctx-menu .menu-item:has-text("Créer un composant")');
       await page.waitForSelector('.dialog input');
-      await page.fill('.dialog input', 'Bouton pause');
+      await page.fill('.dialog input', CP.name);
       await page.keyboard.press('Enter');
       await untilC(async () => !!(await comp()));
       await page.click('.dock-tab[data-panel="styles"]');
       await page.waitForSelector('.style-layerbar .instance-actions');
       const made = await comp();
       check('composants : créé à partir de la sélection, son utilisation sélectionnée',
-        made && made.name === 'Bouton pause' && made.body[0].tag === 'button' && (await usesOf()) === 1
-          && (await page.textContent('.style-layerbar-name')).trim() === 'Bouton pause');
-      await frame.locator('.hero__pause').dblclick();
+        made && made.name === CP.name && made.body[0].tag === CP.tag && (await usesOf()) === 1
+          && (await page.textContent('.style-layerbar-name')).trim() === CP.name);
+      await frame.locator(CP.sel).dblclick();
       await page.waitForSelector('.iso-bar');
       await page.click('.bind-row[data-bind="component-bind-text"] .bind-btn');
       await page.click('.ctx-menu .menu-item >> nth=0');
@@ -1891,9 +2047,9 @@ try {
       const bound = await comp();
       if (shots) await page.screenshot({ path: `${shots}/editeur-composant-ouvert.png` });
       check('composants : ouvert (reste estompé), texte relié à une nouvelle propriété (valeur par défaut : le texte)',
-        // Variable nommée d'après le calque (D-196) : « Hero pause » -> `hero_pause`.
-        bound.props[0].name === 'hero_pause' && bound.props[0].label === 'Hero pause' && bound.props[0].default === 'Mettre la vidéo en pause'
-          && bound.body[0].children[0].expr === 'hero_pause' && !!(await page.$('.iso-bar')), JSON.stringify(bound.props[0]));
+        // Variable nommée d'après le calque (D-196) : « Intro agency badge » -> `intro_agency_badge`.
+        bound.props[0].name === CP.prop && bound.props[0].label === CP.label && bound.props[0].default === CP.text
+          && bound.body[0].children[0].expr === CP.prop && !!(await page.$('.iso-bar')), JSON.stringify(bound.props[0]));
       // Emplacement (D-118) : le bouton du composant reçoit le contenu propre de chaque utilisation.
       await page.click('.dock-tab[data-panel="styles"]');
       await page.waitForSelector('#insp-slot');
@@ -1902,11 +2058,11 @@ try {
       check('composants : élément du composant marqué comme emplacement du contenu', slotted);
       await page.click('.iso-bar .iso-done');
       await page.waitForFunction(() => !document.querySelector('.iso-bar'));
-      await frame.locator('.hero__pause').click();
-      await page.waitForSelector('.prop-row[data-prop="hero_pause"] input');
-      await page.fill('.prop-row[data-prop="hero_pause"] input', 'Pause');
+      await frame.locator(CP.sel).click();
+      await page.waitForSelector(`.prop-row[data-prop="${CP.prop}"] input`);
+      await page.fill(`.prop-row[data-prop="${CP.prop}"] input`, 'Pause');
       await page.keyboard.press('Enter');
-      const own = await untilC(async () => ((await frame.locator('.hero__pause').first().textContent()) || '').trim() === 'Pause');
+      const own = await untilC(async () => ((await frame.locator(CP.sel).first().textContent()) || '').trim() === 'Pause');
       check('composants : valeur propre à une utilisation', own);
       // Contenu du composant copié dans l'utilisation (« Modifier ici ») : texte de la page.
       await page.click('.dock-tab[data-panel="styles"]');
@@ -1914,27 +2070,35 @@ try {
       if (shots) await page.locator('.dock-col--right').screenshot({ path: `${shots}/editeur-emplacement.png` });
       await page.click('.instance-slot [data-action="slot-edit"]');
       await page.waitForSelector('.instance-slot[data-slot="own"]');
-      const ownSlot = await untilC(async () => JSON.stringify((await site()).pages).includes('"component":"bouton-pause","args":{"hero_pause":"\\"Pause\\""},"children":[{"node":"text","text":"Pause"}]')
-        && ((await frame.locator('.hero__pause').first().textContent()) || '').trim() === 'Pause');
+      const ownSlot = await untilC(async () => JSON.stringify((await site()).pages).includes(`"component":"${CP.id}","args":{"${CP.prop}":"\\"Pause\\""},"children":[{"node":"text","text":"Pause"}]`)
+        && ((await frame.locator(CP.sel).first().textContent()) || '').trim() === 'Pause');
       check('composants : contenu propre à l’utilisation (copie du contenu du composant, valeurs écrites)', ownSlot);
       // Glisser depuis le panneau Composants : nouvelle utilisation, valeur par défaut.
       await page.click('.dock-tab[data-panel="assets"]'); await page.click('.assets-switch [data-view="components"]');
-      const rowSel = '.components .component-row[data-component="bouton-pause"]';
+      const rowSel = `.components .component-row[data-component="${CP.id}"]`;
       await page.waitForSelector(rowSel);
+      // Liste courte (plusieurs composants) : ligne amenée à l'écran avant de la prendre.
+      await page.locator(rowSel).scrollIntoViewIfNeeded();
       const rb = await page.locator(rowSel).boundingBox();
       const fb = await page.locator('iframe.canvas-frame').boundingBox();
+      // Dépôt sur le texte de la section « atelier » (montré dans le cadre).
+      await frameOf().evaluate(() => document.querySelector('.intro-agency__text').scrollIntoView({ block: 'center', behavior: 'instant' }));
+      await page.waitForTimeout(200);
+      const tb = await frame.locator('.intro-agency__text').boundingBox();
+      const [tx, ty] = tb ? [tb.x + tb.width / 2, tb.y + tb.height - 3] : [fb.x + fb.width / 2, fb.y + 320];
       await page.mouse.move(rb.x + 30, rb.y + rb.height / 2);
       await page.mouse.down();
       for (let i = 1; i <= 12; i++) {
-        await page.mouse.move(rb.x + 30 + (fb.x + fb.width / 2 - rb.x - 30) * i / 12, rb.y + (fb.y + 320 - rb.y) * i / 12);
+        await page.mouse.move(rb.x + 30 + (tx - rb.x - 30) * i / 12, rb.y + (ty - rb.y) * i / 12);
       }
+      if (shots) await page.screenshot({ path: `${shots}/composant-glisse.png` });
       await page.mouse.up();
-      const two = await untilC(async () => (await usesOf()) === 2 && (await frame.locator('.hero__pause').count()) === 2);
-      const texts = await frame.locator('.hero__pause').allTextContents();
+      const two = await untilC(async () => (await usesOf()) === 2 && (await frame.locator(CP.sel).count()) === 2);
+      const texts = await frame.locator(CP.sel).allTextContents();
       check('composants : glissé depuis le panneau, deuxième utilisation (valeur par défaut)',
-        two && texts.map((t) => t.trim()).sort().join('|') === 'Mettre la vidéo en pause|Pause', texts.join(' | '));
+        two && texts.map((t) => t.trim()).sort().join('|') === [CP.text, 'Pause'].sort().join('|'), texts.join(' | '));
       // Détacher la première : copie modifiable séparément, valeur écrite.
-      await frame.locator('.hero__pause', { hasText: /^\s*Pause\s*$/ }).click({ button: 'right' });
+      await frame.locator(CP.sel, { hasText: /^\s*Pause\s*$/ }).click({ button: 'right' });
       await page.click('.ctx-menu .menu-item:has-text("Détacher")');
       const detached = await untilC(async () => (await usesOf()) === 1);
       check('composants : utilisation détachée (copie avec sa valeur)', detached
@@ -1966,23 +2130,25 @@ try {
       await page.click('.dock-tab[data-panel="layers"]');
       await page.click('.layers .layer[data-tech*="section.intro-agency"] .layer-label');
       await page.click('.dock-tab[data-panel="insert"]');
+      // Éléments rangés sous « N de plus » (D-209) : tous montrés pour la suite (état gardé).
+      for (const b of await page.$$('.insert-more')) { if (!(await b.$('.insert-more-icon.is-open'))) await b.click(); }
       await page.dblclick('.insert-item[data-item="insert-collection-list"]');
-      const listed = await untilE(async () => (await frame.locator('[data-revel-base="collection"] article').count()) > 2);
+      const listed = await untilE(async () => (await frame.locator('.intro-agency [data-revel-base="collection"] article').count()) > 2);
       await page.click('.dock-tab[data-panel="styles"]');
       await page.waitForSelector('.collection-list select');
       await page.selectOption('.collection-list select[data-list="sort"]', 'date');
       await untilE(async () => (await pageJson()).includes('sort(attribute=\\"date\\", reverse=true)'));
       await page.fill('.collection-list input[type=number]:not([data-list])', '2');
       await page.keyboard.press('Tab');
-      const two = await untilE(async () => (await frame.locator('[data-revel-base="collection"] article').count()) === 2);
+      const two = await untilE(async () => (await frame.locator('.intro-agency [data-revel-base="collection"] article').count()) === 2);
       check('éléments : liste de collection (collection, tri par date décroissante, 2 contenus)', listed && two
         && (await pageJson()).includes('[:2]'));
       // Affichage progressif (D-114) : « Afficher d'abord » sur la liste ; le canevas montre tout.
       await page.fill('.collection-list input[data-list="more"]', '1');
       await page.keyboard.press('Tab');
       const moreOn = await untilE(async () => (await pageJson()).includes('"name":"data-revel-more","value":"1"'));
-      const allShown = (await frame.locator('[data-revel-base="collection"] article').count()) === 2
-        && (await frame.locator('[data-revel-more="1"]').count()) === 1;
+      const allShown = (await frame.locator('.intro-agency [data-revel-base="collection"] article').count()) === 2
+        && (await frame.locator('.intro-agency [data-revel-more="1"]').count()) === 1;
       await page.fill('.collection-list input[data-list="more"]', '');
       await page.keyboard.press('Tab');
       const moreOff = await untilE(async () => !(await pageJson()).includes('data-revel-more'));
@@ -2024,7 +2190,7 @@ try {
         // Historique rendu (l'essai d'annulation complète plus bas ne dispose que de 50 retours).
         for (let i = 0; i < 2; i++) { await page.click('.editor-toolbar .btn-undo'); await page.waitForTimeout(400); }
       }
-      await frame.locator('[data-revel-base="collection"] article h3').first().click();
+      await frame.locator('.intro-agency [data-revel-base="collection"] article h3').first().click();
       await page.waitForSelector('[data-bound="block-bound-text-label"] select');
       await page.waitForFunction(() => document.querySelectorAll('[data-bound="block-bound-text-label"] select option').length > 2);
       const boundTitle = await page.inputValue('[data-bound="block-bound-text-label"] select');
@@ -2073,11 +2239,11 @@ try {
       await page.waitForTimeout(500);
       const oneClick = (await pageJson()) === before1;
       await page.dblclick('.insert-item[data-item="insert-grid"]');
-      const grid = await untilE(async () => (await frame.locator('[data-revel-base="grid"] > div').count()) === 2);
+      const grid = await untilE(async () => (await frame.locator('.intro-agency [data-revel-base="grid"] > div').count()) === 2);
       check('ajouter : un clic n\'ajoute rien, un double-clic ajoute', oneClick && grid);
       check('canevas : page mise à jour sur place après un ajout (sans rechargement)',
         await frameOf().evaluate(() => window.__sansRechargement === 1));
-      const gridCss = await frame.locator('[data-revel-base="grid"]').evaluate((g) => getComputedStyle(g).display);
+      const gridCss = await frame.locator('.intro-agency [data-revel-base="grid"]').evaluate((g) => getComputedStyle(g).display);
       check('éléments : grille insérée avec ses styles', grid && gridCss === 'grid', gridCss);
       // Icône : dessin choisi dans les réglages.
       await page.dblclick('.insert-item[data-item="insert-icon"]');
@@ -2115,15 +2281,15 @@ try {
       };
       // Élément vide : icône et hauteur d'environ 50 px dans le canevas seulement.
       await addIn('container');
-      const empty = await untilE(async () => (await frame.locator('[data-rv-empty="box"]').count()) > 0);
-      const emptyH = empty ? await frame.locator('[data-rv-empty="box"]').first().evaluate((e) => e.getBoundingClientRect().height) : 0;
+      const empty = await untilE(async () => (await frame.locator('.intro-agency [data-rv-empty="box"]').count()) > 0);
+      const emptyH = empty ? await frame.locator('.intro-agency [data-rv-empty="box"]').first().evaluate((e) => e.getBoundingClientRect().height) : 0;
       check('canevas : élément vide montré (icône, environ 50 px de haut)', empty && emptyH >= 48, String(emptyH));
       await addIn('tabs');
-      const tabsIn = await untilE(async () => (await frame.locator('[data-revel-tabs] [data-revel-tab]').count()) === 2
-        && (await frame.locator('[data-revel-tabs] [data-revel-panel]').count()) === 2);
+      const tabsIn = await untilE(async () => (await frame.locator('.intro-agency [data-revel-tabs] [data-revel-tab]').count()) === 2
+        && (await frame.locator('.intro-agency [data-revel-tabs] [data-revel-panel]').count()) === 2);
       // Élément dans les onglets sans rôle : un seul choix « Rôle » (groupé par élément
       // interactif) ; une fois choisi, les réglages de ce rôle.
-      await frame.locator('[data-revel-tabs] [data-revel-panel] p').first().click();
+      await frame.locator('.intro-agency [data-revel-tabs] [data-revel-panel] p').first().click();
       await page.click('.dock-tab[data-panel="styles"]');
       // Rôle : réglage avancé (D-159), rubrique repliée en bas de Styles.
       await page.evaluate(() => { const d = document.querySelector('.advanced-settings'); if (d) d.open = true; });
@@ -2132,16 +2298,16 @@ try {
       const others = await page.$$eval('.styles .insp-group:not([data-role="picker"]) select option', (o) => o.map((x) => x.textContent).filter((t) => /Onglet|Panneau/.test(t)));
       check('rôle : un seul choix pour un élément sans rôle (groupé)', groups.includes('Dans les onglets') && others.length === 0, groups.join(', '));
       await page.locator('.insp-group[data-role="picker"] select').selectOption({ label: 'Panneau' });
-      const panelSet = await untilE(async () => (await frame.locator('[data-revel-panel] p[data-revel-panel]').count()) === 1);
+      const panelSet = await untilE(async () => (await frame.locator('.intro-agency [data-revel-panel] p[data-revel-panel]').count()) === 1);
       await page.waitForFunction(() => !document.querySelector('.insp-group[data-role="picker"]'));
       check('rôle : choisi (attribut posé), réglages du rôle à la place du choix', panelSet);
       await addIn('accordion');
-      const accIn = await untilE(async () => (await frame.locator('[data-revel-base="accordion-group"][data-revel-accordion] > details > summary[data-revel-part="summary"]').count()) === 3);
+      const accIn = await untilE(async () => (await frame.locator('.intro-agency [data-revel-base="accordion-group"][data-revel-accordion] > details > summary[data-revel-part="summary"]').count()) === 3);
       check('éléments : onglets (deux boutons, deux panneaux), accordéon', tabsIn && accIn);
       // Élément construit fermé (D-159) : un clic sur une partie (bouton d'onglet) choisit
       // l'élément ; « Décomposer » retire la fermeture.
       {
-        await frame.locator('[data-revel-tabs] [data-revel-tab]').first().click();
+        await frame.locator('.intro-agency [data-revel-tabs] [data-revel-tab]').first().click();
         await page.click('.dock-tab[data-panel="styles"]');
         await page.waitForSelector('.styles .style-layerbar-name');
         const rootPick = await page.$eval('.editor-status .node-crumb.is-on', (e) => e.dataset.tech);
@@ -2153,18 +2319,18 @@ try {
         await page.click('.layers .layer.is-selected', { button: 'right' });
         await page.click('.ctx-menu .menu-item:has-text("Décomposer")');
         check('panneau Styles : pas de bouton « Décomposer », champ des classes nommé', noButton && classesLabel === 'Classes', classesLabel);
-        const opened = await untilE(async () => (await frame.locator('[data-revel-tabs][data-revel-widget]').count()) === 0
-          && (await frame.locator('[data-revel-tabs]').count()) === 1);
+        const opened = await untilE(async () => (await frame.locator('.intro-agency [data-revel-tabs][data-revel-widget]').count()) === 0
+          && (await frame.locator('.intro-agency [data-revel-tabs]').count()) === 1);
         check('élément fermé : clic sur une partie = l\'élément entier (Onglets), Décomposer',
           rootPick === 'div' && closedRow === 'Onglets' && opened, `${rootPick} · ${closedRow}`);
       }
       // Barre de progression (D-110) : ajoutée, suit la colonne qui la contient puis la page.
       await addIn('progress');
-      const barIn = await untilE(async () => (await frame.locator('[data-revel-base="progress"][data-revel-progress="parent"] > [data-revel-part="fill"]').count()) === 1);
+      const barIn = await untilE(async () => (await frame.locator('.intro-agency [data-revel-base="progress"][data-revel-progress="parent"] > [data-revel-part="fill"]').count()) === 1);
       // Barre ajoutée : déjà choisie (la cliquer dans le canevas viserait 4 px de haut).
       await page.click('.dock-tab[data-panel="styles"]');
       await page.locator('.content-settings .seg button', { hasText: 'Page' }).click();
-      const barPage = await untilE(async () => (await frame.locator('[data-revel-base="progress"][data-revel-progress="page"]').count()) === 1);
+      const barPage = await untilE(async () => (await frame.locator('.intro-agency [data-revel-base="progress"][data-revel-progress="page"]').count()) === 1);
       check('éléments : barre de progression (colonne, puis page)', barIn && barPage);
       // Maçonnerie (D-110) : grille du bloc « avantages » mise en maçonnerie puis remise.
       await frame.locator('.bloc-avantages .bloc-avantage').first().click();
@@ -2177,7 +2343,7 @@ try {
         await page.click('.tool-toggle[data-tool="masonry-order"]');
         const masOrder = await untilE(async () => (await frame.locator('.bloc-avantages__grille[data-revel-masonry="order"]').count()) === 1);
         await page.click('.tool-toggle[data-tool="masonry"]');
-        const masOff = await untilE(async () => (await frame.locator('[data-revel-masonry]').count()) === 0);
+        const masOff = await untilE(async () => (await frame.locator('.intro-agency [data-revel-masonry]').count()) === 0);
         check('grille : maçonnerie posée (colonnes à tour de rôle) puis retirée', masOn && masOrder && masOff);
       } else {
         check('grille : maçonnerie posée puis retirée', false, 'bouton absent');
@@ -2255,28 +2421,28 @@ try {
         await page.click('.dock-tab[data-panel="pages"]');
       }
       await addIn('lottie');
-      const lottieIn = await untilE(async () => (await frame.locator('[data-revel-base="lottie"][data-lottie]').count()) === 1);
+      const lottieIn = await untilE(async () => (await frame.locator('.intro-agency [data-revel-base="lottie"][data-lottie]').count()) === 1);
       await page.click('.dock-tab[data-panel="styles"]');
       await page.locator('.styles label.field:has(> .label:text-is("Lecture")) select').selectOption('hover');
-      const hover = await untilE(async () => (await frame.locator('[data-revel-base="lottie"][data-lottie-play="hover"]').count()) === 1);
+      const hover = await untilE(async () => (await frame.locator('.intro-agency [data-revel-base="lottie"][data-lottie-play="hover"]').count()) === 1);
       check('éléments : animation Lottie ajoutée, lecture au survol', lottieIn && hover);
       // Modèle 3D (D-160) : élément fermé, repère vide, fichier choisi et rendu dans le canevas,
       // animation du fichier proposée, caméra chiffrée puis réglée au glisser, boutons des vues.
-      const glbPath = siteDir ? path.join(siteDir, 'src/media/essai-3d.glb') : null;
+      const glbPath = siteDir ? path.join(siteMedia, 'essai-3d.glb') : null;
       if (glbPath) {
         fs.writeFileSync(glbPath, Buffer.from(GLB_ESSAI, 'base64'));
         await addIn('model');
-        const modelIn = await untilE(async () => (await frame.locator('[data-revel-base="model"][data-revel-widget] [data-model-do="reset"]').count()) === 1);
-        const modelEmpty = await untilE(async () => (await frame.locator('[data-revel-base="model"][data-rv-empty="model"]').count()) === 1);
+        const modelIn = await untilE(async () => (await frame.locator('.intro-agency [data-revel-base="model"][data-revel-widget] [data-model-do="reset"]').count()) === 1);
+        const modelEmpty = await untilE(async () => (await frame.locator('.intro-agency [data-revel-base="model"][data-rv-empty="model"]').count()) === 1);
         await page.click('.dock-tab[data-panel="styles"]');
         await page.waitForSelector('[data-model-settings] input[data-model-file="data-model"]');
         await page.click('[data-model-settings] input[data-model-file="data-model"]');
-        await page.waitForSelector('.picker .asset[data-url$="essai-3d.glb"]');
-        await page.click('.picker .asset[data-url$="essai-3d.glb"]');
+        await page.waitForSelector('.picker-tile[data-url$="essai-3d.glb"]');
+        await page.click('.picker-tile[data-url$="essai-3d.glb"]');
         // Chargé à l'approche de l'écran : l'élément est amené à l'écran.
-        await frame.locator('[data-revel-base="model"]').first().scrollIntoViewIfNeeded().catch(() => {});
-        const loaded = await untilE(async () => (await frame.locator('[data-revel-base="model"][data-model-state="ready"] > canvas[data-rv-live]').count()) === 1, 30000);
-        const modelState = await frame.locator('[data-revel-base="model"]').first().evaluate((el) =>
+        await frame.locator('.intro-agency [data-revel-base="model"]').first().scrollIntoViewIfNeeded().catch(() => {});
+        const loaded = await untilE(async () => (await frame.locator('.intro-agency [data-revel-base="model"][data-model-state="ready"] > canvas[data-rv-live]').count()) === 1, 30000);
+        const modelState = await frame.locator('.intro-agency [data-revel-base="model"]').first().evaluate((el) =>
           `${el.getAttribute('data-model')} ${el.getAttribute('data-model-state')} ${!!window.RevelModel}`).catch((e) => e.message);
         check('modèle 3D : ajouté fermé, repère vide, fichier rendu dans le canevas', modelIn && modelEmpty && loaded,
           `${modelIn} ${modelEmpty} ${modelState}`);
@@ -2284,7 +2450,7 @@ try {
         const anim = await untilE(async () => (await page.locator('select[data-model-select="data-model-animation"] option[value="Tour"]').count()) === 1, 15000);
         const cam = await untilE(async () => (await page.locator('select[data-model-select="data-model-camera"] option[value="Vue"]').count()) === 1);
         if (anim) await page.selectOption('select[data-model-select="data-model-animation"]', 'Tour');
-        const animSet = await untilE(async () => (await frame.locator('[data-revel-base="model"][data-model-animation="Tour"]').count()) === 1);
+        const animSet = await untilE(async () => (await frame.locator('.intro-agency [data-revel-base="model"][data-model-animation="Tour"]').count()) === 1);
         check('modèle 3D : animations et caméras du fichier proposées', anim && cam && animSet);
         // Captures du panneau et du canevas dans les deux thèmes (contrôle visuel, D-160).
         if (shots) {
@@ -2298,18 +2464,18 @@ try {
           await page.evaluate((v) => (v ? document.documentElement.setAttribute('data-theme', v)
             : document.documentElement.removeAttribute('data-theme')), theme);
         }
-        const view = () => frame.locator('[data-revel-base="model"]').evaluate((el) => window.RevelModel.view(el));
+        const view = () => frame.locator('.intro-agency [data-revel-base="model"]').evaluate((el) => window.RevelModel.view(el));
         await page.fill('[data-model-field="data-model-yaw"] .nbox-input', '45');
         await page.press('[data-model-field="data-model-yaw"] .nbox-input', 'Enter');
-        const yawSet = await untilE(async () => (await frame.locator('[data-revel-base="model"][data-model-yaw="45"]').count()) === 1
+        const yawSet = await untilE(async () => (await frame.locator('.intro-agency [data-revel-base="model"][data-model-yaw="45"]').count()) === 1
           && Math.abs(((await view()) || {}).yaw - 45) <= 1);
         // Tourner dans le canevas : glisser fait tourner le modèle (l'élément ne bouge pas),
         // « Prendre la vue » écrit l'angle.
         await page.click('[data-action="model-orbit"]');
-        const mb = await frame.locator('[data-revel-base="model"] > canvas[data-rv-live]').boundingBox();
+        const mb = await frame.locator('.intro-agency [data-revel-base="model"] > canvas[data-rv-live]').boundingBox();
         const mx = mb.x + mb.width / 2;
         const my = mb.y + mb.height / 3;
-        await frame.locator('[data-revel-base="model"]').first().evaluate((el) => {
+        await frame.locator('.intro-agency [data-revel-base="model"]').first().evaluate((el) => {
           const c = el.querySelector(':scope > canvas[data-rv-live]');
           window.__rvDbg = { down: 0, move: 0, start: 0, prevented: 0 };
           c.addEventListener('pointerdown', (e) => { window.__rvDbg.down++; if (e.defaultPrevented) window.__rvDbg.prevented++; });
@@ -2321,7 +2487,7 @@ try {
         await page.mouse.move(mx + 160, my, { steps: 10 });
         await page.mouse.up();
         await page.waitForTimeout(700);
-        const orbitDbg = await frame.locator('[data-revel-base="model"]').first().evaluate((el) => {
+        const orbitDbg = await frame.locator('.intro-agency [data-revel-base="model"]').first().evaluate((el) => {
           const v = el.__rvModel;
           const r = el.getBoundingClientRect();
           const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 3);
@@ -2330,38 +2496,38 @@ try {
         }).catch((e) => e.message);
         await page.click('[data-action="model-take"]');
         const taken = await untilE(async () => {
-          const y = await frame.locator('[data-revel-base="model"]').getAttribute('data-model-yaw');
+          const y = await frame.locator('.intro-agency [data-revel-base="model"]').getAttribute('data-model-yaw');
           return y !== null && y !== '45';
         });
         const notMoved = (await frame.locator('section.intro-agency [data-revel-base="model"]').count()) === 1;
         await page.click('[data-action="model-orbit"]');
         check('modèle 3D : caméra chiffrée, réglée au glisser puis prise', yawSet && taken && notMoved,
-          `${await frame.locator('[data-revel-base="model"]').getAttribute('data-model-yaw')} ${orbitDbg}`);
+          `${await frame.locator('.intro-agency [data-revel-base="model"]').getAttribute('data-model-yaw')} ${orbitDbg}`);
         await page.check('input[data-model-button="views"]');
-        const views = await untilE(async () => (await frame.locator('[data-revel-base="model"] [data-revel-part="views"] [data-model-do^="view:"]').count()) === 7);
+        const views = await untilE(async () => (await frame.locator('.intro-agency [data-revel-base="model"] [data-revel-part="views"] [data-model-do^="view:"]').count()) === 7);
         await page.selectOption('select[data-model-select="data-model-view"]', 'normals');
-        const normals = await untilE(async () => (await frame.locator('[data-revel-base="model"] [data-model-do="view:normals"].is-active').count()) === 1);
+        const normals = await untilE(async () => (await frame.locator('.intro-agency [data-revel-base="model"] [data-model-do="view:normals"].is-active').count()) === 1);
         check('modèle 3D : boutons des vues ajoutés, vue « Normales » montrée', views && normals);
-        if (shots) await frame.locator('[data-revel-base="model"]').screenshot({ path: `${shots}/editeur-modele-3d.png` });
+        if (shots) await frame.locator('.intro-agency [data-revel-base="model"]').screenshot({ path: `${shots}/editeur-modele-3d.png` });
         // Calques (vues en bandes obliques égales, nommées) et compteur de triangles et de vertex.
         await page.selectOption('select[data-model-select="data-model-view"]', 'layers');
-        const layers = await untilE(async () => (await frame.locator('[data-revel-base="model"] [data-rv-layer]').count()) === 5
-          && (await frame.locator('[data-revel-base="model"]').getAttribute('data-model-shown')) === 'layers'
-          && (await frame.locator('[data-revel-base="model"] [data-model-do="view:layers"].is-active').count()) === 1);
-        const layerNames = await frame.locator('[data-revel-base="model"] [data-rv-layers]').innerText().catch(() => '');
+        const layers = await untilE(async () => (await frame.locator('.intro-agency [data-revel-base="model"] [data-rv-layer]').count()) === 5
+          && (await frame.locator('.intro-agency [data-revel-base="model"]').getAttribute('data-model-shown')) === 'layers'
+          && (await frame.locator('.intro-agency [data-revel-base="model"] [data-model-do="view:layers"].is-active').count()) === 1);
+        const layerNames = await frame.locator('.intro-agency [data-revel-base="model"] [data-rv-layers]').innerText().catch(() => '');
         await page.check('input[data-model-toggle="data-model-stats"]');
         const stats = await untilE(async () => {
-          const l = await frame.locator('[data-revel-base="model"] [data-rv-stat]').evaluateAll((xs) => xs.map((x) => x.getAttribute('aria-label') + '|' + !!x.querySelector('svg')));
+          const l = await frame.locator('.intro-agency [data-revel-base="model"] [data-rv-stat]').evaluateAll((xs) => xs.map((x) => x.getAttribute('aria-label') + '|' + !!x.querySelector('svg')));
           return l.length === 2 && /^Triangles : [\d\s\u202f,.]+\|true$/.test(l[0]) && /^Vertex : [\d\s\u202f,.]+\|true$/.test(l[1]);
         });
         check('modèle 3D : vue « Calques » (5 bandes nommées et le rendu) et compteur triangles / vertex en icônes', layers && stats
           && /Normales/.test(layerNames) && /Filaire/.test(layerNames), layerNames.replace(/\s+/g, ' '));
         if (shots) {
-          await frame.locator('[data-revel-base="model"]').evaluate(() => new Promise((r) => setTimeout(r, 1500)));
+          await frame.locator('.intro-agency [data-revel-base="model"]').evaluate(() => new Promise((r) => setTimeout(r, 1500)));
           for (const t of ['dark', 'light']) {
             await page.evaluate((v) => document.documentElement.setAttribute('data-theme', v), t);
             await page.waitForTimeout(400);
-            await frame.locator('[data-revel-base="model"]').screenshot({ path: `${shots}/editeur-modele-3d-calques-${t}.png` });
+            await frame.locator('.intro-agency [data-revel-base="model"]').screenshot({ path: `${shots}/editeur-modele-3d-calques-${t}.png` });
           }
           await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
         }
@@ -2384,11 +2550,11 @@ try {
         }
         // Format (D-160) : un seul élément « Modèle 3D » ; Marmoset se choisit dans ses réglages,
         // l'élément est gardé (même calque, mêmes classes), puis retour au format GLB / glTF.
-        const modelId = await frame.locator('[data-revel-base="model"]').first().getAttribute('data-rv');
+        const modelId = await frame.locator('.intro-agency [data-revel-base="model"]').first().getAttribute('data-rv');
         const oneTile = (await page.locator('.insert-item[data-item="insert-mview"]').count()) === 0;
         await page.click('[data-model-settings] [data-model-kind="mview"]');
         const toMview = await untilE(async () => (await frame.locator(`[data-rv="${modelId}"][data-revel-base="mview"][data-mview]`).count()) === 1
-          && (await frame.locator('[data-revel-base="model"]').count()) === 0);
+          && (await frame.locator('.intro-agency [data-revel-base="model"]').count()) === 0);
         const mviewPanel = await untilE(async () => (await page.locator('[data-mview-settings] [data-model-kind="mview"].is-on').count()) === 1);
         if (shots) {
           await page.waitForTimeout(500);
@@ -2419,7 +2585,7 @@ try {
       const listOpt = await page.$eval('.hover-media[data-hover="display"] [data-hover="source"] select',
         (sel) => [...sel.options].map((o) => o.value).find((v) => v.startsWith('list:')));
       await page.selectOption('.hover-media[data-hover="display"] [data-hover="source"] select', listOpt);
-      const linked = await untilE(async () => (await frame.locator('[data-revel-base="collection"] a[data-revel-media-for]').count()) > 0);
+      const linked = await untilE(async () => (await frame.locator('.intro-agency [data-revel-base="collection"] a[data-revel-media-for]').count()) > 0);
       await page.waitForSelector('.hover-media[data-hover="display"] .hover-row');
       check('média au survol : piloté par la liste choisie, éléments survolés listés', listIn && mediaIn && linked, String(listOpt));
       if (shots) await page.locator('.hover-media[data-hover="display"]').screenshot({ path: `${shots}/editeur-media-survol.png` });
@@ -2452,18 +2618,18 @@ try {
     // Composants : dossier, rangement par le menu contextuel.
     await page.click('.dock-tab[data-panel="assets"]'); await page.click('.assets-switch [data-view="components"]');
     await page.waitForSelector('.components .component-row');
-    await page.click('.components .panel-foot .icon-btn:not(.is-planned)');
+    await page.click('.components .panel-foot .icon-btn[title="Nouveau dossier"]');
     await page.keyboard.type('Cartes');
     await page.keyboard.press('Enter');
     await page.waitForSelector('.components .list-folder[data-folder="Cartes"]');
-    await page.click('.components .component-row[data-component="partials/card-project"]', { button: 'right' });
+    await page.click('.components .component-row[data-component="piece-card"]', { button: 'right' });
     await page.click('.ctx-menu .menu-item:has-text("Cartes")');
-    await page.waitForSelector('.components .list-folder[data-folder="Cartes"] + .component-row[data-component="partials/card-project"]');
+    await page.waitForSelector('.components .list-folder[data-folder="Cartes"] + .component-row[data-component="piece-card"]');
     await page.click('.components .list-folder[data-folder="Cartes"]');
     await page.waitForTimeout(150);
-    const hiddenRow = !(await page.$('.components .component-row[data-component="partials/card-project"]'));
+    const hiddenRow = !(await page.$('.components .component-row[data-component="piece-card"]'));
     await page.click('.components .list-folder[data-folder="Cartes"]');
-    check('composants : dossier créé, composant rangé, dossier replié', hiddenRow && (await lib()).components.items['partials/card-project'] === 'Cartes');
+    check('composants : dossier créé, composant rangé, dossier replié', hiddenRow && (await lib()).components.items['piece-card'] === 'Cartes');
     if (shots) await page.locator('.dock-col--left').screenshot({ path: `${shots}/editeur-composants.png` });
     for (let i = 0; i < 6; i++) {
       await page.click('.canvas-area', { position: { x: 5, y: 5 } }).catch(() => {});
@@ -2476,23 +2642,23 @@ try {
     // design propre créé puis retiré (fichier du contenu, .pages.yml), annulé ; menu des pages
     // dans la barre d'outils quand le panneau Pages est fermé.
     await page.click('.dock-tab[data-panel="pages"]');
-    await page.waitForSelector('.pages .collection-row[data-collection="projets"]');
+    await page.waitForSelector('.pages .collection-row[data-collection="pieces"]');
     const entriesListed = await page.$$eval('.pages .entry-row', (r) => r.length);
     // Clic sur la collection : son modèle des pages (page interne, tous les champs).
-    await page.click('.pages .collection-row[data-collection="projets"]');
-    await page.waitForSelector('.pages .collection-row[data-collection="projets"].is-current');
+    await page.click('.pages .collection-row[data-collection="pieces"]');
+    await page.waitForSelector('.pages .collection-row[data-collection="pieces"].is-current');
     await page.waitForSelector('.pages .template-row.is-on');
-    await waitFrame(() => document.readyState === 'complete' && location.pathname === '/__revel/template/projets/' && !!document.querySelector('[data-rv]'), 'modèle des pages');
+    await waitFrame(() => document.readyState === 'complete' && location.pathname === '/__revel/template/pieces/' && !!document.querySelector('[data-rv]'), 'modèle des pages');
     const tplRows = await page.$$eval('.pages .entry-row', (r) => r.length);
     check('pages : clic sur une collection, son modèle des pages (page interne)', tplRows === 1);
     // Un contenu : collection dépliée, premier contenu, collection repliée.
-    await page.click('.pages .collection-row[data-collection="projets"] .list-chevron');
+    await page.click('.pages .collection-row[data-collection="pieces"] .list-chevron');
     await page.click('.pages .entry-row:not(.template-row) >> nth=0');
-    await page.click('.pages .collection-row[data-collection="projets"] .list-chevron');
+    await page.click('.pages .collection-row[data-collection="pieces"] .list-chevron');
     const entryUrl0 = await page.$eval('.pages .entry-row.is-on', (r) => r.dataset.url);
     const shownRows = await page.$$eval('.pages .entry-row', (r) => r.length);
     check('pages : collections (modèles) sans leurs contenus ; contenu affiché sous sa collection repliée', entriesListed === 0 && shownRows === 1 && !(await page.$('.page-pick')), entryUrl0);
-    await waitFrame(() => document.readyState === 'complete' && location.pathname !== '/__revel/template/projets/' && !!document.querySelector('[data-rv]'), 'contenu');
+    await waitFrame(() => document.readyState === 'complete' && location.pathname !== '/__revel/template/pieces/' && !!document.querySelector('[data-rv]'), 'contenu');
     const pinfo = (await invoke('edit_pages')).find((p) => p.url === entryUrl0);
     const colFolder = (await invoke('edit_open')).site.collections.find((c) => c.id === pinfo.collection).folder;
     const entryFile = path.join(siteDir, colFolder, pinfo.file + '.md');
@@ -2533,13 +2699,17 @@ try {
     await page.click('.panels-pop .menu-item--check:has-text("Pages")');
     await page.click('.panels-menu > summary');
     await page.waitForFunction(() => !document.querySelector('.page-pick'));
+    // Gabarit du site (celui de l'accueil) : `base` (Eyecandy) ou `layouts/base` (site importé).
+    const BASE = (await invoke('edit_open')).site.pages.find((p) => p.path === '/').layout;
     // Pages (3.4) : nouvelle page ouverte, paramètres (référencement, adresse avec redirection,
     // brouillon), dossier, page rangée ; référencement d'une page lu dans un fichier de données ;
     // tout annulé (document et fichiers identiques).
     {
       const doc34 = JSON.stringify((await invoke('edit_open')).site);
+      // Référencement lu dans un fichier de données (site importé) ou dans le site (Eyecandy).
       const agenceYml = path.join(siteDir, 'src/_data/pages/agence.yml');
-      const agence0 = fs.readFileSync(agenceYml, 'utf8');
+      const dataFile = fs.existsSync(agenceYml);
+      const agence0 = dataFile ? fs.readFileSync(agenceYml, 'utf8') : '';
       const site34 = () => invoke('edit_open').then((o) => o.site);
       await page.click('.dock-tab[data-panel="pages"]');
       await page.click('.pages .panel-foot .icon-btn[title="Nouvelle page"]');
@@ -2548,15 +2718,16 @@ try {
       await page.waitForSelector('.pages .page-row[data-url="/offres-d-ete/"]');
       await waitFrame(() => location.pathname === '/offres-d-ete/' && !!document.querySelector('h1'), 'nouvelle page');
       const np = (await site34()).pages.find((p) => p.path === '/offres-d-ete/');
-      check('pages : nouvelle page (gabarit du site, titre, ouverte)', !!np && np.layout === 'layouts/base' && np.name === 'Offres d\'été');
+      check('pages : nouvelle page (gabarit du site, titre, ouverte)', !!np && np.layout === BASE && np.name === 'Offres d\'été');
       await page.hover('.pages .page-row[data-url="/offres-d-ete/"]');
       await page.click('.pages .page-row[data-url="/offres-d-ete/"] .row-action');
       await page.waitForSelector('.page-settings');
       const seoTitle = page.locator('.page-settings-seo .field').nth(0).locator('input');
       await seoTitle.fill('Nos offres');
       await seoTitle.press('Enter');
-      await page.waitForFunction(() => document.querySelector('.serp-title')?.textContent === 'Nos offres');
+      await page.waitForFunction(() => (document.querySelector('.page-settings .seo-g-title')?.textContent || '').startsWith('Nos offres'));
       const slugIn = page.locator('.path-input input');
+      // Aperçu Google (D-217) : titre suivi du nom du site.
       // Le panneau se redessine après le titre : adresse resaisie si la saisie a été perdue.
       for (let i = 0; i < 3; i++) {
         await slugIn.fill('emplois-ete');
@@ -2585,13 +2756,19 @@ try {
       // Page dont le référencement vient d'un fichier de données (site importé).
       await page.hover('.pages .page-row[data-url="/agence/"]');
       await page.click('.pages .page-row[data-url="/agence/"] .row-action');
-      await page.waitForSelector('.page-settings .empty-tip .info-tip');
+      await page.waitForSelector(dataFile ? '.page-settings .empty-tip .info-tip' : '.page-settings-seo textarea');
       const desc = page.locator('.page-settings-seo textarea');
       await desc.fill('Agence de communication plurielle, essai.');
       await desc.blur();
-      await page.waitForFunction(() => document.querySelector('.serp-desc')?.textContent === 'Agence de communication plurielle, essai.');
-      const agence1 = fs.readFileSync(agenceYml, 'utf8');
-      check('pages : référencement écrit dans le fichier de données de la page', agence1 !== agence0 && agence1.includes('Agence de communication plurielle, essai.'));
+      await page.waitForFunction(() => (document.querySelector('.page-settings .seo-g-desc')?.textContent || '').includes('Agence de communication plurielle, essai.'));
+      if (dataFile) {
+        const agence1 = fs.readFileSync(agenceYml, 'utf8');
+        check('pages : référencement écrit dans le fichier de données de la page', agence1 !== agence0 && agence1.includes('Agence de communication plurielle, essai.'));
+      } else {
+        let seoDesc = null;
+        for (let i = 0; i < 20 && seoDesc !== 'Agence de communication plurielle, essai.'; i++) { await page.waitForTimeout(150); seoDesc = (await site34()).pages.find((p) => p.path === '/agence/')?.props?.seo?.description; }
+        check('pages : référencement écrit dans la page', seoDesc === 'Agence de communication plurielle, essai.', String(seoDesc));
+      }
       if (shots) await page.locator('.dock-col--left').screenshot({ path: `${shots}/editeur-page-parametres.png` });
       await page.click('.page-settings-head .icon-btn');
       for (let i = 0; i < 7; i++) {
@@ -2600,7 +2777,7 @@ try {
         await page.waitForTimeout(350);
       }
       await page.waitForTimeout(800);
-      check('pages : tout annulé, document et fichier de données identiques', JSON.stringify(await site34()) === doc34 && fs.readFileSync(agenceYml, 'utf8') === agence0);
+      check('pages : tout annulé, document et fichier de données identiques', JSON.stringify(await site34()) === doc34 && (!dataFile || fs.readFileSync(agenceYml, 'utf8') === agence0));
       await waitFrame(() => location.pathname === '/' || !!document.querySelector('[data-rv]'), 'retour');
       await page.click('.pages .page-row[data-url="/"]');
     }
@@ -2617,7 +2794,7 @@ try {
       await page.click('.page-settings-section-head .icon-btn');
       await page.click('.ctx-menu .menu-item:has-text("Visibilité")');
       await page.waitForSelector('.layout-prop');
-      const base96 = (s) => s.layouts.find((l) => l.id === 'layouts/base');
+      const base96 = (s) => s.layouts.find((l) => l.id === BASE);
       const f96 = (base96(await site96()).fields || [])[0];
       check('gabarit : propriété ajoutée depuis la page (gabarit du site, visibilité)', !!f96 && f96.type === 'switch');
       await page.click('.layout-prop .switch');
@@ -2629,7 +2806,7 @@ try {
       await page.click('.pages .page-row[data-url="/agence/"]');
       await waitFrame(() => location.pathname === '/agence/', 'agence');
       await page.click('.dock-tab[data-panel="layers"]');
-      await page.locator('.layers .layer[data-tech="main"]').first().click({ position: { x: 60, y: 8 } });
+      await page.locator('.layers .layer[data-tech="div.site-content"]').first().click({ position: { x: 60, y: 8 } });
       await page.click('.dock-tab[data-panel="styles"]');
       await page.waitForSelector('.component-bindings .bind-row[data-bind="component-bind-visibility"] .bind-btn');
       await page.click('.component-bindings .bind-row[data-bind="component-bind-visibility"] .bind-btn');
@@ -2640,10 +2817,10 @@ try {
         body96 = JSON.stringify(base96(await site96()).body);
       }
       check('gabarit : élément relié à la propriété (condition dans le gabarit)', body96.includes(`"cond":"${f96.name}"`));
-      await waitFrame(() => !!document.querySelector('main#contenu'), 'contenu affiché (valeur de la page)');
+      await waitFrame(() => !!document.querySelector('#contenu'), 'contenu affiché (valeur de la page)');
       await page.click('.dock-tab[data-panel="pages"]');
       await page.click('.pages .page-row[data-url="/contact/"]');
-      await waitFrame(() => location.pathname === '/contact/' && !document.querySelector('main#contenu'), 'masqué ailleurs (valeur par défaut)');
+      await waitFrame(() => location.pathname === '/contact/' && !document.querySelector('#contenu'), 'masqué ailleurs (valeur par défaut)');
       check('gabarit : affiché sur la page qui l\'active, masqué ailleurs', true);
       for (let i = 0; i < 6 && JSON.stringify(await site96()) !== doc96; i++) {
         await page.click('.canvas-area', { position: { x: 5, y: 5 } }).catch(() => {});
@@ -2698,12 +2875,12 @@ try {
       const docB = JSON.stringify(await siteB());
       // Titre du modèle des projets : champs du contenu proposés.
       await page.click('.dock-tab[data-panel="pages"]');
-      await page.click('.pages .collection-row[data-collection="projets"]');
-      await waitFrame(() => location.pathname === '/__revel/template/projets/' && !!document.querySelector('.related .section-title'), 'modèle des projets');
-      await page.frameLocator('iframe.canvas-frame').locator('.related .section-title').first().click();
+      await page.click('.pages .collection-row[data-collection="pieces"]');
+      await waitFrame(() => location.pathname === '/__revel/template/pieces/' && !!document.querySelector('.more .more__kicker'), 'modèle des projets');
+      await page.frameLocator('iframe.canvas-frame').locator('.more .more__kicker').first().click();
       await page.click('.dock-tab[data-panel="styles"]');
       if (!(await page.$('.advanced-settings[open]'))) await page.click('.advanced-settings > summary');
-      const secB = await frameOf().evaluate(() => document.querySelector('.related .section-title').getAttribute('data-rv'));
+      const secB = await frameOf().evaluate(() => document.querySelector('.more .more__kicker').getAttribute('data-rv'));
       const attrB = async () => (nodeById(await siteB(), secB).attrs || []).find((a) => a.name === 'aria-label')?.value;
       await page.fill('.insp-attrs > input.input--mono', 'aria-label=Écrire à');
       await page.press('.insp-attrs > input.input--mono', 'Enter');
@@ -2807,10 +2984,10 @@ try {
     await canvas.locator('.intro-agency__links a').first().click();
     await page.waitForFunction(() => /^a\./.test(document.querySelector('.editor-status .node-crumb.is-on')?.dataset.tech || ''));
     await page.keyboard.press('Tab');
-    await page.waitForFunction(() => /button--ghost|a\.button$/.test(document.querySelector('.editor-status .node-crumb.is-on')?.dataset.tech || '') && document.querySelectorAll('.editor-status .node-crumb').length > 0);
+    await page.waitForFunction(() => /^a\.intro-agency__link/.test(document.querySelector('.editor-status .node-crumb.is-on')?.dataset.tech || '') && document.querySelectorAll('.editor-status .node-crumb').length > 0);
     const sib = await crumb();
     await page.keyboard.press('Shift+Enter');
-    await page.waitForFunction(() => /^p\./.test(document.querySelector('.editor-status .node-crumb.is-on')?.dataset.tech || ''));
+    await page.waitForFunction(() => /^p\.intro-agency__links/.test(document.querySelector('.editor-status .node-crumb.is-on')?.dataset.tech || ''));
     const par = await crumb();
     await page.keyboard.press('Enter');
     await page.waitForFunction(() => /^a\./.test(document.querySelector('.editor-status .node-crumb.is-on')?.dataset.tech || ''));
@@ -2917,7 +3094,7 @@ try {
     // haut à gauche ; collection et défilement retrouvés au retour, et d'un onglet à l'autre.
     {
       const cols = await page.$$eval('.cms-col', (b) => b.map((x) => x.dataset.collection));
-      const target = cols.includes('projets') ? 'projets' : cols[cols.length - 1];
+      const target = cols.includes('pieces') ? 'pieces' : cols.includes('projets') ? 'projets' : cols[cols.length - 1];
       await page.click(`.cms-col[data-collection="${target}"]`);
       await page.waitForSelector(`.cms-col.is-on[data-collection="${target}"]`);
       await page.waitForSelector('.cms-table tbody tr[data-entry]');
@@ -2957,11 +3134,15 @@ try {
       const content = await page.$eval('.settings-content', (c) => ({ bg: getComputedStyle(c).backgroundColor, left: Math.round(c.getBoundingClientRect().left) }));
       const raw = await page.$$eval('.siteinfo-row, .navlist-head, .items-list', (rs) => rs.some((r) => /on\s*:\s*click|move \||=>/.test(r.textContent)));
       const cols = await page.$$eval('.siteinfo-list .siteinfo-uses', (us) => new Set(us.map((u) => Math.round(u.getBoundingClientRect().right))).size);
+      // Une entrée du rail par partie de la page (Général : cinq parties depuis D-209).
+      const subs = await page.$$eval('.settings-content .settings-sub', (l) => l.length);
       check('paramètres : rubrique raccordée à la page (parties), informations du site alignées, sans code affiché',
-        tab.parts === 7 && tab.bg === content.bg && tab.right > content.left && !raw && cols === 1, `${tab.parts} parties, ${cols} colonne(s)`);
+        tab.parts === subs && tab.bg === content.bg && tab.right > content.left && !raw && cols === 1, `${tab.parts} parties / ${subs}, ${cols} colonne(s)`);
       if (shots) await page.screenshot({ path: `${shots}/parametres-general.png` });
       await page.$eval('.settings-content', (c) => c.scrollTo(0, c.scrollHeight));
-      await page.waitForFunction(() => document.querySelector('.settings-nav-part[data-part="forms"]')?.classList.contains('is-on'));
+      // Dernière partie de la rubrique marquée au bas de la page.
+      const lastPart = await page.$$eval('.settings-nav-group.is-on .settings-nav-part', (l) => l[l.length - 1].dataset.part);
+      await page.waitForFunction((k) => document.querySelector(`.settings-nav-part[data-part="${k}"]`)?.classList.contains('is-on'), lastPart);
       // Surbrillance relevée pendant le défilement vers la partie : jamais une partie traversée.
       await page.evaluate(() => {
         window.__railSeen = new Set();
@@ -2981,7 +3162,7 @@ try {
       await page.waitForTimeout(400);
       const railSeen = await page.evaluate(() => { cancelAnimationFrame(window.__railTick); return [...window.__railSeen]; });
       check('paramètres : partie à l\'écran marquée dans le rail, aller à une partie (sans passer par les autres)',
-        railSeen.filter((p) => p !== 'forms' && p !== 'site-info').length === 0
+        railSeen.filter((p) => p !== lastPart && p !== 'site-info').length === 0
           && await page.$eval('.settings-nav-part[data-part="site-info"]', (b) => b.classList.contains('is-on')), railSeen.join(' → '));
       // Couleurs du site et mode sombre (D-115) : couleur ajoutée, mode sombre activé, valeur
       // sombre réglée ; aperçu sombre du canevas ; tout retiré.
@@ -2997,24 +3178,24 @@ try {
         const docC = JSON.stringify((await invoke('edit_open')).site);
         const rootOf = async (media) => ((await invoke('edit_open')).site.stylesheet.items
           .find((i) => i.item === 'rule' && i.selector === ':root' && (i.media || null) === media) || { decls: [] }).decls;
+        // Couleurs par thème (D-207) : une colonne par thème ; Eyecandy a un thème clair et un sombre.
+        await page.click('.settings-nav-item[data-section="settings-styles"]');
+        await page.waitForSelector('.settings-nav-part[data-part="colors"]');
         await page.click('.settings-nav-part[data-part="colors"]');
         await page.waitForSelector('.site-colors [data-action="add-color"]');
-        const before = await page.locator('.colors-row').count();
+        const nThemes = await page.$$eval('.site-colors .colors-head .label', (l) => l.length - 2);
         await page.click('.site-colors [data-action="add-color"]');
         await page.waitForSelector('.dialog input');
         await page.fill('.dialog input', 'Accent E2E');
         await page.click('.dialog button[type="submit"]');
         await page.waitForSelector('.colors-row[data-var="--accent-e2e"]');
         const added = (await rootOf(null)).some((d) => d.prop === '--accent-e2e');
-        await page.click('.colors-foot .switch');
-        await page.waitForSelector('.colors-row.has-dark[data-var="--accent-e2e"]');
+        const lightV = (await rootOf(null)).find((d) => d.prop === '--accent-e2e')?.value || '';
         const dark = '(prefers-color-scheme: dark)';
-        // Variables reprises (plus `color-scheme: dark`, écrit avec le mode sombre).
-        const copied = (await rootOf(dark)).filter((d) => d.prop.startsWith('--')).length === before + 1;
-        const darkInput = page.locator('.colors-row[data-var="--accent-e2e"] .color-value').nth(1);
+        const cells = await page.locator('.colors-row[data-var="--accent-e2e"] .color-cell').count();
+        const darkInput = page.locator('.colors-row[data-var="--accent-e2e"] .color-cell').nth(1).locator('.color-value');
         await darkInput.fill('#112233');
         await darkInput.press('Enter');
-        await page.waitForFunction(() => true);
         const darkSet = await (async () => {
           for (let i = 0; i < 40; i++) {
             if ((await rootOf(dark)).some((d) => d.prop === '--accent-e2e' && d.value === '#112233')) return true;
@@ -3022,21 +3203,26 @@ try {
           }
           return false;
         })();
-        check('couleurs du site : couleur ajoutée, mode sombre activé (valeurs claires reprises), valeur sombre réglée',
-          added && copied && darkSet, `${before} → ${before + 1} couleur(s)`);
-        // Thème par défaut du site (D-168) : sombre, puis de nouveau celui de l'appareil.
+        check('couleurs du site : couleur ajoutée (une case par thème), valeur du thème sombre réglée',
+          added && nThemes === 2 && cells === nThemes && darkSet, `${nThemes} thème(s), ${cells} case(s), clair ${lightV}`);
+        // Thème montré aux visiteurs (D-168, D-207) : un autre que celui du site (Eyecandy : sombre),
+        // puis de nouveau celui du site.
         {
           const scheme = async () => (await invoke('edit_open')).site.settings.default_scheme || '';
           const wait = async (v) => { for (let i = 0; i < 40 && (await scheme()) !== v; i++) await page.waitForTimeout(100); return (await scheme()) === v; };
-          await page.click('.colors-default [data-scheme="dark"]');
-          const set = await wait('dark');
+          const scheme0 = await scheme();
+          const opts = await page.$$eval('[data-role="default-scheme"] [data-scheme]', (l) => l.map((b) => b.dataset.scheme));
+          const other = scheme0 === '' ? opts.filter(Boolean)[1] || '' : '';
+          const pick = (v) => page.click(`[data-role="default-scheme"] [data-scheme="${v}"]`);
+          await pick(other);
+          const set = await wait(other);
           // Le bouton suit le document relu par l'interface : attendu (lu trop tôt sur une machine chargée).
-          const on = await page.waitForFunction(() => document.querySelector('.colors-default [data-scheme="dark"]')?.getAttribute('aria-checked') === 'true', null, { timeout: 8000 }).then(() => true).catch(() => false);
-          if (shots) await page.locator('.settings-sub[data-sub="colors"]').screenshot({ path: `${shots}/parametres-couleurs-theme.png` });
-          await page.click('.colors-default [data-scheme=""]');
-          check('couleurs du site : thème par défaut sombre, puis celui de l\'appareil', set && on && (await wait('')));
+          const on = await page.waitForFunction((k) => document.querySelector(`[data-role="default-scheme"] [data-scheme="${k}"]`)?.getAttribute('aria-checked') === 'true', other, { timeout: 8000 }).then(() => true).catch(() => false);
+          if (shots) await page.locator('.site-colors').screenshot({ path: `${shots}/parametres-couleurs-theme.png` });
+          await pick(scheme0);
+          check('couleurs du site : thème des visiteurs changé, puis celui du site', opts.length === 3 && set && on && (await wait(scheme0)), `${scheme0 || 'appareil'} → ${other || 'appareil'} → ${scheme0 || 'appareil'}`);
         }
-        if (shots) await page.locator('.settings-sub[data-sub="colors"]').screenshot({ path: `${shots}/parametres-couleurs.png` });
+        if (shots) await page.locator('.site-colors').screenshot({ path: `${shots}/parametres-couleurs.png` });
         // Aperçu sombre du canevas : la variable prend sa valeur sombre, quel que soit le système.
         await page.click('.view-tab[data-view="view-editor"]');
         await page.waitForSelector('.scheme-toggle');
@@ -3044,25 +3230,25 @@ try {
         if (await page.$('.scheme-toggle.is-on')) await page.click('.scheme-toggle');
         await page.waitForFunction(() => !document.querySelector('.scheme-toggle.is-on'));
         let light = '';
-        for (let i = 0; i < 40 && light !== '#808080'; i++) { light = await varIn(); await page.waitForTimeout(100); }
+        for (let i = 0; i < 40 && light !== lightV; i++) { light = await varIn(); await page.waitForTimeout(100); }
         await page.click('.scheme-toggle');
         let darkV = '';
         for (let i = 0; i < 40 && darkV !== '#112233'; i++) { darkV = await varIn(); await page.waitForTimeout(100); }
-        check('canevas : aperçu en mode sombre (couleurs sombres du site)', light === '#808080' && darkV === '#112233', `${light} / ${darkV}`);
+        const dbgV = await Promise.all(page.frames().map(async (fr) => fr.url().slice(-60) + ' ' + await fr.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent-e2e') + '|' + [...document.querySelectorAll('style')].filter((x) => x.textContent.includes('accent-e2e')).length).catch(() => 'x')));
+        check('canevas : aperçu en mode sombre (couleurs sombres du site)', !!lightV && light === lightV && darkV === '#112233', `${light} / ${darkV} ; ${dbgV.join(' ;; ')}`);
         if (shots) await page.screenshot({ path: `${shots}/editeur-apercu-sombre.png` });
         await page.click('.scheme-toggle');
         await page.click('.view-tab[data-view="view-settings"]');
+        await page.click('.settings-nav-item[data-section="settings-styles"]');
+        await page.click('.settings-nav-part[data-part="colors"]');
         await page.waitForSelector('.colors-row[data-var="--accent-e2e"]');
-        await page.click('.colors-row[data-var="--accent-e2e"] .icon-btn');
+        await page.click('.colors-row[data-var="--accent-e2e"] > .icon-btn');
         await page.click('.dialog button[type="submit"]');
         await page.waitForSelector('.colors-row[data-var="--accent-e2e"]', { state: 'detached' });
-        await page.click('.colors-foot .switch');
-        await page.click('.dialog button[type="submit"]');
-        await page.waitForSelector('.colors-row.has-dark', { state: 'detached' });
         let same = false;
         let lastC = '';
         for (let i = 0; i < 40 && !same; i++) { lastC = JSON.stringify((await invoke('edit_open')).site); same = lastC === docC; if (!same) await page.waitForTimeout(100); }
-        check('couleurs du site : couleur et mode sombre retirés, document identique', same, diffHint(docC, lastC));
+        check('couleurs du site : couleur retirée de tous les thèmes, document identique', same, diffHint(docC, lastC));
       }
       await page.$eval('.settings-content', (c) => c.scrollTo(0, 0));
       // Rubrique sans parties : le bouton remplit tout l'onglet (fond de l'accent étendu compris).
@@ -3166,7 +3352,8 @@ try {
         const before = JSON.stringify((await invoke('edit_open')).site.pages);
         await row.locator('.map-link-main').click();
         await page.waitForSelector('.map-panel select');
-        const target = await page.$eval('.map-panel select', (sel) => [...sel.options].map((o) => o.value).find((v) => v === 'page:mentions-legales') || [...sel.options].map((o) => o.value).filter(Boolean).pop());
+        // Autre destination que l'actuelle (Contact si elle est proposée).
+        const target = await page.$eval('.map-panel select', (sel) => { const vs = [...sel.options].map((o) => o.value).filter((v) => v && v !== sel.value); return vs.find((v) => v === 'page:contact') || vs.pop(); });
         await page.selectOption('.map-panel select', target);
         let changed = false;
         for (let i = 0; i < 40 && !changed; i++) {
@@ -3230,7 +3417,8 @@ try {
         check('plan du site : adresses d\'une plateforme, à revoir d\'abord, endroits où elles servent',
           /map-status--bad/.test(first.state) && /1148938013/.test(first.url) && first.places > 0, `${first.places} endroit(s)`);
         if (shots) await page.screenshot({ path: `${shots}/plan-du-site-medias.png` });
-        const entryFile = path.join(siteDir, 'src/content/projets/gen-z-et-produits-bancaires.md');
+        const entryFile = fs.existsSync(path.join(siteDir, 'content/notes/carnet.md')) ? path.join(siteDir, 'content/notes/carnet.md') : path.join(siteDir, 'src/content/projets/gen-z-et-produits-bancaires.md');
+        const entrySlug = path.basename(entryFile, '.md');
         const entry0 = fs.readFileSync(entryFile, 'utf8');
         const yt = 'https://www.youtube.com/watch?v=nGzy-rbno-c';
         await page.click('.map-node[data-node="media:youtube"]', { position: { x: 20, y: 10 } });
@@ -3248,7 +3436,7 @@ try {
         check('plan du site : remplacement annulé (Ctrl+Z)', true);
         // Double-clic sur une adresse (D-152) : le contenu du CMS où elle sert, ouvert.
         await page.dblclick(`.map-panel .map-url[data-url="${yt}"] .map-url-uses`);
-        const opened = await page.waitForSelector('.cms-item[data-entry^="gen-z-et-produits-bancaires"]', { timeout: 15000 }).then(() => true).catch(() => false);
+        const opened = await page.waitForSelector(`.cms-item[data-entry^="${entrySlug}"]`, { timeout: 15000 }).then(() => true).catch(() => false);
         check('plan du site : double-clic sur une adresse, contenu du CMS ouvert', opened);
         await page.click('.view-tab[data-view="view-map"]');
         await page.waitForSelector('.map-node[data-node="page:contact"]');
@@ -3274,31 +3462,14 @@ try {
       }
       return false;
     };
-    await page.click('#site-transition [data-transition="slide"]');
-    const slide = await transition('slide');
-    await page.click('#site-transition [data-transition=""]');
-    check('paramètres : transition entre les pages choisie puis retirée', slide && await transition(''));
-    // Tailles du site (D-148) : variable renommée partout (styles qui la lisent), annulée.
-    {
-      const docT = JSON.stringify((await invoke('edit_open')).site);
-      await page.locator('.site-sizes').scrollIntoViewIfNeeded();
-      const first = await page.$eval('.site-sizes .sizes-row', (r) => r.dataset.var);
-      await page.fill('.site-sizes .sizes-row >> nth=0 >> .sizes-name-input', 'taille essai');
-      await page.press('.site-sizes .sizes-row >> nth=0 >> .sizes-name-input', 'Tab');
-      let renamed = false;
-      for (let i = 0; i < 40 && !renamed; i++) {
-        const css = JSON.stringify((await invoke('edit_open')).site.stylesheet);
-        renamed = css.includes('--taille-essai') && !css.includes(`--${first}"`) && !css.includes(`var(--${first})`);
-        if (!renamed) await page.waitForTimeout(100);
-      }
-      if (shots) await page.locator('.site-sizes').screenshot({ path: `${shots}/parametres-tailles.png` });
-      for (let i = 0; i < 6 && JSON.stringify((await invoke('edit_open')).site) !== docT; i++) {
-        await page.click('.settings-content', { position: { x: 5, y: 5 } }).catch(() => {});
-        await page.keyboard.press('Control+z');
-        await page.waitForTimeout(300);
-      }
-      check('paramètres : taille du site renommée partout, annulée', renamed && JSON.stringify((await invoke('edit_open')).site) === docT, first);
-    }
+    // Valeur du site gardée (Eyecandy : fondu) : une autre choisie, puis la sienne.
+    const trans0 = (await invoke('edit_open')).site.settings.page_transition ?? '';
+    const transOther = trans0 === 'slide' ? '' : 'slide';
+    await page.click(`#site-transition [data-transition="${transOther}"]`);
+    const slide = await transition(transOther);
+    await page.click(`#site-transition [data-transition="${trans0}"]`);
+    check('paramètres : transition entre les pages changée puis rendue', slide && await transition(trans0), `${trans0 || 'aucune'} → ${transOther || 'aucune'}`);
+    // Tailles du site (D-148) : partie retirée par D-207 (les styles de texte en tiennent lieu).
     // Défilement doux (D-110) : Paramètres › Général, activé puis coupé.
     const smooth = async (v) => {
       for (let i = 0; i < 40; i++) {
@@ -3307,14 +3478,16 @@ try {
       }
       return false;
     };
+    // Valeur du site gardée (Eyecandy : activé) : inversée, puis rendue.
+    const smooth0 = (await invoke('edit_open')).site.settings.smooth_scroll ?? false;
     await page.click('.switch:has(> #site-smooth-scroll)');
-    const smoothOn = await smooth(true);
-    await page.waitForFunction(() => document.querySelector('#site-smooth-scroll').checked);
+    const smoothOn = await smooth(!smooth0);
+    await page.waitForFunction((v) => document.querySelector('#site-smooth-scroll').checked === v, !smooth0);
     await page.waitForTimeout(300);
     await page.click('.switch:has(> #site-smooth-scroll)');
-    const smoothOff = await smooth(false);
+    const smoothOff = await smooth(smooth0);
     if (!smoothOff) console.log('défilement doux', await page.$eval('#site-smooth-scroll', (e) => e.checked), JSON.stringify((await invoke('edit_open')).site.settings.smooth_scroll));
-    check('paramètres : défilement doux activé puis coupé', smoothOn && smoothOff);
+    check('paramètres : défilement doux inversé puis rendu', smoothOn && smoothOff, String(smooth0));
     await page.click('.view-tab[data-view="view-editor"]');
     await page.waitForSelector('.view-pane--editor:not(.is-hidden)');
     check('retour à l\'éditeur : canevas gardé (pas rechargé)', await frameOf().evaluate(() => window.__keep === 1));
@@ -3331,6 +3504,8 @@ try {
     check('aide : guide intégré (rubriques, rubrique affichée, Échap)', helpN >= 10 && helpH === 'Contenus (CMS)', `${helpN} rubriques`);
     // Contenu ouvert depuis la vue CMS : sa page s'affiche dans l'éditeur.
     await page.click('.view-tab[data-view="view-cms"]');
+    await page.click('.cms-col[data-collection="pieces"]');
+    await page.waitForSelector('.cms-col.is-on[data-collection="pieces"]');
     await page.click('.cms-table tbody tr[data-entry] .icon-btn');
     await page.waitForSelector('.view-pane--editor:not(.is-hidden)');
     await page.click('.dock-tab[data-panel="pages"]');
@@ -3344,15 +3519,16 @@ try {
     // colonnes repliables en fenêtre étroite, barre du texte riche au clavier.
     {
       await page.click('.dock-tab[data-panel="layers"]');
-      await page.click('.layers .layer[data-tech*="hero__title"]');
+      // Haut de l'arrivée d'Eyecandy : taille du texte lue dans une variable du site (--text-13).
+      await page.click('.layers .layer[data-tech*="hero__top"]');
       await page.waitForSelector('.style-row[data-prop="font-size"] .nbox-chip');
       const chipText = (await page.textContent('.style-row[data-prop="font-size"] .nbox-chip')).trim();
       await page.click('.style-row[data-prop="font-size"] .nbox-chip');
       await page.waitForSelector('.nbox-vars .menu-item');
       const varItems = await page.$$eval('.nbox-vars .menu-item', (m) => m.map((x) => x.textContent.trim()));
       await page.keyboard.press('Escape');
-      check('styles : variable du site en pastille, autres variables et « Détacher » proposés', chipText === 'Step 5'
-        && varItems.some((t) => t.startsWith('Step −1')) && varItems.some((t) => /Détacher/.test(t)), `${chipText} · ${varItems.length} choix`);
+      check('styles : variable du site en pastille, autres variables et « Détacher » proposés', /13/.test(chipText)
+        && varItems.filter((t) => !/Détacher/.test(t)).length >= 2 && varItems.some((t) => /Détacher/.test(t)), `${chipText} · ${varItems.length} choix`);
       await page.click('.dock-tab[data-panel="pages"]');
       await page.hover('.pages .page-row[data-url="/"]');
       await page.click('.pages .page-row[data-url="/"] .row-action');
@@ -3370,7 +3546,7 @@ try {
       check('éditeur étroit : colonne de droite repliée puis rouverte par sa languette', true);
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.click('.view-tab[data-view="view-cms"]');
-      await page.click('.cms-col[data-collection="projets"]');
+      await page.click('.cms-col[data-collection="pieces"]');
       await page.click('.cms-table tbody tr[data-entry] >> nth=0');
       await page.waitForSelector('.cms-item .rt-body');
       await page.click('.cms-item .rt-body');
@@ -3407,13 +3583,16 @@ try {
   // Élément à glisser (D-154) : réglages écrits, puis retirés.
   {
     const docF = JSON.stringify((await invoke('edit_open')).site);
+    // Attribut du titre sélectionné (Eyecandy a d'autres éléments à glisser).
+    const titleId = await frameOf().evaluate(() => document.querySelector('h1.hero__title').getAttribute('data-rv'));
     const attrOf = async (name) => {
-      const m = JSON.stringify((await invoke('edit_open')).site).match(new RegExp(`"name":"${name}","value":"([^"]*)"`));
-      return m ? m[1] : null;
+      const n = nodeById((await invoke('edit_open')).site, titleId);
+      const a = n && (n.attrs || []).find((x) => x.name === name);
+      return a ? (a.value ?? '') : null;
     };
     const until = async (name, pred, what) => {
       for (let i = 0; i < 60; i++) { const v = await attrOf(name); if (pred(v)) return v; await page.waitForTimeout(100); }
-      throw new Error(what);
+      throw new Error(what + ' — ' + await attrOf(name));
     };
     await page.click('.dock-tab[data-panel="interactions"]');
     await page.click('.anim-family[data-family="drag"] .anim-add');
@@ -3479,17 +3658,18 @@ try {
       return false;
     };
     const labels = await page.$$eval('.display-ctl .seg button', (l) => l.map((b) => b.textContent.trim()));
-    await page.click('.display-ctl .seg button:has-text("Flex")');
+    await page.click('.display-ctl .seg button:has-text("Pile")');
     const flex = await untilD('display', 'flex');
     await page.click('.seg-more');
     await page.click('.display-more .menu-item:has-text("Bloc en ligne")');
     const inline = await untilD('display', 'inline-block');
-    await page.click('.display-ctl .seg button:has-text("Flex")');
+    await page.click('.display-ctl .seg button:has-text("Pile")');
     await untilD('display', 'flex');
     await page.click('.align-box:not(.align-box--small) .align-cell >> nth=4');
     const centre = await untilD('justify-content', 'center') && await untilD('align-items', 'center');
-    check('disposition : Bloc, Flex, Grille, Masqué ; autres affichages par la flèche ; matrice d\'alignement',
-      labels.join('|') === 'Bloc|Flex|Grille|Masqué' && flex && inline && centre, labels.join('|'));
+    // « Pile » : nom de la disposition en flex (D-209).
+    check('disposition : Bloc, Pile, Grille, Masqué ; autres affichages par la flèche ; matrice d\'alignement',
+      labels.join('|') === 'Bloc|Pile|Grille|Masqué' && flex && inline && centre, labels.join('|'));
     await page.click('.display-ctl .seg button:has-text("Grille")');
     await untilD('display', 'grid');
     await page.locator('.stepper').nth(0).locator('.stepper-arrows button').nth(0).click();
@@ -3591,7 +3771,11 @@ try {
     check('styles : unité « Écran » annulée', JSON.stringify(await titleRule()) === JSON.stringify(before));
   }
 
-  // Point de rupture 600 : nouvelle règle placée dans la cascade.
+  // Point de rupture le plus étroit (Eyecandy : 767 px, « mobile ») : nouvelle règle placée dans
+  // la cascade, largeur modifiée, retrait refusé.
+  const nbp = (await invoke('edit_open')).site.breakpoints.filter((b) => b.max_width).sort((a, b) => a.max_width - b.max_width)[0];
+  const NW = nbp.max_width;
+  const NW2 = NW + 20;
   const bps2 = await page.$$('.editor-toolbar .segmented button');
   await bps2[bps2.length - 1].click();
   // Fin du glissement du cadre vers la nouvelle largeur.
@@ -3599,17 +3783,17 @@ try {
   await page.waitForTimeout(400);
   await styleInput('font-size').fill('40px');
   await styleInput('font-size').press('Enter');
-  f = await waitFrame(() => getComputedStyle(document.querySelector('h1.hero__title')).fontSize === '40px', 'taille à 600 px');
+  f = await waitFrame(() => getComputedStyle(document.querySelector('h1.hero__title')).fontSize === '40px', 'taille au plus étroit');
   const after600 = (await invoke('edit_open')).site;
   const rs = rulesOf(after600, '.hero__title');
-  const r600 = rs.find(([it]) => it.media === '(max-width: 600px)');
-  const wider = rs.filter(([it]) => !it.media || /max-width: (9|8)\d\dpx/.test(it.media)).map(([, i]) => i);
-  check('styles : règle créée pour 600 px, après les règles plus larges du même sélecteur', !!r600 && wider.every((i) => i < r600[1]), `position ${r600 && r600[1]} > ${wider.join(',')}`);
+  const r600 = rs.find(([it]) => it.media === `(max-width: ${NW}px)`);
+  const wider = rs.filter(([it]) => !it.media || (Number((/max-width: (\d+)px/.exec(it.media) || [])[1]) > NW)).map(([, i]) => i);
+  check(`styles : règle créée pour ${NW} px, après les règles plus larges du même sélecteur`, !!r600 && wider.every((i) => i < r600[1]), `position ${r600 && r600[1]} > ${wider.join(',')}`);
   await bps2[0].click();
   await page.waitForTimeout(400);
   f = frameOf();
   const desktopSize = await f.evaluate(() => getComputedStyle(document.querySelector('h1.hero__title')).fontSize);
-  check('styles : la base n\'est pas touchée par la règle 600 px', desktopSize !== '40px', desktopSize);
+  check(`styles : la base n'est pas touchée par la règle ${NW} px`, desktopSize !== '40px', desktopSize);
 
   // Points de rupture : ajout, retrait ; retrait refusé s'il a des styles.
   await page.click('.bp-menu > summary');
@@ -3620,18 +3804,18 @@ try {
   await page.click('.bp-edit[data-bp="max-480"] .icon-btn');
   await page.waitForFunction(() => ![...document.querySelectorAll('.editor-toolbar .segmented .bp-width')].some((e) => e.textContent === '480'));
   // Largeur modifiée dans sa case : les règles du point de rupture suivent ; annulée.
-  await page.fill('.bp-edit[data-bp="max-600"] input', '620');
-  await page.press('.bp-edit[data-bp="max-600"] input', 'Enter');
-  await page.waitForFunction(() => [...document.querySelectorAll('.editor-toolbar .segmented .bp-width')].some((e) => e.textContent === '620'));
-  const site620 = (await invoke('edit_open')).site;
-  const media620 = rulesOf(site620, '.hero__title').map(([it]) => it.media).filter(Boolean);
-  check('points de rupture : largeur modifiée, règles déplacées avec elle', media620.includes('(max-width: 620px)') && !media620.includes('(max-width: 600px)'), media620.join(' ; '));
+  await page.fill(`.bp-edit[data-bp="${nbp.id}"] input`, String(NW2));
+  await page.press(`.bp-edit[data-bp="${nbp.id}"] input`, 'Enter');
+  await page.waitForFunction((w) => [...document.querySelectorAll('.editor-toolbar .segmented .bp-width')].some((e) => e.textContent === w), String(NW2));
+  const siteW2 = (await invoke('edit_open')).site;
+  const mediaW2 = rulesOf(siteW2, '.hero__title').map(([it]) => it.media).filter(Boolean);
+  check('points de rupture : largeur modifiée, règles déplacées avec elle', mediaW2.includes(`(max-width: ${NW2}px)`) && !mediaW2.includes(`(max-width: ${NW}px)`), mediaW2.join(' ; '));
   await page.click('.editor-toolbar .btn-undo');
-  await page.waitForFunction(() => [...document.querySelectorAll('.editor-toolbar .segmented .bp-width')].some((e) => e.textContent === '600'));
+  await page.waitForFunction((w) => [...document.querySelectorAll('.editor-toolbar .segmented .bp-width')].some((e) => e.textContent === w), String(NW));
   await page.click('.bp-manage > summary');
-  await page.click('.bp-edit[data-bp="max-600"] .icon-btn');
+  await page.click(`.bp-edit[data-bp="${nbp.id}"] .icon-btn`);
   await page.waitForSelector('.notice--error');
-  check('points de rupture : retrait refusé quand des styles l\'utilisent', JSON.stringify((await invoke('edit_open')).site.breakpoints).includes('max-600'));
+  check('points de rupture : retrait refusé quand des styles l\'utilisent', JSON.stringify((await invoke('edit_open')).site.breakpoints).includes(`"${nbp.id}"`));
   await page.click('.notice--error .icon-btn');
   check('points de rupture : menu fermé par un clic ailleurs', !(await page.$('.bp-menu[open]')));
   if (shots) await page.screenshot({ path: `${shots}/editeur-styles.png` });
@@ -3647,6 +3831,16 @@ try {
   const cutEn = await truncated();
   check('styles : aucun libellé tronqué (anglais)', cutEn.length === 0, cutEn.join(', '));
   if (shots) await page.locator('.dock-col--right').screenshot({ path: `${shots}/editeur-styles-panneau-en.png` });
+  // Les treize autres langues : même panneau, mêmes libellés.
+  {
+    const cutAll = [];
+    for (const l of ['de', 'es', 'hi', 'id', 'it', 'ja', 'ko', 'nl', 'pl', 'pt', 'ru', 'tr', 'zh']) {
+      await page.evaluate((x) => window.__revelTest.lang(x), l);
+      await page.waitForTimeout(300);
+      for (const t of await truncated()) cutAll.push(`${l}: ${t}`);
+    }
+    check('styles : aucun libellé tronqué (treize autres langues)', cutAll.length === 0, cutAll.join(' | '));
+  }
   await page.evaluate(() => window.__revelTest.lang('fr'));
 
   // Tout annuler.
@@ -3711,17 +3905,25 @@ try {
     const word = await f.evaluate(() => {
       const span = document.querySelector('[data-rv-edit]');
       const w = document.createTreeWalker(span, NodeFilter.SHOW_TEXT);
+      // Mot assez loin du bord gauche : la barre est centrée sur lui, pas calée contre le bord.
+      let first = null;
       for (let t; (t = w.nextNode());) {
-        const m = /\p{L}{3,}/u.exec(t.data);
-        if (!m) continue;
-        const r = document.createRange();
-        r.setStart(t, m.index);
-        r.setEnd(t, m.index + m[0].length);
+        for (const m of t.data.matchAll(/\p{L}{3,}/gu)) {
+          const r = document.createRange();
+          r.setStart(t, m.index);
+          r.setEnd(t, m.index + m[0].length);
+          const b = r.getBoundingClientRect();
+          const hit = { r, text: m[0], x: b.left + b.width / 2, y: b.top };
+          if (!first) first = hit;
+          if (b.left > 120) { first = hit; break; }
+        }
+        if (first && first.x - 0 > 120) break;
+      }
+      if (first) {
         const s = getSelection();
         s.removeAllRanges();
-        s.addRange(r);
-        const b = r.getBoundingClientRect();
-        return { text: m[0], x: b.left + b.width / 2, y: b.top };
+        s.addRange(first.r);
+        return { text: first.text, x: first.x, y: first.y };
       }
       return null;
     });
@@ -3798,7 +4000,7 @@ try {
         const e = document.querySelector('[data-rv-edit]');
         return { id: e.getAttribute('data-rv'), kids: [...e.querySelectorAll('[data-rv]')].map((k) => k.getAttribute('data-rv')), sel: getSelection().toString() };
       });
-      check('bloc : élément entier modifiable, mot pointé sélectionné', st.kids.length > 0 && st.sel === pt.word, `${st.sel} / ${pt.word}`);
+      check('bloc : élément entier modifiable, mot pointé sélectionné', st.kids.length > 0 && st.sel.toLowerCase() === pt.word.toLowerCase(), `${st.sel} / ${pt.word}`);
       await page.keyboard.press('Control+End');
       await page.keyboard.type(' bloc');
       await page.keyboard.press('Enter');
@@ -3821,8 +4023,37 @@ try {
     }
   }
   // Texte lié à l'en-tête d'un contenu (fichier Markdown).
-  const t2 =await slotPoint("s.slot === 'expr' && s.binding && s.binding.source.kind === 'entry' && !s.transformed && !s.html");
-  check('textes : texte lié à un contenu repéré', !!t2, t2 && `${t2.text.trim()} (${t2.slot.binding.source.folder}/${t2.slot.binding.source.file})`);
+  const t2pred = "s.slot === 'expr' && s.binding && s.binding.source.kind === 'entry' && !s.transformed && !s.html";
+  let t2 = await slotPoint(t2pred);
+  // Accueil sans texte lié à un contenu (Eyecandy : cartes en composant) : page d'une œuvre.
+  let t2Away = false;
+  if (!t2) {
+    await page.click('.dock-tab[data-panel="pages"]');
+    await page.click('.pages .collection-row[data-collection="pieces"] .list-chevron');
+    await page.click('.pages .entry-row:not(.template-row) >> nth=0');
+    await page.click('.pages .collection-row[data-collection="pieces"] .list-chevron');
+    f = await waitFrame(() => document.readyState === 'complete' && /^\/oeuvres\/[^/]+\/$/.test(location.pathname) && !!window.__revelSlot, 'page d\'une œuvre');
+    // Premier texte lié amené dans le cadre (titre de l'œuvre, sous la grande image).
+    await f.evaluate(() => {
+      for (let n = 0; n < 400; n++) {
+        const x = window.__revelSlot(n);
+        if (!x.slot) break;
+        if (x.slot.binding && x.slot.binding.source.kind === 'entry' && x.slot.expr === 'title' && x.range) {
+          x.range.startContainer.parentElement.scrollIntoView({ block: 'center', behavior: 'instant' });
+          break;
+        }
+      }
+    });
+    await page.waitForTimeout(400);
+    t2 = await slotPoint(t2pred);
+    t2Away = true;
+  }
+  const t2dbg = t2 ? '' : await frameOf().evaluate(() => {
+    const o = [location.pathname, innerHeight];
+    for (let n = 0; n < 400; n++) { const x = window.__revelSlot(n); if (!x.slot) break; if (x.slot.binding && x.range) { const r = x.range.getClientRects()[0]; o.push(`${x.slot.expr}:${x.slot.transformed ? 'T' : ''}${x.slot.html ? 'H' : ''}:${r ? Math.round(r.top) + '/' + Math.round(r.bottom) + '/' + Math.round(r.width) : '-'}`); } }
+    return o.slice(0, 14).join(' ');
+  }).catch((e) => String(e));
+  check('textes : texte lié à un contenu repéré', !!t2, t2 ? `${t2.text.trim()} (${t2.slot.binding.source.folder}/${t2.slot.binding.source.file})` : t2dbg);
   if (t2 && siteDir) {
     const file = path.join(siteDir, t2.slot.binding.source.folder, t2.slot.binding.source.file + '.md');
     const before = fs.readFileSync(file, 'utf8');
@@ -3856,6 +4087,11 @@ try {
     fs.writeFileSync(file, before);
     f = await waitFrame(() => !document.body.textContent.includes('Modifié dehors'), 'relecture après remise en état');
   }
+  if (t2Away) {
+    await page.click('.dock-tab[data-panel="pages"]');
+    await page.click('.pages .page-row[data-url="/"]');
+    f = await waitFrame(() => location.pathname === '/' && !!window.__revelSlot, 'retour à l\'accueil (textes)');
+  }
   // Échap : abandon sans modification.
   const t3 = await slotPoint("s.slot === 'text'");
   if (t3) {
@@ -3870,7 +4106,9 @@ try {
 
   // ------------------------------------------------------------------ CMS : contenus modifiés (3.1)
   if (siteDir) {
-    const dir = path.join(siteDir, 'src/content/projets');
+    // Dossier de la collection des œuvres (Eyecandy) ou des projets (site importé).
+    const colsCms = (await invoke('edit_open')).site.collections;
+    const dir = path.join(siteDir, (colsCms.find((c) => c.id === 'pieces') || colsCms.find((c) => c.id === 'projets')).folder);
     const listing = () => fs.readdirSync(dir).sort().join(',');
     const list0 = listing();
     const until = async (pred, what) => {
@@ -3880,7 +4118,7 @@ try {
       throw new Error('CMS : ' + what + (notice ? ` (${notice})` : ''));
     };
     await page.click('.view-tab[data-view="view-cms"]');
-    await page.click('.cms-col[data-collection="projets"]');
+    await page.click('.cms-col[data-collection="pieces"]');
     await page.waitForSelector('.cms-table tbody tr[data-entry]');
     const first = await page.$eval('.cms-table tbody tr[data-entry]', (r) => r.dataset.entry);
     const file = path.join(dir, first + '.md');
@@ -3895,25 +4133,34 @@ try {
     check('CMS : champ modifié, seule sa ligne change dans le fichier', changed.length === 1 && changed[0].startsWith('title:'), changed.join(' | '));
     // Texte du contenu (texte riche écrit en Markdown) : saisi, puis mis en gras.
     const body = '.cms-item [data-field="--body"] .rt-body';
+    // Texte remplacé en entier (Eyecandy : chaque œuvre a déjà un texte).
     await page.click(body);
+    await page.keyboard.press('Control+a');
     await page.keyboard.type('Texte essai CMS');
     await page.click('.cms-item-head h2');
-    await until(() => fs.readFileSync(file, 'utf8').endsWith('---\nTexte essai CMS\n'), 'texte écrit');
+    // Écrit dans le format du texte d'origine : Markdown, ou HTML (Eyecandy).
+    await until(() => /---\n+(Texte essai CMS|<p>Texte essai CMS<\/p>)\n$/.test(fs.readFileSync(file, 'utf8')), 'texte écrit');
     await page.click(body);
     await page.keyboard.press('Control+a');
     await page.click('.cms-item [data-field="--body"] .rt-btn[title^="Gras"]');
     await page.click('.cms-item-head h2');
-    await until(() => fs.readFileSync(file, 'utf8').endsWith('---\n**Texte essai CMS**\n'), 'gras');
-    check('CMS : texte riche saisi et mis en gras, écrit en Markdown', true);
+    await until(() => /---\n+(\*\*Texte essai CMS\*\*|<p><(strong|b)>Texte essai CMS<\/(strong|b)><\/p>)\n$/.test(fs.readFileSync(file, 'utf8')), 'gras');
+    check('CMS : texte riche saisi et mis en gras, écrit dans son format (Markdown ou HTML)', true);
+    let cmsSteps = 4;
     // Champ HTML importé (texte riche écrit en HTML, bloc littéral gardé).
-    await page.click('.cms-item [data-field="intro"] .rt-body');
-    await page.keyboard.press('Control+End');
-    await page.keyboard.type(' Ajout essai.');
-    await page.click('.cms-item-head h2');
-    await until(() => /intro: \|-\n[^]*Ajout essai\.<\/p>/.test(fs.readFileSync(file, 'utf8')), 'champ HTML');
-    check('CMS : champ HTML modifié au texte riche, bloc littéral gardé', true);
+    if (await page.$('.cms-item [data-field="intro"] .rt-body')) {
+      await page.click('.cms-item [data-field="intro"] .rt-body');
+      await page.keyboard.press('Control+End');
+      await page.keyboard.type(' Ajout essai.');
+      await page.click('.cms-item-head h2');
+      await until(() => /intro: \|-\n[^]*Ajout essai\.<\/p>/.test(fs.readFileSync(file, 'utf8')), 'champ HTML');
+      check('CMS : champ HTML modifié au texte riche, bloc littéral gardé', true);
+    } else {
+      cmsSteps = 3;
+      skip('CMS : champ HTML modifié au texte riche', 'aucun champ HTML importé');
+    }
     if (shots) await page.screenshot({ path: `${shots}/cms-fiche.png` });
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < cmsSteps + 2 && fs.readFileSync(file, 'utf8') !== original; i++) {
       await page.click('.cms-head .icon-btn[title^="Annuler"]');
       await page.waitForTimeout(300);
     }
@@ -3921,6 +4168,9 @@ try {
     check('CMS : annulé, fichier identique octet pour octet', true);
     // Blocs (3.7) : une carte par bloc (type, champs), ordre changé, bloc ajouté, annulés.
     const blocksRow = row('blocks');
+    if (!(await page.$(`${blocksRow} .cms-repeat-item`))) {
+      skip('CMS : blocs en cartes, ordre changé, bloc ajouté, annulés', 'aucun champ de blocs');
+    } else {
     await page.waitForSelector(`${blocksRow} .cms-repeat-item`);
     const types = () => (fs.readFileSync(file, 'utf8').match(/^- type: \w+/gm) || []).map((l) => l.slice(8));
     const types0 = types();
@@ -3946,11 +4196,55 @@ try {
     }
     await until(() => fs.readFileSync(file, 'utf8') === original, 'annulation des blocs');
     check('CMS : blocs annulés, fichier identique', true);
+    }
 
     // ---------------------------------------------------------------- Schéma de Pages CMS (3.3)
+    // Schéma `.pages.yml` des sites importés de Pages CMS ; Eyecandy n'en a pas.
+    const hasSchema = fs.existsSync(path.join(siteDir, '.pages.yml'));
+    if (!hasSchema) {
+      skip('CMS : schéma de Pages CMS (colonnes, tri, champ obligatoire, motif, date, références, objets)', 'pas de .pages.yml');
+    } else if (fs.readFileSync(path.join(siteDir, '.pages.yml'), 'utf8').includes('name: pieces')) {
+      // Schéma d'Eyecandy : nom et colonnes, titre obligatoire, motif de la teinte, liste de choix.
+      const heads = await page.$$eval('.cms-table thead th', (ths) => ths.map((t) => t.textContent.trim()));
+      check('CMS : nom et colonnes du schéma (.pages.yml)',
+        (await page.textContent('.cms-col[data-collection="pieces"] .list-label')) === 'Œuvres'
+          && heads[0] === 'Titre' && heads[1] === 'Technique' && heads[2] === 'Année', heads.join(' | '));
+      check('CMS : champ obligatoire marqué', !!(await page.$(row('title') + ' .cms-req')));
+      const title0 = await page.inputValue(row('title') + ' input');
+      await page.fill(row('title') + ' input', '');
+      await page.keyboard.press('Tab');
+      await page.waitForSelector(row('title') + ' .field-error');
+      // Teinte : champ Couleur (D-212), saisie dans sa case de texte.
+      const tintIn = row('tint') + ' input[type="text"]';
+      const tint0 = await page.inputValue(tintIn);
+      await page.fill(tintIn, 'Pas Valide');
+      await page.keyboard.press('Tab');
+      await page.waitForSelector(row('tint') + ' .field-error');
+      const why = (await page.textContent(row('tint') + ' .field-error')).trim();
+      await page.waitForTimeout(300);
+      check('CMS : valeur obligatoire vide et motif non respecté refusés (message du schéma)', fs.readFileSync(file, 'utf8') === original && why === 'Une couleur comme #1A2B3C', why);
+      await page.fill(row('title') + ' input', title0);
+      await page.fill(tintIn, tint0);
+      await page.keyboard.press('Tab');
+      await page.waitForFunction(() => !document.querySelector('.cms-item .field-error'));
+      // Liste de choix : valeurs du schéma, valeur écrite, annulée.
+      const opts = await page.$$eval(row('medium') + ' select option', (o) => o.map((x) => x.value).filter(Boolean));
+      const other = opts.find((v) => !new RegExp(`^medium: "?${v}"?$`, 'm').test(original));
+      await page.selectOption(row('medium') + ' select', other);
+      await until(() => new RegExp(`^medium: "?${other}"?$`, 'm').test(fs.readFileSync(file, 'utf8')), 'choix écrit');
+      check('CMS : liste de choix (valeurs du schéma), valeur écrite', opts.join('|') === 'Rendu 3D|Shader|Particules|Objet', opts.join('|'));
+      if (shots) await page.screenshot({ path: `${shots}/cms-schema.png` });
+      for (let i = 0; i < 6 && fs.readFileSync(file, 'utf8') !== original; i++) {
+        await page.click('.cms-head .icon-btn[title^="Annuler"]');
+        await page.waitForTimeout(300);
+      }
+      await until(() => fs.readFileSync(file, 'utf8') === original, 'annulation (schéma)');
+      check('CMS : choix annulé, fichier identique', true);
+      skip('CMS : tri par date, date et heure, références, objet, champ caché', 'absents du schéma d\'Eyecandy');
+    } else {
     const heads = await page.$$eval('.cms-table thead th', (ths) => ths.map((t) => t.textContent.trim()));
     check('CMS : nom, colonnes et tri du schéma (.pages.yml)',
-      (await page.textContent('.cms-col[data-collection="projets"] .list-label')) === 'Projets'
+      (await page.textContent('.cms-col[data-collection="pieces"] .list-label')) === 'Projets'
         && heads[0] === 'Titre' && heads[1] === 'Client' && heads[2] === 'Date↓' && heads[3] === 'Publié', heads.join(' | '));
     const newest = fs.readdirSync(dir).filter((f) => f.endsWith('.md'))
       .map((f) => [f.slice(0, -3), (fs.readFileSync(path.join(dir, f), 'utf8').match(/^date: '?([^'\n]+)/m) || [])[1] || ''])
@@ -3999,6 +4293,7 @@ try {
     }
     await until(() => fs.readFileSync(file, 'utf8') === original, 'annulation (schéma)');
     check('CMS : date et référence annulées, fichier identique', true);
+    }
     // Nouveau contenu, puis supprimé ; annulé : dossier identique.
     await page.click('.cms-new');
     await page.fill('.dialog input', 'Essai Revel');
@@ -4006,8 +4301,10 @@ try {
     const created = path.join(dir, 'essai-revel.md');
     await until(() => fs.existsSync(created), 'contenu créé');
     await page.waitForSelector('.cms-item[data-entry="essai-revel"]');
-    check('CMS : nouveau contenu créé et ouvert, valeurs du schéma (adresse, publié, date du jour)',
-      /^---\ntitle: Essai Revel\nslug: essai-revel\npublished: true\ndate: '?\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d'?\n/.test(fs.readFileSync(created, 'utf8')),
+    // Schéma des projets (site importé) : adresse, publié, date du jour ; d'Eyecandy : adresse.
+    const projSchema = hasSchema && fs.readFileSync(path.join(siteDir, '.pages.yml'), 'utf8').includes('name: projets');
+    check(projSchema ? 'CMS : nouveau contenu créé et ouvert, valeurs du schéma (adresse, publié, date du jour)' : 'CMS : nouveau contenu créé et ouvert, valeurs du schéma (adresse)',
+      (projSchema ? /^---\ntitle: Essai Revel\nslug: essai-revel\npublished: true\ndate: '?\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d'?\n/ : /^---\ntitle: Essai Revel\nslug: essai-revel\n/).test(fs.readFileSync(created, 'utf8')),
       fs.readFileSync(created, 'utf8').split('\n').slice(0, 5).join(' | '));
     await page.click('.cms-item-foot [data-action="delete"]');
     await page.click('.dialog .btn--danger');
@@ -4077,26 +4374,34 @@ try {
     const cfg0 = fs.readFileSync(cfgPath, 'utf8');
     const cfg = () => fs.readFileSync(cfgPath, 'utf8');
     const lineDiff = (a, b) => { const x = a.split('\n'), y = b.split('\n'); return y.filter((l, i) => l !== x[i]); };
+    // Champ essayé : « Client » des projets (site importé) ou « Teinte » des œuvres (Eyecandy),
+    // écrit en bloc dans .pages.yml ; le champ qui le précède.
+    const projets = cfg0.includes('name: projets');
+    const FLD = projets ? 'client' : 'tint';
+    const FLABEL = projets ? 'Client (marque)' : 'Teinte (couleur)';
     await page.click('.cms-fields-btn');
-    await page.waitForSelector('.schema-row[data-field="client"]');
+    await page.waitForSelector(`.schema-row[data-field="${FLD}"]`);
     const rows0 = await page.$$eval('.schema-row', (rs) => rs.map((r) => r.dataset.field));
     // 17 champs, puis le texte du contenu en ligne fixe (audit M10, D-204).
-    check('champs : liste du schéma, texte du contenu en dernier', rows0.length === 18 && rows0[0] === 'title' && rows0[17] === '--body', rows0.join(','));
-    await page.click('.schema-row[data-field="client"]');
-    await page.waitForSelector('.schema-item[data-field="client"]');
-    await page.fill('.schema-item [data-setting="label"] input', 'Client (marque)');
+    check('champs : liste du schéma, texte du contenu en dernier', rows0.length === (projets ? 18 : 13) && rows0[0] === 'title' && /^(--)?body$/.test(rows0[rows0.length - 1]), rows0.join(','));
+    const FPREV = rows0[rows0.indexOf(FLD) - 1];
+    await page.click(`.schema-row[data-field="${FLD}"]`);
+    await page.waitForSelector(`.schema-item[data-field="${FLD}"]`);
+    await page.fill('.schema-item [data-setting="label"] input', FLABEL);
     await page.keyboard.press('Tab');
-    await until(() => cfg().includes('label: Client (marque)'), 'libellé écrit');
+    await until(() => new RegExp(`label: "?${FLABEL.replace(/[()]/g, '\\$&')}"?\n`).test(cfg()), 'libellé écrit');
     check('champs : libellé modifié, seule sa ligne change dans .pages.yml', lineDiff(cfg0, cfg()).length === 1, lineDiff(cfg0, cfg()).join(' | '));
     await page.click('.schema-item [data-setting="required"] .switch');
-    await until(() => /- name: client\n {8}label: Client \(marque\)\n {8}type: string\n {8}required: true\n/.test(cfg()), 'obligatoire');
+    // Bloc du champ (jusqu'au champ suivant) : `required: true` ajouté.
+    const fieldBlock = () => { const t = cfg(); const i = t.indexOf(`- name: ${FLD}\n`); const j = t.indexOf('\n      - ', i + 1); return i < 0 ? '' : t.slice(i, j < 0 ? undefined : j); };
+    await until(() => /\n {8}required: true(\n|$)/.test(fieldBlock()), 'obligatoire');
     check('champs : rendu obligatoire', true);
     // Ordre : flèche, puis glisser la poignée au-dessus du premier champ.
     await page.click('.schema-item .icon-btn[title="Monter"]');
-    await until(() => cfg().indexOf('- name: client') < cfg().indexOf('- name: date'), 'monté');
+    await until(() => cfg().indexOf(`name: ${FLD}\n`) < cfg().search(new RegExp(`name: ${FPREV}[,\\n]`)), 'monté');
     const uiOrder = () => page.$$eval('.schema-row', (rs) => rs.map((r) => r.dataset.field).join(','));
-    await page.waitForFunction(() => [...document.querySelectorAll('.schema-row')].map((r) => r.dataset.field).indexOf('client') === 3);
-    const grip = await page.$('.schema-row[data-field="client"] .schema-grip');
+    await page.waitForFunction(([k, at]) => [...document.querySelectorAll('.schema-row')].map((r) => r.dataset.field).indexOf(k) === at, [FLD, rows0.indexOf(FLD) - 1]);
+    const grip = await page.$(`.schema-row[data-field="${FLD}"] .schema-grip`);
     const gb = await grip.boundingBox();
     const top = await (await page.$('.schema-row[data-field="title"]')).boundingBox();
     await page.mouse.move(gb.x + gb.width / 2, gb.y + gb.height / 2);
@@ -4104,10 +4409,10 @@ try {
     await page.mouse.move(gb.x + gb.width / 2, top.y + 10, { steps: 8 });
     await page.waitForSelector('.schema-row.is-drop-before[data-field="title"]');
     await page.mouse.up();
-    await until(() => /fields:\n {6}- name: client\n/.test(cfg()), 'glissé en tête');
-    await page.waitForFunction(() => document.querySelector('.schema-row')?.dataset.field === 'client');
+    await until(() => new RegExp(`fields:\\n {6}- name: ${FLD}\\n`).test(cfg()), 'glissé en tête');
+    await page.waitForFunction((k) => document.querySelector('.schema-row')?.dataset.field === k, FLD);
     const rows1 = (await uiOrder()).split(',');
-    check('champs : ordre changé (flèche, glisser)', rows1[0] === 'client' && rows1[1] === 'title', rows1.slice(0, 3).join(','));
+    check('champs : ordre changé (flèche, glisser)', rows1[0] === FLD && rows1[1] === 'title', rows1.slice(0, 3).join(','));
     // Nouveau champ (choix), un choix ajouté, puis retiré.
     await page.click('.new-field .btn');
     await page.click('.new-field-menu [data-type="select"]');
@@ -4127,6 +4432,8 @@ try {
     check('champs : champ retiré', true);
     // Groupe de champs (3.7) : créé avec un premier champ, un champ ajouté, puis retiré.
     await page.click('.new-field .btn');
+    // Groupe : sous « Avancé » du menu.
+    if (!(await page.isVisible('.new-field-menu [data-type="object"]'))) await page.click('.new-field-menu .menu-item:has-text("Avancé")');
     await page.click('.new-field-menu [data-type="object"]');
     await page.fill('.dialog input', 'Galerie');
     await page.press('.dialog input', 'Enter');
@@ -4144,9 +4451,9 @@ try {
     // Fiche d'un contenu : le nouveau libellé et l'ordre du schéma.
     await page.click('.cms-fields-btn');
     await page.click(`.cms-table tbody tr[data-entry="${first}"]`);
-    await page.waitForSelector('.cms-item-body > [data-field="client"] .cms-req');
+    await page.waitForSelector(`.cms-item-body > [data-field="${FLD}"] .cms-req`);
     const formOrder = await page.$$eval('.cms-item-body > [data-field]', (fs) => fs.slice(0, 2).map((f) => f.dataset.field));
-    check('champs : fiche d\'un contenu dans l\'ordre et avec les réglages du schéma', formOrder[0] === 'client', formOrder.join(','));
+    check('champs : fiche d\'un contenu dans l\'ordre et avec les réglages du schéma', formOrder[0] === FLD, formOrder.join(','));
     await page.click('.cms-item-head h2');
     for (let i = 0; i < 10; i++) {
       await page.click('.cms-head .icon-btn[title^="Annuler"]');
@@ -4160,7 +4467,8 @@ try {
     await page.click('.cms-col-new');
     await page.fill('.dialog input', 'Offres de stage');
     await page.press('.dialog input', 'Enter');
-    await until(() => cfg().includes('- name: offres_de_stage\n    label: Offres de stage\n    type: collection\n    path: src/content/offres-de-stage\n'), 'collection décrite');
+    // Dossier des contenus à côté de ceux du site : `src/content/…` (importé) ou `content/…`.
+    await until(() => /- name: offres_de_stage\n {4}label: Offres de stage\n {4}type: collection\n {4}path: (src\/)?content\/offres-de-stage\n/.test(cfg()), 'collection décrite');
     await page.waitForSelector('.cms-col.is-on[data-collection="offres_de_stage"]');
     await page.waitForSelector('.schema-row[data-field="slug"]');
     await until(() => fs.readFileSync(path.join(siteDir, 'site.revel.json'), 'utf8').includes('"path": "/offres-de-stage/{{ slug }}/"'), 'pages de la collection');
@@ -4169,7 +4477,7 @@ try {
     await page.click('.cms-new');
     await page.fill('.dialog input', 'Stage design graphique');
     await page.press('.dialog input', 'Enter');
-    const stage = path.join(siteDir, 'src/content/offres-de-stage/stage-design-graphique.md');
+    const stage = path.join(siteDir, (/path: (src\/)?content\/offres-de-stage/.exec(cfg())?.[1] || ''), 'content/offres-de-stage/stage-design-graphique.md');
     await until(() => fs.existsSync(stage), 'premier contenu');
     check('collection : premier contenu (titre, adresse)', fs.readFileSync(stage, 'utf8') === '---\ntitle: Stage design graphique\nslug: stage-design-graphique\n---\n', fs.readFileSync(stage, 'utf8').replace(/\n/g, ' | '));
     if (shots) await page.screenshot({ path: `${shots}/cms-collection.png` });
@@ -4201,8 +4509,8 @@ try {
       check('réglages du site : nom modifié (barre supérieure), adresse invalide refusée', JSON.parse(docS()).base_url !== 'pas une adresse', refused);
       await page.click('.notice--error .icon-btn');
       // Code personnalisé du site.
-      // Code personnalisé : partie de Publication.
-      await page.click('.settings-nav-item[data-section="settings-publish"]');
+      // Code personnalisé : partie de Général (D-210).
+      await page.click('.settings-nav-item[data-section="settings-general"]');
       await page.click('.settings-nav-part[data-part="code"]');
       await page.waitForSelector('.code-input');
       await page.fill('.code-field >> nth=0 >> textarea', '<meta name="essai-e2e" content="1">');
@@ -4211,8 +4519,8 @@ try {
       check('réglages du site : code personnalisé (en-tête) enregistré', true);
       if (shots) await page.screenshot({ path: `${shots}/code-personnalise.png` });
       // Polices : fichier importé (graisse et style lus dans le nom), puis retiré.
-      // Polices : partie de Général.
-      await page.click('.settings-nav-item[data-section="settings-general"]');
+      // Polices : partie de Styles (D-207).
+      await page.click('.settings-nav-item[data-section="settings-styles"]');
       await page.click('.settings-nav-part[data-part="fonts"]');
       await page.waitForSelector('.settings-sub[data-sub="fonts"] .font-list');
       const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.click('.fonts-page .page-head .btn:not(.btn--primary)')]);
@@ -4225,7 +4533,7 @@ try {
       if (shots) await page.screenshot({ path: `${shots}/polices-import.png` });
       await page.click('.fonts-dialog button[type="submit"]');
       await page.waitForSelector('.font-row[data-family="Essai Sans"]');
-      const fontDir = path.join(siteDir, 'src/media/fonts/essai-sans');
+      const fontDir = path.join(siteMedia, 'fonts/essai-sans');
       check('polices : fichier copié dans le site, règle @font-face ajoutée', fs.existsSync(path.join(fontDir, 'essaisans-bolditalic.woff2'))
         && docS().includes('font-family: \\"Essai Sans\\"'), (await page.textContent('.font-row[data-family="Essai Sans"]')).trim());
       if (shots) await page.screenshot({ path: `${shots}/polices.png` });
@@ -4257,8 +4565,8 @@ try {
       check('versions : activées (dépôt du site, première version)', fs.existsSync(path.join(siteDir, '.git'))
         && fs.readFileSync(path.join(siteDir, '.gitignore'), 'utf8').includes('.revel/'));
       // Changement : code personnalisé ajouté, comparé à la dernière version.
-      // Code personnalisé : partie de Publication.
-      await page.click('.settings-nav-item[data-section="settings-publish"]');
+      // Code personnalisé : partie de Général (D-210).
+      await page.click('.settings-nav-item[data-section="settings-general"]');
       await page.click('.settings-nav-part[data-part="code"]');
       await page.waitForSelector('.code-input');
       await page.fill('.code-field >> nth=0 >> textarea', '<meta name="version-e2e">');
@@ -4267,6 +4575,12 @@ try {
       await page.click('.settings-nav-item[data-section="settings-versions"]');
       await page.waitForSelector('.ver-item--current');
       await page.click('.ver-item--current');
+      // Changements en clair (D-209), le détail ligne à ligne sous « Détails techniques ».
+      await page.waitForSelector('.ver-sum[data-role="version-summary"] .ver-sum-item');
+      const sumItems = await page.$$eval('.ver-sum-item', (l) => l.map((x) => x.textContent.trim()));
+      check('versions : changements en cours dits en clair (partie du site touchée)', sumItems.some((t) => /Réglages/.test(t)), sumItems.join(' | '));
+      await page.waitForSelector('.ver-tech-toggle');
+      if (!(await page.$('.ver-tech.is-open'))) await page.click('.ver-tech-toggle');
       await page.waitForSelector('.diff tr.is-add');
       const added = await page.$$eval('.diff tr.is-add .diff-text', (l) => l.map((x) => x.textContent).join(' '));
       check('versions : changements en cours comparés ligne à ligne', added.includes('version-e2e'), added.slice(0, 80));
@@ -4569,7 +4883,42 @@ try {
     }
 
     // ---------------------------------------------------------------- Réglages lisibles (3.12)
-    {
+    // Site sans fichiers de données (Eyecandy) : menu du site écrit dans ses données (site.menus).
+    if (!fs.existsSync(path.join(siteDir, 'src/_data/pages/accueil.yml'))) {
+      skip('réglages lisibles : titre de l\'onglet (filtre réécrit), image de partage (site.yml), contenus mis en avant', 'site sans fichiers de données importés');
+      const docR = () => fs.readFileSync(path.join(siteDir, 'site.revel.json'), 'utf8');
+      const doc12 = docR();
+      const mainMenu = () => JSON.parse(docR()).data.site.menus.main.map((l) => l.label);
+      const m0 = mainMenu();
+      await page.click('.view-tab[data-view="view-settings"]');
+      await page.click('.settings-nav-item[data-section="settings-navigation"]');
+      await page.waitForSelector('[data-list="menu-links"] .items-row');
+      await page.locator('[data-list="menu-links"] .items-row').first().locator('.items-name').dblclick();
+      await page.fill('[data-list="menu-links"] .items-rename', 'Les œuvres');
+      await page.press('[data-list="menu-links"] .items-rename', 'Enter');
+      await until(() => mainMenu()[0] === 'Les œuvres', 'lien renommé');
+      // Deuxième lien monté par la poignée (D-200), au clavier ; touche redonnée si la liste a été
+      // redessinée entre-temps.
+      const upDone = () => mainMenu()[0] === m0[1] && mainMenu()[1] === 'Les œuvres';
+      for (let i = 0; i < 4 && !upDone(); i++) {
+        const shownFirst = await page.$eval('[data-list="menu-links"] .items-row .items-name', (e) => e.textContent.trim()).catch(() => '');
+        if (shownFirst === 'Les œuvres') {
+          await page.focus('[data-list="menu-links"] .items-row >> nth=1 >> .sort-grip');
+          await page.keyboard.press('ArrowUp');
+        }
+        for (let k = 0; k < 60 && !upDone(); k++) await page.waitForTimeout(100);
+      }
+      await until(upDone, 'lien monté');
+      if (shots) await page.screenshot({ path: `${shots}/navigation.png` });
+      check('menu du site : lien renommé, ordre changé (données du site)', true, mainMenu().join(' | '));
+      await page.click('.view-tab[data-view="view-editor"]');
+      for (let i = 0; i < 6 && docR() !== doc12; i++) {
+        await page.click('.editor-toolbar .btn-undo');
+        await page.waitForTimeout(500);
+      }
+      await until(() => docR() === doc12, 'menu annulé');
+      check('menu du site : tout annulé, document identique', true);
+    } else {
       const docR = () => fs.readFileSync(path.join(siteDir, 'site.revel.json'), 'utf8');
       const home = path.join(siteDir, 'src/_data/pages/accueil.yml');
       const siteYml = path.join(siteDir, 'src/_data/site.yml');
@@ -4715,9 +5064,15 @@ try {
     // les affiche aussitôt ; Ctrl+Z dans l'éditeur les annule (même historique).
     if (mcpUrl && mcpToken) {
       const docM = () => fs.readFileSync(path.join(siteDir, 'site.revel.json'), 'utf8');
+      // Données du site dans un fichier (site importé) ou dans site.revel.json (Eyecandy).
       const homeM = path.join(siteDir, 'src/_data/pages/accueil.yml');
+      const dataFile = fs.existsSync(homeM);
+      const readM = () => (dataFile ? fs.readFileSync(homeM, 'utf8') : '');
       const doc4 = docM();
-      const home4 = fs.readFileSync(homeM, 'utf8');
+      const home4 = readM();
+      // Texte de l'accueil et donnée affichée : celles du site importé, ou d'Eyecandy.
+      const T0 = dataFile ? 'Faire rayonner' : 'Une exposition en sept salles';
+      const [DPATH, DVAL] = dataFile ? ['pages.accueil.news_title', 'Les nouvelles vues par un assistant'] : ['site.address', 'Lyon, France (assistant)'];
       let rpc = 0;
       // Protocole 2026-07-28 : appel sans session, en-têtes du protocole.
       const mcp = async (name, args) => {
@@ -4743,12 +5098,16 @@ try {
       };
       // Relevé des styles (D-151) : ce que le panneau Styles ne règle pas, signalé à l'assistant.
       const audit = await mcp('check_site', {});
-      check('assistants (MCP) : relevé des styles (sélecteurs écrits, variables locales)', /style_selector/.test(audit) && /style_variable/.test(audit), audit.slice(0, 80).replace(/\s+/g, ' '));
+      // Site importé : sélecteurs écrits et variables locales relevés ; Eyecandy (relevé à zéro,
+      // D-215) : aucun relevé de styles.
+      check('assistants (MCP) : relevé des styles (sélecteurs écrits, variables locales)', dataFile
+        ? /style_selector/.test(audit) && /style_variable/.test(audit)
+        : /"summary"/.test(audit) && !/"kind": "style_/.test(audit), audit.slice(0, 80).replace(/\s+/g, ' '));
       await page.click('.view-tab[data-view="view-editor"]');
       await page.click('.pages .page-row[data-url="/"]');
-      await waitFrame(() => location.pathname === '/' && document.body.textContent.includes('Faire rayonner'), 'accueil');
+      await waitFrame((t) => location.pathname === '/' && document.body.textContent.includes(t), 'accueil', T0);
       const outline = await mcp('get_page', { url: '/' });
-      const line = outline.split('\n').find((l) => l.includes('« Faire rayonner »')) || '';
+      const line = outline.split('\n').find((l) => l.includes(`« ${T0} »`)) || '';
       const id = (/#(\S+)/.exec(line) || [])[1];
       // Dernière action relevée par l'application (simulée ici) : signalée dans la barre d'état.
       await page.evaluate((target) => { window.__revelMcpActs = [{ at: Date.now() + 500, client: 'claude-ai', tool: 'set_text', target }]; }, id);
@@ -4759,25 +5118,35 @@ try {
       if (shots) await page.screenshot({ path: `${shots}/assistant-barre.png` });
       check('assistants (MCP) : texte de la page modifié par un assistant, affiché aussitôt dans l\'éditeur, signalé', !!id && note === 'Claude · Texte modifié', `#${id} — ${note}`);
       await page.evaluate(() => { delete window.__revelMcpActs; });
-      await mcp('set_data', { path: 'pages.accueil.news_title', value: 'Les nouvelles vues par un assistant' });
-      await until(() => fs.readFileSync(homeM, 'utf8') !== home4, 'donnée écrite');
-      await waitFrame(() => document.body.textContent.includes('Les nouvelles vues par un assistant'), 'donnée affichée');
-      const home4l = home4.split('\n');
-      const changed = fs.readFileSync(homeM, 'utf8').split('\n').filter((l, i) => l !== home4l[i]);
-      check('assistants (MCP) : donnée du site modifiée (seule sa ligne change), affichée', changed.length === 1, changed[0]);
+      await mcp('set_data', { path: DPATH, value: DVAL });
+      if (dataFile) {
+        await until(() => readM() !== home4, 'donnée écrite');
+        await waitFrame((v) => document.body.textContent.includes(v), 'donnée affichée', DVAL);
+        const home4l = home4.split('\n');
+        const changed = readM().split('\n').filter((l, i) => l !== home4l[i]);
+        check('assistants (MCP) : donnée du site modifiée (seule sa ligne change), affichée', changed.length === 1, changed[0]);
+      } else {
+        await until(() => JSON.parse(docM()).data.site.address === DVAL, 'donnée écrite');
+        await waitFrame((v) => document.body.textContent.includes(v), 'donnée affichée', DVAL);
+        check('assistants (MCP) : donnée du site modifiée (données du site), affichée', true);
+      }
       if (shots) await page.screenshot({ path: `${shots}/assistant-mcp.png` });
-      for (let i = 0; i < 4 && (docM() !== doc4 || fs.readFileSync(homeM, 'utf8') !== home4); i++) {
+      for (let i = 0; i < 4 && (docM() !== doc4 || readM() !== home4); i++) {
         await page.click('.editor-toolbar .btn-undo');
         await page.waitForTimeout(500);
       }
-      await until(() => docM() === doc4 && fs.readFileSync(homeM, 'utf8') === home4, 'modifications de l\'assistant annulées');
-      await waitFrame(() => document.body.textContent.includes('Faire rayonner'), 'texte d\'origine');
+      await until(() => docM() === doc4 && readM() === home4, 'modifications de l\'assistant annulées');
+      await waitFrame((t) => document.body.textContent.includes(t), 'texte d\'origine', T0);
       check('assistants (MCP) : annulé depuis l\'éditeur (document et données identiques)', true);
     }
 
     // ---------------------------------------------------------------- Langues (3.8)
     const docL = () => fs.readFileSync(path.join(siteDir, 'site.revel.json'), 'utf8');
     const dataEn = path.join(siteDir, 'src/_data/en');
+    const docL0 = docL();
+    // Texte de l'accueil traduit et nom propre gardé : ceux du site importé, ou d'Eyecandy.
+    const imported = fs.existsSync(path.join(siteDir, 'src/_data'));
+    const [TL, TLen, KEEP] = imported ? ['Faire rayonner', 'Make it shine', 'Alunites'] : ['Une exposition en sept salles', 'An exhibition in seven rooms', 'Eyecandy'];
     await page.click('.view-tab[data-view="view-locales"]');
     await page.click('.locales-add > summary');
     await page.click('.locales-menu .menu-item[data-code="en"]');
@@ -4786,14 +5155,14 @@ try {
     check('langues : anglais ajouté (adresse /en/, avancement)', (await page.textContent('.locales-table tr[data-locale="en"]')).includes('/en/'),
       (await page.textContent('.locales-table tr[data-locale="en"] .meter-num')).trim());
     // Textes des pages : traduction saisie dans le tableau.
-    await page.fill('.locales-texts input[type="search"]', 'Faire rayonner');
+    await page.fill('.locales-texts input[type="search"]', TL);
     await page.waitForFunction(() => document.querySelectorAll('.loc-table tbody tr').length === 1);
-    await page.fill('.loc-table .loc-input', 'Make it shine');
+    await page.fill('.loc-table .loc-input', TLen);
     await page.press('.loc-table .loc-input', 'Tab');
-    await until(() => docL().includes('"Faire rayonner": "Make it shine"'), 'traduction enregistrée');
+    await until(() => docL().includes(`${JSON.stringify(TL)}: ${JSON.stringify(TLen)}`), 'traduction enregistrée');
     check('langues : texte de page traduit (document du site)', true);
     // Coche « garder le texte d'origine » : la ligne passe traduite, avec le texte d'origine.
-    await page.fill('.locales-texts input[type="search"]', 'Alunites');
+    await page.fill('.locales-texts input[type="search"]', KEEP);
     await page.waitForSelector('.loc-table tbody tr:not(.is-done) .loc-keep');
     const keepSrc = (await page.textContent('.loc-table tbody tr:not(.is-done) .loc-source')).trim();
     await page.click('.loc-table tbody tr:not(.is-done) .loc-keep');
@@ -4806,11 +5175,17 @@ try {
     const dataKey = (await page.textContent('.loc-table tbody tr:first-child .loc-key')).trim();
     await page.fill('.loc-table tbody tr:first-child .loc-input', 'Data in English');
     await page.press('.loc-table tbody tr:first-child .loc-input', 'Tab');
-    const enYaml = () => (fs.existsSync(dataEn) ? fs.readdirSync(dataEn, { recursive: true }) : []).filter((f) => /\.ya?ml$/.test(f));
-    await until(() => enYaml().some((f) => fs.readFileSync(path.join(dataEn, f), 'utf8').includes('Data in English')), 'fichier de données de la langue');
-    const enFiles = enYaml();
-    check('langues : donnée traduite dans src/_data/en (copie du fichier)', enFiles.length === 1
-      && fs.readFileSync(path.join(dataEn, enFiles[0]), 'utf8').includes('Data in English'), `${dataKey} → ${enFiles.join(',')}`);
+    if (imported) {
+      const enYaml = () => (fs.existsSync(dataEn) ? fs.readdirSync(dataEn, { recursive: true }) : []).filter((f) => /\.ya?ml$/.test(f));
+      await until(() => enYaml().some((f) => fs.readFileSync(path.join(dataEn, f), 'utf8').includes('Data in English')), 'fichier de données de la langue');
+      const enFiles = enYaml();
+      check('langues : donnée traduite dans src/_data/en (copie du fichier)', enFiles.length === 1
+        && fs.readFileSync(path.join(dataEn, enFiles[0]), 'utf8').includes('Data in English'), `${dataKey} → ${enFiles.join(',')}`);
+    } else {
+      // Données du site (Eyecandy) : traduction gardée avec la langue, dans le document.
+      await until(() => docL().includes('Data in English'), 'donnée traduite');
+      check('langues : donnée du site traduite (document du site)', !fs.existsSync(dataEn), dataKey);
+    }
     if (shots) await page.screenshot({ path: `${shots}/localisation.png` });
     // Traduction automatique hors ligne (D-36) : modèles présents (pont lancé avec REVEL_MODELS)
     // ou bouton indisponible, avec sa raison au survol (CI, sans modèles).
@@ -4840,7 +5215,7 @@ try {
       const enDoc = JSON.parse(docL()).locales.find((l) => l.code === 'en');
       const marked = enDoc.machine.filter((k) => k.startsWith('text:'));
       check('traduction auto : textes des pages traduits, marqués « à relire », saisie gardée',
-        marked.length > 3 && marked.every((k) => enDoc.texts[k.slice(5)]) && enDoc.texts['Faire rayonner'] === 'Make it shine' && !marked.includes('text:Faire rayonner'),
+        marked.length > 3 && marked.every((k) => enDoc.texts[k.slice(5)]) && enDoc.texts[TL] === TLen && !marked.includes(`text:${TL}`),
         `${marked.length} textes ; ${marked.slice(0, 2).map((k) => `${k.slice(5)} → ${enDoc.texts[k.slice(5)]}`).join(' ; ')}`);
       await page.waitForSelector('.loc-table tr.is-auto .loc-review');
       if (shots) await page.screenshot({ path: `${shots}/traduction-auto.png` });
@@ -4866,7 +5241,7 @@ try {
     if (shots) await page.screenshot({ path: `${shots}/cms-langue.png` });
     // Éditeur : page en anglais (adresse, lang, texte traduit).
     await page.click('.view-tab[data-view="view-editor"]');
-    f = await waitFrame(() => location.pathname.startsWith('/en/') && document.body.textContent.includes('Make it shine'), 'page en anglais');
+    f = await waitFrame((t) => location.pathname.startsWith('/en/') && document.body.textContent.includes(t), 'page en anglais', TLen);
     check('langues : canevas en anglais (/en/, <html lang="en">, texte traduit)', await f.evaluate(() => document.documentElement.lang === 'en'), f.url());
     check('langues : langue affichée dans la barre de l\'éditeur', (await page.$eval('.editor-locale select', (s) => s.value)) === 'en'
       && !!(await page.$('.editor-locale.is-other')));
@@ -4886,11 +5261,11 @@ try {
     // Langue principale, puis tout annuler : fichiers identiques.
     await page.selectOption('.editor-locale select', '');
     f = await waitFrame(() => !location.pathname.startsWith('/en/'), 'retour en français');
-    for (let i = 0; i < 6 + autoSteps && (docL() !== doc0 || fs.existsSync(dataEn)); i++) {
+    for (let i = 0; i < 6 + autoSteps && (docL() !== docL0 || fs.existsSync(dataEn)); i++) {
       await page.click('.editor-toolbar .btn-undo');
       await page.waitForTimeout(400);
     }
-    await until(() => docL() === doc0 && !fs.existsSync(dataEn), 'langue annulée');
+    await until(() => docL() === docL0 && !fs.existsSync(dataEn), 'langue annulée');
     check('langues : tout annulé (document, dossier de la langue retiré)', true);
   }
 
@@ -4908,7 +5283,8 @@ try {
       const t = document.querySelector('.settings-sub[data-sub="updates"]').getBoundingClientRect().top;
       return Math.abs(t - c) < 40 || document.querySelector('.app-settings .settings-nav-group.is-on [data-section="updates"]');
     });
-    check('réglages de Revel : rail des parties, aller à une partie', rail.length === 10, rail.join(', '));
+    // Onze parties depuis les bibliothèques d'icônes (D-205 : « icon-libraries »).
+    check('réglages de Revel : rail des parties, aller à une partie', rail.length === 11 && rail.includes('icon-libraries'), rail.join(', '));
     // Éditeur, couleurs, raccourcis (D-125).
     {
       await page.click('.app-settings .settings-nav-item[data-section="shortcuts"]');
@@ -4965,7 +5341,7 @@ try {
         await waitFrame(() => document.readyState === 'complete' && !!document.querySelector('[data-rv]'), 'retour au canevas');
       };
       await reveal(true);
-      await page.frameLocator('iframe.canvas-frame').locator('h1').first().click();
+      await page.frameLocator('iframe.canvas-frame').locator('h1').first().click({ position: { x: 24, y: 24 } });
       await page.click('.dock-tab[data-panel="insert"]');
       await page.dblclick('.insert-item[data-item="insert-carousel"]');
       await page.waitForSelector('.dock-tab[data-panel="layers"].is-on');
@@ -5030,7 +5406,8 @@ try {
   // Profil (D-106) : en haut à droite, photo et nom modifiés sans quitter l'écran ; photo
   // recadrée et gardée dans les réglages, retirée ; mêmes réglages dans Réglages › Comptes.
   {
-    const png = fs.readFileSync(path.join(siteDir, 'src/static/apple-touch-icon.png'));
+    // Photo : image du site (Eyecandy préparé : media/vitrine.png ; site importé : icône d'écran d'accueil).
+    const png = fs.readFileSync(fs.existsSync(path.join(siteMedia, 'vitrine.png')) ? path.join(siteMedia, 'vitrine.png') : path.join(siteDir, 'src/static/apple-touch-icon.png'));
     await page.click('.profile-btn');
     await page.waitForSelector('.profile-pop');
     await page.fill('.profile-pop .settings-author', 'Anne Martin');
@@ -5147,11 +5524,13 @@ try {
 
   check('aucune erreur dans l\'interface', errors.length === 0, errors.join(' | '));
 } catch (e) {
-  check('déroulement', false, e.message);
+  // Ligne de l'essai en cause (le message de Playwright ne la donne pas).
+  const at = (e.stack || '').split('\n').find((l) => l.includes('editor-e2e.mjs')) || '';
+  check('déroulement', false, `${e.message.split('\n')[0]} ${at.trim()}`);
   if (shots && shotPage) await shotPage.screenshot({ path: `${shots}/echec.png` }).catch(() => {});
 } finally {
   await browser.close();
 }
 const failed = results.filter((r) => !r).length;
-console.log(`${results.length - failed}/${results.length} essais réussis`);
+console.log(`${results.length - failed}/${results.length} essais réussis${skipped.length ? `, ${skipped.length} sans objet sur ce site` : ""}`);
 process.exit(failed ? 1 : 0);

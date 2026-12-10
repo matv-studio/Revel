@@ -1837,7 +1837,7 @@ locales-no-url = サイトのアドレスが未設定です（設定 › 一般�
 locales-part-pages = ページ
 locales-part-pages-help = ページ、レイアウト、コンポーネントに書かれたテキスト
 locales-part-data = データ
-locales-part-data-help = データファイルのテキスト。言語フォルダに書き込まれます
+locales-part-data-help = サイトの情報とメニュー、データファイルのテキスト
 locales-part-entries = コンテンツ
 locales-part-entries-help = コレクションの項目。CMSで翻訳します
 locales-search = テキストを検索
@@ -3846,7 +3846,7 @@ bg-clip-border = 枠線まで
 bg-clip-padding = 枠線の内側
 bg-clip-content = コンテンツまで
 bg-clip-text = テキスト内
-styles-perspective = パースペクティブ
+styles-perspective = 遠近法
 
 # Fonction d’un outil (D-172)
 fn-title = 機能
@@ -4152,7 +4152,7 @@ error-component-file = コンポーネントファイルを読み取れません
 settings-styles = スタイル
 textstyles-title = テキストスタイル
 textstyles-help = レイヤー間で共有する名前付きのテキスト設定（フォント、画面幅ごとのサイズ、行の高さなど）。スタイルを変更すると、それに従うすべてのレイヤーが変わります。
-textstyle-label = テキストスタイル
+textstyle-label = 文字スタイル
 textstyle-help = このレイヤーが従うテキストスタイル。レイヤーで設定した値はこのレイヤーだけに適用されます。
 textstyle-none = なし
 textstyle-update = 「{ $name }」をこの値で更新

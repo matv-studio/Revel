@@ -611,8 +611,8 @@ try {
     await page.click('.import-go');
     const added = await until(async () => (await count()) === n0 + 2, 15000);
     const closed = await until(async () => !(await page.$('.import-box')));
-    check('imports: pages from another Revel site (“Other folder…”, pages with their address unchecked, summary, “Import 2 pages”)',
-      tabs.join('|') === 'Revel site|HTML file' && rows && rows.length >= 2 && rows.every((r) => r[1].startsWith('/')) && none && !!sum && go === 'Import 2 pages' && added && closed,
+    check('imports: pages from another Revel site (“Other folder…”, pages with their address unchecked, summary, “Import 2 pages”, or “Import” with the collection they read)',
+      tabs.join('|') === 'Revel site|HTML file' && rows && rows.length >= 2 && rows.every((r) => r[1].startsWith('/')) && none && !!sum && go === (/collection/.test(sum) ? 'Import' : 'Import 2 pages') && added && closed,
       JSON.stringify({ tabs, rows, sum, go, added }));
     await page.click('.editor-toolbar .btn-undo');
     check('imports: one undo removes the imported pages', await until(async () => (await count()) === n0, 8000));

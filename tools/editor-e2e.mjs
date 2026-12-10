@@ -3973,7 +3973,10 @@ try {
         if (c.nodeType !== 1) c = c.parentElement;
         for (let e = c && c.closest('[data-rv]'); e; e = e.parentElement && e.parentElement.closest('[data-rv]')) hosts.add(e);
       }
-      for (const el of hosts) {
+      // Bloc avec une horloge d'abord (Eyecandy : « Vol. 01 — 12:00 ») : son texte réécrit chaque
+      // seconde ne doit ni recevoir la saisie ni être enregistré avec l'heure du moment.
+      const clockOf = (e) => e.querySelector('[data-revel-clock][data-rv]');
+      for (const el of [...hosts].sort((a, b) => !!clockOf(b) - !!clockOf(a))) {
         const kids = [...el.childNodes];
         if (!kids.some((k) => k.nodeType === 1 && k.hasAttribute('data-rv'))) continue;
         if (!kids.every((k) => k.nodeType === 3 || (k.nodeType === 1 && /^(SPAN|STRONG|EM|BR|A)$/.test(k.tagName)))) continue;
@@ -3985,7 +3988,7 @@ try {
           r.setStart(t, m.index);
           r.setEnd(t, m.index + m[0].length);
           const b = r.getBoundingClientRect();
-          if (b.width > 2 && b.top > 0 && b.bottom < innerHeight) return { x: b.left + b.width / 2, y: b.top + b.height / 2, word: m[0] };
+          if (b.width > 2 && b.top > 0 && b.bottom < innerHeight) return { x: b.left + b.width / 2, y: b.top + b.height / 2, word: m[0], clock: clockOf(el)?.getAttribute('data-rv') || null };
         }
       }
       return null;
@@ -4011,6 +4014,17 @@ try {
       }
       const s1 = JSON.stringify(site1);
       check('bloc : texte enregistré, éléments de mise en forme gardés', s1.includes(' bloc') && st.kids.every((id) => s1.includes(`"id":"${id}"`)));
+      if (pt.clock) {
+        const nodeById = (v, id) => {
+          if (!v || typeof v !== 'object') return null;
+          if (v.id === id) return v;
+          for (const x of Object.values(v)) { const r = nodeById(x, id); if (r) return r; }
+          return null;
+        };
+        const c0 = JSON.stringify(nodeById(site0, pt.clock));
+        const c1 = JSON.stringify(nodeById(site1, pt.clock));
+        check('bloc : horloge gardée telle quelle (texte du document, saisie à côté)', !!c0 && c0 === c1 && !c1.includes('bloc'), c1);
+      } else skip('bloc : horloge gardée telle quelle', 'aucun bloc avec une horloge dans ce site');
       f = await waitFrame(() => !document.querySelector('[data-rv-edit]') && document.body.textContent.includes(' bloc'), 'bloc enregistré');
       await page.click('.editor-toolbar .btn-undo');
       let back = false;

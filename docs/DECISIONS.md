@@ -3825,3 +3825,26 @@ Eyecandy neuf, et ce passage a trouvé des défauts réels, corrigés ici.
   `releases/latest/download/latest.json`, qui ignore les préversions : une 1.0 publiée ainsi n'aurait été
   proposée qu'aux personnes qui demandent les préversions. `release.yml` ne marque plus préversion qu'une
   étiquette `v0.…` ou à suffixe (`v1.1.0-beta.1`).
+- **CI de la 1.0 (10/12, essai 48537503378)** : trois écarts que les essais locaux ne montraient pas,
+  réglés à la racine :
+  - **libellés à moins d'un pixel de leur place** (« Gepunktet », « Nascosto », « Pontilhada »,
+    « Verborgen ») tronqués dans le Chromium de la CI, et **russe en police de repli** (Geist n'était
+    livré qu'en latin : le cyrillique prenait la police du système, plus large et différente d'un
+    ordinateur à l'autre). Geist cyrillique ajouté (`fonts/geist-cyrillic*-wght-normal.woff2`, 22 Ko,
+    Fontsource 5.3.1, OFL ; fichiers latins identiques à ceux déjà livrés) ; libellés remesurés avec une
+    marge (place maximale moins largeur du texte, outil `/home/claude/work/slack.mjs`) : tous à 4,5 px
+    ou plus, sauf deux boutons japonais à 4 px (quatre signes en pleine chasse, police du système) ;
+    30 traductions raccourcies (`/home/claude/work/i18n/d219-ci.json`). En russe, « Выравнивание »
+    nommait à la fois Aligner et Justifier d'une cellule : « Выровнять » et « Распределить ». En
+    japonais, « Scroll » en lettres latines comme « Grid » ;
+  - **horloge dans un bloc modifié** (Eyecandy : « Vol. 01 — 12:00 ») : la saisie en fin de texte entrait
+    dans l'horloge, dont le script réécrit le texte chaque seconde (texte perdu), et l'enregistrement
+    écrivait l'heure du moment dans le document. Pendant la saisie, l'horloge est d'un seul tenant
+    (`contenteditable=false`, `canvas.js`), avec une place vide (U+200B, jamais enregistrée) devant et
+    derrière elle quand aucun texte ne l'entoure, sinon Chromium n'a pas où mettre le curseur et la
+    saisie en bout de texte ne va nulle part ; à l'enregistrement, son texte reste celui du document
+    (`inline::set_inline`, essai `bloc_avec_horloge`). L'essai de bout en bout prend ce bloc en premier ;
+  - **Windows** : `taiki-e/install-action` échouait au démarrage de bash sur `windows-latest` (deux
+    essais de suite ; actions/partner-runner-images#169). Sur Windows, trunk est pris dans sa dernière
+    version publiée par `gh release download` en PowerShell, dans la CI et dans `release.yml`
+    (l'installateur Windows de la 1.0 aurait échoué de la même façon).

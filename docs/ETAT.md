@@ -31,7 +31,11 @@ dans un nouveau chat du projet « Sites Webs » sans perdre la façon de travail
   - un essai sans objet sur le site se déclare par `skip(nom, raison)` (compté à part).
 - **Version 1.0.0** préparée (versions, README, `docs/notes/v1.0.0.md`) ; brouillon d'une version stable
   plus marqué préversion (`release.yml`), sinon la mise à jour (`releases/latest`) ne l'aurait pas vu.
+- **CI de la 1.0** (D-219, fin) : Geist cyrillique livré, 30 libellés raccourcis avec une marge
+  (`/home/claude/work/slack.mjs UI PONT [seuil]` : place maximale de chaque libellé moins largeur du
+  texte, dans les quinze langues), horloge d'un bloc gardée telle quelle, trunk sans bash sur Windows.
 - **Pièges** :
+  - un libellé qui tient à un pixel près en local peut être tronqué dans la CI : viser 4 à 5 px de marge ;
   - le canevas a la hauteur de la fenêtre : un texte sous la ligne de flottaison n'est pas trouvé par
     `slotPoint` tant qu'il n'est pas amené dans le cadre ;
   - la sélection d'un texte en capitales (`text-transform`) se lit en capitales (`Selection.toString()`) ;

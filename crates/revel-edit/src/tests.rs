@@ -2351,6 +2351,64 @@ fn texte_mis_en_forme_modifie_d_un_bloc() {
     assert_eq!(attrs[0].value.as_deref(), Some("/contact/"));
 }
 
+/// Bloc qui contient une horloge (D-158) : le texte enregistré de l'horloge reste celui du
+/// document, pas l'heure affichée dans le canevas au moment de la saisie.
+#[test]
+fn bloc_avec_horloge() {
+    use crate::inline::{Piece, set_inline};
+    let mut s = sample();
+    let p = el(
+        "h3",
+        &[],
+        vec![
+            text("Vol. 01 — "),
+            el("span", &[("data-revel-clock", "time")], vec![text("12:00")]),
+        ],
+    );
+    s.pages[0].body.push(p);
+    s.ensure_ids();
+    let at = Target {
+        owner: page(),
+        node: id_of(&s, "h3"),
+    };
+    let Ok(Node::Element { children, .. }) = address::node(&s, &at) else {
+        panic!()
+    };
+    let clock = node_id(&children[1]).unwrap().to_string();
+    let t = |s: &str| Piece::Text { text: s.into() };
+    let pieces = vec![
+        t("Vol. 02 — "),
+        Piece::Element {
+            tag: "span".into(),
+            id: Some(clock.clone()),
+            class: None,
+            href: None,
+            target: None,
+            children: vec![t("14:37")],
+        },
+        t(" bloc"),
+    ];
+    let cmd = set_inline(&s, &at, &pieces, false).unwrap().unwrap();
+    apply(&mut s, &cmd).unwrap();
+    let Ok(Node::Element { children, .. }) = address::node(&s, &at) else {
+        panic!()
+    };
+    assert_eq!(children[0], text("Vol. 02 — "));
+    let Node::Element {
+        id,
+        attrs,
+        children: k,
+        ..
+    } = &children[1]
+    else {
+        panic!()
+    };
+    assert_eq!(id.as_deref(), Some(clock.as_str()));
+    assert_eq!(attrs[0].name, "data-revel-clock");
+    assert_eq!(k, &vec![text("12:00")]);
+    assert_eq!(children[2], text(" bloc"));
+}
+
 /// Éléments complexes du panneau Ajouter (Défilement, Carrousel, Diaporama, Barre de
 /// navigation) : fermés, parties nommées, sans classe ni règle (D-159) ; annulés à l'identique.
 #[test]

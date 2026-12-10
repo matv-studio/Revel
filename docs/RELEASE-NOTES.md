@@ -51,7 +51,12 @@ checked end to end on the Eyecandy Demo site (more than 400 editor checks).
 - **Preview in the workspace**: its bar (screen sizes, reload, open in a window, Close) was hidden under the
   editor toolbar. Fixed.
 - **Truncated labels** in the Styles panel in thirteen languages (German to Turkish): shorter words, measured
-  in the interface font, so every label and button reads in full.
+  in the interface font with a safety margin, so every label and button reads in full. Russian is now shown
+  in the interface font (Geist Cyrillic) instead of a system font, and Align and Justify no longer share
+  one Russian name.
+- **Editing a text that contains a clock**: typing at the end of the text went into the clock and was
+  lost, and saving wrote the current time into the page. The clock now stays in one piece while you type,
+  and keeps its own text.
 - **Pattern message**: a field whose pattern has its own message (`pattern: { regex, message }`, as Pages
   CMS allows, and as Revel writes for Color fields) now shows that message instead of "Invalid format".
 - **Deleting a site from its right-click menu** did nothing: the menu was gone before the confirmation and the

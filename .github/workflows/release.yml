@@ -69,8 +69,24 @@ jobs:
           if [ -n "${{ matrix.target }}" ]; then rustup target add ${{ matrix.target }}; fi
       - uses: Swatinem/rust-cache@v2
       - uses: taiki-e/install-action@v2
+        if: runner.os != 'Windows'
         with:
           tool: trunk
+      # Windows : trunk publié, pris sans bash (install-action échoue parfois au démarrage de bash
+      # sur les images Windows : actions/partner-runner-images#169).
+      - name: trunk (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $d = Join-Path $env:RUNNER_TEMP 'trunk'
+          gh release download --repo trunk-rs/trunk --pattern 'trunk-x86_64-pc-windows-msvc.zip' --dir $d --clobber
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Expand-Archive (Join-Path $d 'trunk-x86_64-pc-windows-msvc.zip') -DestinationPath $d -Force
+          $exe = Get-ChildItem $d -Recurse -Filter trunk.exe | Select-Object -First 1
+          $exe.DirectoryName | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          & $exe.FullName --version
       - name: Outil Tauri
         run: cargo install tauri-cli --version "^2" --locked
       # Configuration ajoutée selon les secrets et variables déclarés dans le dépôt (aucun n'est

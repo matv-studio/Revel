@@ -114,8 +114,8 @@ fn text_of(nodes: &[Node], out: &mut String) {
     }
 }
 
-/// Éléments du contenu actuel, par identifiant : balise et attributs.
-fn elements_of(nodes: &[Node], out: &mut HashMap<String, (String, Vec<Attr>)>) {
+/// Éléments du contenu actuel, par identifiant : balise, attributs et contenu.
+fn elements_of(nodes: &[Node], out: &mut HashMap<String, (String, Vec<Attr>, Vec<Node>)>) {
     for n in nodes {
         if let Node::Element {
             id,
@@ -125,7 +125,10 @@ fn elements_of(nodes: &[Node], out: &mut HashMap<String, (String, Vec<Attr>)>) {
         } = n
         {
             if let Some(id) = id {
-                out.insert(id.clone(), (tag.to_ascii_lowercase(), attrs.clone()));
+                out.insert(
+                    id.clone(),
+                    (tag.to_ascii_lowercase(), attrs.clone(), children.clone()),
+                );
             }
             elements_of(children, out);
         }
@@ -133,7 +136,7 @@ fn elements_of(nodes: &[Node], out: &mut HashMap<String, (String, Vec<Attr>)>) {
 }
 
 struct Build<'a> {
-    old: HashMap<String, (String, Vec<Attr>)>,
+    old: HashMap<String, (String, Vec<Attr>, Vec<Node>)>,
     used: HashSet<String>,
     taken: HashSet<String>,
     source: &'a str,
@@ -187,8 +190,19 @@ impl Build<'_> {
                         }
                         continue;
                     }
+                    // Horloge (D-158) : son texte est l'heure du visiteur, réécrite chaque seconde
+                    // dans la page ; le texte écrit dans le document est gardé tel quel.
+                    let live = id
+                        .as_ref()
+                        .and_then(|i| self.old.get(i))
+                        .filter(|(t, a, _)| {
+                            *t == tag && a.iter().any(|a| a.name == "data-revel-clock")
+                        })
+                        .map(|(_, _, k)| k.clone());
                     let kids = if tag == "br" {
                         Vec::new()
+                    } else if let Some(k) = live {
+                        k
                     } else {
                         self.nodes(children)
                     };
@@ -199,7 +213,7 @@ impl Build<'_> {
                     // Élément repris : même balise, première occurrence (un élément copié dans le
                     // texte reçoit un nouvel identifiant).
                     let reused = id.as_ref().and_then(|i| {
-                        let (t, attrs) = self.old.get(i)?;
+                        let (t, attrs, _) = self.old.get(i)?;
                         (*t == tag && !self.used.contains(i)).then(|| (i.clone(), attrs.clone()))
                     });
                     let (nid, mut attrs) = match reused {
@@ -212,8 +226,8 @@ impl Build<'_> {
                             let attrs = id
                                 .as_ref()
                                 .and_then(|i| self.old.get(i))
-                                .filter(|(t, _)| *t == tag)
-                                .map(|(_, a)| a.clone())
+                                .filter(|(t, _, _)| *t == tag)
+                                .map(|(_, a, _)| a.clone())
                                 .unwrap_or_else(|| {
                                     class
                                         .iter()

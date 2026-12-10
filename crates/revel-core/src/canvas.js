@@ -978,11 +978,17 @@
     return best;
   };
   // HTML d'un élément modifié d'un bloc : texte et éléments de mise en forme, avec leur repère.
+  // Place vide du curseur à côté d'une horloge pendant une saisie (jamais enregistrée).
+  const ZWSP = "\u200B";
   const richHtml = (root) => {
     const out = document.createElement("div");
     const copy = (from, to) => {
       for (const n of from.childNodes) {
-        if (n.nodeType === 3) { to.appendChild(document.createTextNode(n.data)); continue; }
+        if (n.nodeType === 3) {
+          const t = n.data.split(ZWSP).join("");
+          if (t) to.appendChild(document.createTextNode(t));
+          continue;
+        }
         if (n.nodeType !== 1) continue;
         const tag = RICH[n.tagName];
         // Span posé par le navigateur (style d'une commande) : son texte seul.
@@ -1058,6 +1064,15 @@
     const style = host.getAttribute("style");
     host.setAttribute("data-rv-edit", "");
     host.setAttribute("contenteditable", "true");
+    // Horloge (D-158) : texte réécrit chaque seconde, d'un seul tenant (le curseur n'y entre pas) ;
+    // une place vide devant et derrière elle garde le curseur à côté (sinon une saisie en bout de
+    // texte ne va nulle part). Retirée du texte enregistré (`richHtml`).
+    for (const c of host.querySelectorAll("[data-revel-clock]")) {
+      c.setAttribute("contenteditable", "false");
+      const text = (x) => x && x.nodeType === 3 && x.data.length > 0;
+      if (!text(c.nextSibling)) c.after(document.createTextNode(ZWSP));
+      if (!text(c.previousSibling)) c.before(document.createTextNode(ZWSP));
+    }
     host.style.outline = "2px solid #6d8cff";
     host.style.outlineOffset = "2px";
     host.addEventListener("paste", plainPaste);
@@ -1074,6 +1089,7 @@
     hideFormatBar();
     host.removeEventListener("paste", plainPaste);
     host.removeAttribute("contenteditable");
+    for (const c of host.querySelectorAll("[data-revel-clock][contenteditable]")) c.removeAttribute("contenteditable");
     host.removeAttribute("data-rv-edit");
     if (block.style === null) host.removeAttribute("style");
     else host.setAttribute("style", block.style);

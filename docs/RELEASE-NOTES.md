@@ -3,7 +3,11 @@
 Release notes, in English. Each version's notes also live in `docs/notes/vX.Y.Z.md`, which the draft
 release takes automatically when the installers are built; the draft is published by the maintainer.
 
-## Next version (unreleased)
+## v1.0.0
+
+Revel 1.0 is the first stable release: a visual editor for real websites (HTML, CSS, your files, your
+hosting), in 15 languages, on Windows, macOS and Linux. This version adds the tools below to 0.9 and was
+checked end to end on the Eyecandy Demo site (more than 400 editor checks).
 
 ### New
 - **Ticker in one menu**: a ticker is one layer; its items (text, image or icon) are typed in place, and a

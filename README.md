@@ -32,8 +32,8 @@
   <img src="docs/readme/eyecandy.webp" width="880" alt="Eyecandy Demo, the site Revel installs on first launch: a giant split-letter headline over a liquid chrome drop, then a pinned horizontal gallery of generative pieces">
 </p>
 
-> **Version 0.9.0, pre-release.** Revel is under active development: the essentials work, but expect rough edges.
-> Keep a copy of important sites.
+> **Version 1.0.0.** First stable release. Revel keeps your site in plain files and its versions on your
+> computer; keep a copy of important sites all the same.
 
 ## Why Revel
 

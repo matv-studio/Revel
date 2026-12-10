@@ -153,7 +153,9 @@ jobs:
           releaseName: Revel v__VERSION__
           releaseBody: Installateurs de test ; signatures et mises à jour selon le résumé de la construction.
           releaseDraft: true
-          prerelease: true
+          # Préversion jusqu'à la 1.0 et pour une étiquette à suffixe (v1.1.0-beta.1) ; une version
+          # stable devient la « dernière » de GitHub, celle que lit la mise à jour (latest.json).
+          prerelease: ${{ startsWith(github.ref_name, 'v0.') || contains(github.ref_name, '-') }}
       # L'application ne doit dépendre que de bibliothèques présentes sur tout système
       # (pas de Homebrew sous macOS : rien n'y est installé chez l'utilisateur).
       - name: Bibliothèques liées (macOS)

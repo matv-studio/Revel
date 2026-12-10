@@ -29,6 +29,8 @@ dans un nouveau chat du projet « Sites Webs » sans perdre la façon de travail
   - `/home/claude/work/trunc.mjs UI PONT [propositions.json]` : libellés tronqués du panneau Styles dans les
     quinze langues, place et largeur de chaque proposition à la police de l'élément ;
   - un essai sans objet sur le site se déclare par `skip(nom, raison)` (compté à part).
+- **Version 1.0.0** préparée (versions, README, `docs/notes/v1.0.0.md`) ; brouillon d'une version stable
+  plus marqué préversion (`release.yml`), sinon la mise à jour (`releases/latest`) ne l'aurait pas vu.
 - **Pièges** :
   - le canevas a la hauteur de la fenêtre : un texte sous la ligne de flottaison n'est pas trouvé par
     `slotPoint` tant qu'il n'est pas amené dans le cadre ;

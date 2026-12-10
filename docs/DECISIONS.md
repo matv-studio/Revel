@@ -3819,3 +3819,9 @@ Eyecandy neuf, et ce passage a trouvé des défauts réels, corrigés ici.
   d'Eyecandy (surimpressions, D-212) sont montrés à leur place pour être modifiables ; une saisie de
   teinte en minuscules est réécrite en majuscules.
 - `editor-e2e.mjs` ajouté à la CI (étape « Éditeur complet, de bout en bout ») et aux essais locaux.
+- **Version 1.0.0** (demande du 10/12 : « construit la 1.0, première release de Revel ») : versions des
+  paquets, `tauri.conf.json`, README (« First stable release »), notes `docs/notes/v1.0.0.md`. Le
+  brouillon des installateurs était toujours marqué préversion ; la mise à jour lit
+  `releases/latest/download/latest.json`, qui ignore les préversions : une 1.0 publiée ainsi n'aurait été
+  proposée qu'aux personnes qui demandent les préversions. `release.yml` ne marque plus préversion qu'une
+  étiquette `v0.…` ou à suffixe (`v1.1.0-beta.1`).

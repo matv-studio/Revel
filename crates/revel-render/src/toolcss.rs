@@ -269,6 +269,9 @@ border-radius:50%;background-color:currentColor;opacity:.3;cursor:pointer}B [dat
         "accordion-group",
         // D-176 : volets `details`, titre avec icône d'ouverture (à droite, ou à gauche avec
         // `data-revel-icon="start"`), qui tourne de `--rv-turn` quand le volet est ouvert.
+        // D-220 : le contenu d'un volet (un seul calque sous le titre, comme l'ajoute Revel)
+        // s'ouvre et se ferme en glissant (rangée de grille 0fr → 1fr sur `::details-content`,
+        // tous navigateurs récents) ; aucun mouvement si le système le demande.
         "B:not([data-revel-own])>details{border-bottom:1px solid color-mix(in srgb,currentColor 30%,transparent)}\
 B [data-revel-part=summary]{display:flex;align-items:center;justify-content:space-between;gap:16px;\
 cursor:pointer;list-style:none}B:not([data-revel-own]) [data-revel-part=summary]{padding:14px 0;font-weight:600}\
@@ -277,7 +280,11 @@ B [data-revel-part=summary] svg{width:18px;height:18px;flex:none;transition:tran
 B details[open]>[data-revel-part=summary] svg{transform:rotate(var(--rv-turn,180deg))}\
 B[data-revel-icon=start] [data-revel-part=summary]{flex-direction:row-reverse;justify-content:flex-end}\
 B:not([data-revel-own]) details>:not([data-revel-part]){padding-bottom:14px}B details>:not([data-revel-part]):empty{min-height:24px}\
-B [hidden]{display:none}",
+B [hidden]{display:none}\
+@media (prefers-reduced-motion:no-preference){B>details:not(:has(>:not(summary)~:not(summary)))::details-content{display:grid;\
+grid-template-rows:0fr;overflow:clip;transition:grid-template-rows .45s cubic-bezier(.33,1,.68,1),content-visibility .45s allow-discrete}\
+B>details[open]:not(:has(>:not(summary)~:not(summary)))::details-content{grid-template-rows:1fr}\
+B>details>:not(summary){min-height:0}}",
     ),
     (
         "navbar",
@@ -413,6 +420,13 @@ mod tests {
                 "{kind}"
             );
         }
+        // Volet d'accordéon : contenu qui glisse, hors de `:where` pour la partie ajoutée.
+        let acc = base_css(
+            "accordion-group",
+            BASES.iter().find(|(k, _)| *k == "accordion-group").unwrap().1,
+        );
+        assert!(acc.contains("@media (prefers-reduced-motion:no-preference){:where([data-revel-base=\"accordion-group\"]>details:not(:has(>:not(summary)~:not(summary))))::details-content{display:grid;"));
+        assert!(acc.contains(")::details-content{grid-template-rows:1fr}"));
         let page = "<html><head></head><body><div data-revel-base=\"grid\">x</div></body></html>"
             .to_string();
         assert!(wire(page).contains(":where([data-revel-base=\"grid\"]){display:grid"));

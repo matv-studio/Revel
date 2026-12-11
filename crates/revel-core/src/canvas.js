@@ -829,7 +829,35 @@
     }
     post({ type: "previews", map });
   };
+  // Volet d'accordéon (`details`) : la sélection dans un volet fermé l'ouvre dans le canevas le
+  // temps qu'elle y reste (comme Webflow), pour voir et régler son contenu ; rien n'est écrit dans
+  // le site, le volet se referme quand la sélection en sort (D-220).
+  // Ouverture et fermeture immédiates (sans le glissement du site), pour que la page soit mesurée
+  // et amenée à la sélection aussitôt.
+  let revealed = [];
+  let instantCss = null;
+  const toggleNow = (d, open) => {
+    if (!instantCss) {
+      instantCss = document.createElement("style");
+      instantCss.textContent = "details[data-rv-instant]::details-content{transition:none!important}";
+      document.head.appendChild(instantCss);
+    }
+    d.setAttribute("data-rv-instant", "");
+    d.open = open;
+    requestAnimationFrame(() => requestAnimationFrame(() => d.removeAttribute("data-rv-instant")));
+  };
+  const openAround = (el) => {
+    const keep = new Set();
+    for (let d = el && el.closest ? el.closest("details") : null; d; d = d.parentElement ? d.parentElement.closest("details") : null) keep.add(d);
+    let moved = false;
+    for (const d of revealed) if (!keep.has(d) && !d.__rvState && d.isConnected) { toggleNow(d, false); moved = true; }
+    revealed = revealed.filter((d) => keep.has(d));
+    for (const d of keep) if (!d.open) { toggleNow(d, true); revealed.push(d); moved = true; }
+    // Contenu du volet qui apparaît en fondu (styles du site) : cadres redessinés après.
+    if (moved) for (const t of [120, 500, 900]) setTimeout(redraw, t);
+  };
   const select = (el, notify, inst, add) => {
+    openAround(el);
     selected = el;
     selectedInst = el ? inst || null : null;
     if (!add) extra = [];
@@ -2123,10 +2151,25 @@
   // `band` : partie de la page visible dans l'éditeur ({ top, bottom, left, right }, coordonnées
   // de la fenêtre de la page), sinon toute la fenêtre.
   const reveal = (el, band) => {
-    const r = el.getBoundingClientRect();
     const b = band || { top: 0, bottom: window.innerHeight, left: 0, right: window.innerWidth };
     const m = 16;
     const along = (a, z, lo, hi) => (a < lo ? a - lo - m : z > hi ? Math.min(a - lo - m, z - hi + m) : 0);
+    // Zones de la page qui défilent seules (colonne latérale) : amenées à l'élément d'abord, de la
+    // plus proche à la plus lointaine, sur leur partie visible dans l'éditeur.
+    for (let p = el.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+      const cs = getComputedStyle(p);
+      const sy = /(auto|scroll|overlay)/.test(cs.overflowY) && p.scrollHeight > p.clientHeight + 1;
+      const sx = /(auto|scroll|overlay)/.test(cs.overflowX) && p.scrollWidth > p.clientWidth + 1;
+      if (!sy && !sx) continue;
+      const c = p.getBoundingClientRect(), e = el.getBoundingClientRect();
+      const top = Math.max(c.top + p.clientTop, b.top), left = Math.max(c.left + p.clientLeft, b.left);
+      const bottom = Math.min(c.top + p.clientTop + p.clientHeight, b.bottom);
+      const right = Math.min(c.left + p.clientLeft + p.clientWidth, b.right);
+      const ddy = sy && bottom > top ? along(e.top, e.bottom, top, bottom) : 0;
+      const ddx = sx && right > left ? along(e.left, e.right, left, right) : 0;
+      if (ddx || ddy) p.scrollBy({ left: ddx, top: ddy, behavior: "instant" });
+    }
+    const r = el.getBoundingClientRect();
     const dx = along(r.left, r.right, b.left, b.right), dy = along(r.top, r.bottom, b.top, b.bottom);
     // Sans animation (`scroll-behavior: smooth` du site) : la position est mesurée aussitôt.
     if (dx || dy) window.scrollBy({ left: dx, top: dy, behavior: "instant" });
@@ -2554,11 +2597,15 @@
         break;
       case "state-preview": {
         // État choisi dans le panneau de styles : accordéon de la sélection ouvert le temps du réglage.
-        if (stateOpened) { stateOpened.open = !!stateOpened.__rvWasOpen; stateOpened = null; }
+        if (stateOpened) {
+          stateOpened.open = !!stateOpened.__rvWasOpen || revealed.includes(stateOpened);
+          stateOpened.__rvState = false;
+          stateOpened = null;
+        }
         const st = String(m.state || "");
         stateNow = st;
         const d = (st === "[open]" || st === "^[open]") && selected ? selected.closest("details") : null;
-        if (d) { d.__rvWasOpen = d.open; d.open = true; stateOpened = d; }
+        if (d) { d.__rvWasOpen = d.open && !revealed.includes(d); d.open = true; d.__rvState = true; stateOpened = d; }
         showState(st);
         redraw();
         sendComputed();

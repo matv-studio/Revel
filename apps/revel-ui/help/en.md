@@ -39,7 +39,7 @@ Panels can move: drag a tab to another column, or onto the canvas to make it a w
 
 To move an element, drag it on the page or in **Layers**. Alt+drag makes a copy.
 
-The items of a **Ticker**, a **Slideshow**, **Tabs** or a menu are set in **Styles**: **Add an image** (or a tab, a link), replace, reorder, remove.
+The items of a **Ticker**, a **Slideshow**, **Tabs** or a menu are set in **Styles**: **Add an image** (or a tab, a link), replace, reorder, remove. In an **Accordion**, choosing a closed panel (or something inside it, in Layers or on the canvas) opens it on the canvas while it is selected, without changing the site; on the published site its content slides open and closed.
 
 - **Ticker**: one layer and one menu. Its items are texts, images or icons, typed in place; the **separator** (none, a text or an icon, and its spacing) is placed by the tool between the items. **Edit items** and **Edit separator** select them all to style them at once.
 - **Clock**: shows the time, the date, both, or the **year** alone (for “© 2026”); seconds, 12-hour clock, a **time zone** (the visitor's or a city's), the language, and the text shown without script.

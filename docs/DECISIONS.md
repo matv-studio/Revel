@@ -3848,3 +3848,39 @@ Eyecandy neuf, et ce passage a trouvé des défauts réels, corrigés ici.
     essais de suite ; actions/partner-runner-images#169). Sur Windows, trunk est pris dans sa dernière
     version publiée par `gh release download` en PowerShell, dans la CI et dans `release.yml`
     (l'installateur Windows de la 1.0 aurait échoué de la même façon).
+
+
+## D-220 — Volets d'accordéon ouverts par la sélection, contenu qui glisse ; zones qui défilent seules amenées à la sélection (11/12/2026)
+
+Demande de l'utilisateur (11/12) : « dans MATV il y a encore des choses qui utilisent pas les nouveaux outils,
+par exemple l'accordéon des outils, je ne peux du coup à l'extérieur d'un composant pas éditer les éléments
+qu'il contient ni voir les états fermé et ouvert depuis l'éditeur. Refais-le, et ajoute et fluidifie les
+animations entre les états ouvert, fermé et le hover de la carte avec le + » ; puis « toutes les modifs […]
+commit-les dans GitHub ».
+
+- **Canevas** (`canvas.js`, `openAround`) : la sélection dans un volet `details` fermé (le volet, son titre ou
+  son contenu, choisi dans les calques, le canevas ou la liste des volets) l'ouvre dans le canevas tant
+  qu'elle y reste, puis le referme ; rien n'est écrit dans le site. Ouverture et fermeture immédiates dans le
+  canevas (`data-rv-instant` coupe le glissement), pour que la page soit mesurée et amenée à la sélection
+  aussitôt. L'état « Ouvert » du panneau Styles (D-116) garde la main sur un volet qu'il a ouvert.
+  Pourquoi : un volet fermé cachait son contenu à l'éditeur (le clic du canevas ne bascule pas les volets) ;
+  Webflow ouvre de même un menu déroulant quand on choisit ce qu'il contient.
+- **Outil Accordéon** (`toolcss`, `accordion-group`) : le contenu d'un volet glisse à l'ouverture et à la
+  fermeture : rangée de grille `0fr → 1fr` sur `::details-content` (Baseline depuis septembre 2025 : Chrome
+  131, Firefox 143, Safari 18.4), `content-visibility` en `allow-discrete`, 0,45 s, courbe
+  `cubic-bezier(.33,1,.68,1)`, avec une priorité nulle (le site peut tout changer). Seulement pour un volet à
+  un seul calque sous son titre (forme que l'outil ajoute) : avec plusieurs calques, une grille à plusieurs
+  rangées `1fr` les ferait de même hauteur. Rien sous `prefers-reduced-motion: reduce`. Écarté : `height`
+  avec `interpolate-size` (Chromium seulement en 2026).
+- **Défilement vers la sélection** (`reveal`) : les zones de la page qui défilent seules (colonne latérale,
+  `overflow: auto`) sont amenées à l'élément, de la plus proche à la plus lointaine, sur leur partie visible
+  dans l'éditeur, avant la fenêtre. Défaut relevé sur MATV : choisir un calque de sa colonne latérale
+  déplaçait la vue hors de la page.
+- **Portfolio MATV** (`matv-studio/Portfolio-matv`, `de69381`, script `/home/claude/work/acc/pf-accordion.py`
+  puis `pf-tools-texts.py`) : les quatre « Toolset » (composant à `details`) deviennent l'outil Accordéon
+  (`data-revel-own`, volets nommés par leur titre ; titre, résumé, icône et outils en calques de la page) ;
+  composant Toolset retiré. Survol de la carte (couleur `--hover`, icône qui grandit, « + » dans une
+  pastille), « + » qui tourne en « × » (ressort), résumé et texte ouvert qui se relaient en fondu (texte ouvert
+  `aria-hidden`), contenu qui apparaît en fondu ; noms de logiciels corrigés et 14 descriptions traduites.
+  Tout réglable dans le panneau (états Survol et Ouvert) ; `revel audit` à 0.
+- En suspens : glissement d'un volet à plusieurs calques (attend `interpolate-size` hors de Chromium).

@@ -1088,6 +1088,16 @@ try {
       await page.waitForSelector('.layers .layer.is-selected .layer-tool');
       check('accordéon : volets listés (renommé, ajouté), un seul ouvert à la fois, volet ouvert au départ, icône dans chaque titre',
         noText && icon === 4, `${icon} icônes`);
+      // D-220 : volet fermé choisi (liste des volets) : ouvert dans le canevas le temps de la
+      // sélection, refermé quand elle en sort ; le contenu glisse sur le site (`::details-content`).
+      await page.click('.dock-tab[data-panel="styles"]');
+      await page.click(`${STY} .accordion-settings .items-row >> nth=2`);
+      const shownOpen = await toolIs(id, (e) => { const d = [...e.querySelectorAll(':scope > details')]; return d[2].open && !d[0].open; }, 'volet choisi ouvert dans le canevas').catch(() => false);
+      await page.keyboard.press('Escape');
+      const closedAgain = await toolIs(id, (e) => !e.querySelectorAll(':scope > details')[2].open, 'volet refermé').catch(() => false);
+      const slide = await frameOf().evaluate(() => [...document.querySelectorAll('style[data-revel-tools]')].some((x) => x.textContent.includes('::details-content{display:grid;')));
+      check('accordéon : volet fermé choisi ouvert dans le canevas puis refermé, contenu qui glisse', shownOpen && closedAgain && slide,
+        `ouvert ${shownOpen}, refermé ${closedAgain}, glissement ${slide}`);
       await undo(steps);
     }
     // Barre de navigation : marque, largeur de repli, bouton du menu en icône.

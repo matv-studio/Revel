@@ -3,6 +3,19 @@
 Release notes, in English. Each version's notes also live in `docs/notes/vX.Y.Z.md`, which the draft
 release takes automatically when the installers are built; the draft is published by the maintainer.
 
+## Next version (unreleased)
+
+### New
+- **Accordion panels open on the canvas while you work in them**: choosing a closed panel, or anything
+  inside it (in Layers or on the canvas), opens it on the canvas while it stays selected, like Webflow;
+  nothing is written to the site, and it closes again when the selection leaves it.
+- **Accordions slide open and closed** on the published site (content of each panel, in every recent
+  browser; no motion when the visitor's system asks for reduced motion).
+
+### Fixes
+- **Selecting a layer in a column that scrolls on its own** (a sidebar, a scrolling panel) now scrolls that
+  column to it; the view used to move off the page instead.
+
 ## v1.0.0
 
 Revel 1.0 is the first stable release: a visual editor for real websites (HTML, CSS, your files, your

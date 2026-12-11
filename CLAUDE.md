@@ -4,7 +4,7 @@
 
 ## Reprise
 1. Lire `docs/ETAT.md` (section « Reprise », puis la dernière entrée datée) et `docs/DECISIONS.md`
-   (D-01 à D-219). Les décisions récentes priment sur les anciennes qu'elles remplacent.
+   (D-01 à D-220). Les décisions récentes priment sur les anciennes qu'elles remplacent.
 2. Environnement, scripts de vérification et pièges : `docs/ETAT.md` § 3, 4 et 6.
 
 ## Règles propres à l'app

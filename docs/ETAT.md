@@ -6,8 +6,28 @@ solutions, méthodes et pièges. Les emplacements propres à l'ordinateur de l'u
 `<dossier Revel du PC>` ; l'adresse du chat en cours est donnée par le rappel système de chaque nouveau chat.
 Produite par `tools/etat-public.py`, mise à jour en même temps que la note (règle de la section « Reprise »).
 
-Mis à jour le 10/12/2026 (essais de l'éditeur sur Eyecandy et défauts corrigés, D-219 ; relecture MATV, noms des icônes traduits, outil Previous / Next, import des collections, détails mineurs, D-218 ; outils d'Eyecandy refaits, aperçus du référencement, suppression définitive, D-217 ; suppression d'un site sous Windows, titre partagé, maquettes D-216 ; modèles par calque, D-214 ; Eyecandy Demo et site de démonstration, D-215 ; version 0.9.0). Section « Reprise » ajoutée le 21/10/2026 pour continuer
+Mis à jour le 11/12/2026 (accordéon de MATV, volets ouverts par la sélection, D-220 ; essais de l'éditeur sur Eyecandy et défauts corrigés, D-219 ; relecture MATV, noms des icônes traduits, outil Previous / Next, import des collections, détails mineurs, D-218 ; outils d'Eyecandy refaits, aperçus du référencement, suppression définitive, D-217 ; suppression d'un site sous Windows, titre partagé, maquettes D-216 ; modèles par calque, D-214 ; Eyecandy Demo et site de démonstration, D-215 ; version 0.9.0). Section « Reprise » ajoutée le 21/10/2026 pour continuer
 dans un nouveau chat du projet « Sites Webs » sans perdre la façon de travailler.
+
+## 11/12/2026 : accordéon des outils de MATV, volets ouverts par la sélection, glissement (D-220)
+
+- **Demande** : refaire l'accordéon des outils de MATV avec les outils actuels (éléments modifiables hors
+  d'un composant, états ouvert et fermé visibles dans l'éditeur) ; animations d'ouverture, de fermeture et de
+  survol ; tout envoyer sur GitHub au fur et à mesure.
+- **Revel** : `canvas.js` (`openAround`, `toggleNow`, `reveal` qui fait défiler les zones de la page qui
+  défilent seules) ; `toolcss` (`accordion-group` : `::details-content` en grille `0fr → 1fr`) ; essai
+  ajouté dans `tools/editor-e2e.mjs` (volet choisi ouvert puis refermé, glissement présent) ; aide et notes.
+- **MATV** : `de69381` sur `matv-studio/Portfolio-matv` (détail dans D-220).
+- **Méthodes** :
+  - `/home/claude/work/acc/` : `shot.mjs` (section Outils fermée, survolée, ouverte), `frames.mjs` (mouvement
+    ralenti par `Animation.setPlaybackRate` du protocole de Chrome, images à intervalles), `editor.mjs`
+    (essais de l'éditeur sur une copie de MATV, pont sur 8191), `dbg.mjs` ;
+  - forme exacte d'un outil : test Rust temporaire qui imprime `Preset::<outil>.node()` en JSON (retiré ensuite).
+- **Pièges** :
+  - dans un outil fermé, une image posée directement dans une partie n'a pas de ligne dans les calques : la
+    mettre dans un calque ordinaire (ici `toolset-label`) ;
+  - le panneau ne règle pas `visibility` (relevé par `revel audit`) ;
+  - le canevas ne bascule pas un `details` au clic (clic intercepté).
 
 ## 10/12/2026 (suite) : essais de l'éditeur sur Eyecandy, défauts corrigés (D-219)
 

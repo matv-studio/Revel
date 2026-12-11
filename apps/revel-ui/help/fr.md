@@ -39,7 +39,7 @@ Les panneaux se déplacent : glissez un onglet vers une autre colonne ou sur le 
 
 Pour déplacer un élément, glissez-le sur la page ou dans les **Calques**. Alt+glisser en fait une copie.
 
-Les éléments d'un **Ticker**, d'un **Diaporama**, d'**Onglets** ou d'un menu se règlent dans **Styles** : **Ajouter une image** (ou un onglet, un lien), remplacer, ranger, retirer.
+Les éléments d'un **Ticker**, d'un **Diaporama**, d'**Onglets** ou d'un menu se règlent dans **Styles** : **Ajouter une image** (ou un onglet, un lien), remplacer, ranger, retirer. Dans un **Accordéon**, choisir un volet fermé (ou un élément qu'il contient, dans les calques ou le canevas) l'ouvre dans le canevas le temps de la sélection, sans rien changer au site ; son contenu glisse à l'ouverture et à la fermeture sur le site publié.
 
 - **Ticker** : un seul calque, un seul menu. Ses éléments sont des textes, des images ou des icônes, saisis sur place ; le **séparateur** (aucun, un texte ou une icône, et son écart) est posé par l'outil entre les éléments. **Modifier les éléments** et **Modifier le séparateur** les choisissent tous pour les styler d'un coup.
 - **Horloge** : l'heure, la date, les deux, ou l'**année** seule (pour « © 2026 ») ; secondes, 12 h, **fuseau** (celui du visiteur ou d'une ville), langue, texte montré sans script.

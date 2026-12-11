@@ -3983,6 +3983,12 @@ capture refusée : « il reste sur la page d'accueil de Revel, c'est juste la lo
 - **Essais** : `tools/d222-e2e.mjs` (vidéo d'essai fictive `tools/fixtures/essai.webm`, mire de ffmpeg),
   ajouté à `run-e2e.sh` ; tests `media_au_clic`, `mp4_et_webm_reconnus`, `durees`, vignettes dans
   `vignettes_des_sites`.
+- **Prise de la vignette sans gêner l'éditeur** : depuis l'éditeur, le canevas qui sert déjà le site est
+  réutilisé (rien n'est rouvert) ; depuis l'accueil, la prise s'arrête avant d'ouvrir le canevas si un site
+  a été ouvert entre-temps, et son image n'est gardée que si l'accueil est encore affiché. Le cadre caché
+  porte `?shot=thumb` (plus `rv=`, qui désigne les cadres du canevas de l'éditeur). Relevé par la CI : la
+  prise lancée par l'accueil (vignette désormais par défaut) rouvrait le canevas pendant les essais de
+  l'éditeur.
 - Galerie faite à la main : les images choisies ensemble (Maj + clic) reçoivent le réglage d'un coup ; les
   images d'une liste du CMS l'ont toutes par le gabarit de la liste.
 - En suspens : rien.

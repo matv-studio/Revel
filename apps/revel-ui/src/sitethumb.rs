@@ -76,9 +76,23 @@ thread_local! {
 
 /// Image de la page d'accueil de `path` (JPEG, adresse `data:`) : site ouvert dans le canevas,
 /// page chargée dans un cadre caché de 1280 × 800, image demandée au canevas.
-pub async fn capture(path: &str) -> Option<String> {
-    api::edit_open(path).await.ok()?;
-    let base = api::canvas_open(path, false).await.ok()?;
+/// `ready` : adresse du canevas qui sert déjà ce site (éditeur ouvert) ; rien n'est rouvert, la
+/// session et le canevas de l'éditeur restent tels quels (D-222).
+/// `keep` : vrai tant que la prise a lieu d'être (accueil encore affiché, éditeur encore sur ce
+/// site) ; faux avant d'ouvrir le canevas ou à la fin : rien n'est ouvert ni rendu. Sans cela, une
+/// prise lancée depuis l'accueil pouvait rouvrir le canevas sur son site après l'ouverture d'un
+/// autre site dans l'éditeur, ou garder l'image de l'autre site.
+pub async fn capture(path: &str, ready: Option<String>, keep: impl Fn() -> bool) -> Option<String> {
+    let base = match ready {
+        Some(b) => b,
+        None => {
+            api::edit_open(path).await.ok()?;
+            if !keep() {
+                return None;
+            }
+            api::canvas_open(path, false).await.ok()?
+        }
+    };
     let doc = document();
     let frame: web_sys::HtmlIFrameElement = doc.create_element("iframe").ok()?.dyn_into().ok()?;
     let _ = frame.set_attribute(
@@ -96,7 +110,8 @@ pub async fn capture(path: &str) -> Option<String> {
         }
     });
     frame.set_onload(Some(on_load.as_ref().unchecked_ref()));
-    frame.set_src(&format!("{base}?rv=thumb"));
+    // Pas `rv=` : les cadres du canevas de l'éditeur se reconnaissent à ce paramètre.
+    frame.set_src(&format!("{base}?shot=thumb"));
     doc.body()?.append_child(&frame).ok()?;
     let done = |frame: &web_sys::HtmlIFrameElement| frame.remove();
     // Page chargée (20 s au plus), polices et images ensuite.
@@ -140,7 +155,7 @@ pub async fn capture(path: &str) -> Option<String> {
         window().remove_event_listener_with_callback("message", on_msg.as_ref().unchecked_ref());
     drop(on_msg);
     done(&frame);
-    data.filter(|d| d.starts_with("data:image/jpeg"))
+    data.filter(|d| d.starts_with("data:image/jpeg") && keep())
 }
 
 /// Attend `rx` au plus `ms` millisecondes ; vrai s'il a répondu.
@@ -183,6 +198,7 @@ pub fn refresh_stale(ui: Ui) {
         return;
     }
     BUSY.with(|b| b.set(true));
+    let home = move || matches!(ui.route.get_untracked(), crate::Route::Home);
     spawn_local(async move {
         let mut any = false;
         for p in todo {
@@ -190,7 +206,7 @@ pub fn refresh_stale(ui: Ui) {
             if !matches!(ui.route.get_untracked(), crate::Route::Home) {
                 break;
             }
-            if let Some(data) = capture(&p).await
+            if let Some(data) = capture(&p, None, home).await
                 && api::save_site_thumb(&p, &data).await.is_ok()
             {
                 any = true;
@@ -220,7 +236,15 @@ pub fn retake(ui: Ui, path: String) {
     }
     BUSY.with(|b| b.set(true));
     spawn_local(async move {
-        let saved = match capture(&path).await {
+        // Canevas de l'éditeur sur ce site : réutilisé tel quel.
+        let ready = ui
+            .canvas_base
+            .get_untracked()
+            .filter(|(p, _)| *p == path)
+            .map(|(_, b)| b);
+        let p2 = path.clone();
+        let same = move || ui.canvas_base.get_untracked().is_some_and(|(p, _)| p == p2);
+        let saved = match capture(&path, ready, same).await {
             Some(data) => api::save_site_thumb(&path, &data).await.is_ok(),
             None => false,
         };
@@ -260,7 +284,10 @@ pub fn ThumbDialog(site: RecentSite, close: Callback<()>) -> impl IntoView {
         BUSY.with(|b| b.set(true));
         let p = path.get_value();
         spawn_local(async move {
-            let data = capture(&p).await;
+            let data = capture(&p, None, move || {
+                matches!(ui.route.get_untracked(), crate::Route::Home)
+            })
+            .await;
             BUSY.with(|b| b.set(false));
             match data {
                 Some(d) => {

@@ -323,6 +323,23 @@
   background: conic-gradient(var(--surface-active) 25%, var(--surface-hover) 0 50%, var(--surface-active) 0 75%, var(--surface-hover) 0) 0 0 / 14px 14px; }
 .media-preview img { max-width: 100%; max-height: 220px; object-fit: contain; display: block; }
 .media-preview .asset-icon svg.icon { width: 36px; height: 36px; }
+/* Lecteur des vidéos et des sons (D-222). */
+.media-preview.is-hidden, .media-screen.is-hidden { display: none; }
+.media-player { display: flex; flex-direction: column; gap: 6px; outline: none; }
+.media-player:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-md); }
+.media-screen { position: relative; border-radius: var(--radius-md); overflow: hidden; background: #000; aspect-ratio: 16 / 9; max-height: 220px; }
+.media-screen video { width: 100%; height: 100%; object-fit: contain; display: block; }
+.media-screen:fullscreen { max-height: none; border-radius: 0; aspect-ratio: auto; }
+.media-player--audio .media-screen video { display: none; }
+.media-bar { display: flex; align-items: center; gap: 4px; }
+.media-bar .icon-btn { flex: none; }
+.media-bar .icon-btn.is-on { background: var(--surface-active); color: var(--text); }
+.media-time { flex: none; padding: 0 2px; font-size: var(--text-xs); color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.media-scrub { position: relative; flex: 1; min-width: 40px; height: 16px; cursor: default; touch-action: none; }
+.media-scrub::before { content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 4px; border-radius: 2px; background: var(--line-strong); }
+.media-scrub-fill { position: absolute; left: 0; top: 6px; height: 4px; border-radius: 2px; background: var(--text); }
+.media-scrub-knob { position: absolute; top: 3px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--text);
+  box-shadow: 0 0 0 2px var(--surface); }
 .media-facts { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; font-size: var(--text-xs); }
 .media-facts dt { color: var(--text-muted); }
 .media-facts dd { margin: 0; min-width: 0; display: flex; align-items: center; gap: 4px; overflow-wrap: anywhere; }
@@ -346,6 +363,23 @@
 }
 .asset-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .asset figcaption { font-size: var(--text-xs); color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Vidéos (D-222) : image tirée du film, durée, lecture sur place au survol. */
+.asset-thumb--video { position: relative; background: #000; }
+.asset-thumb--video > img, .asset-thumb--video > video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.asset-thumb--video > .asset-icon { position: absolute; inset: 0; justify-content: center; background: var(--surface-active); }
+.asset-thumb--video .asset-live { position: absolute; inset: 0; }
+.asset-duration { position: absolute; right: 3px; bottom: 3px; padding: 0 4px; border-radius: 3px; background: rgba(0, 0, 0, .72);
+  color: #fff; font-size: 10px; line-height: 15px; font-variant-numeric: tabular-nums; font-weight: var(--weight-medium); pointer-events: none; }
+.asset-play { position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px; padding: 0; display: grid; place-items: center;
+  border: 0; border-radius: var(--radius-full); background: rgba(0, 0, 0, .6); color: #fff; opacity: 0; transition: opacity var(--fast) var(--ease); }
+.asset-play svg.icon { width: 14px; height: 14px; }
+.asset:hover .asset-play, .asset:focus-visible .asset-play, .asset-thumb--video.is-playing .asset-play { opacity: 1; }
+.asset-play:hover { background: rgba(0, 0, 0, .8); }
+.asset-thumb--video.is-playing .asset-play { opacity: 0; }
+.asset:hover .asset-thumb--video.is-playing .asset-play { opacity: 1; }
+.asset-progress { position: absolute; left: 0; bottom: 0; height: 2px; background: #fff; pointer-events: none; }
+.asset-thumb--video.is-playing::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: rgba(255, 255, 255, .25); pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .asset-play { transition: none; } }
 
 /* Champ avec boutons à droite (choisir un média). */
 .field-line { display: flex; align-items: center; gap: 4px; min-width: 0; }

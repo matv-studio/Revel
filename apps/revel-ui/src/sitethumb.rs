@@ -203,6 +203,34 @@ pub fn refresh_stale(ui: Ui) {
     });
 }
 
+/// Site publié ou synchronisé depuis l'éditeur : image de sa page d'accueil reprise aussitôt
+/// (vignette jamais choisie, ou « Page d'accueil » choisie, D-222). Le canevas sert déjà ce site ;
+/// l'éditeur n'écoute que ses propres cadres.
+pub fn retake(ui: Ui, path: String) {
+    if BUSY.with(Cell::get) {
+        return;
+    }
+    let wanted = ui.recents.with_untracked(|rs| {
+        rs.iter()
+            .find(|r| r.path == path)
+            .is_none_or(|r| r.homepage || !r.chosen)
+    });
+    if !wanted {
+        return;
+    }
+    BUSY.with(|b| b.set(true));
+    spawn_local(async move {
+        let saved = match capture(&path).await {
+            Some(data) => api::save_site_thumb(&path, &data).await.is_ok(),
+            None => false,
+        };
+        BUSY.with(|b| b.set(false));
+        if saved {
+            ui.reload_recents();
+        }
+    });
+}
+
 /// Boîte « Vignette » d'un site : couleur (proposées, autre, d'après le nom) ou page d'accueil.
 #[component]
 pub fn ThumbDialog(site: RecentSite, close: Callback<()>) -> impl IntoView {

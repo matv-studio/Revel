@@ -862,13 +862,21 @@ pub fn Media() -> impl IntoView {
                     }
                 }
                 on:pointercancel=move |_| { drag.finish(None); sh.dragging.set(None); sh.drop_on.set(None); }>
-                <div class="asset-thumb" class:is-file=f.kind != MediaKind::Image>
-                    {if f.kind == MediaKind::Image {
-                        view! { <img src=src alt="" loading="lazy" decoding="async" draggable="false"/> }.into_any()
-                    } else {
-                        view! { <span class="asset-icon">{kind_icon(f.kind)}<span class="asset-ext">{ext}</span></span> }.into_any()
-                    }}
-                </div>
+                {match f.kind {
+                    MediaKind::Image => view! {
+                        <div class="asset-thumb"><img src=src alt="" loading="lazy" decoding="async" draggable="false"/></div>
+                    }.into_any(),
+                    // Vidéo : image tirée du film, durée, lecture sur place (D-222).
+                    // Adresse du canevas pas encore connue : icône en attendant.
+                    MediaKind::Video if src.contains("://") => view! {
+                        <crate::mediaplay::VideoThumb src=src.clone() key=video_key(&f) play=true/>
+                    }.into_any(),
+                    _ => view! {
+                        <div class="asset-thumb is-file">
+                            <span class="asset-icon">{kind_icon(f.kind)}<span class="asset-ext">{ext}</span></span>
+                        </div>
+                    }.into_any(),
+                }}
                 <figcaption>{name}</figcaption>
             </figure>
         }
@@ -1275,6 +1283,23 @@ fn MediaDetails(
         files.with(|fs| fs.iter().find(|f| url.with_value(|u| f.url == *u)).cloned())
     });
     let dims = RwSignal::new(None::<(u32, u32)>);
+    // Vidéos et sons (D-222) : durée lue par le lecteur, format lu dans l'en-tête du fichier.
+    let duration = RwSignal::new(None::<f64>);
+    let format = RwSignal::new(None::<revel_protocol::MediaFormat>);
+    Effect::new(move |_| {
+        let Some(f) = file.get() else {
+            return;
+        };
+        if !matches!(f.kind, MediaKind::Video | MediaKind::Audio) || f.url.starts_with("http") {
+            return;
+        }
+        let path = ed.path.get_value();
+        spawn_local(async move {
+            if let Ok(m) = api::media_format(&path, &f.url).await {
+                let _ = format.try_set(m);
+            }
+        });
+    });
     let stamp = RwSignal::new(0u32);
     let root = NodeRef::<leptos::html::Div>::new();
     let rect = RwSignal::new(None::<(f64, f64, f64, f64)>);
@@ -1339,9 +1364,18 @@ fn MediaDetails(
                 </header>
                 {move || file.get().map(|f| {
                     let image = f.kind == MediaKind::Image;
+                    let playable = matches!(f.kind, MediaKind::Video | MediaKind::Audio);
+                    let video = f.kind == MediaKind::Video;
                     view! {
                         <div class="page-settings-body">
-                            <div class="media-preview" class:is-file=!image>
+                            {playable.then(|| view! {
+                                <crate::mediaplay::MediaPlayer src=Signal::derive(src) video=video
+                                    on_meta=Callback::new(move |(d, w, h): (f64, u32, u32)| {
+                                        duration.set((d > 0.0).then_some(d));
+                                        dims.set((w > 0 && h > 0).then_some((w, h)));
+                                    })/>
+                            })}
+                            <div class="media-preview" class:is-file=!image class:is-hidden=playable>
                                 {if image {
                                     view! { <img src=src alt="" on:load=move |e| {
                                         if let Some(img) = e.target().and_then(|t| wasm_bindgen::JsCast::dyn_into::<web_sys::HtmlImageElement>(t).ok()) {
@@ -1358,7 +1392,17 @@ fn MediaDetails(
                                     <button class="icon-btn icon-btn--small" title=ui.t("media-copy-url") aria-label=ui.t("media-copy-url")
                                         on:click=move |_| api::copy_text(&url.get_value())>{icons::copy()}</button></dd>
                                 <dt>{ui.t("media-size")}</dt>
-                                <dd>{human_size(ui, f.size)}{move || dims.get().map(|(w, h)| format!(" · {w} × {h} px"))}</dd>
+                                <dd>{human_size(ui, f.size)}{move || (!playable).then(|| dims.get().map(|(w, h)| format!(" · {w} × {h} px")))}</dd>
+                                {move || playable.then(|| duration.get().map(|d| view! {
+                                    <dt>{ui.t("media-duration")}</dt><dd>{crate::mediaplay::clock(d)}</dd>
+                                }))}
+                                {move || video.then(|| dims.get().map(|(w, h)| view! {
+                                    <dt>{ui.t("media-dimensions")}</dt><dd>{format!("{w} × {h}")}</dd>
+                                }))}
+                                {move || format.get().map(|m| {
+                                    let parts = std::iter::once(m.container).chain(m.video).chain(m.audio).collect::<Vec<_>>();
+                                    view! { <dt>{ui.t("media-format")}</dt><dd>{parts.join(" · ")}</dd> }
+                                })}
                             </dl>
                             {image.then(|| view! {
                                 <crate::inspector::Field label=ui.t("media-alt") value=alt
@@ -1501,6 +1545,11 @@ pub fn media_shelf(ed: Ed) -> Option<Shelf> {
 }
 
 /// Adresse d'une vignette (`base` : adresse du canevas).
+/// Clé de la miniature d'une vidéo : reprise quand le fichier change (même adresse).
+fn video_key(f: &MediaFile) -> String {
+    format!("{}|{}|{}", f.url, f.size, f.modified.unwrap_or_default())
+}
+
 pub fn thumb_src(base: &str, url: &str) -> String {
     if url.starts_with("http") || url.starts_with("data:") {
         url.to_string()
@@ -1679,13 +1728,20 @@ pub fn MediaPicker() -> impl IntoView {
                         aria-pressed=move || many.then(|| order().is_some().to_string())
                         data-url=f.url.clone() on:click=move |_| choose(url.clone())>
                         {move || order().map(|n| view! { <span class="picker-order">{n}</span> })}
-                        <div class="asset-thumb" class:is-file=kind != MediaKind::Image>
-                            {if kind == MediaKind::Image {
-                                view! { <img src=src alt="" loading="lazy" decoding="async" draggable="false"/> }.into_any()
-                            } else {
-                                view! { <span class="asset-icon">{kind_icon(kind)}</span> }.into_any()
-                            }}
-                        </div>
+                        {match kind {
+                            MediaKind::Image => view! {
+                                <div class="asset-thumb"><img src=src alt="" loading="lazy" decoding="async" draggable="false"/></div>
+                            }.into_any(),
+                            MediaKind::Video => {
+                                let key = video_key(&f);
+                                view! {
+                                    {move || src().map(|s| view! { <crate::mediaplay::VideoThumb src=s key=key.clone()/> })}
+                                }.into_any()
+                            }
+                            _ => view! {
+                                <div class="asset-thumb is-file"><span class="asset-icon">{kind_icon(kind)}</span></div>
+                            }.into_any(),
+                        }}
                         <span class="picker-name">{name}</span>
                     </button>
                 }

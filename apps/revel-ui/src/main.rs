@@ -43,6 +43,8 @@ mod layers;
 mod library;
 mod livetools;
 mod locales;
+mod mediaclick;
+mod mediaplay;
 mod model3d;
 mod names;
 mod pageops;

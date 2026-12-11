@@ -1278,6 +1278,8 @@ pub fn Styles() -> impl IntoView {
                     <crate::inspector::ContentSettings/>
                     // Sans classe ni balise choisie : la première valeur crée la classe.
                     <PartContent sx/>
+                    // Image ou vidéo : comportement au clic (D-222).
+                    <crate::mediaclick::ClickSection/>
                     <LayoutSection sx/>
                     <ChildSection sx/>
                     <SpacingSection sx/>

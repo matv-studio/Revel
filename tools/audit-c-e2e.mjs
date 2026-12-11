@@ -194,7 +194,7 @@ try {
     const sp2 = await until(async () => /ease=spring\(0\.6,40\)/.test(await appear()));
     const sum = await page.$eval(`${P} .curve-sum`, (e) => e.textContent.trim());
     await shot('curve-spring');
-    check('curve: spring with time and bounce (spring(0.6,40) written, summary on the button, Duration row hidden)', sp && sp2 && durHidden && sum === '0.6 s · 40 %', `${await appear()} · ${sum}`);
+    check('curve: spring with time and bounce (spring(0.6,40) written, summary on the button, Duration row hidden)', sp && sp2 && durHidden && sum === "0.6 s · 40 %", `${!!sp} ${!!sp2} ${durHidden} · ${await appear()} · ${sum}`);
     await page.keyboard.press('Escape'); await w(200);
     const closed = !(await page.$(`${P} .curve-pop`));
     check('curve: Escape closes the window', closed);

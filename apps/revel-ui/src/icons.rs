@@ -951,3 +951,32 @@ pub fn sitemap() -> AnyView {
         r#"<rect x="1.75" y="2.5" width="4" height="3" rx=".75"/><rect x="10.25" y="2.5" width="4" height="3" rx=".75"/><rect x="6" y="10.5" width="4" height="3" rx=".75"/><path d="M3.75 5.5v2.5h8.5V5.5M8 8v2.5"/>"#,
     )
 }
+
+// Lecteur des vidéos et des sons (Médias, D-222).
+
+/// Lecture : triangle plein (bouton posé sur une image).
+pub fn play_solid() -> AnyView {
+    svg(r#"<path d="M5 3.5v9l7.5-4.5z" fill="currentColor"/>"#)
+}
+
+pub fn pause() -> AnyView {
+    svg(r#"<path d="M5.5 3.5v9M10.5 3.5v9"/>"#)
+}
+
+pub fn repeat_loop() -> AnyView {
+    svg(
+        r#"<path d="M3 7a4 4 0 0 1 4-4h5M10 1.5 12 3l-2 1.5M13 9a4 4 0 0 1-4 4H4M6 14.5 4 13l2-1.5"/>"#,
+    )
+}
+
+pub fn sound() -> AnyView {
+    svg(r#"<path d="M3 6.5h2.5L9 3.5v9l-3.5-3H3z"/><path d="M11.5 6a3 3 0 0 1 0 4"/>"#)
+}
+
+pub fn sound_off() -> AnyView {
+    svg(r#"<path d="M3 6.5h2.5L9 3.5v9l-3.5-3H3z"/><path d="m11 6.5 3 3M14 6.5l-3 3"/>"#)
+}
+
+pub fn fullscreen() -> AnyView {
+    svg(r#"<path d="M3 6V3h3M10 3h3v3M13 10v3h-3M6 13H3v-3"/>"#)
+}

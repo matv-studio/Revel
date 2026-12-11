@@ -63,6 +63,8 @@ pub struct Row {
     pub preview: Option<String>,
     /// Élément animé (panneau Interactions).
     pub animated: bool,
+    /// Média agrandi ou ouvert au clic (D-222) : clé du libellé de la marque.
+    pub click: Option<&'static str>,
     /// Texte venu des données du site ou d'un contenu (liaison, comme Webflow).
     pub bound: bool,
     /// Affiché sous condition (`{% if %}` sans ligne propre) : la condition.
@@ -93,6 +95,24 @@ enum Vis {
     Hide,
     /// Texte fondu dans la ligne de l'élément qui le contient.
     Merge,
+}
+
+/// Marque d'un média agrandi ou ouvert au clic (D-222).
+fn click_mark(n: &Node) -> Option<&'static str> {
+    use revel_edit::actions::{MediaClick, media_click, parse};
+    let Node::Element { attrs, .. } = n else {
+        return None;
+    };
+    let v = attrs
+        .iter()
+        .find(|a| a.name == "data-revel-on")?
+        .value
+        .as_deref()?;
+    match media_click(&parse(v)?) {
+        MediaClick::Zoom(_) => Some("layers-click-zoom"),
+        MediaClick::Open => Some("layers-click-file"),
+        MediaClick::Nothing => None,
+    }
 }
 
 /// Boucle ou condition qui n'affecte que des variables (au moins une) : rien d'affiché. Une
@@ -460,6 +480,7 @@ impl<'a> Builder<'a> {
                 preview: None,
                 animated: matches!(n, Node::Element { attrs, .. } if attrs.iter().any(|a| a.name.starts_with("data-revel-")
                     && crate::interactions::FAMILIES.iter().any(|f| a.name == f.attr()))),
+                click: click_mark(n),
                 bound: false,
                 condition: None,
                 textual: false,
@@ -685,6 +706,7 @@ impl<'a> Builder<'a> {
             inside: id.as_ref().map(|_| (b, nodes.len())),
             preview: None,
             animated: false,
+            click: None,
             bound: false,
             condition: None,
             textual: false,
@@ -1730,7 +1752,7 @@ pub fn Layers() -> impl IntoView {
             </label>
             <div class="layers-tree" role="tree" tabindex="0" on:keydown=on_key>
                 <For each=move || visible.get()
-                    key=|(r, open)| (r.key.clone(), format!("{:?}{}{}{:?}{:?}{}{}{:?}{}{:?}{}{}", r.kind, r.has_children, open, r.id, r.preview, r.animated, r.bound, r.condition, r.textual, r.name, r.hidden, r.dimmed) + r.tool.as_deref().unwrap_or("") + &format!("{:?}", r.shown))
+                    key=|(r, open)| (r.key.clone(), format!("{:?}{}{}{:?}{:?}{}{}{:?}{}{:?}{}{}", r.kind, r.has_children, open, r.id, r.preview, r.animated, r.bound, r.condition, r.textual, r.name, r.hidden, r.dimmed) + r.tool.as_deref().unwrap_or("") + &format!("{:?}{:?}", r.shown, r.click))
                     let:item>
                     {
                         let (r, open) = item;
@@ -1744,6 +1766,7 @@ pub fn Layers() -> impl IntoView {
                         let has_children = r.with_value(|r| r.has_children);
                         let kind = r.with_value(|r| r.kind.clone());
                         let animated = r.with_value(|r| r.animated);
+                        let click = r.with_value(|r| r.click);
                         let tool = r.with_value(|r| r.tool.clone());
                         let tool2 = tool.clone();
                         let bound = r.with_value(|r| r.bound);
@@ -2015,6 +2038,7 @@ pub fn Layers() -> impl IntoView {
                                     {branch_shown.then(|| view! { <span class="layer-mark layer-shown" title=ui.t("layers-branch-shown")>{icons::eye()}</span> })}
                                     {condition.map(|c| view! { <span class="layer-mark" title=ui.tx("layers-condition", &[("cond", c)])>{icons::branch()}</span> })}
                                     {animated.then(|| view! { <span class="layer-mark layer-anim" title=ui.t("layers-animated")>{icons::bolt()}</span> })}
+                                    {click.map(|k| view! { <span class="layer-mark layer-click" title=ui.t(k)>{icons::fullscreen()}</span> })}
                                     {hidden.then(|| view! {
                                         <button class="layer-mark layer-hidden" title=ui.t("layers-show") aria-label=ui.t("layers-show")
                                             on:click=move |e: leptos::ev::MouseEvent| {

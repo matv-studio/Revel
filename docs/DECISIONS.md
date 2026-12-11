@@ -3936,3 +3936,53 @@ page qui suivent leur colonne).
 - En suspens (maquettes à valider) : miniatures et lecture des vidéos dans Médias ; capture du site à chaque
   publication ou synchronisation (réglage du site, allumé par défaut) ; comportement au clic des médias (rien,
   agrandir en visionneuse, ouvrir…).
+
+## D-222 — Vignette de l'accueil reprise à la publication et à la synchronisation ; vidéos dans Médias ; média au clic (11/12/2026)
+
+Demandes de l'utilisateur (11/12) : « Par défaut faire une capture du site à chaque publication ou synchro »,
+« Ajoute des miniatures aux fichiers vidéos, et permet-moi de lire les fichiers », « pour les médias avoir
+une option dans les styles de l'interaction au clic, pour une image par exemple, ne rien faire, ouvrir en
+popup, agrandir, etc. ». Maquettes `docs/maquettes/2026-12-11/` (vidéos, au clic) validées ; celle de la
+capture refusée : « il reste sur la page d'accueil de Revel, c'est juste la logique à implémenter ».
+
+- **Vignette de l'accueil** (`revel-core`, `RecentSite.chosen` et `due`) : une vignette jamais choisie est
+  l'image de la page d'accueil (avant : la couleur tirée du nom). Publication réussie et synchronisation
+  sans conflit (manuelle, ou automatique avec des versions reçues ou envoyées) marquent l'image à reprendre
+  (`thumb_due`) ; l'accueil la reprend (`refresh_stale`), et l'éditeur la reprend aussitôt après une
+  publication ou une synchronisation faite chez lui (`sitethumb::retake`, le canevas sert déjà le site).
+  Une couleur choisie dans **Vignette** n'est jamais remplacée. Pas de réglage nouveau : la boîte Vignette
+  existante (Couleur / Page d'accueil) en tient lieu.
+- **Vidéos dans Médias** (`mediaplay.rs`) : miniature tirée du film dans l'interface (vidéo hors page,
+  image dessinée dans un canevas) : première image assez claire et contrastée parmi 25 %, 50 %, 10 %, 75 % de
+  la durée (les films commencent souvent par un fondu au noir), 320 px, deux à la fois, gardée pour la
+  session (clé : adresse, taille, date). Canevas illisible : la vidéo elle-même posée à ce moment ; codec
+  illisible : l'icône. Durée sur la vignette ; bouton de lecture sur place (sans le son), sans ouvrir la
+  fiche. Écarté : image tirée côté Rust (décodeur H.264 à embarquer, lourd ; le WebView sait déjà décoder).
+- **Lecteur de la fiche** : lecture et pause (Espace), barre de lecture (← → : 5 s), boucle, son, plein écran ;
+  aussi pour les sons (sans écran). Durée, dimensions ; format lu dans l'en-tête du fichier
+  (`revel-core/mediaprobe.rs` : boîtes `moov › … › stsd` des MP4 et MOV, `CodecID` des WebM et Matroska),
+  commande `media_format`.
+- **Protocoles** : le canevas de l'application répond avec `Access-Control-Allow-Origin: *` (image d'une vidéo
+  dessinée dans un canevas de l'interface, d'une autre origine) ; le pont de développement répond aux
+  demandes de morceaux (`Range`, 206), comme l'application (`canvas::byte_range` partagé).
+- **Média au clic** : section « Au clic » de Styles pour une image ou une vidéo (avant Mise en page), dans le
+  modèle des interactions (`data-revel-on`) plutôt qu'un réglage à part : actions `zoom:<ouverture>:
+  <parcours>:<options>:<fond>` et `open` (`revel-edit/actions.rs`, `Act::Zoom`, `Act::Open`,
+  `media_click`, `set_media_click`), proposées aussi dans Interactions avec les mêmes réglages. Choix : Rien,
+  Agrandir, Ouvrir le fichier, Lien (le média est mis dans un lien `<a>`, puis le lien choisi ; un média déjà
+  dans un lien montre « Lien » et « Régler le lien »). Marque du calque (agrandi ou fichier ouvert).
+- **Visionneuse du site** (`revel-render/actions.js`) : couche supérieure (popover), taille qui tient (deux
+  fois l'image d'origine au plus, `srcset` le plus large), sources de la `picture` gardées (taille d'écran) ;
+  ouverture Zoom (le média grandit depuis sa place, recadré comme dans la page : échelle unique et
+  `clip-path`), Fondu ou Aucune ; galerie : médias agrandis de la même `section` (ou `article`, `main`),
+  flèches, touches, glissement, voisins chargés d'avance ; légende (texte alternatif) et rang ; Échap, clic
+  sur le fond, × ; focus gardé dedans puis rendu au média ; page figée ; couleur des commandes d'après la
+  clarté du fond ; textes des boutons dans la langue de la page (15 langues) ; rien d'animé sous
+  `prefers-reduced-motion`. Média au clavier : `tabindex`, Entrée et Espace. Vidéo : lue avec le son et ses
+  commandes ; un clic sur les commandes d'une vidéo de la page reste au lecteur.
+- **Essais** : `tools/d222-e2e.mjs` (vidéo d'essai fictive `tools/fixtures/essai.webm`, mire de ffmpeg),
+  ajouté à `run-e2e.sh` ; tests `media_au_clic`, `mp4_et_webm_reconnus`, `durees`, vignettes dans
+  `vignettes_des_sites`.
+- Galerie faite à la main : les images choisies ensemble (Maj + clic) reçoivent le réglage d'un coup ; les
+  images d'une liste du CMS l'ont toutes par le gabarit de la liste.
+- En suspens : rien.

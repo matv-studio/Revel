@@ -27,6 +27,7 @@ mod icons;
 mod import;
 pub mod links;
 mod localize;
+mod mediaprobe;
 pub mod pagescms;
 pub mod preview;
 mod publish;
@@ -467,7 +468,12 @@ impl Core {
                 .collect::<Vec<_>>();
             (here, s.dir().map(Path::to_path_buf))
         });
-        // Vignette « page d'accueil » : image jointe, reprise si le site a changé depuis.
+        // Vignette jamais choisie : image de la page d'accueil (D-222).
+        for r in list.iter_mut().filter(|r| !r.chosen) {
+            r.homepage = true;
+        }
+        // Vignette « page d'accueil » : image jointe, reprise si le site a changé depuis, ou s'il
+        // a été publié ou synchronisé depuis (D-222).
         for r in list.iter_mut().filter(|r| r.homepage) {
             let file = dir.as_deref().map(|d| thumb_file(d, &r.path));
             let modified = |p: &Path| std::fs::metadata(p).and_then(|m| m.modified()).ok();
@@ -483,8 +489,11 @@ impl Core {
                         base64::engine::general_purpose::STANDARD.encode(b)
                     )
                 });
+            let due = r
+                .due
+                .map(|t| std::time::UNIX_EPOCH + std::time::Duration::from_secs(t));
             r.image_stale = match (shot, site) {
-                (Some(a), Some(b)) => b > a,
+                (Some(a), Some(b)) => b > a || due.is_some_and(|d| d > a),
                 _ => true,
             };
         }
@@ -506,9 +515,23 @@ impl Core {
             if let Some(r) = s.recents.iter_mut().find(|r| r.path == path) {
                 r.color = color;
                 r.homepage = homepage;
+                r.chosen = true;
             }
         });
         Ok(())
+    }
+
+    /// Site publié ou synchronisé : image de sa page d'accueil à reprendre (D-222).
+    pub(crate) fn thumb_due(&self, site: &Path) {
+        let path = site.display().to_string();
+        let secs = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |d| d.as_secs());
+        self.with_state(|s| {
+            if let Some(r) = s.recents.iter_mut().find(|r| r.path == path) {
+                r.due = Some(secs);
+            }
+        });
     }
 
     /// Image de la page d'accueil d'un site (JPEG, adresse `data:` ou base64), prise dans le
@@ -642,6 +665,8 @@ impl Core {
                     opened_at: now(),
                     color: before.as_ref().and_then(|b| b.color.clone()),
                     homepage: before.as_ref().is_some_and(|b| b.homepage),
+                    chosen: before.as_ref().is_some_and(|b| b.chosen),
+                    due: before.as_ref().and_then(|b| b.due),
                     ..Default::default()
                 },
             );
@@ -1080,8 +1105,13 @@ impl Core {
                 }
             }
         }
-        self.upload(site, &profile, &out, dry_run, full_sync, snapshot, on_event)
-            .await
+        let r = self
+            .upload(site, &profile, &out, dry_run, full_sync, snapshot, on_event)
+            .await;
+        if r.is_ok() && !dry_run {
+            self.thumb_due(site);
+        }
+        r
     }
 
     /// Envoi d'un site généré (dossier `out`) sur un hébergement ; publication réussie gardée

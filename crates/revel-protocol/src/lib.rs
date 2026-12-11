@@ -27,6 +27,14 @@ pub struct RecentSite {
     /// Image absente ou antérieure à la dernière modification du site : à reprendre.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub image_stale: bool,
+    /// Vignette choisie dans la boîte « Vignette » ; sinon image de la page d'accueil, reprise à
+    /// chaque publication et synchronisation (D-222).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub chosen: bool,
+    /// Dernière publication ou synchronisation (secondes depuis 1970) : image plus ancienne
+    /// reprise (D-222).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub due: Option<u64>,
 }
 
 /// Site Revel d'un dépôt GitHub du compte connecté (dépôt avec `site.revel.json` à la racine),
@@ -408,6 +416,19 @@ pub struct MediaFile {
     /// Date de modification (secondes depuis 1970).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub modified: Option<i64>,
+}
+
+/// Format d'une vidéo ou d'un son (fiche d'un média, D-222).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MediaFormat {
+    /// Conteneur : `MP4`, `QuickTime`, `WebM`, `Matroska`.
+    pub container: String,
+    /// Codec vidéo (`H.264`, `HEVC`, `VP9`, `AV1`…).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub video: Option<String>,
+    /// Codec du son (`AAC`, `Opus`…).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub audio: Option<String>,
 }
 
 /// Type d'un média, d'après l'extension de son fichier.

@@ -81,6 +81,30 @@ impl Default for CanvasOptions {
     }
 }
 
+/// Morceau demandé par un en-tête `Range: bytes=début-fin` (un seul morceau ; `bytes=-n` : les
+/// n derniers octets), borné à la taille ; `None` si l'en-tête ne se lit pas ou sort du fichier.
+pub fn byte_range(header: &str, len: usize) -> Option<(usize, usize)> {
+    let spec = header.trim().strip_prefix("bytes=")?;
+    if spec.contains(',') || len == 0 {
+        return None;
+    }
+    let (a, b) = spec.split_once('-')?;
+    let (a, b) = (a.trim(), b.trim());
+    let (start, end) = if a.is_empty() {
+        let n: usize = b.parse().ok()?;
+        (len.saturating_sub(n), len - 1)
+    } else {
+        let start: usize = a.parse().ok()?;
+        let end = if b.is_empty() {
+            len - 1
+        } else {
+            b.parse::<usize>().ok()?.min(len - 1)
+        };
+        (start, end)
+    };
+    (start <= end && start < len).then_some((start, end))
+}
+
 /// Adresse de base de l'aperçu selon le système.
 pub fn preview_base_url() -> &'static str {
     if cfg!(any(windows, target_os = "android")) {
@@ -537,6 +561,19 @@ impl Core {
 
     /// Remplace le contenu d'un média (même adresse, donc toutes ses utilisations suivent) ; même
     /// extension exigée ; l'ancien fichier est gardé dans `.revel/corbeille/`.
+    /// Format d'une vidéo ou d'un son du site (conteneur, codecs) ; `None` : non reconnu.
+    pub fn media_format(
+        &self,
+        path: &Path,
+        url: &str,
+    ) -> Result<Option<revel_protocol::MediaFormat>> {
+        let file = self
+            .with_project(path, |p| Ok(p.source_of_url(url)))?
+            .filter(|f| f.is_file())
+            .ok_or_else(|| CoreError::Media(format!("média introuvable : {url}")))?;
+        Ok(crate::mediaprobe::probe(&file))
+    }
+
     pub fn edit_replace_media(
         &self,
         path: &Path,

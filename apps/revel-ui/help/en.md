@@ -8,6 +8,8 @@ Revel builds a website without writing code: you place elements on the page, set
 2. Name it and pick a template: **Blank**, or one of Revel's templates (showcase, blog, shop, portfolio…), written per layer, in light and dark.
 3. Revel opens the **Editor**. Your recent sites stay on the home screen.
 
+Each site card shows a picture of its home page, taken again after each publication and each synchronisation. **Thumbnail** (right-click the card) picks a colour instead, or takes the picture again now.
+
 On first install, Revel creates **Eyecandy Demo** in the projects folder: a demo site (scroll animations, dragging, 3D, overlays, CMS) to open, take apart and reuse.
 
 A Revel site opens with **Open a site**, or by dropping its folder on the home screen. An existing site comes in with **Import**:
@@ -78,7 +80,9 @@ The look is set in **Styles**, per **layer**: setting an element only changes it
 2. Import your files in **Assets › Media** (drag and drop). Revel makes light images for each screen.
 3. Write an **alternative text**: it describes the image to people who cannot see it.
 
-**Videos**, **Lottie animations** (`.json` or `.lottie` file) and documents are added the same way. A **Hover reveal** shows a second image on hover (sketch, then finished work): entirely, up to the pointer or around it.
+**Videos**, **Lottie animations** (`.json` or `.lottie` file) and documents are added the same way. In **Media**, a video shows a frame of the film and its length; the play button on its thumbnail plays it on the spot, without sound. Its details play it with sound (Space to play or pause, ← → to move by 5 seconds, loop, full screen) and give its length, size and format.
+
+**On click** (in **Styles**, for an image or a video): **Enlarge** shows it large over the page, closed with Esc, a click beside it or ×. It grows from its place (**Zoom**), fades in or appears at once; the backdrop colour is yours; **Gallery** lets visitors go through the other enlarged media of the same section with the arrows, the ← → keys or a swipe, with the caption (alternative text) and the counter (“3 / 9”). **Open the file** opens it at its largest size in a new tab; **Link** puts it in a link whose address you then set. The same action is in **Interactions**; **Preview** shows it. A **Hover reveal** shows a second image on hover (sketch, then finished work): entirely, up to the pointer or around it.
 
 **Icons**: in **Styles**, **Library** chooses where icons come from: Revel's own, Lucide, or other libraries added in Revel settings › **Icon libraries** (Tabler, Phosphor, Heroicons, Feather in one click, or any public GitHub repository of SVG files). Search by name; the chosen icon is copied into your site.
 
@@ -131,6 +135,8 @@ A linked date is written the way you want (October 16, 2026, 16.10.2026…); an 
 
 1. **Settings › Publishing**: add a hosting (OVH, o2switch, Netlify, GitHub Pages…). Revel guides each step.
 2. **Publish** at the top right sends the changed pages. A test version can come before the public site.
+
+   GitHub Pages on the branch that holds your site's sources (one branch only): the site goes into its `docs` folder and the sources stay; GitHub Pages is set to serve `/docs`.
 3. **Preview** opens the site as it will be published, animations and links included.
 
 ## Undo and versions

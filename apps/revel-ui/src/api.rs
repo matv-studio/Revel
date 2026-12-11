@@ -1257,6 +1257,16 @@ pub async fn edit_media(path: &str) -> Res<Vec<revel_protocol::MediaFile>> {
     call("edit_media", &PathArg { path }).await
 }
 
+/// Format d'une vidéo ou d'un son du site (conteneur, codecs, D-222).
+pub async fn media_format(path: &str, url: &str) -> Res<Option<revel_protocol::MediaFormat>> {
+    #[derive(Serialize)]
+    struct A<'a> {
+        path: &'a str,
+        url: &'a str,
+    }
+    call("media_format", &A { path, url }).await
+}
+
 /// Pages HTML du site (pages fixes et contenus).
 pub async fn edit_pages(path: &str) -> Res<Vec<revel_protocol::EditorPageInfo>> {
     call("edit_pages", &PathArg { path }).await

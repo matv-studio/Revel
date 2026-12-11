@@ -8,6 +8,8 @@ Revel construit un site sans écrire de code : vous placez des éléments sur la
 2. Donnez-lui un nom et choisissez un modèle : **Vide**, ou l'un des modèles de Revel (vitrine, blog, boutique, portfolio…), écrits par calque, en clair et en sombre.
 3. Revel ouvre l'**Éditeur**. Vos sites récents restent sur l'accueil.
 
+La carte de chaque site montre une image de sa page d'accueil, reprise après chaque publication et chaque synchronisation. **Vignette** (clic droit sur la carte) choisit une couleur à la place, ou reprend l'image tout de suite.
+
 À la première installation, Revel crée **Eyecandy Demo** dans le dossier des projets : un site de démonstration (animations au défilement, glisser, 3D, surimpressions, CMS) à ouvrir, démonter et réutiliser.
 
 Un site Revel s'ouvre avec **Ouvrir un site**, ou en déposant son dossier sur l'accueil. Un site existant se reprend avec **Importer** :
@@ -78,7 +80,9 @@ L'apparence se règle dans **Styles**, par **calque** : régler un élément ne 
 2. Importez vos fichiers dans **Ressources › Médias** (glisser-déposer). Revel produit des images légères pour chaque écran.
 3. Écrivez un **texte alternatif** : il décrit l'image aux personnes qui ne la voient pas.
 
-Les **vidéos**, les **animations Lottie** (fichier `.json` ou `.lottie`) et les documents s'ajoutent de la même façon. Une **Image révélée** montre une seconde image au survol (croquis puis œuvre finie) : en entier, jusqu'au pointeur ou autour de lui.
+Les **vidéos**, les **animations Lottie** (fichier `.json` ou `.lottie`) et les documents s'ajoutent de la même façon. Dans **Médias**, une vidéo montre une image du film et sa durée ; le bouton de lecture de sa vignette la lit sur place, sans le son. Sa fiche la lit avec le son (Espace pour lire ou mettre en pause, ← → pour avancer ou reculer de 5 secondes, boucle, plein écran) et donne sa durée, ses dimensions et son format.
+
+**Au clic** (dans **Styles**, pour une image ou une vidéo) : **Agrandir** la montre en grand par-dessus la page, fermée par Échap, un clic à côté ou ×. Elle grandit depuis sa place (**Zoom**), apparaît en fondu ou d'un coup ; la couleur du fond est au choix ; **Galerie** permet aux visiteurs de parcourir les autres médias agrandis de la même section avec les flèches, les touches ← → ou un glissement, avec la légende (texte alternatif) et le rang (« 3 / 9 »). **Ouvrir le fichier** l'ouvre à sa plus grande taille dans un nouvel onglet ; **Lien** la met dans un lien dont vous réglez ensuite l'adresse. La même action se trouve dans **Interactions** ; l'**Aperçu** la montre. Une **Image révélée** montre une seconde image au survol (croquis puis œuvre finie) : en entier, jusqu'au pointeur ou autour de lui.
 
 **Icônes** : dans **Styles**, **Bibliothèque** choisit d'où viennent les icônes : celles de Revel, Lucide, ou d'autres bibliothèques ajoutées dans les réglages de Revel › **Bibliothèques d'icônes** (Tabler, Phosphor, Heroicons, Feather en un clic, ou tout dépôt GitHub public de fichiers SVG). Cherchez par nom ; l'icône choisie est copiée dans votre site.
 
@@ -131,6 +135,8 @@ Champs **Couleur** (pastille ou code hexadécimal), **Lien** (adresse, texte, no
 
 1. **Paramètres › Publication** : ajoutez un hébergement (OVH, o2switch, Netlify, GitHub Pages…). Revel guide chaque étape.
 2. **Publier** en haut à droite envoie les pages modifiées. Une version de test peut précéder le site public.
+
+   GitHub Pages sur la branche qui contient les sources du site (une seule branche) : le site va dans son dossier `docs` et les sources restent ; GitHub Pages est réglé pour servir `/docs`.
 3. **Aperçu** ouvre le site tel qu'il sera publié, animations et liens compris.
 
 ## Annuler et versions

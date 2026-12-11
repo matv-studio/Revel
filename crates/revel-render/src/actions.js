@@ -338,6 +338,332 @@
     var t = l && l.closest(".rv-ov-open");
     if (t && !(l.getAttribute("href") || "").match(/^#?$/)) ovClose(t);
   });
+  // Média agrandi au clic (action `zoom:<ouverture>:<parcours>:<options>:<fond>`, D-222) : image
+  // ou vidéo posée au-dessus de la page (couche supérieure), à la plus grande taille qui tient ;
+  // elle grandit depuis sa place (`zoom`, image recadrée comme dans la page), en fondu ou sans
+  // animation. Galerie : flèches, touches ← →, glissement, vers les autres médias agrandis de la
+  // même section ; légende (texte alternatif), rang (« 3 / 9 »). Échap, clic sur le fond ou × la
+  // ferment ; focus gardé dedans, rendu au média ensuite ; page figée tant qu'elle est ouverte.
+  var ZL = {
+    en: ["Close", "Previous", "Next", "Enlarge"], fr: ["Fermer", "Précédent", "Suivant", "Agrandir"],
+    de: ["Schließen", "Zurück", "Weiter", "Vergrößern"], es: ["Cerrar", "Anterior", "Siguiente", "Ampliar"],
+    it: ["Chiudi", "Precedente", "Successivo", "Ingrandisci"], pt: ["Fechar", "Anterior", "Seguinte", "Ampliar"],
+    nl: ["Sluiten", "Vorige", "Volgende", "Vergroten"], pl: ["Zamknij", "Poprzedni", "Następny", "Powiększ"],
+    ru: ["Закрыть", "Назад", "Вперёд", "Увеличить"], tr: ["Kapat", "Önceki", "Sonraki", "Büyüt"],
+    ja: ["閉じる", "前へ", "次へ", "拡大"], ko: ["닫기", "이전", "다음", "확대"], zh: ["关闭", "上一个", "下一个", "放大"],
+    hi: ["बंद करें", "पिछला", "अगला", "बड़ा करें"], id: ["Tutup", "Sebelumnya", "Berikutnya", "Perbesar"]
+  };
+  function zText(i) { var l = (document.documentElement.lang || "en").slice(0, 2).toLowerCase(); return (ZL[l] || ZL.en)[i]; }
+  function zSpec(a) {
+    var p = a.split(":"), f = p[3] === undefined ? ["caption", "count"] : (p[3] === "-" ? [] : p[3].split("+"));
+    return { open: p[1] || "zoom", gallery: (p[2] || "gallery") === "gallery", caption: f.indexOf("caption") >= 0, count: f.indexOf("count") >= 0, back: p[4] === undefined ? "0b0b0c@92" : p[4] };
+  }
+  function zRule(el) {
+    var parts = (el.getAttribute("data-revel-on") || "").split(";");
+    for (var i = 0; i < parts.length; i++) {
+      var w = parts[i].trim().split(/\s+/);
+      if (w.length === 3 && w[0] === "click" && w[2] === "self" && (w[1] === "zoom" || w[1].indexOf("zoom:") === 0)) return w[1];
+    }
+    return null;
+  }
+  // Média montré : l'image (dans sa `picture`) ou la vidéo de l'élément.
+  function zMediaOf(el) {
+    if (el.tagName === "IMG" || el.tagName === "VIDEO") return el;
+    return el.querySelector("img,video") || el;
+  }
+  function zGroup(el, spec) {
+    if (!spec.gallery) return [el];
+    var box = el.closest("section,article,main") || document.body;
+    var all = Array.prototype.filter.call(box.querySelectorAll("[data-revel-on]"), function (x) {
+      return zRule(x) && x.getClientRects().length > 0;
+    });
+    return all.indexOf(el) >= 0 ? all : [el];
+  }
+  // Plus grande largeur proposée par `srcset` (image d'origine sinon).
+  function zWidest(img) {
+    var best = 0, sets = [img.getAttribute("srcset") || ""];
+    var pic = img.parentElement && img.parentElement.tagName === "PICTURE" ? img.parentElement : null;
+    if (pic) Array.prototype.forEach.call(pic.querySelectorAll("source"), function (s) { sets.push(s.getAttribute("srcset") || ""); });
+    sets.forEach(function (s) { s.split(",").forEach(function (c) { var m = /\s(\d+)w\s*$/.exec(c.trim()); if (m) best = Math.max(best, parseInt(m[1], 10)); }); });
+    return best || img.naturalWidth || 0;
+  }
+  function zCaption(m) {
+    return (m.getAttribute("alt") || m.getAttribute("aria-label") || m.getAttribute("title") || "").trim();
+  }
+  // Copie du média pour la visionneuse (sources de la `picture` gardées, taille d'écran).
+  function zCopy(m) {
+    var n;
+    if (m.tagName === "VIDEO") {
+      n = document.createElement("video");
+      n.src = m.currentSrc || m.src;
+      if (m.poster) n.poster = m.poster;
+      n.controls = true; n.playsInline = true; n.loop = m.loop; n.autoplay = true;
+      return { box: n, media: n };
+    }
+    var pic = m.parentElement && m.parentElement.tagName === "PICTURE" ? m.parentElement : null;
+    var img = m.cloneNode(false);
+    ["class", "style", "width", "height", "loading", "data-revel-on", "tabindex", "role", "aria-haspopup", "data-rv-zoom"].forEach(function (a) { img.removeAttribute(a); });
+    img.setAttribute("sizes", "100vw");
+    img.decoding = "async";
+    img.draggable = false;
+    if (!pic) return { box: img, media: img };
+    var p = document.createElement("picture");
+    Array.prototype.forEach.call(pic.querySelectorAll("source"), function (s) {
+      var c = s.cloneNode(false); c.removeAttribute("style"); c.setAttribute("sizes", "100vw"); p.appendChild(c);
+    });
+    p.appendChild(img);
+    return { box: p, media: img };
+  }
+  // Taille qui tient dans la scène (sans dépasser deux fois la taille d'origine).
+  function zFit(z, m) {
+    var r = m.getBoundingClientRect();
+    var ratio = m.tagName === "VIDEO" ? ((m.videoWidth / m.videoHeight) || (r.width / r.height)) : ((m.naturalWidth / m.naturalHeight) || (r.width / r.height));
+    if (!ratio || !isFinite(ratio)) ratio = 1.5;
+    var s = z.stage.getBoundingClientRect();
+    var maxW = s.width, maxH = s.height;
+    var big = m.tagName === "VIDEO" ? (m.videoWidth || 1920) : (zWidest(m) || 1600);
+    var w = Math.min(maxW, maxH * ratio, big * 2);
+    return { w: Math.round(w), h: Math.round(w / ratio) };
+  }
+  function zSize(z) {
+    var f = zFit(z, z.src);
+    z.media.style.width = f.w + "px";
+    z.media.style.height = f.h + "px";
+  }
+  function zInk(back) {
+    var m = /^([0-9a-fA-F]{6})@(\d+)$/.exec(back || "");
+    if (!m) return "#fff";
+    var n = parseInt(m[1], 16), a = parseInt(m[2], 10) / 100;
+    var l = (0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255;
+    return a > 0.4 && l > 0.6 ? "#111" : "#fff";
+  }
+  var zm = null;
+  var zIcons = {
+    close: '<svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="m5 5 10 10M15 5 5 15"/></svg>',
+    prev: '<svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg>',
+    next: '<svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg>'
+  };
+  function zCss() {
+    if (document.getElementById("rv-zm-css")) return;
+    var s = document.createElement("style");
+    s.id = "rv-zm-css";
+    s.textContent = "[data-rv-zoom]{cursor:zoom-in}"
+      + ".rv-zm{position:fixed;inset:0;width:auto;height:auto;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;overflow:hidden;z-index:2147483000;color:var(--rv-zm-ink);font:14px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif;display:grid;grid-template-rows:56px minmax(0,1fr) auto}"
+      + ".rv-zm:not(.rv-zm-open){display:none}"
+      + ".rv-zm-back{position:absolute;inset:0;background:var(--rv-zm-back)}"
+      + ".rv-zm-top{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 12px 0 20px}"
+      + ".rv-zm-count{opacity:.72;font-variant-numeric:tabular-nums}"
+      + ".rv-zm-btn{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:color-mix(in srgb,var(--rv-zm-ink) 10%,transparent);color:inherit;cursor:pointer;transition:background .15s}"
+      + ".rv-zm-btn:hover{background:color-mix(in srgb,var(--rv-zm-ink) 18%,transparent)}"
+      + ".rv-zm-btn:focus-visible{outline:2px solid currentColor;outline-offset:2px}"
+      + ".rv-zm-stage{position:relative;display:flex;align-items:center;justify-content:center;margin:0 72px;min-height:0;touch-action:pan-y}"
+      + ".rv-zm-stage picture{display:contents}"
+      + ".rv-zm-stage img,.rv-zm-stage video{display:block;max-width:none;max-height:none;object-fit:contain;border-radius:6px;box-shadow:0 30px 80px rgba(0,0,0,.45);background:#000;user-select:none;-webkit-user-drag:none}"
+      + ".rv-zm-stage img{background:transparent}"
+      + ".rv-zm-prev,.rv-zm-next{position:absolute;top:50%;margin-top:12px}"
+      + ".rv-zm-prev{left:16px}.rv-zm-next{right:16px}"
+      + ".rv-zm-cap{position:relative;min-height:24px;padding:14px 72px 20px;text-align:center;opacity:.82}"
+      + "@media (max-width:640px){.rv-zm-stage{margin:0 8px}.rv-zm-prev,.rv-zm-next{top:auto;bottom:12px;margin:0}.rv-zm-cap{padding:12px 64px 20px}}";
+    document.head.appendChild(s);
+  }
+  function zBuild(spec) {
+    zCss();
+    var d = document.createElement("div");
+    d.className = "rv-zm";
+    d.setAttribute("role", "dialog");
+    d.setAttribute("aria-modal", "true");
+    d.style.setProperty("--rv-zm-back", ovColor(spec.back) || "transparent");
+    d.style.setProperty("--rv-zm-ink", zInk(spec.back));
+    d.innerHTML = '<div class="rv-zm-back"></div><div class="rv-zm-top"><span class="rv-zm-count"></span><button type="button" class="rv-zm-btn rv-zm-close"></button></div>'
+      + '<div class="rv-zm-stage"></div><div class="rv-zm-cap"></div>'
+      + '<button type="button" class="rv-zm-btn rv-zm-prev"></button><button type="button" class="rv-zm-btn rv-zm-next"></button>';
+    var q = function (c) { return d.querySelector(c); };
+    q(".rv-zm-close").innerHTML = zIcons.close; q(".rv-zm-close").setAttribute("aria-label", zText(0));
+    q(".rv-zm-prev").innerHTML = zIcons.prev; q(".rv-zm-prev").setAttribute("aria-label", zText(1));
+    q(".rv-zm-next").innerHTML = zIcons.next; q(".rv-zm-next").setAttribute("aria-label", zText(2));
+    if (hasPop) d.setAttribute("popover", "manual");
+    document.body.appendChild(d);
+    return d;
+  }
+  // Transformation qui ramène le média agrandi sur sa place dans la page (image recadrée comme là).
+  function zFrom(z, m) {
+    var a = m.getBoundingClientRect(), b = z.media.getBoundingClientRect();
+    if (!a.width || !b.width || a.bottom < 0 || a.top > innerHeight) return null;
+    var s = Math.max(a.width / b.width, a.height / b.height);
+    var cx = (b.width * s - a.width) / 2 / s, cy = (b.height * s - a.height) / 2 / s;
+    var r = parseFloat(getComputedStyle(m).borderTopLeftRadius) || 0;
+    return {
+      transform: "translate(" + (a.left + a.width / 2 - (b.left + b.width / 2)) + "px," + (a.top + a.height / 2 - (b.top + b.height / 2)) + "px) scale(" + s + ")",
+      clipPath: "inset(" + cy + "px " + cx + "px round " + (r / s) + "px)"
+    };
+  }
+  function zShow(z, i, dir) {
+    var el = z.items[i], m = zMediaOf(el);
+    z.i = i; z.el = el; z.src = m;
+    var c = zCopy(m);
+    var old = z.box;
+    z.box = c.box; z.media = c.media;
+    z.stage.appendChild(c.box);
+    zSize(z);
+    if (old) {
+      if (still || !dir) old.remove();
+      else {
+        var gone = old;
+        gone.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: "ease-out" }).onfinish = function () { gone.remove(); };
+        gone.style.position = "absolute";
+        z.media.animate([{ opacity: 0, translate: (dir * 24) + "px 0" }, { opacity: 1, translate: "0 0" }], { duration: 220, easing: "cubic-bezier(.22,1,.36,1)" });
+      }
+      var ov = old.tagName === "VIDEO" ? old : old.querySelector("video");
+      if (ov) ov.pause();
+    }
+    var cap = zCaption(m);
+    z.d.setAttribute("aria-label", cap || zText(3));
+    z.cap.textContent = z.spec.caption ? cap : "";
+    z.cap.style.visibility = z.spec.caption && cap ? "" : "hidden";
+    var n = z.items.length;
+    z.count.textContent = z.spec.count && n > 1 ? (i + 1) + " / " + n : "";
+    z.prev.hidden = z.next.hidden = n < 2;
+    // Voisins chargés d'avance.
+    [i - 1, i + 1].forEach(function (k) {
+      var x = z.items[(k + n) % n]; if (!x || n < 2) return;
+      var mm = zMediaOf(x); if (mm.tagName !== "IMG") return;
+      var pre = zCopy(mm).media; pre.loading = "eager";
+    });
+  }
+  function zGo(z, step) {
+    var n = z.items.length;
+    if (n < 2) return;
+    zShow(z, (z.i + step + n) % n, step);
+  }
+  function zOpen(el, spec) {
+    if (zm) return;
+    var items = zGroup(el, spec);
+    var d = zBuild(spec);
+    var z = zm = {
+      d: d, spec: spec, items: items, i: 0, focus: document.activeElement,
+      stage: d.querySelector(".rv-zm-stage"), cap: d.querySelector(".rv-zm-cap"), count: d.querySelector(".rv-zm-count"),
+      prev: d.querySelector(".rv-zm-prev"), next: d.querySelector(".rv-zm-next"), back: d.querySelector(".rv-zm-back")
+    };
+    d.classList.add("rv-zm-open");
+    if (hasPop) { try { d.showPopover(); } catch (_) { /* déjà ouverte */ } }
+    lockPage(true);
+    zShow(z, Math.max(0, items.indexOf(el)), 0);
+    var chrome = [z.back, d.querySelector(".rv-zm-top"), z.cap, z.prev, z.next];
+    if (!still && spec.open !== "none") {
+      chrome.forEach(function (x) { x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: "ease-out" }); });
+      var from = spec.open === "zoom" ? zFrom(z, z.src) : null;
+      if (from) {
+        z.src.style.visibility = "hidden";
+        z.hidden = z.src;
+        var a = z.media.animate([from, { transform: "none", clipPath: "inset(0 round 6px)" }], { duration: 340, easing: "cubic-bezier(.2,.8,.2,1)" });
+        a.onfinish = a.oncancel = function () { if (z.hidden) { z.hidden.style.visibility = ""; z.hidden = null; } };
+      } else {
+        z.media.animate([{ opacity: 0, scale: "0.97" }, { opacity: 1, scale: "1" }], { duration: 220, easing: "ease-out" });
+      }
+    }
+    d.querySelector(".rv-zm-close").addEventListener("click", zClose);
+    z.back.addEventListener("click", zClose);
+    z.stage.addEventListener("click", function (e) { if (e.target === z.stage) zClose(); });
+    z.cap.addEventListener("click", zClose);
+    d.querySelector(".rv-zm-top").addEventListener("click", function (e) { if (e.target === e.currentTarget) zClose(); });
+    z.prev.addEventListener("click", function () { zGo(z, -1); });
+    z.next.addEventListener("click", function () { zGo(z, 1); });
+    // Glissement (écran tactile) : un geste horizontal change de média.
+    var sx = null, sy = 0;
+    z.stage.addEventListener("pointerdown", function (e) { sx = e.clientX; sy = e.clientY; });
+    z.stage.addEventListener("pointerup", function (e) {
+      if (sx === null) return;
+      var dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) zGo(z, dx < 0 ? 1 : -1);
+    });
+    z.key = function (e) {
+      if (e.key === "Escape") { e.preventDefault(); zClose(); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); zGo(z, -1); }
+      else if (e.key === "ArrowRight") { e.preventDefault(); zGo(z, 1); }
+      else if (e.key === "Tab") {
+        var f = focusables(d);
+        if (!f.length) return;
+        var i = f.indexOf(document.activeElement);
+        if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+        else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+      }
+    };
+    z.resize = function () { zSize(z); };
+    document.addEventListener("keydown", z.key, true);
+    window.addEventListener("resize", z.resize);
+    d.querySelector(".rv-zm-close").focus({ preventScroll: true });
+  }
+  function zClose() {
+    var z = zm;
+    if (!z || z.closing) return;
+    z.closing = true;
+    document.removeEventListener("keydown", z.key, true);
+    window.removeEventListener("resize", z.resize);
+    var end = function () {
+      if (z.hidden) { z.hidden.style.visibility = ""; z.hidden = null; }
+      if (hasPop) { try { z.d.hidePopover(); } catch (_) { /* déjà fermée */ } }
+      z.d.remove();
+      lockPage(false);
+      zm = null;
+      var back = z.el && z.el.isConnected ? z.el : z.focus;
+      if (back && back.focus) back.focus({ preventScroll: true });
+    };
+    var v = z.media && z.media.tagName === "VIDEO" ? z.media : null;
+    if (v) v.pause();
+    if (still || z.spec.open === "none") { end(); return; }
+    var chrome = [z.back, z.d.querySelector(".rv-zm-top"), z.cap, z.prev, z.next];
+    chrome.forEach(function (x) { x.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: "ease-in", fill: "forwards" }); });
+    var to = z.spec.open === "zoom" ? zFrom(z, z.src) : null;
+    var a;
+    if (to) {
+      z.src.style.visibility = "hidden";
+      z.hidden = z.src;
+      a = z.media.animate([{ transform: "none", clipPath: "inset(0 round 6px)" }, to], { duration: 280, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" });
+    } else {
+      a = z.media.animate([{ opacity: 1 }, { opacity: 0, scale: "0.97" }], { duration: 180, easing: "ease-in", fill: "forwards" });
+    }
+    a.onfinish = a.oncancel = end;
+  }
+  // Fichier du média, à sa plus grande taille (action `open`, D-222).
+  function zFile(el) {
+    var m = zMediaOf(el);
+    if (m.tagName === "VIDEO") return m.currentSrc || m.src;
+    var best = { w: 0, u: m.currentSrc || m.src };
+    var sets = [m.getAttribute("srcset") || ""];
+    var pic = m.parentElement && m.parentElement.tagName === "PICTURE" ? m.parentElement : null;
+    if (pic) Array.prototype.forEach.call(pic.querySelectorAll("source"), function (s) { sets.push(s.getAttribute("srcset") || ""); });
+    sets.forEach(function (s) {
+      s.split(",").forEach(function (c) {
+        var p = c.trim().split(/\s+/), w = /^(\d+)w$/.exec(p[1] || "");
+        if (p[0] && w && parseInt(w[1], 10) > best.w) best = { w: parseInt(w[1], 10), u: p[0] };
+      });
+    });
+    return new URL(best.u, location.href).href;
+  }
+  // Média qui s'agrandit ou s'ouvre au clic : pointeur, touche Entrée ou Espace (média au clavier).
+  function zBind(src, act) {
+    var media = zMediaOf(src);
+    zCss();
+    src.setAttribute("data-rv-zoom", "");
+    if (!src.hasAttribute("tabindex") && src.tagName !== "A" && src.tagName !== "BUTTON") src.setAttribute("tabindex", "0");
+    if (act !== "open") src.setAttribute("aria-haspopup", "dialog");
+    var go = function (e) {
+      if (e) { e.preventDefault(); e.stopPropagation(); }
+      if (act === "open") window.open(zFile(src), "_blank", "noopener");
+      else zOpen(src, zSpec(act));
+    };
+    // Vidéo avec ses commandes : le clic sur les commandes reste au lecteur.
+    src.addEventListener("click", function (e) {
+      if (media.tagName === "VIDEO" && media.controls) {
+        var r = media.getBoundingClientRect();
+        if (e.clientY > r.bottom - 48) return;
+      }
+      go(e);
+    });
+    src.addEventListener("keydown", function (e) {
+      if ((e.key === "Enter" || e.key === " ") && e.target === src) go(e);
+    });
+  }
   // Action appliquée (`on`) ou défaite (`src` : déclencheur).
   function run(a, el, on, key, src) {
     // Bascule : inversée à chaque appel (survol : à l'entrée puis à la sortie).
@@ -419,6 +745,11 @@
     if (p.length !== 3) return;
     var trig = p[0], act = p[1], key = p[2];
     var each = function (on) { targets(src, key).forEach(function (t) { run(act, t, on, key, src); }); };
+    // Média agrandi ou ouvert au clic (D-222) : l'élément lui-même.
+    if (trig === "click" && key === "self" && (act === "open" || act === "zoom" || act.indexOf("zoom:") === 0)) {
+      zBind(src, act);
+      return;
+    }
     if (act.indexOf("overlay") === 0) {
       // Surimpression : cachée d'avance ; à l'appui, ouverte ou refermée ; au survol, ouverte
       // tant que le pointeur est sur le déclencheur ou sur elle.

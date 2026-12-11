@@ -1465,6 +1465,18 @@ fn edit_media(s: State<AppState>, path: String) -> Res<Vec<revel_protocol::Media
     s.core.edit_media(std::path::Path::new(&path)).map_err(err)
 }
 
+/// Format d'une vidéo ou d'un son du site (fiche du média, D-222).
+#[tauri::command]
+fn media_format(
+    s: State<AppState>,
+    path: String,
+    url: String,
+) -> Res<Option<revel_protocol::MediaFormat>> {
+    s.core
+        .media_format(std::path::Path::new(&path), &url)
+        .map_err(err)
+}
+
 /// Images en ligne d'un site ouvert (adresses, D-128).
 #[tauri::command]
 fn media_online(s: State<AppState>, path: String) -> Res<Vec<String>> {
@@ -1723,12 +1735,17 @@ fn canvas_protocol(
         let mut builder = tauri::http::Response::builder()
             .header(tauri::http::header::CONTENT_TYPE, r.content_type)
             .header(tauri::http::header::CACHE_CONTROL, "no-store")
-            .header(tauri::http::header::ACCEPT_RANGES, "bytes");
+            .header(tauri::http::header::ACCEPT_RANGES, "bytes")
+            // Vignettes des vidéos (D-222) : image du film dessinée dans un canevas de l'interface,
+            // d'une autre origine ; sans cet en-tête le canevas serait illisible.
+            .header(tauri::http::header::ACCESS_CONTROL_ALLOW_ORIGIN, "*");
         let mut status = r.status;
         let mut body = r.body;
         // Vidéos et sons : lecture par morceaux demandée par le lecteur du navigateur.
         if status == 200
-            && let Some((start, end)) = range.as_deref().and_then(|h| byte_range(h, body.len()))
+            && let Some((start, end)) = range
+                .as_deref()
+                .and_then(|h| revel_core::canvas::byte_range(h, body.len()))
         {
             builder = builder.header(
                 tauri::http::header::CONTENT_RANGE,
@@ -1743,30 +1760,6 @@ fn canvas_protocol(
             .unwrap_or_else(|_| tauri::http::Response::new(Vec::new()));
         responder.respond(response);
     });
-}
-
-/// Morceau demandé par un en-tête `Range: bytes=début-fin` (un seul morceau ; `bytes=-n` : les
-/// n derniers octets), borné à la taille ; `None` si l'en-tête ne se lit pas ou sort du fichier.
-fn byte_range(header: &str, len: usize) -> Option<(usize, usize)> {
-    let spec = header.trim().strip_prefix("bytes=")?;
-    if spec.contains(',') || len == 0 {
-        return None;
-    }
-    let (a, b) = spec.split_once('-')?;
-    let (a, b) = (a.trim(), b.trim());
-    let (start, end) = if a.is_empty() {
-        let n: usize = b.parse().ok()?;
-        (len.saturating_sub(n), len - 1)
-    } else {
-        let start: usize = a.parse().ok()?;
-        let end = if b.is_empty() {
-            len - 1
-        } else {
-            b.parse::<usize>().ok()?.min(len - 1)
-        };
-        (start, end)
-    };
-    (start <= end && start < len).then_some((start, end))
 }
 
 /// Site à ouvrir dans l'éditeur au démarrage : argument `--open DOSSIER` (ou `--open=DOSSIER`),
@@ -1922,6 +1915,7 @@ pub fn run() {
             edit_pages,
             edit_stamp,
             edit_media,
+            media_format,
             edit_locale_data,
             translate_can,
             translate,
@@ -1985,7 +1979,8 @@ pub fn run() {
 
 #[cfg(test)]
 mod tests {
-    use super::{byte_range, open_arg};
+    use super::open_arg;
+    use revel_core::canvas::byte_range;
 
     /// Lecture des vidéos dans l'aperçu : morceaux demandés par le lecteur.
     #[test]

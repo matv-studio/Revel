@@ -473,6 +473,9 @@ const ACTS: &[(&str, &str)] = &[
     ("spin", "act-spin"),
     ("sound", "act-sound"),
     ("music", "act-music"),
+    // Média agrandi ou son fichier ouvert (D-222), aussi dans Styles › Au clic.
+    ("zoom", "act-zoom"),
+    ("open", "act-open"),
     // Ajouter une classe : en dernier, pas proposé d'abord (audit § 3, D-210).
     ("class", "act-class"),
 ];
@@ -648,7 +651,10 @@ fn ActionsSection(at: StoredValue<Target>) -> impl IntoView {
                         Act::Music(_) => ("music", None),
                         Act::Overlay(_) => ("overlay", None),
                         Act::Close => ("close", None),
+                        Act::Zoom(_) => ("zoom", None),
+                        Act::Open => ("open", None),
                     };
+                    let zoom = match &r.act { Act::Zoom(z) => Some(z.clone()), _ => None };
                     let overlay = match &r.act { Act::Overlay(o) => Some(o.clone()), _ => None };
                     // Déclencheur une fois ouvert ou une fois copié (D-217).
                     let look = match &r.act {
@@ -710,6 +716,9 @@ fn ActionsSection(at: StoredValue<Target>) -> impl IntoView {
                                             Act::Overlay(revel_edit::actions::Overlay::new(revel_edit::actions::Place::Center))
                                         }
                                         "close" => Act::Close,
+                                        // Le média lui-même, agrandi ou ouvert.
+                                        "zoom" => { r.target = "self".into(); Act::Zoom(revel_edit::actions::Zoom::default()) }
+                                        "open" => { r.target = "self".into(); Act::Open }
                                         "toggle" => Act::Toggle,
                                         "show" => Act::Show,
                                         "hide" => Act::Hide,
@@ -758,6 +767,9 @@ fn ActionsSection(at: StoredValue<Target>) -> impl IntoView {
                             })}
                             {sounds.map(|a| audio_settings(ui, ed, i, a, edit))}
                             {overlay.map(|o| overlay_settings(ui, ed, i, o, edit))}
+                            {zoom.map(|z| crate::mediaclick::zoom_rows(ui, ed, z, move |f| edit(i, Box::new(move |r| {
+                                if let Act::Zoom(x) = &mut r.act { f(x) }
+                            }))))}
                             {class.map(|c| {
                                 // Classes du site proposées (états `is-…` d'abord) ; nom refusé : dit pourquoi.
                                 let bad = RwSignal::new(false);

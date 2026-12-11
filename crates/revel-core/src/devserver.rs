@@ -118,6 +118,10 @@ impl Core {
             "demo_install" => json(None::<revel_protocol::SiteSummary>),
             "edit_pages" => json(self.edit_pages(site).map_err(f)?),
             "edit_media" => json(self.edit_media(site).map_err(f)?),
+            "media_format" => json(
+                self.media_format(site, &arg::<String>(args, "url")?)
+                    .map_err(f)?,
+            ),
             "edit_locale_data" => json(
                 self.edit_locale_data(site, &arg::<String>(args, "code")?)
                     .map_err(f)?,
@@ -427,53 +431,85 @@ pub async fn serve(
     let listener = tokio::net::TcpListener::bind(SocketAddr::from(([127, 0, 0, 1], port))).await?;
     let base = format!("http://{}/", listener.local_addr()?);
     ready(&base);
-    let app = axum::Router::new().fallback(move |method: Method, uri: Uri, body: String| {
-        let core = core.clone();
-        let site = site.clone();
-        let base = base.clone();
-        async move {
-            if method == Method::OPTIONS {
-                return response(204, "text/plain", Vec::new());
-            }
-            let path = uri.path().to_string();
-            if let Some(cmd) = path.strip_prefix(INVOKE_PREFIX) {
-                if !bridge || method != Method::POST {
-                    return response(404, "text/plain", b"introuvable".to_vec());
+    let app = axum::Router::new().fallback(
+        move |method: Method, uri: Uri, headers: axum::http::HeaderMap, body: String| {
+            let core = core.clone();
+            let site = site.clone();
+            let base = base.clone();
+            async move {
+                if method == Method::OPTIONS {
+                    return response(204, "text/plain", Vec::new());
                 }
-                let cmd = cmd.to_string();
-                let r = tokio::task::spawn_blocking(move || {
-                    let args: Value = serde_json::from_str(&body).unwrap_or(Value::Null);
-                    core.bridge_invoke(&site, &base, &cmd, &args)
-                })
-                .await
-                .unwrap_or_else(|e| Err(Failure::detail(e.to_string())));
-                return match r {
-                    Ok(v) => response(200, "application/json", v.to_string().into_bytes()),
-                    Err(f) => response(
-                        400,
-                        "application/json",
-                        serde_json::to_vec(&f).unwrap_or_default(),
-                    ),
-                };
+                let path = uri.path().to_string();
+                if let Some(cmd) = path.strip_prefix(INVOKE_PREFIX) {
+                    if !bridge || method != Method::POST {
+                        return response(404, "text/plain", b"introuvable".to_vec());
+                    }
+                    let cmd = cmd.to_string();
+                    let r = tokio::task::spawn_blocking(move || {
+                        let args: Value = serde_json::from_str(&body).unwrap_or(Value::Null);
+                        core.bridge_invoke(&site, &base, &cmd, &args)
+                    })
+                    .await
+                    .unwrap_or_else(|e| Err(Failure::detail(e.to_string())));
+                    return match r {
+                        Ok(v) => response(200, "application/json", v.to_string().into_bytes()),
+                        Err(f) => response(
+                            400,
+                            "application/json",
+                            serde_json::to_vec(&f).unwrap_or_default(),
+                        ),
+                    };
+                }
+                // Adresse avec sa requête (canevas des composants : `?component=…`).
+                let full = uri
+                    .path_and_query()
+                    .map(|p| p.as_str().to_string())
+                    .unwrap_or_else(|| path.clone());
+                let r =
+                    tokio::task::spawn_blocking(move || match full.strip_prefix(PREVIEW_PREFIX) {
+                        Some(rest) if bridge => core.preview_respond(&format!("/{rest}")),
+                        _ => core.canvas_respond(&full),
+                    })
+                    .await
+                    .unwrap_or_else(|e| CanvasResponse {
+                        status: 500,
+                        content_type: "text/plain".into(),
+                        body: e.to_string().into_bytes(),
+                    });
+                // Vidéos et sons : morceaux demandés par le lecteur (déplacement dans la lecture),
+                // comme dans l'application.
+                let range = headers
+                    .get("range")
+                    .and_then(|v| v.to_str().ok())
+                    .filter(|_| r.status == 200)
+                    .and_then(|h| crate::canvas::byte_range(h, r.body.len()));
+                match range {
+                    Some((start, end)) => {
+                        let len = r.body.len();
+                        let mut resp = response(206, &r.content_type, r.body[start..=end].to_vec());
+                        let h = resp.headers_mut();
+                        if let Ok(v) = format!("bytes {start}-{end}/{len}").parse() {
+                            h.insert("content-range", v);
+                        }
+                        h.insert(
+                            "accept-ranges",
+                            axum::http::HeaderValue::from_static("bytes"),
+                        );
+                        resp
+                    }
+                    None => {
+                        let mut resp = response(r.status, &r.content_type, r.body);
+                        resp.headers_mut().insert(
+                            "accept-ranges",
+                            axum::http::HeaderValue::from_static("bytes"),
+                        );
+                        resp
+                    }
+                }
             }
-            // Adresse avec sa requête (canevas des composants : `?component=…`).
-            let full = uri
-                .path_and_query()
-                .map(|p| p.as_str().to_string())
-                .unwrap_or_else(|| path.clone());
-            let r = tokio::task::spawn_blocking(move || match full.strip_prefix(PREVIEW_PREFIX) {
-                Some(rest) if bridge => core.preview_respond(&format!("/{rest}")),
-                _ => core.canvas_respond(&full),
-            })
-            .await
-            .unwrap_or_else(|e| CanvasResponse {
-                status: 500,
-                content_type: "text/plain".into(),
-                body: e.to_string().into_bytes(),
-            });
-            response(r.status, &r.content_type, r.body)
-        }
-    });
+        },
+    );
     // Fichiers envoyés par l'interface (polices, médias importés) : pas de limite de 2 Mo, comme
     // dans l'application de bureau (serveur local seulement).
     let app = app.layer(axum::extract::DefaultBodyLimit::max(512 * 1024 * 1024));

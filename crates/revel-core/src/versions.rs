@@ -332,6 +332,9 @@ impl Core {
         if r.pulled > 0 || r.merged {
             self.received(path, before.as_deref())?;
         }
+        if r.conflicts.is_empty() {
+            self.thumb_due(path);
+        }
         Ok(sync_info(r, path))
     }
 
@@ -376,6 +379,9 @@ impl Core {
                 out.pushed = info.pushed;
                 out.conflicts = info.conflicts;
                 out.items = info.items;
+                if out.conflicts.is_empty() {
+                    self.thumb_due(path);
+                }
             } else {
                 out.waiting = true;
             }
@@ -401,6 +407,11 @@ impl Core {
         out.authors = r.authors;
         if v::status(path)?.ahead > 0 {
             out.pushed = v::send(path, token.as_deref())?;
+        }
+        // Synchronisation automatique : image de la page d'accueil reprise si des versions sont
+        // arrivées ou parties (D-222).
+        if out.pulled > 0 || out.pushed > 0 {
+            self.thumb_due(path);
         }
         Ok(out)
     }

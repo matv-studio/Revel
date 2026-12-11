@@ -3,7 +3,7 @@
 # le cœur.
 [package]
 name = "revel-ui"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2024"
 publish = false
 license = "MIT"
@@ -31,7 +31,7 @@ web-sys = { version = "0.3", features = [
     "FocusEvent", "InputEvent", "HtmlCanvasElement", "CanvasRenderingContext2d",
     "HtmlTemplateElement", "DocumentFragment",
     "AddEventListenerOptions", "HtmlTextAreaElement", "HtmlDetailsElement", "File", "FileList", "Blob", "HtmlImageElement",
-    "ScrollBehavior", "MediaQueryList", "Url",
+    "ScrollBehavior", "MediaQueryList", "Url", "HtmlMediaElement", "HtmlVideoElement", "HtmlAudioElement", "ImageData",
 ] }
 # Texte riche en Markdown (vue CMS) : Markdown -> HTML dans l'éditeur visuel (même lecteur que
 # la génération du site).

@@ -263,6 +263,10 @@ pub fn start(ui: Ui, path: String, ids: Vec<String>, dry_run: bool, skip_checks:
         ui.deploys.update(|d| d.retain(|r| r.done.is_some()));
         ui.activity.set(None);
         ui.publish_rev.update(|n| *n += 1);
+        // Vignette de l'accueil reprise après une publication réussie (D-222).
+        if ok && !dry_run {
+            crate::sitethumb::retake(ui, path.clone());
+        }
     });
 }
 

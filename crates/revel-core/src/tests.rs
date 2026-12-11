@@ -3305,6 +3305,13 @@ fn vignettes_des_sites() {
     let c = core(d.path());
     let site = sample_site(d.path(), &c);
     let path = site.display().to_string();
+    // Jamais choisie : image de la page d'accueil, à prendre (D-222).
+    let r = c
+        .recent_sites()
+        .into_iter()
+        .find(|r| r.path == path)
+        .unwrap();
+    assert!(r.homepage && !r.chosen && r.image_stale);
     assert!(
         c.set_site_thumb(&path, Some("rouge".into()), false)
             .is_err()
@@ -3317,7 +3324,7 @@ fn vignettes_des_sites() {
         .find(|r| r.path == path)
         .unwrap();
     assert_eq!(r.color.as_deref(), Some("#ff5c35"));
-    assert!(r.image.is_none() && !r.image_stale);
+    assert!(r.chosen && !r.homepage && r.image.is_none() && !r.image_stale);
     c.set_site_thumb(&path, None, true).unwrap();
     let r = c
         .recent_sites()
@@ -3341,6 +3348,24 @@ fn vignettes_des_sites() {
         r.image.as_deref(),
         Some("data:image/jpeg;base64,/9j/4AAQSkZJRg==")
     );
+    assert!(!r.image_stale);
+    // Publié ou synchronisé depuis : image à reprendre (D-222).
+    std::thread::sleep(std::time::Duration::from_millis(1100));
+    c.thumb_due(&site);
+    let r = c
+        .recent_sites()
+        .into_iter()
+        .find(|r| r.path == path)
+        .unwrap();
+    assert!(r.image_stale && r.due.is_some());
+    std::thread::sleep(std::time::Duration::from_millis(1100));
+    c.save_site_thumb(&path, "data:image/jpeg;base64,/9j/4AAQSkZJRg==")
+        .unwrap();
+    let r = c
+        .recent_sites()
+        .into_iter()
+        .find(|r| r.path == path)
+        .unwrap();
     assert!(!r.image_stale);
     // Site modifié depuis : image à reprendre. Réouvert : choix gardé ; jamais l'image dans l'état.
     std::thread::sleep(std::time::Duration::from_millis(20));

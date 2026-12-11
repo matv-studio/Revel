@@ -248,6 +248,10 @@ pub fn Versions(site: SiteSummary) -> impl IntoView {
                 Ok(Some(info)) => {
                     // Synchronisation automatique (D-108) : reprise une fois rien à choisir.
                     if info.conflicts.is_empty() {
+                        // Vignette de l'accueil reprise après une synchronisation (D-222).
+                        if let Some(p) = path.try_get_value() {
+                            crate::sitethumb::retake(ui, p);
+                        }
                         let _ = ui.sync.try_update(|s| {
                             s.paused = None;
                             s.waiting = false;

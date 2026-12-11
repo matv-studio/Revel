@@ -6,8 +6,30 @@ solutions, méthodes et pièges. Les emplacements propres à l'ordinateur de l'u
 `<dossier Revel du PC>` ; l'adresse du chat en cours est donnée par le rappel système de chaque nouveau chat.
 Produite par `tools/etat-public.py`, mise à jour en même temps que la note (règle de la section « Reprise »).
 
-Mis à jour le 11/12/2026 (publication dans `docs/` de la branche des sources, compte gardé, corrections de la 1.0.1, D-221 ; accordéon de MATV, volets ouverts par la sélection, D-220 ; essais de l'éditeur sur Eyecandy et défauts corrigés, D-219 ; relecture MATV, noms des icônes traduits, outil Previous / Next, import des collections, détails mineurs, D-218 ; outils d'Eyecandy refaits, aperçus du référencement, suppression définitive, D-217 ; suppression d'un site sous Windows, titre partagé, maquettes D-216 ; modèles par calque, D-214 ; Eyecandy Demo et site de démonstration, D-215 ; version 0.9.0). Section « Reprise » ajoutée le 21/10/2026 pour continuer
+Mis à jour le 11/12/2026 (vignette de l'accueil reprise à la publication et à la synchronisation, vidéos dans Médias, média au clic, version 1.0.1, D-222 ; publication dans `docs/` de la branche des sources, compte gardé, corrections de la 1.0.1, D-221 ; accordéon de MATV, volets ouverts par la sélection, D-220 ; essais de l'éditeur sur Eyecandy et défauts corrigés, D-219 ; relecture MATV, noms des icônes traduits, outil Previous / Next, import des collections, détails mineurs, D-218 ; outils d'Eyecandy refaits, aperçus du référencement, suppression définitive, D-217 ; suppression d'un site sous Windows, titre partagé, maquettes D-216 ; modèles par calque, D-214 ; Eyecandy Demo et site de démonstration, D-215 ; version 0.9.0). Section « Reprise » ajoutée le 21/10/2026 pour continuer
 dans un nouveau chat du projet « Sites Webs » sans perdre la façon de travailler.
+
+## 11/12/2026 (fin) : vignette reprise, vidéos dans Médias, média au clic, version 1.0.1 (D-222)
+
+- **Demande** : maquettes validées (vidéos, au clic) sauf la capture, qui reste dans l'accueil (« c'est juste
+  la logique à implémenter ») ; puis la 1.0.1 en brouillon.
+- **Fait** : vignette jamais choisie = page d'accueil, reprise après publication et synchronisation ;
+  miniatures, lecture sur place et lecteur des vidéos ; format lu dans le fichier (`mediaprobe.rs`) ; section
+  « Au clic » (Agrandir, Ouvrir le fichier, Lien) et visionneuse du site (`actions.js`) ; aide (fr, en) ;
+  charte (§ 6, § 10.5, § 16 ; canevas : planches « Ajouts D-221, D-222 ») ; version 1.0.1, notes
+  `docs/notes/v1.0.1.md`.
+- **Essais** : `tools/d222-e2e.mjs` (vidéo fictive `tools/fixtures/essai.webm`), ajouté à
+  `/home/claude/work/run-e2e.sh` (site `ec22`, pont 8196).
+- **Méthodes** : `/home/claude/work/v101/zoomtest.mjs` (visionneuse sur une page statique, script du site
+  débarrassé de ses commentaires comme `strip`), `video.mjs` (vignettes et lecteur) ; maquettes
+  `tools/maquettes/lot-d221.mjs`.
+- **Pièges** :
+  - Chromium de Playwright lit le H.264 ici (`canPlayType` : « probably ») ;
+  - `muted` posé en attribut sur une vidéo créée par le script ne coupe pas le son : `prop:muted` ;
+  - une liste à clé (`For`) ne redessine pas une ligne dont un champ hors de la clé change (marque du calque) ;
+  - le pont de développement ne répondait pas aux demandes de morceaux : déplacement impossible dans une
+    vidéo (corrigé, `Range`) ;
+  - un nœud sans attributs n'a pas de clé `attrs` dans le document (essais).
 
 ## 11/12/2026 (suite) : site MATV perdu à la publication, corrections de la 1.0.1 (D-221)
 

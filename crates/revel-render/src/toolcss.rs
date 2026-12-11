@@ -423,7 +423,11 @@ mod tests {
         // Volet d'accordéon : contenu qui glisse, hors de `:where` pour la partie ajoutée.
         let acc = base_css(
             "accordion-group",
-            BASES.iter().find(|(k, _)| *k == "accordion-group").unwrap().1,
+            BASES
+                .iter()
+                .find(|(k, _)| *k == "accordion-group")
+                .unwrap()
+                .1,
         );
         assert!(acc.contains("@media (prefers-reduced-motion:no-preference){:where([data-revel-base=\"accordion-group\"]>details:not(:has(>:not(summary)~:not(summary))))::details-content{display:grid;"));
         assert!(acc.contains(")::details-content{grid-template-rows:1fr}"));

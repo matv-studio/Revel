@@ -25,8 +25,10 @@
 .topbar {
   grid-area: top;
   position: relative;
-  z-index: 4;                       /* l'onglet actif recouvre le contour du plateau ; ses menus
-                                       (profil, publication) passent devant le contenu */
+  /* L'onglet actif recouvre le contour du plateau ; ses menus (aperçu, profil, publication,
+     synchronisation) passent devant tout l'espace de travail : barre de l'éditeur (45), aperçu
+     (46), sous les boîtes de dialogue (50) et les menus contextuels (80). */
+  z-index: 48;
   display: grid;
   /* Vues au centre tant que la place le permet ; sinon les actions gardent leur largeur et les vues
      se décalent vers la gauche, sans jamais passer sous elles (fenêtre de 960 px : « Undo »

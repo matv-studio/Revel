@@ -8,6 +8,10 @@
 //! 3. si l'arbre est identique à celui de la branche, rien n'est envoyé ;
 //! 4. sinon un commit est créé au-dessus de la branche distante, puis envoyé (avance rapide
 //!    uniquement : si la branche a changé entre-temps, l'envoi est refusé, rien n'est écrasé).
+//!
+//! Branche qui porte les sources d'un site Revel (`site.revel.json` à sa racine, D-221) : le site
+//! généré va dans son dossier `docs/` (GitHub Pages sert `/docs`), le reste de la branche est
+//! gardé tel quel. Jamais le site généré à la place des sources.
 
 use crate::GitError;
 use git2::{
@@ -38,7 +42,15 @@ pub struct Target<'a> {
     pub author_name: &'a str,
     pub author_email: &'a str,
     pub message: &'a str,
+    /// Dossier de la branche où publier (`docs`) ; `None` : la racine, sauf si la branche porte
+    /// les sources d'un site Revel (alors `docs`).
+    pub folder: Option<&'a str>,
 }
+
+/// Fichier qui signale les sources d'un site Revel à la racine d'une branche.
+pub const SITE_FILE: &str = "site.revel.json";
+/// Dossier de la branche des sources où va le site généré (source « /docs » de GitHub Pages).
+pub const SOURCES_FOLDER: &str = "docs";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Event {
@@ -70,6 +82,8 @@ pub struct Report {
     pub up_to_date: bool,
     /// Simulation : rien n'a été envoyé.
     pub dry_run: bool,
+    /// Dossier de la branche où le site a été publié (`None` : la racine).
+    pub folder: Option<String>,
 }
 
 pub(crate) fn callbacks<'a>(token: Option<&'a str>) -> RemoteCallbacks<'a> {
@@ -250,14 +264,32 @@ pub fn publish_dir(
         done: RefCell::new(0),
         total,
     };
-    let tree_id = with_extras(&repo, b.tree(dir, on_event)?, extras)?;
-    let tree = repo.find_tree(tree_id)?;
+    let site_tree = with_extras(&repo, b.tree(dir, on_event)?, extras)?;
     let parent_commit = parent.map(|p| repo.find_commit(p)).transpose()?;
     let parent_tree = parent_commit.as_ref().map(|c| c.tree()).transpose()?;
+    // Sources d'un site Revel sur la branche : le site généré dans `docs/`, le reste gardé.
+    let holds_sources = parent_tree
+        .as_ref()
+        .is_some_and(|t| t.get_name(SITE_FILE).is_some());
+    let folder = target
+        .folder
+        .map(|f| f.trim_matches('/'))
+        .filter(|f| !f.is_empty())
+        .or(holds_sources.then_some(SOURCES_FOLDER));
+    let tree_id = match folder {
+        Some(f) => {
+            let mut tb = repo.treebuilder(parent_tree.as_ref())?;
+            tb.insert(f, site_tree, 0o040000)?;
+            tb.write()?
+        }
+        None => site_tree,
+    };
+    let tree = repo.find_tree(tree_id)?;
 
     let mut report = Report {
         created: parent.is_none(),
         dry_run,
+        folder: folder.map(str::to_string),
         ..Default::default()
     };
     // Différences avec la branche publiée.
@@ -275,12 +307,13 @@ pub fn publish_dir(
         }
     }
     let mut files = 0;
-    tree.walk(git2::TreeWalkMode::PreOrder, |_, e| {
-        if e.kind() == Some(ObjectType::Blob) {
-            files += 1;
-        }
-        git2::TreeWalkResult::Ok
-    })?;
+    repo.find_tree(site_tree)?
+        .walk(git2::TreeWalkMode::PreOrder, |_, e| {
+            if e.kind() == Some(ObjectType::Blob) {
+                files += 1;
+            }
+            git2::TreeWalkResult::Ok
+        })?;
     report.total_files = files;
 
     if parent_tree.as_ref().is_some_and(|t| t.id() == tree_id) {
@@ -337,7 +370,85 @@ mod tests {
             author_name: "Revel",
             author_email: "revel@example.invalid",
             message: "Publication",
+            folder: None,
         }
+    }
+
+    /// Branche des sources d'un site Revel (une seule branche, D-221) : le site généré va dans
+    /// `docs/`, les sources restent ; republier ne touche que `docs/`.
+    #[test]
+    fn branche_des_sources_gardee() {
+        let tmp = tempfile::tempdir().unwrap();
+        let remote = tmp.path().join("distant.git");
+        let distant = Repository::init_bare(&remote).unwrap();
+        // Branche `main` du dépôt du site : sources (site.revel.json, content/).
+        let work = tmp.path().join("travail");
+        let w = Repository::init(&work).unwrap();
+        std::fs::create_dir_all(work.join("content")).unwrap();
+        std::fs::write(work.join("site.revel.json"), "{}").unwrap();
+        std::fs::write(work.join("content/a.md"), "# A").unwrap();
+        let mut idx = w.index().unwrap();
+        idx.add_all(["*"], git2::IndexAddOption::DEFAULT, None)
+            .unwrap();
+        let t = w.find_tree(idx.write_tree().unwrap()).unwrap();
+        let sig = Signature::now("Revel", "revel@example.invalid").unwrap();
+        w.commit(Some("refs/heads/main"), &sig, &sig, "Sources", &t, &[])
+            .unwrap();
+        let mut r = w.remote_anonymous(remote.to_str().unwrap()).unwrap();
+        r.push(&["refs/heads/main:refs/heads/main"], None).unwrap();
+
+        let site = tmp.path().join("site");
+        std::fs::create_dir_all(&site).unwrap();
+        std::fs::write(site.join("index.html"), "<h1>Accueil</h1>").unwrap();
+        let url = remote.to_str().unwrap();
+        let main = Target {
+            branch: "main",
+            ..target(url)
+        };
+        let extras = Extras {
+            nojekyll: true,
+            cname: Some("www.exemple.fr".into()),
+        };
+        let none = |_: Event| {};
+        let rep = publish_dir(
+            &site,
+            &tmp.path().join("cache"),
+            &main,
+            &extras,
+            false,
+            &none,
+        )
+        .unwrap();
+        assert_eq!(rep.folder.as_deref(), Some("docs"));
+        assert_eq!(
+            (rep.added, rep.deleted, rep.total_files),
+            (3, 0, 3),
+            "{rep:?}"
+        );
+        let tree = distant
+            .find_reference("refs/heads/main")
+            .unwrap()
+            .peel_to_commit()
+            .unwrap()
+            .tree()
+            .unwrap();
+        assert!(tree.get_name("site.revel.json").is_some() && tree.get_name("content").is_some());
+        assert!(tree.get_name("index.html").is_none(), "rien à la racine");
+        let docs = tree.get_name("docs").unwrap().to_object(&distant).unwrap();
+        let docs = docs.as_tree().unwrap();
+        assert!(docs.get_name("index.html").is_some() && docs.get_name("CNAME").is_some());
+        // Republier : seul `docs/` change.
+        std::fs::write(site.join("index.html"), "<h1>Accueil 2</h1>").unwrap();
+        let rep = publish_dir(
+            &site,
+            &tmp.path().join("cache"),
+            &main,
+            &extras,
+            false,
+            &none,
+        )
+        .unwrap();
+        assert_eq!((rep.added, rep.modified, rep.deleted), (0, 1, 0), "{rep:?}");
     }
 
     #[test]

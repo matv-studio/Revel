@@ -38,14 +38,30 @@ impl Core {
         if !t.needs_refresh(github::now()) {
             return Ok(t);
         }
+        // Un renouvellement à la fois ; jeton relu une fois le tour venu (déjà renouvelé par un
+        // autre appel : gardé tel quel). Le jeton de renouvellement ne sert qu'une fois (D-221).
+        let _tour = self
+            .github_refresh
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let t = self.github_token_raw()?.ok_or(CoreError::GithubSignedOut)?;
+        if !t.needs_refresh(github::now()) {
+            return Ok(t);
+        }
         match github::refresh(&t) {
             Ok(n) => {
                 self.store_github_token(&n)?;
                 Ok(n)
             }
             Err(revel_git::GitError::SignedOut) => {
-                self.github_disconnect()?;
-                Err(CoreError::GithubSignedOut)
+                // Jeton changé entre-temps (autre fenêtre de Revel) : pas de déconnexion.
+                match self.github_token_raw()? {
+                    Some(now) if now.refresh_token != t.refresh_token => Ok(now),
+                    _ => {
+                        self.github_disconnect()?;
+                        Err(CoreError::GithubSignedOut)
+                    }
+                }
             }
             Err(e) => Err(e.into()),
         }
@@ -235,6 +251,10 @@ impl Core {
             cname: domain.clone(),
         };
         let branch_c = branch.clone();
+        // Branche qui porte les versions du site lui-même (même dépôt, même branche) : site
+        // publié dans `docs/`, sources gardées, même avant le premier envoi des sources (D-221).
+        let own = revel_git::versions::github_origin(site)
+            .is_some_and(|(r, b)| r.eq_ignore_ascii_case(&repo) && b == branch);
         let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel::<DeployEvent>();
         let job = tokio::task::spawn_blocking(move || {
             let target = Target {
@@ -244,6 +264,9 @@ impl Core {
                 author_name: &login,
                 author_email: &email,
                 message: &message,
+                // Branche des sources du site : `docs/` (D-221) ; sinon choisi par la publication
+                // (`site.revel.json` à la racine de la branche).
+                folder: own.then_some(revel_git::publish::SOURCES_FOLDER),
             };
             revel_git::publish::publish_dir(&out, &cache, &target, &extras, dry_run, &|e| {
                 let _ = tx.send(match e {
@@ -269,13 +292,22 @@ impl Core {
             let full = repo.clone();
             let b = branch.clone();
             let d = domain.clone();
+            // Site publié dans `docs/` de la branche des sources : GitHub Pages servi de `/docs`.
+            let path = report
+                .folder
+                .as_ref()
+                .map_or_else(|| "/".to_string(), |f| format!("/{f}"));
+            let source = match &report.folder {
+                Some(f) => format!("{branch} /{f}"),
+                None => branch.clone(),
+            };
             let (enabled, html) =
-                blocking(move || Client::new(&access).ensure_pages(&full, &b, d.as_deref()))
+                blocking(move || Client::new(&access).ensure_pages(&full, &b, &path, d.as_deref()))
                     .await
                     .map_err(|e| match e {
                         // Le site est sur la branche : seule l'activation manque, à faire dans GitHub.
                         CoreError::Git(revel_git::GitError::Api(st, d)) => {
-                            CoreError::GithubPages(repo.clone(), branch.clone(), st, d)
+                            CoreError::GithubPages(repo.clone(), source.clone(), st, d)
                         }
                         e => e,
                     })?;

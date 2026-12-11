@@ -96,3 +96,36 @@ pub fn Cms() -> impl IntoView {
         </div>
     }
 }
+
+/// Panneau posé par-dessus sa colonne (paramètres d'une page, détails d'un média) : suit la
+/// place de la colonne ou de la fenêtre flottante qui le porte (largeur changée à la poignée,
+/// fenêtre redimensionnée), tant qu'il est ouvert (D-221). `rect` : gauche, haut, largeur, hauteur.
+pub(crate) fn follow_host(el: &web_sys::Element, rect: RwSignal<Option<(f64, f64, f64, f64)>>) {
+    use wasm_bindgen::JsCast;
+    let Some(host) = el.closest(".dock-col, .dock-float").ok().flatten() else {
+        return;
+    };
+    let measure = {
+        let host = host.clone();
+        move || {
+            let b = host.get_bounding_client_rect();
+            let _ = rect.try_set(Some((b.left(), b.top(), b.width(), b.height())));
+        }
+    };
+    measure();
+    let cb = wasm_bindgen::closure::Closure::<dyn Fn()>::new(measure.clone());
+    let Ok(ro) = web_sys::ResizeObserver::new(cb.as_ref().unchecked_ref()) else {
+        return;
+    };
+    ro.observe(&host);
+    let on_resize = window_event_listener(leptos::ev::resize, move |_| measure());
+    // Observateur et rappel gardés sur ce fil (interface en wasm), libérés à la fermeture.
+    let kept = StoredValue::new_local(Some((ro, cb)));
+    on_cleanup(move || {
+        if let Some(Some((ro, cb))) = kept.try_update_value(|k| k.take()) {
+            ro.disconnect();
+            drop(cb);
+        }
+        on_resize.remove();
+    });
+}

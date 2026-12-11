@@ -632,7 +632,13 @@ impl TreeCtx {
                 self.creating_page.set(Some(p1.clone()))
             })
             .icon(icons::plus),
+            // Dossier déplié d'abord : la ligne du nouveau sous-dossier, à nommer, s'y montre.
             CtxItem::new(ui.now("library-new-subfolder", &[]), move || {
+                self.open.update(|o| {
+                    if !o.contains(&format!("p:{p2}")) {
+                        o.push(format!("p:{p2}"))
+                    }
+                });
                 self.creating_folder.set(Some(p2.clone()))
             })
             .icon(icons::folder_plus),
@@ -1198,24 +1204,7 @@ pub fn Pages() -> impl IntoView {
     // la hauteur nécessaire (comme Webflow).
     let root = NodeRef::<leptos::html::Div>::new();
     let rect = RwSignal::new(None::<(f64, f64, f64, f64)>);
-    let measure = move || {
-        let r = root.get_untracked().and_then(|el| {
-            let host = el.closest(".dock-col, .dock-float").ok().flatten()?;
-            let b = host.get_bounding_client_rect();
-            Some((b.left(), b.top(), b.width(), b.height()))
-        });
-        rect.set(r);
-    };
-    let on_resize = window_event_listener(leptos::ev::resize, move |_| {
-        if settings.get_untracked().is_some() {
-            measure()
-        }
-    });
-    on_cleanup(move || on_resize.remove());
-    let on_settings = Callback::new(move |id: String| {
-        measure();
-        settings.set(Some(id))
-    });
+    let on_settings = Callback::new(move |id: String| settings.set(Some(id)));
     let close = Callback::new(move |_| settings.set(None));
     // Clic droit dans le vide du panneau (D-196, maquette validée le 24/11/2026).
     let collapse = RwSignal::new(0u32);
@@ -1278,13 +1267,19 @@ pub fn Pages() -> impl IntoView {
     };
     view! {
         <div class="panel-list pages" node_ref=root data-menu="pages-empty" on:contextmenu=empty_menu>
-            {move || settings.get().map(|id| view! {
+            {move || settings.get().map(|id| {
+                // Suit la colonne qui le porte (largeur réglée à sa poignée, D-221).
+                if let Some(el) = root.get_untracked() {
+                    crate::panels::follow_host(&el, rect);
+                }
+                view! {
                 <div class="page-settings-overlay" style=move || rect.get().map(|(x, y, w, h)| format!("left:{x}px;top:{y}px;width:{w}px;height:{h}px")).unwrap_or_default()>
                     {match id.strip_prefix("layout:") {
                         Some(l) => view! { <crate::pagesettings::TemplateSettings layout=l.to_string() on_close=close/> }.into_any(),
                         None => view! { <crate::pagesettings::PageSettings id=id on_close=close/> }.into_any(),
                     }}
                 </div>
+                }
             })}
             {move || match settings.get() {
                 Some(_) => ().into_any(),

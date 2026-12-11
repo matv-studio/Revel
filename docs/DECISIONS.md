@@ -3884,3 +3884,55 @@ commit-les dans GitHub ».
   `aria-hidden`), contenu qui apparaît en fondu ; noms de logiciels corrigés et 14 descriptions traduites.
   Tout réglable dans le panneau (états Survol et Ouvert) ; `revel audit` à 0.
 - En suspens : glissement d'un volet à plusieurs calques (attend `interpolate-size` hors de Chromium).
+
+## D-221 — Publication GitHub Pages dans `docs/` de la branche des sources ; compte gardé ; corrections de la 1.0.1 (11/12/2026)
+
+Incident signalé par l'utilisateur (11/12) : « Depuis la maj 1.0 de revel il m'a perdu mon compte github, et
+les infos de publication […] quand j'ai publish (qui a aussi affiché success) rien n'a été déployé. Il a fait
+les maj dans main, site settings sur main (ne jamais créer de branches) […] Puis j'ai relancé l'app et mon site
+a disparu et n'est plus détecté dans github ». Puis la liste de la 1.0.1 (onglets de ressources séparés par
+défaut, menus sous l'interface, captures sans images, sous-dossier, états montrés dans le canevas, réglages de
+page qui suivent leur colonne).
+
+- **Cause de la perte du site** : l'hébergement visait la branche `main` du dépôt qui porte les sources ;
+  `publish_dir` remplaçait toute la branche par le site généré (`a68bd09` sur `Portfolio-matv`) ; la
+  synchronisation l'a ramené dans le dossier local (plus de `site.revel.json`) et `recent_sites` a retiré
+  le site de l'accueil pour de bon ; la branche `gh-pages` n'existant plus, `matv.app` répondait 404.
+- **Publication** (`revel-git/publish.rs`, `revel-core/github.rs`) : quand la branche visée porte les sources
+  du site (`site.revel.json` à sa racine, ou dépôt et branche du site lui-même, `versions::github_origin`), le
+  site est publié dans `docs/` de cette branche et le reste de la branche est gardé ; GitHub Pages est réglé
+  sur `/docs` (`ensure_pages(path)`), sinon `/` comme avant. Une seule branche, comme demandé ; pas de
+  `gh-pages` créée. Pourquoi `docs/` : seuls `/` et `/docs` sont proposés par GitHub Pages pour une
+  publication depuis une branche. Essais : `branche_des_sources_gardee`, `depot_github_reconnu`.
+- **Accueil** (`recent_sites`) : un site dont `site.revel.json` manque n'est plus retiré de la liste, il est
+  seulement caché (ses hébergements restent) ; il revient dès que le fichier est de retour.
+- **État de Revel** (`State::load`) : un fichier `revel-state.json` illisible est copié en
+  `revel-state.json.illisible-<date>` et relu champ par champ (`State::salvage`) au lieu de repartir de zéro.
+  Essai `etat_illisible_repris_et_garde`.
+- **Compte GitHub** : le jeton de renouvellement de GitHub ne sert qu'une fois ; deux renouvellements
+  simultanés (synchronisation et publication au lancement) faisaient échouer le second
+  (`bad_refresh_token`), qui déconnectait le compte. Renouvellement un à la fois (`github_refresh`), jeton
+  relu après l'attente ; refus avec un jeton changé entre-temps : pas de déconnexion. Cause la plus probable
+  de la déconnexion ; non prouvée sur la machine de l'utilisateur.
+- **Réparation du site MATV** : `53c19cf` (sources de `104afc5` remises), `e7d1ce1` (site généré dans `docs/`,
+  `CNAME` `matv.app`, `.nojekyll`). Réglage GitHub Pages `main` + `/docs` à faire par l'utilisateur (réglage du
+  dépôt, jamais touché par Claude).
+- **1.0.1, interface** :
+  - onglets Composants, Médias et Styles séparés par défaut (`dock.rs`, `REVISION = 2` : la disposition
+    enregistrée passe une fois aux onglets séparés ; le choix « réunies » fait ensuite est gardé) ;
+  - barre du haut à la couche 48 (au-dessus de la barre de l'éditeur, 45) : ses menus (Aperçu) passaient
+    dessous ; règle : un menu s'ouvre dans la couche de son déclencheur, qui doit dépasser ce qu'il recouvre ;
+  - « Nouveau sous-dossier » (Pages, Médias) ouvre d'abord le dossier, puis le champ du nom ;
+  - réglages de page : volet posé sur la colonne qui le porte, suivi de sa taille (`panels::follow_host`,
+    `ResizeObserver`), couche 6 (sous la poignée de largeur de la colonne, qui reste utilisable) ;
+  - état choisi dans Styles montré dans le canevas d'un composant aussi (règles `:hover` renommées
+    `.rv-live-hover` par ce canevas, lues par `showState`) et pendant un geste (aperçu `previewSheet`) ;
+    « Survol de <composant> » nommé d'après le composant (mode simple).
+- **Vignettes des sites** (`canvas.js`, `shot`) : images du haut de la page chargées et décodées avant la
+  capture (6 s au plus) ; `<source>` des `<picture>` écartées de la copie : rendue dans une image SVG, la copie
+  rechoisissait une source WebP ou AVIF qu'elle ne pouvait pas charger (images noires ou cassées, relevé sur
+  MATV).
+- **Essais de bout en bout** : `audit`, `d217` et `editor` suivent le nouveau défaut (onglets séparés).
+- En suspens (maquettes à valider) : miniatures et lecture des vidéos dans Médias ; capture du site à chaque
+  publication ou synchronisation (réglage du site, allumé par défaut) ; comportement au clic des médias (rien,
+  agrandir en visionneuse, ouvrir…).

@@ -392,10 +392,15 @@ impl Client {
     }
 
     /// Active GitHub Pages depuis une branche (racine).
-    pub fn enable_pages(&self, full_name: &str, branch: &str) -> Result<Pages, GitError> {
+    pub fn enable_pages(
+        &self,
+        full_name: &str,
+        branch: &str,
+        path: &str,
+    ) -> Result<Pages, GitError> {
         let body = serde_json::json!({
             "build_type": "legacy",
-            "source": { "branch": branch, "path": "/" },
+            "source": { "branch": branch, "path": path },
         });
         let (s, b) = Self::read(
             self.req(
@@ -412,29 +417,31 @@ impl Client {
         }
     }
 
-    /// GitHub Pages servi depuis `branch` (racine), avec le domaine `cname` : activé s'il ne l'est
-    /// pas (une erreur passagère de GitHub, 5xx, est suivie d'une relecture puis d'un nouvel essai,
-    /// une fois), source et domaine mis à jour sinon. Rend (activé ici, adresse du site).
+    /// GitHub Pages servi depuis `branch` (dossier `path` : `/` ou `/docs`), avec le domaine
+    /// `cname` : activé s'il ne l'est pas (une erreur passagère de GitHub, 5xx, est suivie d'une
+    /// relecture puis d'un nouvel essai, une fois), source et domaine mis à jour sinon. Rend
+    /// (activé ici, adresse du site).
     pub fn ensure_pages(
         &self,
         full_name: &str,
         branch: &str,
+        path: &str,
         cname: Option<&str>,
     ) -> Result<(bool, Option<String>), GitError> {
         match self.pages(full_name)? {
             None => {
-                let p = match self.enable_pages(full_name, branch) {
+                let p = match self.enable_pages(full_name, branch, path) {
                     Err(GitError::Api(st, _)) if st >= 500 => {
                         std::thread::sleep(PAGES_RETRY);
                         match self.pages(full_name)? {
                             Some(p) => p,
-                            None => self.enable_pages(full_name, branch)?,
+                            None => self.enable_pages(full_name, branch, path)?,
                         }
                     }
                     r => r?,
                 };
                 if cname.is_some() {
-                    self.update_pages(full_name, branch, cname)?;
+                    self.update_pages(full_name, branch, path, cname)?;
                 }
                 Ok((true, p.html_url))
             }
@@ -442,9 +449,9 @@ impl Client {
                 let same_source = p
                     .source
                     .as_ref()
-                    .is_some_and(|s| s.branch == branch && s.path == "/");
+                    .is_some_and(|s| s.branch == branch && s.path == path);
                 if !same_source || p.cname.as_deref() != cname {
-                    self.update_pages(full_name, branch, cname)?;
+                    self.update_pages(full_name, branch, path, cname)?;
                 }
                 Ok((false, p.html_url))
             }
@@ -456,11 +463,12 @@ impl Client {
         &self,
         full_name: &str,
         branch: &str,
+        path: &str,
         cname: Option<&str>,
     ) -> Result<(), GitError> {
         let body = serde_json::json!({
             "cname": cname,
-            "source": { "branch": branch, "path": "/" },
+            "source": { "branch": branch, "path": path },
         });
         let (s, b) = Self::read(
             self.req(self.agent.put(format!("{}/repos/{full_name}/pages", api())))
@@ -686,7 +694,7 @@ mod tests {
         }
         override_api(Some(base));
         let c = Client::new("essai");
-        let (enabled, url) = c.ensure_pages("a/b", "gh-pages", None).unwrap();
+        let (enabled, url) = c.ensure_pages("a/b", "gh-pages", "/", None).unwrap();
         assert!(enabled);
         assert_eq!(url.as_deref(), Some("https://a.github.io/b/"));
         let posts = calls
@@ -697,7 +705,7 @@ mod tests {
             .count();
         assert_eq!(posts, 2, "{:?}", calls.lock().unwrap());
         *fail_twice.lock().unwrap() = true;
-        match c.ensure_pages("a/b", "gh-pages", None) {
+        match c.ensure_pages("a/b", "gh-pages", "/", None) {
             Err(GitError::Api(500, _)) => {}
             other => panic!("{other:?}"),
         }

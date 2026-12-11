@@ -176,8 +176,8 @@ pub struct Layout {
 }
 
 /// Révision actuelle : 1 = panneaux CMS et Variables fermés par défaut (0.5, la vue CMS
-/// remplace le panneau CMS).
-const REVISION: u32 = 1;
+/// remplace le panneau CMS) ; 2 = ressources en onglets séparés par défaut (1.0.1, D-221).
+const REVISION: u32 = 2;
 
 /// Emplacement de dépôt d'un onglet.
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -203,9 +203,16 @@ impl Default for Layout {
     fn default() -> Self {
         Self {
             left: vec![
+                // Ressources séparées par défaut (D-221) : Composants avant les médias, Styles
+                // du site après, comme `set_individual(true)`.
                 Group {
                     id: 1,
-                    tabs: vec![PanelId::Pages, PanelId::Assets],
+                    tabs: vec![
+                        PanelId::Pages,
+                        PanelId::Components,
+                        PanelId::Assets,
+                        PanelId::SiteStyles,
+                    ],
                     active: PanelId::Pages,
                     size: 0.32,
                 },
@@ -222,7 +229,7 @@ impl Default for Layout {
                 active: PanelId::Styles,
                 size: 1.0,
             }],
-            left_w: 260.0,
+            left_w: INDIVIDUAL_W,
             right_w: 284.0,
             floats: Vec::new(),
             // Fermés par défaut (menu « Panneaux ») : contenus des collections (vue CMS et
@@ -233,7 +240,7 @@ impl Default for Layout {
             fold_right: false,
             next: 4,
             revision: REVISION,
-            individual_assets: false,
+            individual_assets: true,
         }
     }
 }
@@ -600,14 +607,19 @@ impl Layout {
         }
         // Disposition d'une version précédente : panneaux fermés par défaut depuis (CMS,
         // Variables) fermés une fois ; l'utilisateur peut les rouvrir (menu « Panneaux »).
-        if self.revision < REVISION {
+        if self.revision < 1 {
             for p in [PanelId::Cms, PanelId::Variables] {
                 if self.group_of(p).is_some() {
                     self.close(p);
                 }
             }
-            self.revision = REVISION;
         }
+        // Ressources en onglets séparés, par défaut depuis 1.0.1 (D-221) : posées une fois sur
+        // une disposition plus ancienne ; le réglage peut les réunir de nouveau.
+        if self.revision < 2 {
+            self.set_individual(true);
+        }
+        self.revision = REVISION;
         self.hidden = false;
         self.left_w = self.left_w.clamp(MIN_COL, MAX_COL);
         self.right_w = self.right_w.clamp(MIN_COL, MAX_COL);
@@ -1484,7 +1496,9 @@ mod tests {
 
     #[test]
     fn deplacements() {
+        // Ressources réunies : Pages et Ressources dans le premier groupe.
         let mut l = Layout::default();
+        l.set_individual(false);
         assert!(all_once(&l));
         // Styles rejoint le groupe des calques, en deuxième position.
         assert!(l.put(PanelId::Styles, Drop::Join { group: 2, index: 1 }));
@@ -1528,22 +1542,30 @@ mod tests {
         assert!(all_once(&l));
     }
 
-    /// Ressources réunies ou séparées (D-209).
+    /// Ressources réunies ou séparées (D-209) ; séparées par défaut depuis 1.0.1 (D-221).
     #[test]
     fn ressources_separees() {
+        let four = vec![
+            PanelId::Pages,
+            PanelId::Components,
+            PanelId::Assets,
+            PanelId::SiteStyles,
+        ];
         let mut l = Layout::default();
+        assert!(l.individual_assets && l.left[0].tabs == four && l.left_w >= INDIVIDUAL_W);
+        assert!(l.available(PanelId::Components) && l.available(PanelId::SiteStyles));
+        assert_eq!(l.clone().normalize().left[0].tabs, four);
+        l.set_individual(false);
         assert_eq!(l.left[0].tabs, vec![PanelId::Pages, PanelId::Assets]);
         assert!(!l.available(PanelId::Components) && !l.available(PanelId::SiteStyles));
-        l.set_individual(true);
+        // Choix « réunies » gardé une fois la révision 2 passée.
+        let back: Layout = serde_json::from_str(&serde_json::to_string(&l).unwrap()).unwrap();
         assert_eq!(
-            l.left[0].tabs,
-            vec![
-                PanelId::Pages,
-                PanelId::Components,
-                PanelId::Assets,
-                PanelId::SiteStyles
-            ]
+            back.normalize().left[0].tabs,
+            vec![PanelId::Pages, PanelId::Assets]
         );
+        l.set_individual(true);
+        assert_eq!(l.left[0].tabs, four);
         assert_eq!(l.left[0].active, PanelId::Pages);
         assert!(all_once(&l));
         // Fermé puis rouvert : à sa place, autour des ressources.
@@ -1553,15 +1575,13 @@ mod tests {
         // Relu : gardé.
         let back: Layout = serde_json::from_str(&serde_json::to_string(&l).unwrap()).unwrap();
         assert_eq!(back.normalize().left[0].tabs.len(), 4);
-        l.set_individual(false);
-        assert_eq!(l.left[0].tabs, vec![PanelId::Pages, PanelId::Assets]);
-        assert!(all_once(&l));
-        // Disposition d'une version précédente (Composants en onglet) : vue du panneau Ressources.
+        // Disposition de 1.0 (révision 1, ressources réunies) : séparées une fois à la relecture.
         let mut old = Layout::default();
-        old.left[0].tabs = vec![PanelId::Pages, PanelId::Components, PanelId::Assets];
+        old.set_individual(false);
+        old.revision = 1;
         let n = old.normalize();
-        assert_eq!(n.left[0].tabs, vec![PanelId::Pages, PanelId::Assets]);
-        assert!(!n.closed.contains(&PanelId::Components));
+        assert!(n.individual_assets && n.left[0].tabs == four && n.revision == REVISION);
+        assert!(all_once(&n));
     }
 
     #[test]

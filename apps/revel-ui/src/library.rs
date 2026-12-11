@@ -219,13 +219,17 @@ impl Shelves {
         e: &web_sys::MouseEvent,
         path: String,
         open: impl Fn() + Send + Sync + 'static,
+        reveal: impl Fn() + Send + Sync + 'static,
     ) {
         use crate::ctxmenu::{CtxItem, open as show};
         let ui = self.ui;
         let (p1, p2, p3) = (path.clone(), path.clone(), path);
         let items = vec![
             CtxItem::new(ui.now("library-open", &[]), open).icon(icons::folder),
+            // Dossier déplié (ou ouvert) d'abord : la ligne du nouveau sous-dossier, à nommer,
+            // s'y montre tout de suite.
             CtxItem::new(ui.now("library-new-subfolder", &[]), move || {
+                reveal();
                 self.creating.set(Some(p1.clone()))
             })
             .icon(icons::folder_plus),
@@ -461,7 +465,11 @@ fn folder_row_with(
             class:is-drop=move || sh.drop_on.get().as_deref() == Some(path.get_value().as_str())
             on:click=move |_| if !renaming() { open() }
             on:keydown=move |e: leptos::ev::KeyboardEvent| if e.key() == "Enter" && !renaming() { open() }
-            on:contextmenu=move |e: leptos::ev::MouseEvent| sh.folder_menu(&e, path.get_value(), open)
+            on:contextmenu=move |e: leptos::ev::MouseEvent| sh.folder_menu(&e, path.get_value(), open, move || match (chevron, toggle) {
+                (Some(o), Some(t)) => if !o.get_untracked() { t.run(()) },
+                (Some(o), None) => if !o.get_untracked() { open() },
+                (None, _) => open(),
+            })
             on:dragover=move |e: leptos::ev::DragEvent| drop(e, false)
             on:dragleave=move |_| sh.drop_on.set(None)
             on:drop=move |e: leptos::ev::DragEvent| drop(e, true)>
@@ -1270,15 +1278,12 @@ fn MediaDetails(
     let stamp = RwSignal::new(0u32);
     let root = NodeRef::<leptos::html::Div>::new();
     let rect = RwSignal::new(None::<(f64, f64, f64, f64)>);
+    // Suit la colonne qui le porte (largeur réglée à sa poignée, D-221).
     Effect::new(move |_| {
-        if let Some(el) = root.get() {
-            let host = el
-                .parent_element()
-                .and_then(|p| p.closest(".dock-col, .dock-float").ok().flatten());
-            if let Some(h) = host {
-                let b = h.get_bounding_client_rect();
-                rect.set(Some((b.left(), b.top(), b.width(), b.height())));
-            }
+        if let Some(el) = root.get()
+            && let Some(p) = el.parent_element()
+        {
+            crate::panels::follow_host(&p, rect);
         }
     });
     let src = move || {

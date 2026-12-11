@@ -6,8 +6,29 @@ solutions, méthodes et pièges. Les emplacements propres à l'ordinateur de l'u
 `<dossier Revel du PC>` ; l'adresse du chat en cours est donnée par le rappel système de chaque nouveau chat.
 Produite par `tools/etat-public.py`, mise à jour en même temps que la note (règle de la section « Reprise »).
 
-Mis à jour le 11/12/2026 (accordéon de MATV, volets ouverts par la sélection, D-220 ; essais de l'éditeur sur Eyecandy et défauts corrigés, D-219 ; relecture MATV, noms des icônes traduits, outil Previous / Next, import des collections, détails mineurs, D-218 ; outils d'Eyecandy refaits, aperçus du référencement, suppression définitive, D-217 ; suppression d'un site sous Windows, titre partagé, maquettes D-216 ; modèles par calque, D-214 ; Eyecandy Demo et site de démonstration, D-215 ; version 0.9.0). Section « Reprise » ajoutée le 21/10/2026 pour continuer
+Mis à jour le 11/12/2026 (publication dans `docs/` de la branche des sources, compte gardé, corrections de la 1.0.1, D-221 ; accordéon de MATV, volets ouverts par la sélection, D-220 ; essais de l'éditeur sur Eyecandy et défauts corrigés, D-219 ; relecture MATV, noms des icônes traduits, outil Previous / Next, import des collections, détails mineurs, D-218 ; outils d'Eyecandy refaits, aperçus du référencement, suppression définitive, D-217 ; suppression d'un site sous Windows, titre partagé, maquettes D-216 ; modèles par calque, D-214 ; Eyecandy Demo et site de démonstration, D-215 ; version 0.9.0). Section « Reprise » ajoutée le 21/10/2026 pour continuer
 dans un nouveau chat du projet « Sites Webs » sans perdre la façon de travailler.
+
+## 11/12/2026 (suite) : site MATV perdu à la publication, corrections de la 1.0.1 (D-221)
+
+- **Demande** : compte GitHub et hébergement perdus depuis la 1.0, publication « réussie » sans déploiement,
+  site disparu de l'accueil ; puis la liste de la 1.0.1 (onglets séparés par défaut, menus sous l'interface,
+  vignettes sans images, sous-dossier, états dans le canevas, réglages de page qui suivent la colonne).
+- **Fait** : sources de MATV remises (`53c19cf`), site généré dans `docs/` (`e7d1ce1`) ; Revel publie dans
+  `docs/` quand la branche porte les sources ; accueil et état de Revel ne perdent plus un site ; jeton GitHub
+  renouvelé un à la fois ; corrections d'interface et de vignettes (détail dans D-221).
+- **À faire par l'utilisateur** : Settings › Pages du dépôt `Portfolio-matv` sur `main` et `/docs`, domaine
+  `matv.app` ; réimporter le site (Import › Dépôt Git) ou le rouvrir après synchronisation.
+- **Méthodes** (`/home/claude/work/v101/`) : `compstate.mjs` (état dans le canevas d'un composant, survol de
+  l'ancêtre), `ui.mjs` (menu Aperçu par `elementFromPoint`, sous-dossiers, volet des réglages de page et
+  poignée de largeur), `shot.mjs` (vignette prise comme l'accueil : cadre caché 1280×800, message `shot`),
+  `shot2.mjs` (même capture avec une option de modern-screenshot changée, sans reconstruire la CLI).
+- **Pièges** :
+  - un pont `canvas-serve` lancé avant une reconstruction sert l'ancien `canvas.js` (inclus à la
+    compilation) : le relancer, sinon le nouveau lancement échoue sur le port occupé sans rien dire ;
+  - disque presque plein après plusieurs constructions : retirer `target/debug/incremental` et
+    `apps/revel-ui/target/release` ;
+  - une construction `trunk` lancée en même temps qu'une autre construction est tuée (mémoire, `SIGKILL`).
 
 ## 11/12/2026 : accordéon des outils de MATV, volets ouverts par la sélection, glissement (D-220)
 

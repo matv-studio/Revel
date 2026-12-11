@@ -105,6 +105,16 @@ fn ancestor_name(ui: Ui, ed: Ed, cls: &str) -> Option<String> {
                 if let Some(name) = revel_model::layer_name(n) {
                     return Some(name.to_string());
                 }
+                // Racine d'un composant (D-221) : « Survol de <composant> », comme Framer nomme
+                // la variante du composant.
+                if let revel_edit::address::Owner::Component(id) = &cur.owner
+                    && revel_edit::address::locate(d, &cur)
+                        .ok()
+                        .is_some_and(|(p, _)| p.node.is_none())
+                    && let Some(name) = d.component(id).and_then(|c| c.name.clone())
+                {
+                    return Some(name);
+                }
                 if let Node::Element { tag, attrs, .. } = n {
                     return Some(crate::names::element_name(
                         ui,

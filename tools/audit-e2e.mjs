@@ -116,8 +116,14 @@ try {
   }
   // ---------------------------------------------------------------- Assets (10.5)
   {
+    // Onglets séparés par défaut (D-221) ; panneau unique à vues quand le réglage est coupé.
     const top = await page.$$eval('.dock-col--left .dock-group:first-child .dock-tab', (l) => l.map((e) => e.dataset.panel));
-    check('assets: left top group "Pages | Assets" (no Components tab)', JSON.stringify(top) === '["pages","assets"]', top.join(','));
+    check('assets: left top group "Pages | Components | Media | Styles" by default', JSON.stringify(top) === '["pages","components","assets","site-styles"]', top.join(','));
+    await page.click('.panels-menu summary'); await w(300);
+    await page.click('[data-role="individual-assets"] .switch'); await w(600);
+    await page.keyboard.press('Escape'); await w(200);
+    const one = await page.$$eval('.dock-col--left .dock-group:first-child .dock-tab', (l) => l.map((e) => e.dataset.panel));
+    check('assets: switched off, one "Assets" tab (no Components tab)', JSON.stringify(one) === '["pages","assets"]', one.join(','));
     await tab('assets');
     const views = await page.$$eval('.assets-switch button', (l) => l.map((e) => e.textContent.trim()));
     check('assets: three views Components, Media, Styles', JSON.stringify(views) === '["Components","Media","Styles"]', views.join(','));

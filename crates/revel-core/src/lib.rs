@@ -322,6 +322,9 @@ pub struct Core {
     secrets: Box<dyn SecretStore>,
     /// Demande d'interruption de la connexion GitHub en cours.
     github_cancel: AtomicBool,
+    /// Renouvellement du jeton GitHub, un à la fois : un jeton de renouvellement ne sert qu'une
+    /// fois, un second renouvellement simultané déconnectait le compte (D-221).
+    github_refresh: std::sync::Mutex<()>,
     /// Sites ouverts dans l'éditeur (clé : chemin du site).
     sessions: Mutex<std::collections::HashMap<String, edit::Session>>,
     canvas: Mutex<Option<canvas::Canvas>>,
@@ -412,6 +415,7 @@ impl Core {
             state: Mutex::new(State::load(config_dir)),
             secrets,
             github_cancel: AtomicBool::new(false),
+            github_refresh: std::sync::Mutex::new(()),
             sessions: Mutex::new(std::collections::HashMap::new()),
             canvas: Mutex::new(None),
             preview: Mutex::new(None),
@@ -452,9 +456,16 @@ impl Core {
 
     pub fn recent_sites(&self) -> Vec<RecentSite> {
         let (mut list, dir) = self.with_state(|s| {
-            s.recents
-                .retain(|r| Path::new(&r.path).join(revel_project::SITE_FILE).is_file());
-            (s.recents.clone(), s.dir().map(Path::to_path_buf))
+            // Site absent pour l'instant (disque débranché, dossier remplacé, sources en cours de
+            // récupération) : caché de la liste mais gardé, avec ses hébergements ; il revient dès
+            // que son dossier est de nouveau un site (D-221). « Retirer de la liste » l'oublie.
+            let here = s
+                .recents
+                .iter()
+                .filter(|r| Path::new(&r.path).join(revel_project::SITE_FILE).is_file())
+                .cloned()
+                .collect::<Vec<_>>();
+            (here, s.dir().map(Path::to_path_buf))
         });
         // Vignette « page d'accueil » : image jointe, reprise si le site a changé depuis.
         for r in list.iter_mut().filter(|r| r.homepage) {

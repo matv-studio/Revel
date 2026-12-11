@@ -242,17 +242,21 @@ try {
     const label = await page.$eval(sw, (e) => e.getAttribute('aria-label'));
     await page.$eval(sw, (e) => e.scrollIntoView({ block: 'center' }));
     await shot('separate-tabs');
+    const before = await page.$eval(sw, (e) => e.checked);
+    // Réglage allumé par défaut (D-221) : coupé ici, un seul onglet Ressources.
     await page.locator(sw).evaluate((e) => e.click()); await w(500);
     await open();
-    const tabs = await page.$$eval('.dock-col--left .dock-group:first-child .dock-tab', (l) => l.map((e) => [e.dataset.panel, e.textContent.trim()]));
-    const media = tabs.find((t) => t[0] === 'assets')?.[1];
-    await shot('separate-tabs-editor');
-    check('Revel settings › Editor: "Separate asset tabs" gives Components, Media, Styles tabs', label === 'Separate asset tabs' && ['components', 'assets', 'site-styles'].every((p) => tabs.some((t) => t[0] === p)) && media === 'Media', tabs.map((t) => t.join(':')).join(', '));
+    const one = await page.$eval('.dock-tab[data-panel="assets"]', (e) => e.textContent.trim());
+    const noComp = !(await page.$('.dock-col--left .dock-tab[data-panel="components"]'));
+    check('Revel settings › Editor: "Separate asset tabs" on by default; off gives one Assets tab', label === 'Separate asset tabs' && before && one === 'Assets' && noComp, `${before} · ${one}`);
+    // Rallumé depuis le menu des panneaux : Composants, Médias, Styles.
     await page.click('.panels-menu summary'); await w(300);
     await page.click('[data-role="individual-assets"] .switch'); await w(600);
     await page.keyboard.press('Escape'); await w(200);
-    const one = await page.$eval('.dock-tab[data-panel="assets"]', (e) => e.textContent.trim());
-    check('one Assets tab again when off', one === 'Assets', one);
+    const tabs = await page.$$eval('.dock-col--left .dock-group:first-child .dock-tab', (l) => l.map((e) => [e.dataset.panel, e.textContent.trim()]));
+    const media = tabs.find((t) => t[0] === 'assets')?.[1];
+    await shot('separate-tabs-editor');
+    check('separate tabs again from the panels menu: Components, Media, Styles', ['components', 'assets', 'site-styles'].every((p) => tabs.some((t) => t[0] === p)) && media === 'Media', tabs.map((t) => t.join(':')).join(', '));
   }
 
   // ---------------------------------------------------------------- Rien de laissé dans le site

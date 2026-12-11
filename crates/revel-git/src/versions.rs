@@ -572,6 +572,31 @@ pub fn set_remote(dir: &Path, url: &str) -> Result<(), GitError> {
     Ok(())
 }
 
+/// Dépôt GitHub (`proprietaire/depot`) et branche des versions du site, si son dépôt distant
+/// (`origin`) est sur GitHub. Sert à publier dans `docs/` la branche qui porte les sources (D-221).
+pub fn github_origin(dir: &Path) -> Option<(String, String)> {
+    let repo = open(dir).ok()?;
+    let url = repo.find_remote("origin").ok()?.url().ok()?.to_string();
+    let full = github_full_name(&url)?;
+    Some((full, branch_name(&repo)))
+}
+
+/// `proprietaire/depot` d'une adresse GitHub (https ou ssh), sans `.git`.
+pub fn github_full_name(url: &str) -> Option<String> {
+    let u = url.trim();
+    let rest = u
+        .strip_prefix("https://github.com/")
+        .or_else(|| u.strip_prefix("http://github.com/"))
+        .or_else(|| u.strip_prefix("git@github.com:"))
+        .or_else(|| u.strip_prefix("ssh://git@github.com/"))?;
+    // Adresse avec un jeton (`https://x-access-token:…@github.com/…`) : non reconnue, voulu.
+    let rest = rest.trim_end_matches('/');
+    let rest = rest.strip_suffix(".git").unwrap_or(rest);
+    let (owner, name) = rest.split_once('/')?;
+    (!owner.is_empty() && !name.is_empty() && !name.contains('/'))
+        .then(|| format!("{owner}/{name}"))
+}
+
 /// Dossier contenant un dépôt sans copie de travail (dépôt central).
 pub fn is_bare(dir: &Path) -> bool {
     Repository::open_bare(dir).is_ok_and(|r| r.is_bare())
@@ -1323,5 +1348,33 @@ mod tests {
         assert_eq!(r.pulled, 3);
         assert_eq!(read(&b), ("Bienvenue !".into(), "Nous écrire".into()));
         assert_eq!(status(&b).unwrap().changes, 0);
+    }
+
+    #[test]
+    fn depot_github_reconnu() {
+        for (u, r) in [
+            (
+                "https://github.com/matv-studio/Portfolio-matv.git",
+                Some("matv-studio/Portfolio-matv"),
+            ),
+            (
+                "https://github.com/matv-studio/Portfolio-matv",
+                Some("matv-studio/Portfolio-matv"),
+            ),
+            ("git@github.com:a/b.git", Some("a/b")),
+            ("ssh://git@github.com/a/b/", Some("a/b")),
+            ("https://gitlab.com/a/b.git", None),
+            ("https://github.com/a", None),
+            ("/mnt/nas/site.git", None),
+        ] {
+            assert_eq!(github_full_name(u).as_deref(), r, "{u}");
+        }
+        let d = tempfile::tempdir().unwrap();
+        init(d.path(), "A", "a@b.c", "début").unwrap();
+        assert_eq!(github_origin(d.path()), None);
+        set_remote(d.path(), "https://github.com/a/b.git").unwrap();
+        let (r, b) = github_origin(d.path()).unwrap();
+        assert_eq!(r, "a/b");
+        assert!(!b.is_empty());
     }
 }

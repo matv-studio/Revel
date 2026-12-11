@@ -209,8 +209,10 @@
 .page-row .list-meta { display: none; }
 
 /* --- Paramètres d'une page (par-dessus la colonne du panneau) ------------------------------ */
+/* Au-dessus des panneaux de la colonne et de leurs séparateurs (5), sous la poignée de largeur de
+   la colonne (6, placée après) : la largeur se règle panneau ouvert ; sous les fenêtres flottantes. */
 .page-settings-overlay {
-  position: fixed; z-index: 40; display: flex; flex-direction: column;
+  position: fixed; z-index: 6; display: flex; flex-direction: column;
   background: var(--surface); border-right: var(--border) solid var(--line);
   box-shadow: var(--shadow-dialog); animation: view-in var(--fast) var(--ease);
 }

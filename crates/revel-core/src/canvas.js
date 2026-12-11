@@ -2006,6 +2006,30 @@
   let stateSheet = null;
   let stateEl = null;
   let stateCls = "";
+  // Feuilles du site illisibles par le script (`cssRules` refusé) : relues par leur adresse, une
+  // fois, dans une feuille construite que le script peut parcourir.
+  const readable = new Map();
+  const rulesOf = (sh) => {
+    try { return sh.cssRules; } catch (_) { /* feuille d'une autre origine */ }
+    const href = sh.href;
+    if (!href) return null;
+    const got = readable.get(href);
+    if (got === undefined) {
+      readable.set(href, null);
+      fetch(href).then((r) => r.text()).then((t) => {
+        const c = new CSSStyleSheet();
+        c.replaceSync(t.replace(/@import[^;]*;/g, ""));
+        readable.set(href, c);
+        if (stateNow) showState(stateNow);
+      }).catch(() => {});
+      return null;
+    }
+    return got ? got.cssRules : null;
+  };
+  // État choisi dans le panneau de styles (survol, appui, focus), montré sur l'élément du canevas
+  // (comme Webflow et Framer) : règles de l'état recopiées sur une classe posée sur l'élément, ou
+  // sur son parent pour « Survol de … ». Lues aussi dans le canevas d'un composant, où les états du
+  // site sont mis hors d'usage (`.rv-live-…`), et dans l'aperçu d'un geste en cours (D-221).
   const showState = (st) => {
     if (stateEl) { stateEl.classList.remove(stateCls); stateEl = null; }
     if (stateSheet) { document.adoptedStyleSheets = document.adoptedStyleSheets.filter((x) => x !== stateSheet); stateSheet = null; }
@@ -2015,7 +2039,8 @@
     const el = m[2] ? selected.closest("." + CSS.escape(m[2])) : styled(selected);
     if (!el) return;
     stateCls = "rv-state-" + pseudo.slice(1);
-    const re = new RegExp(pseudo.replace(/[-]/g, "\\-") + "(?![\\w-])", "g");
+    const live = pseudo === ":hover" || pseudo === ":active" ? "|\\.rv-live-" + pseudo.slice(1) : "";
+    const re = new RegExp("(?:" + pseudo.replace(/[-]/g, "\\-") + live + ")(?![\\w-])", "g");
     const out = [];
     const walk = (rules, media) => {
       for (const r of rules) {
@@ -2032,10 +2057,11 @@
       }
     };
     for (const sh of document.styleSheets) {
-      let rules = null;
-      try { rules = sh.cssRules; } catch (_) { rules = null; }
+      const rules = rulesOf(sh);
       if (rules) walk(rules, null);
     }
+    // Aperçu d'un geste en cours (couleur, glisser) : ses règles d'état aussi.
+    if (previewSheet) walk(previewSheet.cssRules, null);
     stateSheet = new CSSStyleSheet();
     try { stateSheet.replaceSync(out.join("\n")); } catch (_) { return; }
     document.adoptedStyleSheets = [...document.adoptedStyleSheets, stateSheet];
@@ -2119,6 +2145,8 @@
     } else if (previewEl) {
       previewEl.remove();
     }
+    // État choisi : la valeur en cours de réglage s'y montre aussitôt.
+    if (stateNow) showState(stateNow);
     redraw();
     sendComputed();
   };
@@ -2715,18 +2743,39 @@
       case "shot": {
         // Image de la page (vignette du site dans l'accueil) : haut de la page, sans le calque
         // de l'éditeur, réduite à `m.width` pixels de large (JPEG).
-        // Images différées chargées tout de suite (cadre hors de la vue).
-        document.querySelectorAll("img[loading=lazy]").forEach((i) => { i.loading = "eager"; });
-        const run = () => {
+        // Images différées chargées tout de suite (cadre hors de la vue), et attendues : celles
+        // du haut de la page (cartes d'un composant, liste de collection) sinon noires (D-221).
+        const w0 = document.documentElement.clientWidth || window.innerWidth;
+        const h0 = Math.round(w0 * (m.ratio || 0.625));
+        window.scrollTo(0, 0);
+        const wanted = [...document.images].filter((i) => {
+          const r = i.getBoundingClientRect();
+          return r.top < h0 && r.bottom > 0 && r.width > 0;
+        });
+        wanted.forEach((i) => { if (i.loading === "lazy") i.loading = "eager"; });
+        const loaded = (i) => (i.complete && i.naturalWidth > 0)
+          ? Promise.resolve()
+          : new Promise((res) => { i.addEventListener("load", res, { once: true }); i.addEventListener("error", res, { once: true }); });
+        const ready = Promise.race([
+          Promise.all(wanted.map((i) => loaded(i).then(() => (i.decode ? i.decode().catch(() => {}) : null)))),
+          new Promise((res) => setTimeout(res, 6000)),
+        ]);
+        const run = () => ready.then(() => {
           const w = document.documentElement.clientWidth || window.innerWidth;
           const h = Math.round(w * (m.ratio || 0.625));
           window.scrollTo(0, 0);
-          window.modernScreenshot.domToJpeg(document.documentElement, {
+          return window.modernScreenshot.domToJpeg(document.documentElement, {
             width: w, height: h, scale: (m.width || 640) / w, quality: 0.82, timeout: 8000,
             backgroundColor: getComputedStyle(document.body).backgroundColor || "#ffffff",
-            filter: (n) => !(n.tagName && n.tagName.toLowerCase() === "revel-overlay"),
-          }).then((data) => post({ type: "shot", data }), () => post({ type: "shot", data: null }));
-        };
+            // `<source>` d'une `<picture>` écartés : l'image est recopiée d'après la source
+            // choisie (`currentSrc`), mais la copie, rendue dans une image SVG, choisirait de
+            // nouveau une source WebP ou AVIF qu'elle ne peut pas charger (image cassée, D-221).
+            filter: (n) => {
+              const t = n.tagName ? n.tagName.toLowerCase() : "";
+              return !(t === "revel-overlay" || (t === "source" && n.parentElement && n.parentElement.tagName === "PICTURE"));
+            },
+          });
+        }).then((data) => post({ type: "shot", data }), () => post({ type: "shot", data: null }));
         if (window.modernScreenshot) run();
         else {
           const sc = document.createElement("script");

@@ -139,6 +139,12 @@ const diffHint = (a, b) => {
   while (i < a.length && a[i] === b[i]) i++;
   return i >= a.length && i >= b.length ? '' : `écart à ${i} : …${a.slice(Math.max(0, i - 60), i + 80)}… / …${b.slice(Math.max(0, i - 60), i + 80)}…`;
 };
+// Ressources : onglets séparés (par défaut, D-221) ou panneau unique à vues (réglage « réunies »).
+const assetsView = async (page, v) => {
+  const id = { media: 'assets', components: 'components', styles: 'site-styles' }[v];
+  if (await page.$(`.dock-tab[data-panel="${id}"]`) && !(await page.$('.assets-switch'))) { await page.click(`.dock-tab[data-panel="${id}"]`); return; }
+  await page.click('.dock-tab[data-panel="assets"]'); await page.click(`.assets-switch [data-view="${v}"]`);
+};
 const check = (name, ok, detail = '') => {
   results.push(ok);
   console.log(`${ok ? 'ok ' : 'ÉCHEC'} ${name}${detail ? ' — ' + detail : ''}`);
@@ -1900,7 +1906,7 @@ try {
     check('variables : Échap abandonne la saisie', !(await page.$(canon + '.is-open')) && JSON.stringify((await invoke('edit_open')).site) === docV);
     // Médias : filtre par type, tri ; dossier créé, média rangé (glisser), renommé, supprimé.
     const lib = async () => (await invoke('edit_open')).site.library || {};
-    await page.click('.dock-tab[data-panel="assets"]'); await page.click('.assets-switch [data-view="media"]');
+    await assetsView(page, 'media');
     await page.waitForSelector('.media .asset');
     const nAll = await page.$$eval('.media .asset', (a) => a.length);
     await page.selectOption('.media .mini-select >> nth=0 >> select', 'document');
@@ -2084,7 +2090,7 @@ try {
         && ((await frame.locator(CP.sel).first().textContent()) || '').trim() === 'Pause');
       check('composants : contenu propre à l’utilisation (copie du contenu du composant, valeurs écrites)', ownSlot);
       // Glisser depuis le panneau Composants : nouvelle utilisation, valeur par défaut.
-      await page.click('.dock-tab[data-panel="assets"]'); await page.click('.assets-switch [data-view="components"]');
+      await assetsView(page, 'components');
       const rowSel = `.components .component-row[data-component="${CP.id}"]`;
       await page.waitForSelector(rowSel);
       // Liste courte (plusieurs composants) : ligne amenée à l'écran avant de la prendre.
@@ -2626,7 +2632,7 @@ try {
       }
     }
     // Composants : dossier, rangement par le menu contextuel.
-    await page.click('.dock-tab[data-panel="assets"]'); await page.click('.assets-switch [data-view="components"]');
+    await assetsView(page, 'components');
     await page.waitForSelector('.components .component-row');
     await page.click('.components .panel-foot .icon-btn[title="Nouveau dossier"]');
     await page.keyboard.type('Cartes');

@@ -24,6 +24,14 @@ from Eleventy) the same tools as other images.
 - **Enlarged-media gallery**: images inside a `<picture>` are counted and reached with the keyboard even
   when the `<picture>` has no box of its own.
 
+### Downloads
+- **Fewer files per release**: `.exe` (Windows), `.dmg` (Mac with Apple silicon or Intel) and `.AppImage`
+  (Linux), plus the files used by automatic updates. One `SHA256SUMS.txt` lists the checksum of every file
+  (`sha256sum -c SHA256SUMS.txt --ignore-missing`); the separate `.sig` files are gone (automatic updates
+  read the signatures from `latest.json`).
+- **No more `.msi`, `.deb` or `.rpm`**. If you installed Revel with one of them, reinstall it once with the
+  `.exe` (Windows) or the `.AppImage` (Linux) to keep receiving updates.
+
 ## v1.0.1
 
 Revel 1.0.1 fixes publishing to GitHub Pages on the branch that holds a site's sources, keeps your

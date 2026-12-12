@@ -133,7 +133,7 @@ Champs **Couleur** (pastille ou code hexadécimal), **Lien** (adresse, texte, no
 
 **Paramètres › Général** : le nom, la description, l'adresse et la langue du site s'écrivent là, une seule fois. Les **Informations du site** et le **Référencement** les reprennent (bouton de lien pour revenir au champ) ; **Nom du site dans les titres** l'ajoute au titre des pages. **Paramètres › SEO › Aperçu** montre comment une page apparaît dans Google (ordinateur ou téléphone) et quand son lien est partagé ; le titre, la description et l'image de partage propres à une page sont dans ses **réglages de page**, avec leur longueur (orange au-delà de ce que Google montre). Le **Code personnalisé** ajouté à toutes les pages est aussi dans Général. Les liens d'un menu se modifient dans **Paramètres › Navigation** ou directement dans **Styles**, la barre de navigation sélectionnée.
 
-1. **Paramètres › Publication** : ajoutez un hébergement (OVH, o2switch, Netlify, GitHub Pages…). Revel guide chaque étape.
+1. **Paramètres › Publication** : ajoutez un hébergement (OVHcloud, o2switch, Infomaniak, Hostinger, IONOS, tout hébergeur SFTP, ou GitHub Pages). Revel guide chaque étape.
 2. **Publier** en haut à droite envoie les pages modifiées. Une version de test peut précéder le site public.
 
    GitHub Pages sur la branche qui contient les sources du site (une seule branche) : le site va dans son dossier `docs` et les sources restent ; GitHub Pages est réglé pour servir `/docs`.

@@ -449,7 +449,7 @@
     var s = document.createElement("style");
     s.id = "rv-zm-css";
     s.textContent = "[data-rv-zoom]{cursor:zoom-in}"
-      + ".rv-zm{position:fixed;inset:0;width:auto;height:auto;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;overflow:hidden;z-index:2147483000;color:var(--rv-zm-ink);font:14px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif;display:grid;grid-template-rows:56px minmax(0,1fr) auto}"
+      + ".rv-zm{position:fixed;inset:0;width:auto;height:auto;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;overflow:hidden;z-index:2147483000;color:var(--rv-zm-ink);font:14px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif;display:grid;grid-template-rows:56px minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr)}"
       + ".rv-zm:not(.rv-zm-open){display:none}"
       + ".rv-zm-back{position:absolute;inset:0;background:var(--rv-zm-back)}"
       + ".rv-zm-top{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 12px 0 20px}"
@@ -457,7 +457,7 @@
       + ".rv-zm-btn{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:color-mix(in srgb,var(--rv-zm-ink) 10%,transparent);color:inherit;cursor:pointer;transition:background .15s}"
       + ".rv-zm-btn:hover{background:color-mix(in srgb,var(--rv-zm-ink) 18%,transparent)}"
       + ".rv-zm-btn:focus-visible{outline:2px solid currentColor;outline-offset:2px}"
-      + ".rv-zm-stage{position:relative;display:flex;align-items:center;justify-content:center;margin:0 72px;min-height:0;touch-action:pan-y}"
+      + ".rv-zm-stage{position:relative;display:flex;align-items:center;justify-content:center;margin:0 72px;min-height:0;min-width:0;touch-action:pan-y}"
       + ".rv-zm-stage picture{display:contents}"
       + ".rv-zm-stage img,.rv-zm-stage video{display:block;max-width:none;max-height:none;object-fit:contain;border-radius:6px;box-shadow:0 30px 80px rgba(0,0,0,.45);background:#000;user-select:none;-webkit-user-drag:none}"
       + ".rv-zm-stage img{background:transparent}"

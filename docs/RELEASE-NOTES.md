@@ -3,6 +3,21 @@
 Release notes, in English. Each version's notes also live in `docs/notes/vX.Y.Z.md`, which the draft
 release takes automatically when the installers are built; the draft is published by the maintainer.
 
+## v1.0.3
+
+Revel 1.0.3 fixes two things published sites do: links to a section inside a column that scrolls on its
+own, and enlarged images wider than the window.
+
+### Fixes
+- **Links to a section in a scrolling column**. With **Smooth scrolling** on (Settings › General), a link to
+  a section placed in a column that scrolls on its own (a two-column page, a sidebar, a manual's table of
+  contents) did nothing on Windows and Linux. The column now glides to the section, and a link to the
+  column itself brings it back to its top. "Back to top" buttons in such columns work again.
+- **Enlarged images always fit the window**. An image wider than the window that was already loaded could
+  open larger than the screen when enlarged (**On click › Enlarge**). It now always fits, whatever its size.
+- **Built-in guide**: the hosting list under Publish names the hosts Revel has guides for (OVHcloud,
+  o2switch, Infomaniak, Hostinger, IONOS), any SFTP host, and GitHub Pages.
+
 ## v1.0.2
 
 Revel 1.0.2 gives optimised images (the ones **Insert › Image** adds, and every image of a site imported

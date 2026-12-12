@@ -21,7 +21,7 @@
 /// Script du défilement doux (comme Lenis) : position animée gardée en nombre décimal (jamais relue
 /// arrondie, sinon la fin du mouvement rampe pixel par pixel), amortissement selon le temps écoulé
 /// (même vitesse à 60, 120 ou 144 images par seconde, images sautées comprises), limites relues à
-/// chaque image (contenu qui grandit). Liens vers une section de la page : même glissement. Pavé tactile (petits pas décimaux, déjà amortis par le
+/// chaque image (contenu qui grandit). Liens vers une section de la page : même glissement, dans la colonne à défilement propre qui la contient le cas échéant. Pavé tactile (petits pas décimaux, déjà amortis par le
 /// système) : laissé au navigateur, pour ne pas ajouter une seconde inertie. Un défilement venu
 /// d'ailleurs (barre, clavier, ancre) arrête l'animation.
 const SMOOTH: &str = concat!(
@@ -32,6 +32,7 @@ const SMOOTH: &str = concat!(
     "var N=navigator,P=(N.userAgentData&&N.userAgentData.platform)||N.platform||\"\";if(/Mac|iPhone|iPad|iPod/i.test(P))return;",
     "d.documentElement.classList.add(\"rv-smooth\");var M=new Map(),run=false,prev=0,K=7.5;",
     "function max(e){return e.scrollHeight-e.clientHeight}",
+    "function scrolls(e){var o=getComputedStyle(e).overflowY;return(o===\"auto\"||o===\"scroll\")&&max(e)>1}",
     "function can(e,y){var o=getComputedStyle(e).overflowY;return(o===\"auto\"||o===\"scroll\")&&max(e)>1&&(y>0?e.scrollTop<max(e)-1:e.scrollTop>0)}",
     "function find(t,y){for(var e=t&&t.nodeType===1?t:t&&t.parentElement;e&&e!==d.body&&e!==d.documentElement;e=e.parentElement){",
     "if(e.hasAttribute(\"data-revel-no-smooth\")||/^(TEXTAREA|SELECT)$/.test(e.tagName))return null;if(can(e,y))return e}",
@@ -54,9 +55,13 @@ const SMOOTH: &str = concat!(
     "d.addEventListener(\"click\",function(v){if(v.defaultPrevented||v.button||v.metaKey||v.ctrlKey||v.shiftKey||v.altKey)return;",
     "var a=v.target.closest&&v.target.closest(\"a[href*='#']\");if(!a||a.target===\"_blank\")return;var u=new URL(a.href,location.href);",
     "if(u.origin!==location.origin||u.pathname!==location.pathname||u.search!==location.search||u.hash.length<2)return;",
-    "var t=d.getElementById(decodeURIComponent(u.hash.slice(1)));if(!t)return;var e=d.scrollingElement||d.documentElement;",
-    "var m=parseFloat(getComputedStyle(t).scrollMarginTop)||0,s=M.get(e);if(!s){s={t:e.scrollTop,c:e.scrollTop,set:e.scrollTop};M.set(e,s)}",
-    "s.t=Math.max(0,Math.min(max(e),e.scrollTop+t.getBoundingClientRect().top-m));v.preventDefault();",
+    "var t=d.getElementById(decodeURIComponent(u.hash.slice(1)));if(!t)return;var R=d.scrollingElement||d.documentElement,e=R,y;",
+    // Cible dans une colonne à défilement propre : c'est la colonne qui glisse (la page ne bouge
+    // pas) ; cible qui défile elle-même (la colonne visée par son identifiant) : remise en haut.
+    "if(t!==R&&t!==d.body&&scrolls(t)){e=t;y=0}else{for(var p=t.parentElement;p&&p!==d.body&&p!==R;p=p.parentElement)if(scrolls(p)){e=p;break}",
+    "y=e.scrollTop+t.getBoundingClientRect().top-(e===R?0:e.getBoundingClientRect().top+e.clientTop)-(parseFloat(getComputedStyle(t).scrollMarginTop)||0)}",
+    "var s=M.get(e);if(!s){s={t:e.scrollTop,c:e.scrollTop,set:e.scrollTop};M.set(e,s)}",
+    "s.t=Math.max(0,Math.min(max(e),y));v.preventDefault();",
     "if(location.hash!==u.hash)history.pushState(null,\"\",u.hash);go()})})(window,document)</script>",
 );
 

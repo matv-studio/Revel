@@ -133,7 +133,7 @@ A linked date is written the way you want (October 16, 2026, 16.10.2026…); an 
 
 **Settings › General**: the site's name, description, address and language are written there, once. **Site information** and **SEO** use them (link button to go back to the field); **Site name in page titles** adds it to page titles. **Settings › SEO › Preview** shows how a page appears in Google (computer or phone) and when its link is shared; a page's own title, description and share image are in its **page settings**, with their length (orange beyond what Google shows). **Custom code** added to every page is also in General. A menu's links are edited in **Settings › Navigation** or directly in **Styles**, with the navigation bar selected.
 
-1. **Settings › Publishing**: add a hosting (OVH, o2switch, Netlify, GitHub Pages…). Revel guides each step.
+1. **Settings › Publishing**: add a hosting (OVHcloud, o2switch, Infomaniak, Hostinger, IONOS, any SFTP host, or GitHub Pages). Revel guides each step.
 2. **Publish** at the top right sends the changed pages. A test version can come before the public site.
 
    GitHub Pages on the branch that holds your site's sources (one branch only): the site goes into its `docs` folder and the sources stay; GitHub Pages is set to serve `/docs`.

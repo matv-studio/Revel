@@ -6,8 +6,31 @@ solutions, méthodes et pièges. Les emplacements propres à l'ordinateur de l'u
 `<dossier Revel du PC>` ; l'adresse du chat en cours est donnée par le rappel système de chaque nouveau chat.
 Produite par `tools/etat-public.py`, mise à jour en même temps que la note (règle de la section « Reprise »).
 
-Mis à jour le 12/12/2026 (fichiers d'une version allégés, SHA256SUMS.txt, D-224 ; images optimisées au niveau des autres images, essai de parité, version 1.0.2, D-223 ; vignette de l'accueil reprise à la publication et à la synchronisation, vidéos dans Médias, média au clic, version 1.0.1, D-222 ; publication dans `docs/` de la branche des sources, compte gardé, corrections de la 1.0.1, D-221 ; accordéon de MATV, volets ouverts par la sélection, D-220 ; essais de l'éditeur sur Eyecandy et défauts corrigés, D-219 ; relecture MATV, noms des icônes traduits, outil Previous / Next, import des collections, détails mineurs, D-218 ; outils d'Eyecandy refaits, aperçus du référencement, suppression définitive, D-217 ; suppression d'un site sous Windows, titre partagé, maquettes D-216 ; modèles par calque, D-214 ; Eyecandy Demo et site de démonstration, D-215 ; version 0.9.0). Section « Reprise » ajoutée le 21/10/2026 pour continuer
+Mis à jour le 12/12/2026 (version 1.0.3 : liens vers une section dans une colonne qui défile, visionneuse, rien de nouveau dans les décisions ; fichiers d'une version allégés, SHA256SUMS.txt, D-224 ; images optimisées au niveau des autres images, essai de parité, version 1.0.2, D-223 ; vignette de l'accueil reprise à la publication et à la synchronisation, vidéos dans Médias, média au clic, version 1.0.1, D-222 ; publication dans `docs/` de la branche des sources, compte gardé, corrections de la 1.0.1, D-221 ; accordéon de MATV, volets ouverts par la sélection, D-220 ; essais de l'éditeur sur Eyecandy et défauts corrigés, D-219 ; relecture MATV, noms des icônes traduits, outil Previous / Next, import des collections, détails mineurs, D-218 ; outils d'Eyecandy refaits, aperçus du référencement, suppression définitive, D-217 ; suppression d'un site sous Windows, titre partagé, maquettes D-216 ; modèles par calque, D-214 ; Eyecandy Demo et site de démonstration, D-215 ; version 0.9.0). Section « Reprise » ajoutée le 21/10/2026 pour continuer
 dans un nouveau chat du projet « Sites Webs » sans perdre la façon de travailler.
+
+## 12/12/2026 (fin) : version 1.0.3 — liens dans une colonne qui défile, visionneuse
+
+- **Contexte** : travail sur le site MATV (manuels de Revel et de Cleis, boutons « Back » et « retour en
+  haut » collés dans chaque colonne). Deux défauts de Revel trouvés en l'essayant.
+- **Défilement doux** (`crates/revel-render/src/scroll.rs`, script `SMOOTH`) : un lien vers une section
+  placée dans une colonne à défilement propre ne faisait rien sous Windows et Linux (le script visait
+  toujours la page et annulait le saut du navigateur). Il fait maintenant glisser la colonne qui contient la
+  cible ; un lien vers la colonne elle-même la remet en haut. Sur Mac (script laissé au navigateur) le saut
+  natif marchait déjà.
+- **Visionneuse** (`actions.js`, D-222) : une image déjà chargée plus large que la fenêtre s'ouvrait plus
+  grande que l'écran (colonne implicite de la grille `.rv-zm` à la largeur propre de l'image) :
+  `grid-template-columns: minmax(0, 1fr)` et `min-width: 0` sur la scène.
+- **Essais** : `tools/runtime-e2e.mjs` (37 essais) : deux colonnes avec liens vers leur haut, vers une
+  section, vers la colonne ; image de 3000 px agrandie. Les deux échouent sans la correction.
+- **Aide intégrée** : liste des hébergeurs de Publier (Netlify n'est pas un préréglage) : OVHcloud, o2switch,
+  Infomaniak, Hostinger, IONOS, tout SFTP, GitHub Pages.
+- **Simulateur** : version 1.0.3 (`app_info` était resté à 0.7.8), mises à jour proposées 1.0.4.
+- **Pièges** : disque plein (2 Go libres) → `cargo test` échoue sur des essais de `revel-core` qui écrivent
+  (catalogue, site de démonstration, synchronisation, import) sans message clair ; vérifier `df -h /` et
+  retirer `target/debug/incremental` (5,7 Go) avant de chercher plus loin. `run-e2e.sh` arrête tous les
+  `revel` (ponts de captures compris). Section 5 (livrer une version) : `README.md` ne porte plus de numéro
+  de version (retiré de la liste).
 
 ## 12/12/2026 (suite) : fichiers d'une version allégés, SHA256SUMS.txt (D-224)
 
@@ -1436,7 +1459,7 @@ doit être ajoutée au simulateur (liste des commandes relayées au pont) et à 
 
 ### 5. Livrer une version
 1. Numéro dans : `Cargo.toml` (ligne 9), `apps/revel-ui/Cargo.toml` (ligne 6), `apps/revel-app/tauri.conf.json`,
-   `README.md` (lignes 7 et 138), `apps/revel-ui/dev/mock-tauri.js` (`app_info`) ; les deux `Cargo.lock` suivent
+   `apps/revel-ui/dev/mock-tauri.js` (`app_info`) ; les deux `Cargo.lock` suivent
    à la construction. Commit « Version X.Y.Z », envoi.
 2. CI entièrement réussie sur ce commit (suivi : `gh api "repos/matv-studio/Revel/actions/runs?head_sha=<sha>"`).
    Échec connu sans rapport avec le changement : « Équivalence » (vidéo pas encore prête, donnée traduite

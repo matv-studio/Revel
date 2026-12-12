@@ -228,6 +228,57 @@ const state = (page, sel) => page.evaluate((s) => {
   await ctx.close();
 }
 
+// Défilement doux (scroll.rs) : liens vers une section dans une colonne à défilement propre
+// (mise en page à deux colonnes, la page ne défile pas) : la colonne glisse jusqu'à la cible ;
+// lien vers la colonne elle-même : remise en haut.
+{
+  const scrollRs = fs.readFileSync(path.join(dir, 'scroll.rs'), 'utf8');
+  const src = scrollRs.slice(scrollRs.indexOf('const SMOOTH: &str = concat!('), scrollRs.indexOf('\n);', scrollRs.indexOf('const SMOOTH')));
+  const smooth = [...src.matchAll(/^\s*"((?:[^"\\]|\\.)*)",?$/gm)].map((m) => m[1].replace(/\\"/g, '"').replace(/\\\\/g, '\\')).join('');
+  const page = await browser.newPage({ viewport: { width: 1200, height: 800 } });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  // Plateforme Linux : le script n'est pas laissé au navigateur (appareils Apple).
+  await page.addInitScript(() => Object.defineProperty(navigator, 'platform', { get: () => 'Linux x86_64' }));
+  await page.route('http://revel.test/cols', (r) => r.fulfill({ contentType: 'text/html', body: `<!doctype html><html><head>${smooth}<style>
+body{margin:0}.l{display:grid;grid-template-columns:1fr 1fr;height:100vh;overflow:hidden}.c{overflow:visible auto}.c p{height:900px;margin:0}
+</style></head><body><div class="l"><aside class="c" id="info"><p id="top">haut gauche</p><p>suite</p><p>fin <a id="up-l" href="#top">haut</a></p></aside>
+<main class="c" id="gallery"><p id="g1">haut droite</p><p id="g2">deuxième</p><p>fin <a id="to-g2" href="#g2">deuxième</a> <a id="up-r" href="#gallery">haut</a></p></main></div></body></html>` }));
+  await page.goto('http://revel.test/cols');
+  const pos = () => page.evaluate(() => [document.querySelector('aside').scrollTop, document.querySelector('main').scrollTop, scrollY]);
+  const settle = async () => { let a = await pos(); for (let i = 0; i < 40; i++) { await wait(page, 100); const b = await pos(); if (b.join() === a.join()) return b; a = b; } return a; };
+  await page.evaluate(() => { for (const e of document.querySelectorAll('.c')) e.scrollTop = e.scrollHeight; });
+  await page.click('#up-l');
+  let [l, r, y] = await settle();
+  check('colonne gauche : lien vers son haut, elle seule remonte', l <= 2 && r > 1000 && y === 0, `${l} ${r} ${y}`);
+  await page.click('#to-g2');
+  [l, r, y] = await settle();
+  check('colonne droite : glisse jusqu\'à la section visée', Math.abs(r - 900) < 3 && l <= 2, `${l} ${r}`);
+  await page.evaluate(() => { document.querySelector('main').scrollTop = 1500; });
+  await page.click('#up-r');
+  [l, r, y] = await settle();
+  check('lien vers la colonne elle-même : remise en haut', r <= 2, `${r}`);
+  check('adresse : #gallery', await page.evaluate(() => location.hash) === '#gallery');
+  check('défilement doux : aucune erreur', errors.length === 0, errors.join(' | '));
+  await page.close();
+}
+
+// Visionneuse (D-222) : une image déjà chargée, plus large que la fenêtre, tient dans la scène (la
+// colonne de la grille ne prend pas la largeur propre de l'image).
+{
+  const page = await browser.newPage({ viewport: { width: 1200, height: 800 } });
+  const big = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="3000" height="1500"><rect width="3000" height="1500" fill="#3d7eff"/></svg>');
+  await page.route('http://revel.test/zoom', (r) => r.fulfill({ contentType: 'text/html', body: `<!doctype html><html><head></head><body style="margin:0"><section><img id="big" src="${big}" alt="Grande image" style="width:300px" data-revel-on="click zoom:zoom:gallery:caption+count:0b0b0c@92 self"></section><script src="/assets/revel-actions.js" defer></script></body></html>` }));
+  await page.route('http://revel.test/assets/revel-actions.js', (r) => r.fulfill({ contentType: 'text/javascript', body: actions }));
+  await page.goto('http://revel.test/zoom');
+  await page.waitForFunction(() => document.getElementById('big').complete && document.querySelector('[data-rv-zoom]'));
+  await page.click('#big');
+  await wait(page, 900);
+  const r = await page.evaluate(() => { const i = document.querySelector('.rv-zm-stage img'); const b = i.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.right), Math.round(b.width)]; });
+  check('visionneuse : image large tenue dans la fenêtre', r[0] >= 0 && r[1] <= 1200 && r[2] <= 1200 - 144, JSON.stringify(r));
+  await page.close();
+}
+
 await browser.close();
 const bad = results.filter((x) => !x).length;
 console.log(`\n${results.length - bad}/${results.length} essais réussis`);

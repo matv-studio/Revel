@@ -20,6 +20,11 @@ dans un nouveau chat du projet « Sites Webs » sans perdre la façon de travail
   README, politique de signature.
 - **Piège** : la session ne peut ni supprimer ni ajouter un fichier de version (HTTP 403 du proxy) : passer
   par un flux GitHub (`assets.yml`, `notes.yml`).
+- **`canvas-check`** (vu sur le site MATV) : les repères `data-rv-image` (D-223) et `data-revel-widget`
+  (accordéon) n'étaient pas retirés avant la comparaison, d'où de faux écarts ; retirés dans
+  `strip_editor_marks` (aperçu compris, où le site publié ne les a pas non plus) ; essai
+  `canevas_d_une_image_optimisee_identique`. Reste sur MATV : la page `/qdfwvvs/` (image vide montrée en
+  vignette d'attente dans l'éditeur seulement).
 
 ## 12/12/2026 : images optimisées au niveau des autres images, essai de parité, version 1.0.2 (D-223)
 

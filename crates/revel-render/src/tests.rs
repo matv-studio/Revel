@@ -2586,3 +2586,33 @@ fn image_optimisee_et_ses_attributs() {
     assert_eq!(img.matches("style=").count(), 1, "{img}");
     assert!(home.contains("/assets/revel-actions.js"), "{home}");
 }
+
+/// Canevas d'une image optimisée à attributs (D-223) : une fois les repères retirés (`data-rv`,
+/// `data-rv-image`), identique à la page générée (`canvas-check`).
+#[test]
+fn canevas_d_une_image_optimisee_identique() {
+    let mut s = site();
+    s.pages[0].body = vec![Node::Image(revel_model::ImageNode {
+        id: Some("im1".into()),
+        src: "\"/media/a.jpg\"".into(),
+        attrs: vec![revel_model::Attr {
+            name: "data-revel-on".into(),
+            value: Some("click zoom self".into()),
+            when: None,
+        }],
+        ..Default::default()
+    })];
+    let built = build(&input(&s, vec![])).unwrap();
+    let ed = render_editor(
+        &input(&s, vec![]),
+        "/",
+        &EditorOptions {
+            scripts: true,
+            ..Default::default()
+        },
+    )
+    .unwrap()
+    .unwrap();
+    assert!(ed.html.contains("data-rv-image"), "{}", ed.html);
+    assert_eq!(strip_editor_marks(&ed.html), file(&built, "index.html"));
+}

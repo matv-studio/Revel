@@ -1926,7 +1926,7 @@ fn page_seo(p: &revel_model::Page, data: &BTreeMap<String, Value>) -> PageSeo {
 /// identique à la page générée quand les scripts du site sont gardés (vérification).
 pub fn strip_editor_marks(html: &str) -> String {
     let re = regex::Regex::new(
-        r#"(?s)<!--/?rv:\d+-->| data-rv="[0-9a-z]+"| data-rv-slot-filled| data-revel-slot(="[^"]*")?|<script data-rv-tool>.*?</script>\n"#,
+        r#"(?s)<!--/?rv:\d+-->| data-rv="[0-9a-z]+"| data-rv-slot-filled| data-rv-image| data-revel-slot(="[^"]*")?| data-revel-widget(="[^"]*")?|<script data-rv-tool>.*?</script>\n"#,
     )
     .expect("regex");
     re.replace_all(html, "").into_owned()

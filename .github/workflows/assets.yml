@@ -1,0 +1,77 @@
+# Fichiers d'une version allégés (D-224), brouillon ou publiée : retire les signatures séparées (.sig, déjà
+# recopiées dans latest.json, seul lu par la mise à jour) et les installateurs abandonnés (.msi, .deb,
+# .rpm) ; latest.json ne désigne plus qu'eux (Windows : le .exe) ; ajoute SHA256SUMS.txt (empreintes de
+# tous les fichiers). Appelé par `release.yml` après la construction, ou lancé à la main avec le numéro
+# (la session ne modifie pas une version elle-même).
+name: Fichiers de la version
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version à alléger (vX.Y.Z)"
+        required: true
+  workflow_call:
+    inputs:
+      # Vide : version de `apps/revel-app/tauri.conf.json` du commit construit.
+      version:
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  assets:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        if: inputs.version == ''
+        with:
+          sparse-checkout: apps/revel-app/tauri.conf.json
+      - name: Alléger et ajouter SHA256SUMS.txt
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          [ -n "$TAG" ] || TAG="v$(jq -r .version apps/revel-app/tauri.conf.json)"
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
+            echo "::error::la version doit être vX.Y.Z"; exit 1
+          fi
+          repo="$GITHUB_REPOSITORY"
+          # Brouillon compris (l'adresse par étiquette ne voit pas les brouillons).
+          id=$(gh api "repos/$repo/releases?per_page=100" --jq ".[] | select(.tag_name==\"$TAG\") | .id" | head -1)
+          [ -n "$id" ] || { echo "::error::version $TAG introuvable"; exit 1; }
+          list() { gh api "repos/$repo/releases/$id/assets?per_page=100" --jq '.[] | "\(.id) \(.name)"'; }
+          # 1. latest.json : Windows mis à jour par le .exe (NSIS) ; plus d'entrée msi, deb, rpm.
+          lid=$(list | awk '$2=="latest.json"{print $1}')
+          if [ -n "$lid" ]; then
+            gh api -H "Accept: application/octet-stream" "repos/$repo/releases/assets/$lid" > latest.json
+            jq '.platforms |= (if has("windows-x86_64-nsis") then .["windows-x86_64"] = .["windows-x86_64-nsis"] else . end
+                  | del(.["windows-x86_64-msi"], .["linux-x86_64-deb"], .["linux-x86_64-rpm"]))' latest.json > latest.new.json
+            if ! cmp -s latest.json latest.new.json; then
+              gh api -X DELETE "repos/$repo/releases/assets/$lid"
+              mv latest.new.json latest.json
+              gh release upload "$TAG" latest.json --repo "$repo"
+              echo "- latest.json : Windows par le .exe ; entrées msi, deb, rpm retirées" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          fi
+          # 2. Signatures séparées et installateurs abandonnés retirés.
+          list | while read -r aid name; do
+            case "$name" in
+              *.sig|*.msi|*.deb|*.rpm)
+                gh api -X DELETE "repos/$repo/releases/assets/$aid"
+                echo "- retiré : $name" >> "$GITHUB_STEP_SUMMARY" ;;
+            esac
+          done
+          # 3. Empreintes SHA-256 de tous les fichiers restants (`sha256sum -c SHA256SUMS.txt`).
+          mkdir -p sums
+          list | while read -r aid name; do
+            [ "$name" = "SHA256SUMS.txt" ] && { gh api -X DELETE "repos/$repo/releases/assets/$aid"; continue; }
+            gh api -H "Accept: application/octet-stream" "repos/$repo/releases/assets/$aid" > "sums/$name"
+          done
+          (cd sums && sha256sum -- * | sort -k2) > SHA256SUMS.txt
+          gh release upload "$TAG" SHA256SUMS.txt --repo "$repo"
+          { echo '```'; cat SHA256SUMS.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

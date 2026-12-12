@@ -6,8 +6,20 @@ solutions, méthodes et pièges. Les emplacements propres à l'ordinateur de l'u
 `<dossier Revel du PC>` ; l'adresse du chat en cours est donnée par le rappel système de chaque nouveau chat.
 Produite par `tools/etat-public.py`, mise à jour en même temps que la note (règle de la section « Reprise »).
 
-Mis à jour le 12/12/2026 (images optimisées au niveau des autres images, essai de parité, version 1.0.2, D-223 ; vignette de l'accueil reprise à la publication et à la synchronisation, vidéos dans Médias, média au clic, version 1.0.1, D-222 ; publication dans `docs/` de la branche des sources, compte gardé, corrections de la 1.0.1, D-221 ; accordéon de MATV, volets ouverts par la sélection, D-220 ; essais de l'éditeur sur Eyecandy et défauts corrigés, D-219 ; relecture MATV, noms des icônes traduits, outil Previous / Next, import des collections, détails mineurs, D-218 ; outils d'Eyecandy refaits, aperçus du référencement, suppression définitive, D-217 ; suppression d'un site sous Windows, titre partagé, maquettes D-216 ; modèles par calque, D-214 ; Eyecandy Demo et site de démonstration, D-215 ; version 0.9.0). Section « Reprise » ajoutée le 21/10/2026 pour continuer
+Mis à jour le 12/12/2026 (fichiers d'une version allégés, SHA256SUMS.txt, D-224 ; images optimisées au niveau des autres images, essai de parité, version 1.0.2, D-223 ; vignette de l'accueil reprise à la publication et à la synchronisation, vidéos dans Médias, média au clic, version 1.0.1, D-222 ; publication dans `docs/` de la branche des sources, compte gardé, corrections de la 1.0.1, D-221 ; accordéon de MATV, volets ouverts par la sélection, D-220 ; essais de l'éditeur sur Eyecandy et défauts corrigés, D-219 ; relecture MATV, noms des icônes traduits, outil Previous / Next, import des collections, détails mineurs, D-218 ; outils d'Eyecandy refaits, aperçus du référencement, suppression définitive, D-217 ; suppression d'un site sous Windows, titre partagé, maquettes D-216 ; modèles par calque, D-214 ; Eyecandy Demo et site de démonstration, D-215 ; version 0.9.0). Section « Reprise » ajoutée le 21/10/2026 pour continuer
 dans un nouveau chat du projet « Sites Webs » sans perdre la façon de travailler.
+
+## 12/12/2026 (suite) : fichiers d'une version allégés, SHA256SUMS.txt (D-224)
+
+- **Demande** : moins de fichiers dans les versions ; signatures regroupées (« un seul SHA256SUMS.txt ») ;
+  garder .exe, AppImage, deux .dmg ; retirer .msi, .deb, .rpm (contrepartie acceptée, voir D-224).
+- **Fait** : `bundle.targets` sans msi/deb/rpm ; `release.yml` (`uploadUpdaterSignatures: false`,
+  `updaterJsonPreferNsis: true`, appel de `assets.yml`) ; `assets.yml` (retire .sig/.msi/.deb/.rpm, réécrit
+  latest.json, ajoute SHA256SUMS.txt ; lançable à la main : `gh api -X POST
+  repos/matv-studio/Revel/actions/workflows/assets.yml/dispatches -f ref=main -f 'inputs[version]=vX.Y.Z'`) ;
+  README, politique de signature.
+- **Piège** : la session ne peut ni supprimer ni ajouter un fichier de version (HTTP 403 du proxy) : passer
+  par un flux GitHub (`assets.yml`, `notes.yml`).
 
 ## 12/12/2026 : images optimisées au niveau des autres images, essai de parité, version 1.0.2 (D-223)
 

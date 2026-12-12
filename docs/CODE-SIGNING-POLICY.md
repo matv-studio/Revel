@@ -12,7 +12,8 @@ The publisher shown by Windows will then be "SignPath Foundation".
 
 ## Scope
 
-- Signed: the Windows installers of Revel (`.exe` NSIS installer, `.msi`) and the executables they contain
+- Signed: the Windows installer of Revel (`.exe` NSIS installer; `.msi` too up to version 1.0.1) and the
+  executables they contain
   that are built from this repository.
 - Not signed with this certificate: third-party binaries, macOS and Linux packages.
 - Update packages are, in addition, signed with Revel's own update key (minisign, checked by the application

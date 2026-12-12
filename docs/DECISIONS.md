@@ -4064,3 +4064,32 @@ Question de l'utilisateur (11/12, capture d'une image de MATV, « Fonction : Ima
     l'image des `<source>` AVIF/WebP de son `<picture>`) ;
   - les parcours propres aux outils construits (onglets, carrousel, filtres, formulaires) restent sur
     les éléments, où ces outils vivent.
+
+## D-224 — Fichiers d'une version allégés : SHA256SUMS.txt au lieu des .sig ; plus de .msi, .deb ni .rpm (12/12/2026)
+
+Demande de l'utilisateur (12/12) : « est ce que tu peux mettre les signatures d'update […] dans un zip ou un
+sha ? éviter d'avoir 40 items listés dans les assets ? » ; choix : un seul `SHA256SUMS.txt` ; garder le .exe,
+l'AppImage et les deux .dmg ; alléger aussi le brouillon 1.0.2 ; puis, prévenu de la contrepartie (rappel de
+D-87, annulée en octobre pour cette raison), « Retirer msi, deb, rpm ».
+
+- **Vérifié** : la mise à jour lit la signature dans `latest.json` (champ `signature` : « le contenu du fichier
+  `.sig` », [doc du module](https://v2.tauri.app/plugin/updater/)) ; les `.sig` séparés ne lui servent pas
+  (option `uploadUpdaterSignatures` de tauri-action). Elle cherche `<système>-<architecture>-<installateur>`
+  puis `<système>-<architecture>` (`get_urls` de tauri-plugin-updater). Sous macOS, elle n'installe que le
+  `.app.tar.gz` : les deux restent. GitHub ajoute toujours « Source code (zip, tar.gz) », non désactivable.
+- **Fait** :
+  - `bundle.targets` = `["nsis", "appimage", "app", "dmg"]` (remplace `"all"`, D-87 annulée) ;
+  - `release.yml` : `uploadUpdaterSignatures: false`, `updaterJsonPreferNsis: true` (Windows mis à jour par
+    le .exe) ; puis `assets.yml` (aussi lançable à la main avec le numéro) : retire tout `.sig`, `.msi`,
+    `.deb`, `.rpm` restant, réécrit `latest.json` (Windows par le .exe, entrées msi/deb/rpm retirées), ajoute
+    `SHA256SUMS.txt` (empreintes de tous les fichiers) ;
+  - fichiers d'une version : `.exe`, `.AppImage`, `.dmg` ×2, `.app.tar.gz` ×2, `latest.json`,
+    `SHA256SUMS.txt` (8, au lieu de 17) ;
+  - README (tableau des téléchargements, vérification par `sha256sum -c`), politique de signature.
+- **Contrepartie acceptée** : une copie installée avec un `.msi`, un `.deb` ou un `.rpm` (versions 0.3 à
+  1.0.1) ne trouve plus sa mise à jour de même type : Windows reçoit le .exe (l'installateur NSIS de Tauri
+  propose de désinstaller la version MSI), Linux reçoit l'AppImage (comportement non garanti sur une
+  installation .deb ou .rpm : réinstaller avec l'AppImage).
+- La session ne peut pas modifier une version (refus du proxy, HTTP 403) : le brouillon 1.0.2 est allégé par
+  `assets.yml` lancé par l'API.
+- En suspens : rien.

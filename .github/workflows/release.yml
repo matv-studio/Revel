@@ -169,6 +169,11 @@ jobs:
           releaseName: Revel v__VERSION__
           releaseBody: Installateurs de test ; signatures et mises à jour selon le résumé de la construction.
           releaseDraft: true
+          # Assets allégés (D-224) : les signatures de mise à jour sont déjà dans latest.json (champ
+          # `signature`, seul lu par la mise à jour) ; Windows : un seul installateur, le .exe (NSIS),
+          # que latest.json désigne aussi pour la mise à jour.
+          uploadUpdaterSignatures: false
+          updaterJsonPreferNsis: true
           # Préversion jusqu'à la 1.0 et pour une étiquette à suffixe (v1.1.0-beta.1) ; une version
           # stable devient la « dernière » de GitHub, celle que lit la mise à jour (latest.json).
           prerelease: ${{ startsWith(github.ref_name, 'v0.') || contains(github.ref_name, '-') }}
@@ -189,6 +194,14 @@ jobs:
         run: |
           ldd target/release/revel-app | tee -a "$GITHUB_STEP_SUMMARY"
           if ldd target/release/revel-app | grep 'not found'; then exit 1; fi
+
+  # Fichiers du brouillon allégés et SHA256SUMS.txt (D-224) : voir `assets.yml`.
+  assets:
+    needs: bundle
+    if: needs.bundle.result == 'success'
+    uses: ./.github/workflows/assets.yml
+    permissions:
+      contents: write
 
   # Notes de la version (en anglais) : docs/notes/vX.Y.Z.md, écrites avant l'étiquette, recopiées dans
   # le brouillon. Absentes : le texte par défaut reste. Corriger ensuite : flux « Notes ».

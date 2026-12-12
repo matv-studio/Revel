@@ -147,16 +147,17 @@ rooms about motion, made only with Revel's tools. Open it, take it apart, reuse 
 | Mac with Apple silicon (M1, M2, M3, M4…) | `Revel_…_aarch64.dmg` |
 | Mac with an Intel processor | `Revel_…_x64.dmg` |
 | Linux (any recent distribution) | `Revel_…_amd64.AppImage` |
-| Linux Debian, Ubuntu | `Revel_…_amd64.deb` (instead of the AppImage, if you prefer) |
 
 <details>
 <summary>Which Mac do I have? What are the other files for?</summary>
 
 Apple menu › "About This Mac" shows "Chip Apple M…" or "Processor Intel".
 
-The other files are for special cases: `.msi` for deployment by an IT department on Windows, `.rpm` for Fedora
-and openSUSE. The `.sig`, `.app.tar.gz` and `latest.json` files are used by automatic updates: no need to
-download them.
+The `.app.tar.gz` and `latest.json` files are used by automatic updates: no need to download them.
+`SHA256SUMS.txt` lists the SHA-256 checksum of every file, to check a download
+(`sha256sum -c SHA256SUMS.txt --ignore-missing` on Linux, `shasum -a 256 -c SHA256SUMS.txt --ignore-missing`
+on macOS). Versions up to 1.0.1 also offered `.msi`, `.deb` and `.rpm` installers and one `.sig` file per
+update package.
 
 </details>
 

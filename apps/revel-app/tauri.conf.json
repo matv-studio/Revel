@@ -34,7 +34,7 @@
   },
   "bundle": {
     "active": true,
-    "targets": "all",
+    "targets": ["nsis", "appimage", "app", "dmg"],
     "category": "DeveloperTool",
     "license": "MIT",
     "copyright": "Copyright (c) 2026 MATV Studio",

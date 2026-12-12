@@ -375,7 +375,8 @@
     if (!spec.gallery) return [el];
     var box = el.closest("section,article,main") || document.body;
     var all = Array.prototype.filter.call(box.querySelectorAll("[data-revel-on]"), function (x) {
-      return zRule(x) && x.getClientRects().length > 0;
+      // `<picture>` peut être en `display: contents` : la visibilité se lit sur son média.
+      return zRule(x) && zMediaOf(x).getClientRects().length > 0;
     });
     return all.indexOf(el) >= 0 ? all : [el];
   }
@@ -645,7 +646,9 @@
     var media = zMediaOf(src);
     zCss();
     src.setAttribute("data-rv-zoom", "");
-    if (!src.hasAttribute("tabindex") && src.tagName !== "A" && src.tagName !== "BUTTON") src.setAttribute("tabindex", "0");
+    // Focus sur le média lui-même quand la source est un `<picture>` (sans boîte propre).
+    var focus = src.tagName === "PICTURE" ? media : src;
+    if (!focus.hasAttribute("tabindex") && focus.tagName !== "A" && focus.tagName !== "BUTTON") focus.setAttribute("tabindex", "0");
     if (act !== "open") src.setAttribute("aria-haspopup", "dialog");
     var go = function (e) {
       if (e) { e.preventDefault(); e.stopPropagation(); }
@@ -661,7 +664,7 @@
       go(e);
     });
     src.addEventListener("keydown", function (e) {
-      if ((e.key === "Enter" || e.key === " ") && e.target === src) go(e);
+      if ((e.key === "Enter" || e.key === " ") && (e.target === src || e.target === focus)) go(e);
     });
   }
   // Action appliquée (`on`) ou défaite (`src` : déclencheur).

@@ -381,6 +381,21 @@ pub(crate) fn rename_in(nodes: &mut [Node], map: &[(String, String)]) {
                     }
                     img.class = Some(quoted(&v));
                 }
+                // Classes calculées et cibles des interactions de son `<img>` (D-223).
+                for a in img.attrs.iter_mut() {
+                    let dot = match a.name.as_str() {
+                        "class" => false,
+                        "data-revel-on" => true,
+                        _ => continue,
+                    };
+                    if let Some(v) = &a.value {
+                        let mut v = v.clone();
+                        for (f, t) in map {
+                            v = replace_token(&v, f, t, dot);
+                        }
+                        a.value = Some(v);
+                    }
+                }
             }
             _ => {}
         }
@@ -432,7 +447,11 @@ pub(crate) fn rename(site: &mut Site, from: &str, to: &str) -> Result<(usize, us
         for n in nodes {
             match n {
                 Node::Element { attrs, .. } | Node::Use { attrs, .. } => f(attrs),
-                Node::Image(img) => g(img),
+                // Image : classe du raccourci (`g`), cibles de ses interactions (`f`, D-223).
+                Node::Image(img) => {
+                    g(img);
+                    f(&mut img.attrs);
+                }
                 _ => {}
             }
             for list in revel_model::ids::child_lists_mut(n) {

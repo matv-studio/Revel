@@ -354,6 +354,7 @@ impl<'a> Parser<'a> {
                     optional: kw == "imageOptional",
                     name: None,
                     hidden: false,
+                    attrs: parts.get(7).map(|a| image_attrs(a)).unwrap_or_default(),
                 })
             }
             _ => {
@@ -645,3 +646,53 @@ fn merge_text(nodes: Vec<Node>) -> Vec<Node> {
 
 #[cfg(test)]
 mod tests;
+
+/// Attributs d'une image optimisée, huitième argument de `{% image %}` (D-223) : objet JSON
+/// `{"nom": "valeur", "sans-valeur": true, "conditionnel": {"value": "…", "when": "expr"}}`.
+/// Les valeurs gardent leurs `{{ … }}`. Un autre argument (expression d'un projet Eleventy) est
+/// ignoré : le raccourci d'Eleventy ne le lit pas non plus.
+pub fn image_attrs(arg: &str) -> Vec<Attr> {
+    let Ok(serde_json::Value::Object(map)) = serde_json::from_str::<serde_json::Value>(arg.trim())
+    else {
+        return Vec::new();
+    };
+    map.into_iter()
+        .filter_map(|(name, v)| {
+            let text = |v: &serde_json::Value| match v {
+                serde_json::Value::String(s) => Some(Some(s.clone())),
+                serde_json::Value::Bool(true) | serde_json::Value::Null => Some(None),
+                serde_json::Value::Number(n) => Some(Some(n.to_string())),
+                _ => None,
+            };
+            let (value, when) = match &v {
+                serde_json::Value::Object(o) => (
+                    o.get("value").map_or(Some(None), text)?,
+                    o.get("when").and_then(|w| w.as_str()).map(str::to_string),
+                ),
+                _ => (text(&v)?, None),
+            };
+            Some(Attr { name, value, when })
+        })
+        .collect()
+}
+
+/// Huitième argument de `{% image %}` pour ces attributs (voir [`image_attrs`]) ; `None` s'il n'y
+/// en a pas.
+pub fn image_attrs_arg(attrs: &[Attr]) -> Option<String> {
+    if attrs.is_empty() {
+        return None;
+    }
+    let mut map = serde_json::Map::new();
+    for a in attrs {
+        let value = match &a.value {
+            Some(v) => serde_json::Value::String(v.clone()),
+            None => serde_json::Value::Bool(true),
+        };
+        let v = match &a.when {
+            Some(w) => serde_json::json!({ "value": value, "when": w }),
+            None => value,
+        };
+        map.insert(a.name.clone(), v);
+    }
+    Some(serde_json::Value::Object(map).to_string())
+}

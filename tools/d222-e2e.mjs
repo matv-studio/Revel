@@ -43,7 +43,8 @@ const findNode = (doc, test) => {
   const walk = (n) => {
     if (hit || !n || typeof n !== 'object') return;
     if (Array.isArray(n)) { n.forEach(walk); return; }
-    if (Array.isArray(n.attrs) && test(n)) { hit = n; return; }
+    // Tout nœud du document (élément, image optimisée, utilisation…), pas seulement ceux qui ont des attributs.
+    if (typeof n.node === 'string' && test(n)) { hit = n; return; }
     Object.values(n).forEach(walk);
   };
   walk(doc);
@@ -63,6 +64,11 @@ const imported = await invoke('edit_import_media', { name: 'essai.webm', data: f
   const img = (k) => ({ node: 'element', id: `xzg2e00${k}`, tag: 'img', attrs: [{ name: 'class', value: 'e2e-shot' }, { name: 'src', value: src }, { name: 'alt', value: `Shot ${k}` }], children: [] });
   await invoke('edit_apply', { command: { cmd: 'insert', parent: { owner: { kind: 'page', id: 'index' }, branch: 'children' }, index: 0,
     node: { node: 'element', id: 'xzg2e000', tag: 'section', attrs: [{ name: 'class', value: 'e2e-gallery' }], children: [img(1), img(2), img(3)] } }, coalesce: false });
+  // Images optimisées (`{% image %}`, celles des sites importés) : autre sorte de nœud, fichier du site.
+  const pic = await invoke('edit_import_media', { name: 'essai.jpg', data: fs.readFileSync(new URL('./fixtures/essai.jpg', import.meta.url)).toString('base64') });
+  const opt = (k) => ({ node: 'image', id: `xzg2e01${k}`, src: JSON.stringify(pic.url), alt: JSON.stringify(`Optimised ${k}`), class: '"e2e-opt"' });
+  await invoke('edit_apply', { command: { cmd: 'insert', parent: { owner: { kind: 'page', id: 'index' }, branch: 'children' }, index: 1,
+    node: { node: 'element', id: 'xzg2e010', tag: 'section', attrs: [{ name: 'class', value: 'e2e-optimised' }], children: [opt(1), opt(2)] } }, coalesce: false });
 }
 
 const browser = await chromium.launch();
@@ -226,6 +232,60 @@ try {
     }
     check('on click › Link: image put in a link, the link selected', wrapped === 'a' && /Link/.test(tag), tag.slice(0, 80));
     await page.keyboard.press('Control+z'); await w(800);
+  }
+
+  // ---------------------------------------------------------------- Image optimisée : au clic
+  {
+    const f = frame();
+    const sec = `${STY} .click-section`;
+    const optNode = async (k) => findNode(await site(), (n) => n.id === `xzg2e01${k}`);
+    await f.$eval('.e2e-opt', (e) => e.scrollIntoView({ block: 'center' })); await w(400);
+    await f.click('.e2e-opt', { force: true, position: { x: 10, y: 10 } }); await w(800);
+    await tab('styles');
+    const shown = await page.waitForSelector(sec, { timeout: 5000 }).then(() => true).catch(() => false);
+    check('optimised image: section "On click" shown', shown);
+    if (shown) {
+      await page.selectOption(`${sec} .click-action`, 'zoom'); await w(800);
+      const dflt = 'click zoom:zoom:gallery:caption+count:0b0b0c@92 self';
+      const o1 = await until(async () => attr(await optNode(1), 'data-revel-on') || null);
+      check('optimised image › Enlarge: written on the image (its own attributes)', o1 === dflt, String(o1));
+      await shot('click-optimised');
+      await f.click('.e2e-opt >> nth=1', { force: true, position: { x: 10, y: 10 } }).catch(() => {}); await w(700);
+      await page.waitForSelector(sec);
+      await page.selectOption(`${sec} .click-action`, 'zoom'); await w(800);
+      await until(async () => attr(await optNode(2), 'data-revel-on') || null);
+      await tab('layers');
+      const mark = await page.$eval('.layers-tree .layer.is-selected .layer-click', (e) => e.getAttribute('title')).catch(() => null);
+      check('optimised image › layer mark "On click: enlarge"', mark === 'On click: enlarge', String(mark));
+      await tab('interactions');
+      const act = await page.$eval('.act-card select[aria-label="Action"]', (s) => s.options[s.selectedIndex].textContent.trim()).catch(() => null);
+      check('optimised image › interactions: "Enlarge the media"', act === 'Enlarge the media', String(act));
+      await tab('styles');
+      await page.click('.preview-split .split-main'); await w(2500);
+      const pf = await until(async () => {
+        for (const x of page.frames()) {
+          if (x === page.mainFrame() || x.url().includes('rv=')) continue;
+          if (await x.$('img.e2e-opt[data-revel-on]').catch(() => null)) return x;
+        }
+        return null;
+      }, 15000);
+      if (pf) {
+        await pf.$eval('img.e2e-opt', (e) => e.scrollIntoView({ block: 'center' })); await w(300);
+        await pf.click('img.e2e-opt'); await w(900);
+        const box = await pf.evaluate(() => { const d = document.querySelector('.rv-zm'); return d ? [d.querySelector('.rv-zm-count').textContent, d.querySelector('.rv-zm-cap').textContent] : null; });
+        await shot('click-optimised-preview');
+        check('optimised image › preview: lightbox, gallery of the section', box && box[0] === '1 / 2' && box[1] === 'Optimised 1', JSON.stringify(box));
+        await pf.press('body', 'Escape'); await w(500);
+      } else {
+        check('optimised image › preview: frame of the page', false);
+      }
+      await page.click('.preview-split .split-main').catch(() => {}); await w(800);
+      await frame().click('.e2e-opt', { force: true, position: { x: 10, y: 10 } }).catch(() => {}); await w(600);
+      await tab('styles');
+      await page.selectOption(`${sec} .click-action`, 'none'); await w(700);
+      const gone = await until(async () => ((await optNode(1)) && attr(await optNode(1), 'data-revel-on') === undefined ? 'gone' : null));
+      check('optimised image › Nothing: removed', gone === 'gone');
+    }
   }
 
   check('no error in the page', errors.length === 0, errors.slice(0, 3).join(' | '));

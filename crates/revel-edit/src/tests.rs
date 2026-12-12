@@ -151,6 +151,89 @@ fn attributs() {
     assert!(matches!(err, EditError::NotFound(_)));
 }
 
+/// Image optimisée : attributs posés et retirés comme sur un élément (D-223), annulables ; sa
+/// classe reste celle du raccourci (texte, ou expression écrite `{{ … }}`).
+#[test]
+fn attributs_d_une_image_optimisee() {
+    let mut s = sample();
+    let id = "ximg0001".to_string();
+    s.pages[0].body.push(Node::Image(revel_model::ImageNode {
+        id: Some(id.clone()),
+        src: "\"/media/a.jpg\"".into(),
+        class: Some("\"photo\"".into()),
+        ..Default::default()
+    }));
+    let at = Target {
+        owner: page(),
+        node: id.clone(),
+    };
+    let img = |s: &Site| match crate::address::node(s, &at).unwrap() {
+        Node::Image(i) => i.clone(),
+        _ => panic!(),
+    };
+    let before = json(&s);
+    let mut undo = Vec::new();
+    for cmd in [
+        Command::SetAttr {
+            at: at.clone(),
+            name: "data-revel-on".into(),
+            value: Some("click zoom self".into()),
+        },
+        Command::SetAttr {
+            at: at.clone(),
+            name: "data-revel-anim".into(),
+            value: Some("fade-up".into()),
+        },
+        Command::RemoveAttr {
+            at: at.clone(),
+            name: "data-revel-on".into(),
+        },
+        Command::SetAttr {
+            at: at.clone(),
+            name: "class".into(),
+            value: Some("photo large".into()),
+        },
+    ] {
+        undo.push(apply(&mut s, &cmd).unwrap());
+    }
+    let i = img(&s);
+    assert_eq!(i.attrs.len(), 1);
+    assert_eq!(i.attrs[0].name, "data-revel-anim");
+    assert_eq!(i.class.as_deref(), Some("\"photo large\""));
+    assert!(i.attrs.iter().all(|a| a.name != "class"));
+    apply(
+        &mut s,
+        &Command::SetAttr {
+            at: at.clone(),
+            name: "class".into(),
+            value: Some("{{ item.data.kind }}".into()),
+        },
+    )
+    .map(|u| undo.push(u))
+    .unwrap();
+    assert_eq!(img(&s).class.as_deref(), Some("item.data.kind"));
+    // Classes calculées : attribut `class` (ajouté au rendu), plus de classe au raccourci.
+    let cond = "photo {% if item.data.big %}large{% endif %}";
+    undo.push(
+        apply(
+            &mut s,
+            &Command::SetAttr {
+                at: at.clone(),
+                name: "class".into(),
+                value: Some(cond.into()),
+            },
+        )
+        .unwrap(),
+    );
+    let i = img(&s);
+    assert_eq!(i.class, None);
+    assert_eq!(crate::canvas::image_class(&i).as_deref(), Some(cond));
+    for u in undo.into_iter().rev() {
+        apply(&mut s, &u).unwrap();
+    }
+    assert_eq!(json(&s), before);
+}
+
 #[test]
 fn balise_texte_remplacement() {
     let s = sample();

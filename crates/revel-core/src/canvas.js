@@ -2279,6 +2279,9 @@
   // ---------------------------------------------------------------- messages de l'interface
   const byId = (id) => (id ? document.querySelector('[data-rv="' + CSS.escape(id) + '"]') : null);
   // Élément (ou utilisation de composant) désigné par l'interface.
+  // Rendu d'une image optimisée (`<picture data-rv-image>`) : son `<img>`, qui porte ses
+  // attributs ; tout autre élément : lui-même.
+  const rvMedia = (el) => (el && el.tagName === "PICTURE" && el.hasAttribute("data-rv-image") && el.querySelector("img")) || el;
   const findId = (id) => {
     if (!id) return { el: null, inst: null };
     const inst = instances.find((i) => i.node === id && i.root);
@@ -2531,7 +2534,8 @@
         // demande, sans rien lancer d'autre (`RevelAnimationsManual`).
         const { el } = findId(m.id);
         if (!el || editing) break;
-        const go = () => window.RevelAnimations && window.RevelAnimations.preview(el, m.family, m.value);
+        // Image optimisée : ses attributs (et ses animations) sont sur son `<img>` (D-223).
+        const go = () => window.RevelAnimations && window.RevelAnimations.preview(rvMedia(el), m.family, m.value);
         if (window.RevelAnimations) go();
         else {
           window.RevelAnimationsManual = true;
@@ -2550,7 +2554,9 @@
           // elle pour cette utilisation).
           const els = [...document.querySelectorAll('[data-rv="' + CSS.escape(c.id) + '"]'),
             ...instances.filter((i) => i.node === c.id && i.root).map((i) => i.root)];
-          for (const el of els) {
+          for (const box of els) {
+            // Image optimisée (`<picture data-rv-image>`) : attributs posés sur son `<img>` (D-223).
+            const el = rvMedia(box);
             for (const [n, v] of Object.entries(c.set || {})) {
               try { el.setAttribute(n, v); } catch (_) { /* nom invalide */ }
             }

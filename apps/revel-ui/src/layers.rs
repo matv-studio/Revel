@@ -33,7 +33,8 @@ pub enum Kind {
     /// Branche « sinon » d'une condition, « si vide » d'une boucle.
     Branch(Branch),
     Use(String),
-    Image(String),
+    /// Image optimisée : adresse (info-bulle), classes (nom du calque).
+    Image(String, String),
     Html,
     /// Emplacement du contenu dans un gabarit (contenu Markdown pour un contenu de collection).
     Slot {
@@ -100,15 +101,9 @@ enum Vis {
 /// Marque d'un média agrandi ou ouvert au clic (D-222).
 fn click_mark(n: &Node) -> Option<&'static str> {
     use revel_edit::actions::{MediaClick, media_click, parse};
-    let Node::Element { attrs, .. } = n else {
-        return None;
-    };
-    let v = attrs
-        .iter()
-        .find(|a| a.name == "data-revel-on")?
-        .value
-        .as_deref()?;
-    match media_click(&parse(v)?) {
+    // Élément, utilisation ou image optimisée : même accès aux attributs (D-223).
+    let v = n.attr("data-revel-on")??.to_string();
+    match media_click(&parse(&v)?) {
         MediaClick::Zoom(_) => Some("layers-click-zoom"),
         MediaClick::Open => Some("layers-click-file"),
         MediaClick::Nothing => None,
@@ -394,7 +389,13 @@ impl<'a> Builder<'a> {
                             )
                         }),
                 ),
-                Node::Image(img) => Kind::Image(short(&img.src, 32)),
+                // Classes de l'image (raccourci ou calculées) : nommée comme une image écrite (D-223).
+                Node::Image(img) => Kind::Image(
+                    short(&img.src, 32),
+                    revel_edit::canvas::image_class(img)
+                        .filter(|c| !c.contains('{'))
+                        .unwrap_or_default(),
+                ),
             };
             let inside = match n {
                 Node::Element { tag, children, .. }
@@ -478,8 +479,14 @@ impl<'a> Builder<'a> {
                 has_children: false,
                 inside: inside.filter(|_| id.is_some()),
                 preview: None,
-                animated: matches!(n, Node::Element { attrs, .. } if attrs.iter().any(|a| a.name.starts_with("data-revel-")
-                    && crate::interactions::FAMILIES.iter().any(|f| a.name == f.attr()))),
+                animated: n.attrs().is_some_and(|attrs| {
+                    attrs.iter().any(|a| {
+                        a.name.starts_with("data-revel-")
+                            && crate::interactions::FAMILIES
+                                .iter()
+                                .any(|f| a.name == f.attr())
+                    })
+                }),
                 click: click_mark(n),
                 bound: false,
                 condition: None,
@@ -487,7 +494,7 @@ impl<'a> Builder<'a> {
                 name: revel_model::layer_name(n).map(str::to_string),
                 hidden: revel_model::is_hidden(n),
                 dimmed: false,
-            shown: None,
+                shown: None,
                 tool: match n {
                     Node::Element { attrs, .. }
                         if revel_model::is_widget(n) || crate::blocks::is_cms_field(n) =>
@@ -1131,7 +1138,8 @@ pub fn label(ui: Ui, k: &Kind) -> String {
         Kind::Branch(Branch::Otherwise) => ui.tx("layers-else", &[]),
         Kind::Branch(_) => ui.tx("layers-empty-list", &[]),
         Kind::Use(c) => c.rsplit('/').next().unwrap_or(c).to_string(),
-        Kind::Image(_) => ui.tx("layers-image", &[]),
+        Kind::Image(_, class) if !class.is_empty() => crate::names::element_name(ui, "img", class),
+        Kind::Image(..) => ui.tx("layers-image", &[]),
         Kind::Html => ui.tx("layers-html", &[]),
         Kind::Slot { markdown: true } => ui.tx("layers-markdown", &[]),
         Kind::Slot { markdown: false } => ui.tx("layers-slot", &[]),
@@ -1157,7 +1165,7 @@ fn tooltip(ui: Ui, k: &Kind) -> String {
             &[("item", item.clone()), ("list", expr.clone())],
         ),
         Kind::If(c) => ui.tx("layers-if-help", &[("cond", c.clone())]),
-        Kind::Image(src) => src.clone(),
+        Kind::Image(src, _) => src.clone(),
         _ => label(ui, k),
     }
 }
@@ -1183,7 +1191,7 @@ fn icon(k: &Kind, textual: bool, has_children: bool) -> AnyView {
         Kind::If(_) | Kind::Branch(_) => icons::branch(),
         Kind::Each { .. } => icons::repeat(),
         Kind::Use(_) => icons::component(),
-        Kind::Image(_) => icons::image(),
+        Kind::Image(..) => icons::image(),
         Kind::Html => icons::code(),
         Kind::Slot { .. } => icons::slot(),
     }
@@ -1191,7 +1199,11 @@ fn icon(k: &Kind, textual: bool, has_children: bool) -> AnyView {
 
 /// Le calque peut être renommé ou masqué (élément, utilisation de composant, image).
 fn nameable(r: &Row) -> bool {
-    r.id.is_some() && matches!(r.kind, Kind::Element { .. } | Kind::Use(_) | Kind::Image(_))
+    r.id.is_some()
+        && matches!(
+            r.kind,
+            Kind::Element { .. } | Kind::Use(_) | Kind::Image(..)
+        )
 }
 
 /// Nom affiché d'une ligne : nom donné, sinon nom automatique.
@@ -1357,7 +1369,7 @@ pub fn Layers() -> impl IntoView {
             if !ui.settings.with(|s| s.classes) {
                 for r in rows
                     .iter()
-                    .filter(|r| matches!(r.kind, Kind::Element { .. } | Kind::Image(_)))
+                    .filter(|r| matches!(r.kind, Kind::Element { .. } | Kind::Image(..)))
                 {
                     let Some(id) = r.id.clone() else { continue };
                     let base = r.name.clone().unwrap_or_else(|| label(ui, &r.kind));
@@ -1489,7 +1501,7 @@ pub fn Layers() -> impl IntoView {
             tag: match &r.kind {
                 Kind::Element { tag, .. } => tag.clone(),
                 // Image du site : rendue en `<picture>` (réglages des médias : ajustement…).
-                Kind::Image(_) => "img".into(),
+                Kind::Image(..) => "img".into(),
                 _ => String::new(),
             },
             label,
@@ -1793,7 +1805,7 @@ pub fn Layers() -> impl IntoView {
                             ed.doc.with(|d| crate::blocks::zone_of(d.as_ref()?, &at))
                         });
                         // Champ CMS (D-182) : « Champ CMS · Collection › Champ ».
-                        let maybe_cms = bound || matches!(kind, Kind::Image(_));
+                        let maybe_cms = bound || matches!(kind, Kind::Image(..));
                         let cms = Memo::new(move |_| {
                             if !maybe_cms {
                                 return None;
@@ -1899,7 +1911,7 @@ pub fn Layers() -> impl IntoView {
                                         if let Some(id) = r.id.clone() {
                                             ed.toggle_select(Selection {
                                                 id,
-                                                tag: match &r.kind { Kind::Element { tag, .. } => tag.clone(), Kind::Image(_) => "img".into(), _ => String::new() },
+                                                tag: match &r.kind { Kind::Element { tag, .. } => tag.clone(), Kind::Image(..) => "img".into(), _ => String::new() },
                                                 label: label(ui, &r.kind),
                                             });
                                         }
@@ -2098,7 +2110,7 @@ pub fn named_targets(ui: Ui, ed: Ed, blocks: bool) -> Vec<NamedTarget> {
         };
         rows(d, &page)
             .into_iter()
-            .filter(|r| matches!(r.kind, Kind::Element { .. } | Kind::Image(_)))
+            .filter(|r| matches!(r.kind, Kind::Element { .. } | Kind::Image(..)))
             .filter_map(|r| {
                 let id = r.id.clone()?;
                 let at = revel_edit::Target {
@@ -2123,7 +2135,8 @@ pub fn named_targets(ui: Ui, ed: Ed, blocks: bool) -> Vec<NamedTarget> {
                             .and_then(|a| a.value.clone())
                     }
                     _ if blocks => return None,
-                    _ => None,
+                    // Image optimisée : son identifiant est un de ses attributs (D-223).
+                    n => n.attr("id").flatten().map(str::to_string),
                 };
                 let name = r.name.clone().unwrap_or_else(|| label(ui, &r.kind));
                 Some((at, name, html_id, r.depth))

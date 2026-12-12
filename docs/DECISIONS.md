@@ -3992,3 +3992,75 @@ capture refusée : « il reste sur la page d'accueil de Revel, c'est juste la lo
 - Galerie faite à la main : les images choisies ensemble (Maj + clic) reçoivent le réglage d'un coup ; les
   images d'une liste du CMS l'ont toutes par le gabarit de la liste.
 - En suspens : rien.
+
+## D-223 — Images optimisées : mêmes outils que les autres images ; parité vérifiée par les essais ; version 1.0.2 (11-12/12/2026)
+
+Question de l'utilisateur (11/12, capture d'une image de MATV, « Fonction : Image | Révélation », champ
+« Image (adresse) ») : « Revel 1.0.1 pourquoi n'ais je pas les options "on clic" ? » ; puis (12/12) :
+« Ok assure toi que ce genre de problème ne se reproduise pas avec d'autres outils ».
+
+- **Cause** : une image optimisée (`{% image %}`, `Node::Image` : celles d'Insertion › Image et toutes
+  celles des sites importés d'Eleventy, comme MATV) n'avait pas d'attributs. Les outils qui rangent leurs
+  réglages en attributs (`data-revel-on`, `data-revel-<animation>`, `data-revel-crop`, `id`,
+  `data-revel-scheme-only`…) lisaient et écrivaient ceux d'un élément (`Node::Element`, parfois aussi
+  `Node::Use`) chacun par son propre `match` ; pour ces images, ils ne s'affichaient pas. Les essais ne
+  posaient que des `<img>` écrits. Même défaut, déjà corrigé pour les composants en octobre (D-69).
+- **Relevé** (essai de parité ci-dessous, avant correction) : absents pour une image optimisée : « Au clic »,
+  toutes les animations (remplacées par « Envelopper »), le cadrage (zoom, point focal, « Recadrer »), les
+  Paramètres avancés (identifiant, classe ajoutée, thème) ; absent pour une image écrite : la liaison de sa
+  source à une information du site ou une propriété du composant.
+- **Correction de fond** :
+  - modèle : `ImageNode.attrs` (attributs posés sur le `<img>` produit, comme ceux d'une utilisation sur
+    la racine de son composant) ; un seul accès pour toutes les sortes qui portent des attributs :
+    `Node::attrs()`, `Node::attrs_mut()`, `Node::attr(nom)` (élément, utilisation, image optimisée). Un essai
+    du modèle liste toutes les sortes de nœuds sans `_` : une sorte ajoutée oblige à décider si elle porte
+    des attributs ;
+  - commandes : `SetAttr`, `RemoveAttr`, `InsertAttr`, `RemoveAttrAt` passent par cet accès (images
+    comprises) ; `class` sur une image optimisée va à la classe de son raccourci (texte, ou expression écrite
+    `{{ … }}`) ;
+  - rendu : attributs évalués comme ceux d'un élément (valeurs `{{ … }}`, conditions, nom de calque jamais
+    écrit, cadrage changé en style hors du canevas) et posés sur le `<img>` (`with_img_attrs` : `style`
+    ajouté à celui du raccourci, attribut déjà là remplacé) ; ceux que tient le raccourci
+    (`IMAGE_OWN_ATTRS` : `src`, `srcset`, `alt`, `sizes`, `loading`, `class`, `width`, `height`,
+    `decoding`) restent au raccourci. Canevas : `<picture data-rv-image>`, attributs modifiés et aperçu des
+    animations reportés sur son `<img>` (`rvMedia`) ;
+  - gabarits Nunjucks : huitième argument de `{% image %}`, objet JSON des attributs (`image_attrs`,
+    `image_attrs_arg`) ; un autre huitième argument (projet Eleventy) est ignoré, comme le fait Eleventy ;
+  - parcours d'expressions et de classes (aplatissement, fusion, import, propriétés de contenu,
+    renommage de classe dans les cibles d'interactions, adresses des médias, variables) : attributs des
+    images compris ;
+  - interface : Au clic, marque du calque, Interactions (animations, glisser, actions ; plus
+    d'« Envelopper » obligé), cadrage (`crop.rs`), Paramètres avancés (balise non proposée : une image
+    optimisée est toujours `<img>`), vignette « Image » commune (même présentation que l'image écrite,
+    liaison de la source pour les deux sortes) ; image optimisée nommée comme une image écrite (par
+    son rôle sans les classes, par sa classe avec ; calque, tête de Styles) ; identifiant d'une image
+    optimisée lu pour les cibles des actions par calque (mode sans classes) ; rubriques dans le même ordre (source d'abord, D-124) ; image écrite : « Fonction »
+    (Image, Révélation) et information du site pour sa source, comme l'image optimisée (sauf l'image
+    d'un `<picture>` écrit, dont les sources resteraient seules) ; classes calculées d'une image
+    optimisée (`{% if %}`, `{{ … }}`) en attribut `class`, ajoutées à celle du raccourci ; MCP :
+    attributs dans le plan de la page.
+- **Garde-fou** :
+  - `tools/parity-e2e.mjs` (dans la suite complète) : pour chaque groupe de « jumeaux » (image écrite,
+    image optimisée, `<picture>` écrit ; seule et dans un lien), choisit chacun et compare ce que proposent
+    Styles (où les réglages sont fondus, D-69), Interactions, la barre de l'élément et le clic droit ; puis fait les mêmes réglages
+    par l'interface sur une image écrite et une optimisée (au clic, apparition, cadrage, thème,
+    identifiant) et compare les `<img>` de l'aperçu ; vérifie aussi l'ordre des rubriques de Styles et
+    qu'aucun relevé n'est vide ; s'exécute d'abord dans le mode par défaut de l'application, sans les
+    classes (D-178, D-207 ; priorité demandée par l'utilisateur le 12/12 : « comme l'app est en mode sans
+    classes par défaut, priorise la compatibilité en mode sans classes »), puis avec les classes
+    (`PARITY_CLASSES=1`) ; le résultat compare aussi un style réglé sur l'élément (opacité, classe propre
+    créée pour lui sans les classes). Groupes : image (trois sortes), image dans un lien, bloc écrit et
+    utilisation de composant (Interactions, barre, menu). Un écart admis s'inscrit dans `ALLOWED`
+    (par groupe, ou par jumeau) avec sa raison : balise d'une image optimisée, média au survol (le
+    script change `src`, qu'un `<picture>` ignore), fonction de l'image d'un `<picture>` écrit, entrées
+    de menu propres aux composants ;
+  - règle (CLAUDE.md) : un outil qui range un réglage en attribut passe par `Node::attrs()` /
+    `SetAttr` ; un nouvel outil d'image est essayé sur les deux sortes, et une nouvelle sorte « jumelle »
+    s'ajoute aux groupes de l'essai de parité.
+- **Version** : la 1.0.1 étant publiée, correction livrée en 1.0.2 (brouillon).
+- En suspens :
+  - média au survol (`hovermedia.rs`) : le média montré reste une image écrite ou une vidéo ; une image
+    optimisée ne peut pas l'être tant que le script du site change seulement `src` (le navigateur garde
+    l'image des `<source>` AVIF/WebP de son `<picture>`) ;
+  - les parcours propres aux outils construits (onglets, carrousel, filtres, formulaires) restent sur
+    les éléments, où ces outils vivent.

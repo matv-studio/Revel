@@ -92,7 +92,7 @@ pub(crate) fn rename(site: &mut Site, from: &str, to: &str) -> Result<usize, Edi
     }
     fn walk(nodes: &mut [Node], from: &str, to: &str, changed: &mut usize) {
         for n in nodes {
-            if let Node::Element { attrs, .. } | Node::Use { attrs, .. } = n {
+            if let Some(attrs) = n.attrs_mut() {
                 for a in attrs.iter_mut() {
                     if let Some(v) = &a.value
                         && v.contains("--")

@@ -692,7 +692,7 @@ fn attr_of<'a>(attrs: &'a [revel_model::Attr], name: &str) -> Option<&'a str> {
 fn has_attr_inside(n: &Node, name: &str) -> bool {
     let mut found = false;
     revel_model::ids::walk(std::slice::from_ref(n), &mut |x| {
-        if let Node::Element { attrs, .. } = x
+        if let Some(attrs) = x.attrs()
             && attrs.iter().any(|a| a.name == name)
         {
             found = true;

@@ -146,6 +146,9 @@ fn map_exprs(n: &mut Node, f: &mut dyn FnMut(&str) -> String) {
                     *e = f(e);
                 }
             }
+            for a in img.attrs.iter_mut() {
+                attr(a, f);
+            }
         }
         _ => {}
     }

@@ -583,16 +583,9 @@ pub(crate) fn set_classes(d: Option<&revel_model::Site>, n: &Node) -> Vec<String
 }
 
 pub(crate) fn classes_of(n: &Node) -> Vec<String> {
-    let value = match n {
-        // Utilisation de composant : ses classes vont sur la racine du composant, pour cette
-        // utilisation seulement (position, taille, marges propres, comme dans Framer).
-        Node::Element { attrs, .. } | Node::Use { attrs, .. } => attrs
-            .iter()
-            .find(|a| a.name == "class")
-            .and_then(|a| a.value.clone()),
-        Node::Image(img) => img.class.as_deref().and_then(revel_edit::canvas::literal),
-        _ => None,
-    };
+    // Utilisation de composant : ses classes vont sur la racine du composant, pour cette
+    // utilisation seulement (position, taille, marges propres, comme dans Framer).
+    let value = class_text(n);
     let Some(v) = value else {
         return Vec::new();
     };
@@ -615,20 +608,24 @@ pub(crate) fn classes_of(n: &Node) -> Vec<String> {
     v.split_whitespace().map(str::to_string).collect()
 }
 
+/// Attribut `class` d'un nœud, quelle que soit sa sorte (élément, utilisation, image optimisée :
+/// classe de son raccourci ou classes calculées, D-223).
+pub(crate) fn class_text(n: &Node) -> Option<String> {
+    match n {
+        Node::Image(img) => revel_edit::canvas::image_class(img),
+        _ => n.attr("class").flatten().map(str::to_string),
+    }
+}
+
 /// Commande qui remplace les classes d'un élément ou d'une image (`None` : plus de classe).
 pub(crate) fn class_command(at: revel_edit::Target, n: &Node, list: &[String]) -> Option<Command> {
     // Classes ajoutées selon un champ gardées telles quelles ; les autres réécrites.
-    let conds = match n {
-        Node::Element { attrs, .. } | Node::Use { attrs, .. } => attrs
-            .iter()
-            .find(|a| a.name == "class")
-            .and_then(|a| a.value.as_deref())
-            .filter(|v| v.contains("{%"))
-            .and_then(revel_edit::style::cond_classes)
-            .map(|(_, c)| c)
-            .unwrap_or_default(),
-        _ => Vec::new(),
-    };
+    let conds = class_text(n)
+        .filter(|v| v.contains("{%"))
+        .as_deref()
+        .and_then(revel_edit::style::cond_classes)
+        .map(|(_, c)| c)
+        .unwrap_or_default();
     let base: Vec<&str> = list
         .iter()
         .map(String::as_str)
@@ -643,19 +640,13 @@ pub(crate) fn class_command(at: revel_edit::Target, n: &Node, list: &[String]) -
         value.push_str(&format!("{{% if {cond} %}} {cls}{{% endif %}}"));
     }
     let value = (!value.trim().is_empty()).then_some(value);
-    match n {
-        Node::Element { .. } | Node::Use { .. } => Some(Command::SetAttr {
-            at,
-            name: "class".into(),
-            value,
-        }),
-        Node::Image(img) => {
-            let mut img = img.clone();
-            img.class = value.map(|v| revel_edit::canvas::quote(&v));
-            Some(Command::SetImage { at, image: img })
-        }
-        _ => None,
-    }
+    // Image optimisée : la commande mène la valeur à la classe de son raccourci (D-223).
+    n.attrs()?;
+    Some(Command::SetAttr {
+        at,
+        name: "class".into(),
+        value,
+    })
 }
 
 /// Classe à créer pour un élément qui n'en a pas (comme Webflow : d'après sa nature,
@@ -1084,6 +1075,12 @@ pub fn Styles() -> impl IntoView {
                         .component(component)
                         .map(crate::names::component_name)
                 }),
+                // Image optimisée : nommée par ses classes, comme une image écrite (D-223).
+                Node::Image(_) => Some(crate::names::element_name(
+                    ui,
+                    "img",
+                    &classes_of(&n).join(" "),
+                )),
                 _ => None,
             })
             .or_else(|| ed.selected.with(|s| s.as_ref().map(|s| s.label.clone())))
@@ -1373,12 +1370,16 @@ mod tests {
             owner: revel_edit::Owner::Page("p".into()),
             node: "i".into(),
         };
-        let Some(Command::SetImage { image, .. }) =
+        // Même commande que pour un élément ; l'édition la mène au raccourci (D-223).
+        let Some(Command::SetAttr { name, value, .. }) =
             class_command(at, &img, &["hero__img".to_string()])
         else {
             panic!("commande attendue");
         };
-        assert_eq!(image.class.as_deref(), Some("\"hero__img\""));
+        assert_eq!(
+            (name.as_str(), value.as_deref()),
+            ("class", Some("hero__img"))
+        );
         // Classe calculée : pas de pastille.
         let dynamic = Node::Image(revel_model::ImageNode {
             class: Some("cls".into()),

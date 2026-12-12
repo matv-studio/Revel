@@ -200,10 +200,8 @@ pub fn list_trigger(site: &Site, each: &Target) -> Option<Target> {
 
 /// Valeur d'un attribut d'un élément (présent sans valeur : `Some("")`).
 pub fn attr_of(site: &Site, at: &Target, name: &str) -> Option<String> {
-    match crate::address::node(site, at).ok()? {
-        Node::Element { attrs, .. } => value(attrs, name).map(str::to_string),
-        _ => None,
-    }
+    // Élément, utilisation ou image optimisée (D-223).
+    value(crate::address::node(site, at).ok()?.attrs()?, name).map(str::to_string)
 }
 
 /// Champ lu par une valeur `{{ <item>.data.<champ> }}` (élément d'une liste nommé `item`).

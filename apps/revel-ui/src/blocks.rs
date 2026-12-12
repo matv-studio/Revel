@@ -597,6 +597,11 @@ fn tool_family(node: &Node) -> Option<(ToolFunctions, Preset)> {
                 Some((IMAGE, Preset::Reveal))
             } else if attr(attrs, "data-revel-video").is_some() {
                 Some((VIDEO, Preset::VideoPlayer))
+            } else if tag.eq_ignore_ascii_case("img")
+                && attr(attrs, revel_edit::hover::DISPLAY).is_none()
+            {
+                // Image écrite : mêmes fonctions qu'une image optimisée (D-223).
+                Some((IMAGE, Preset::Image))
             } else if tag.eq_ignore_ascii_case("video") {
                 if attr(attrs, revel_edit::hover::DISPLAY).is_some() {
                     Some((VIDEO, Preset::HoverMedia))
@@ -621,6 +626,22 @@ fn tool_function(ui: Ui, ed: Ed, at: &Target, node: &Node) -> Option<AnyView> {
             inside_attr(d, at, "data-revel-video")
                 || inside_attr(d, at, "data-revel-reveal")
                 || in_loop(d, at)
+                // Image d'un `<picture>` écrit : ses sources resteraient sans elle.
+                || revel_edit::address::locate(d, at)
+                    .ok()
+                    .and_then(|(p, _)| {
+                        let id = p.node?;
+                        revel_edit::address::node(
+                            d,
+                            &Target {
+                                owner: p.owner,
+                                node: id,
+                            },
+                        )
+                        .ok()
+                        .cloned()
+                    })
+                    .is_some_and(|n| matches!(n, Node::Element { tag, .. } if tag.eq_ignore_ascii_case("picture")))
         })
     });
     if inside {
@@ -1656,7 +1677,7 @@ fn site_has_sound(d: &Site) -> bool {
     let mut found = false;
     let mut look = |nodes: &[Node]| {
         revel_model::ids::walk(nodes, &mut |n| {
-            if let Node::Element { attrs, .. } | Node::Use { attrs, .. } = n
+            if let Some(attrs) = n.attrs()
                 && attrs.iter().any(|a| {
                     let v = a.value.as_deref().unwrap_or_default();
                     (a.name == "data-revel-on" && (v.contains("sound:") || v.contains("music:")))
@@ -3380,12 +3401,11 @@ fn class_editors(
     node: &Node,
     fields: Signal<Vec<(String, String)>>,
 ) -> Option<AnyView> {
-    let Node::Element { attrs, .. } = node else {
+    // Élément ou image optimisée (classes calculées sur son `<img>`, D-223).
+    if !matches!(node, Node::Element { .. } | Node::Image(_)) {
         return None;
-    };
-    let v = attr(attrs, "class")
-        .and_then(|a| a.value.clone())
-        .unwrap_or_default();
+    }
+    let v = crate::styles::class_text(node).unwrap_or_default();
     if let Some((base, prefix, field, default)) = revel_edit::style::value_class(&v) {
         return Some(value_class_editor(
             ui, ed, at, base, prefix, field, default, fields,

@@ -2538,3 +2538,51 @@ fn defilement_separateur_pose_entre_les_elements() {
     let h = file(&out, "index.html");
     assert_eq!(h.matches('✺').count(), 1);
 }
+
+/// Image optimisée : ses attributs (interactions, animations, cadrage, identifiant…) posés sur son
+/// `<img>` comme ceux d'un élément (D-223) ; nom de calque jamais écrit ; classe ajoutée à celle du
+/// raccourci ; condition respectée ; cadrage changé en style.
+#[test]
+fn image_optimisee_et_ses_attributs() {
+    let at = |n: &str, v: Option<&str>, w: Option<&str>| revel_model::Attr {
+        name: n.into(),
+        value: v.map(str::to_string),
+        when: w.map(str::to_string),
+    };
+    let mut s = site();
+    s.pages[0].body = vec![Node::Image(revel_model::ImageNode {
+        src: "\"/media/a.jpg\"".into(),
+        class: Some("\"photo\"".into()),
+        attrs: vec![
+            at("data-revel-on", Some("click zoom self"), None),
+            at("id", Some("p{{ 1 + 1 }}"), None),
+            at("data-revel-name", Some("Calque"), None),
+            at("class", Some("autre"), None),
+            at("data-x", Some("non"), Some("false")),
+            at("data-revel-anim", None, None),
+            at(revel_model::CROP_ATTR, Some("30 40 2"), None),
+        ],
+        ..Default::default()
+    })];
+    let out = build(&input(&s, vec![])).unwrap();
+    let home = file(&out, "index.html");
+    let img = &home[home.find("<img").expect(home)..];
+    let img = &img[..img.find('>').unwrap()];
+    assert!(img.contains(r#"data-revel-on="click zoom self""#), "{img}");
+    assert!(img.contains(r#"id="p2""#), "{img}");
+    assert!(img.contains(" data-revel-anim"), "{img}");
+    // Classes calculées (attribut `class`) ajoutées à celle du raccourci.
+    assert!(img.contains(r#"class="photo autre""#), "{img}");
+    assert!(
+        !img.contains("data-revel-name") && !img.contains("data-x"),
+        "{img}"
+    );
+    assert!(
+        !img.contains("data-revel-crop")
+            && img.contains("style=\"")
+            && img.contains("object-position"),
+        "{img}"
+    );
+    assert_eq!(img.matches("style=").count(), 1, "{img}");
+    assert!(home.contains("/assets/revel-actions.js"), "{home}");
+}

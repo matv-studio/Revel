@@ -607,6 +607,56 @@ impl<'a> Builder<'a> {
         Ok(parsed.nodes)
     }
 
+    /// Attributs d'une image optimisée évalués (valeurs échappées), comme ceux d'un élément : nom
+    /// de calque jamais écrit, cadrage changé en style hors du canevas (D-180), conditions
+    /// respectées ; ceux que tient le raccourci (`src`, `alt`…) sont laissés de côté (D-223).
+    fn image_attrs(
+        &self,
+        attrs: &[revel_model::Attr],
+        scope: &mut Scope,
+        ctx: &str,
+    ) -> Result<Vec<(String, Option<String>)>, RenderError> {
+        let mut out = Vec::new();
+        for a in attrs {
+            let own = revel_model::IMAGE_OWN_ATTRS
+                .iter()
+                .any(|n| n.eq_ignore_ascii_case(&a.name));
+            if own || a.name == revel_model::LAYER_NAME_ATTR || a.name == revel_model::HIDDEN_ATTR {
+                continue;
+            }
+            if let Some(w) = &a.when
+                && !self.eval(scope, w, ctx)?.is_true()
+            {
+                continue;
+            }
+            let value = match &a.value {
+                Some(v) if v.contains("{{") || v.contains("{%") => {
+                    let nodes = self.template_nodes(v)?;
+                    let mut buf = String::new();
+                    self.nodes(&nodes, scope, &mut buf, Mode::Attr, ctx, &At::NONE)?;
+                    Some(buf)
+                }
+                Some(v) => Some(escape_attr(v)),
+                None => None,
+            };
+            if a.name == revel_model::CROP_ATTR {
+                let style = value
+                    .as_deref()
+                    .and_then(revel_model::Crop::parse)
+                    .map(|c| c.style());
+                if self.editor.is_some() {
+                    out.push((a.name.clone(), value));
+                }
+                if let Some(c) = style {
+                    out.push(("style".into(), Some(escape_attr(&c))));
+                }
+                continue;
+            }
+            out.push((a.name.clone(), value));
+        }
+        Ok(out)
+    }
+
     pub(crate) fn layout_chain(&self, first: Option<&str>) -> Result<Vec<&'a Layout>, RenderError> {
         let mut chain = Vec::new();
         let mut cur = first.map(str::to_string);
@@ -1274,10 +1324,21 @@ impl<'a> Builder<'a> {
                 if img.optional && args.src.is_empty() {
                     return Ok(());
                 }
+                let extra = self.image_attrs(&img.attrs, scope, ctx)?;
                 match self.input.hooks.image(&args) {
                     Some(html) => {
                         let html = if img.hidden {
                             with_attr(&html, revel_model::HIDDEN_ATTR)
+                        } else {
+                            html
+                        };
+                        // Attributs de l'image (interactions, animations, cadrage…, D-223) : sur
+                        // l'`<img>` lui-même.
+                        let html = with_img_attrs(&html, &extra);
+                        // Canevas : l'image optimisée se reconnaît (attributs reportés sur son
+                        // `<img>` quand le repère est sur `<picture>`).
+                        let html = if marking && img.id.is_some() {
+                            with_attr(&html, "data-rv-image")
                         } else {
                             html
                         };
@@ -1347,6 +1408,97 @@ fn with_attr(html: &str, name: &str) -> String {
         Some(end) => format!("{} {name}{}", &html[..end], &html[end..]),
         None => html.to_string(),
     }
+}
+
+/// Ajoute des attributs (valeurs déjà échappées) à la balise `<img>` d'un fragment (première
+/// balise sinon) : un attribut déjà présent est remplacé, sauf `style`, ajouté à la suite.
+fn with_img_attrs(html: &str, attrs: &[(String, Option<String>)]) -> String {
+    if attrs.is_empty() {
+        return html.to_string();
+    }
+    let Some(start) = html.find("<img").or_else(|| html.find('<')) else {
+        return html.to_string();
+    };
+    let Some(len) = html[start..].find('>') else {
+        return html.to_string();
+    };
+    let end = start + len;
+    let mut tag = html[start..end]
+        .trim_end_matches('/')
+        .trim_end()
+        .to_string();
+    for (name, value) in attrs {
+        let at = attr_span(&tag, name);
+        match (at, value) {
+            (Some((a, b, Some(old))), Some(v)) if name.eq_ignore_ascii_case("style") => {
+                let old = old.trim().trim_end_matches(';');
+                let joined = if old.is_empty() {
+                    v.clone()
+                } else {
+                    format!("{old};{v}")
+                };
+                tag.replace_range(a..b, &format!(" {name}=\"{joined}\""));
+            }
+            // Classes calculées d'une image optimisée : ajoutées à celle du raccourci.
+            (Some((a, b, Some(old))), Some(v)) if name.eq_ignore_ascii_case("class") => {
+                let joined = format!("{} {}", old.trim(), v.trim()).trim().to_string();
+                tag.replace_range(a..b, &format!(" class=\"{joined}\""));
+            }
+            (Some((a, b, _)), _) => {
+                let new = match value {
+                    Some(v) => format!(" {name}=\"{v}\""),
+                    None => format!(" {name}"),
+                };
+                tag.replace_range(a..b, &new);
+            }
+            (None, Some(v)) => tag.push_str(&format!(" {name}=\"{v}\"")),
+            (None, None) => tag.push_str(&format!(" {name}")),
+        }
+    }
+    format!("{}{tag}{}", &html[..start], &html[end..])
+}
+
+/// Position (espaces avant compris) et valeur de l'attribut `name` dans une balise ouvrante
+/// (`<img a="1" b>` sans le `>`), lue attribut par attribut (un nom dans une valeur ne compte pas).
+fn attr_span(tag: &str, name: &str) -> Option<(usize, usize, Option<String>)> {
+    let b = tag.as_bytes();
+    let mut i = tag.find(|c: char| c.is_whitespace())?;
+    while i < b.len() {
+        let space = i;
+        while i < b.len() && b[i].is_ascii_whitespace() {
+            i += 1;
+        }
+        let n0 = i;
+        while i < b.len() && !b[i].is_ascii_whitespace() && b[i] != b'=' {
+            i += 1;
+        }
+        if n0 == i {
+            break;
+        }
+        let this = &tag[n0..i];
+        let mut value = None;
+        if i < b.len() && b[i] == b'=' {
+            i += 1;
+            match b.get(i) {
+                Some(&q) if q == b'"' || q == b'\'' => {
+                    let close = tag[i + 1..].find(q as char).map_or(b.len(), |c| i + 1 + c);
+                    value = Some(tag[i + 1..close.min(b.len())].to_string());
+                    i = (close + 1).min(b.len());
+                }
+                _ => {
+                    let v0 = i;
+                    while i < b.len() && !b[i].is_ascii_whitespace() {
+                        i += 1;
+                    }
+                    value = Some(tag[v0..i].to_string());
+                }
+            }
+        }
+        if this.eq_ignore_ascii_case(name) {
+            return Some((space, i, value));
+        }
+    }
+    None
 }
 
 /// Ajoute `data-rv` à la première balise d'un fragment HTML (`<picture …>`, `<img …>`).
@@ -2018,6 +2170,51 @@ fn is_ticker_item(n: &Node) -> bool {
         Node::Html { html } => !html.trim().is_empty() && !html.trim_start().starts_with("<!--"),
         Node::Set { .. } | Node::SetBlock { .. } => false,
         _ => true,
+    }
+}
+
+#[cfg(test)]
+mod img_attr_tests {
+    use super::with_img_attrs;
+    fn v(n: &str, x: Option<&str>) -> (String, Option<String>) {
+        (n.into(), x.map(str::to_string))
+    }
+
+    /// Attributs d'une image optimisée posés sur son `<img>` (D-223) : style ajouté à celui du
+    /// raccourci, attribut existant remplacé, nom présent dans une valeur ignoré.
+    #[test]
+    fn attributs_sur_l_img() {
+        let html = r#"<picture style="display:contents"><source srcset="a.webp"><img src="a.jpg" alt="un id ici" style="aspect-ratio:4/3" loading="lazy"></picture>"#;
+        let out = with_img_attrs(
+            html,
+            &[
+                v("style", Some("object-fit:cover")),
+                v("loading", Some("eager")),
+                v("id", Some("x")),
+                v("hidden", None),
+            ],
+        );
+        assert!(
+            out.starts_with(r#"<picture style="display:contents"><source srcset="a.webp"><img "#),
+            "{out}"
+        );
+        assert!(
+            out.contains(r#"style="aspect-ratio:4/3;object-fit:cover""#),
+            "{out}"
+        );
+        assert!(
+            out.contains(r#"loading="eager""#) && !out.contains("lazy"),
+            "{out}"
+        );
+        assert!(
+            out.contains(r#"alt="un id ici""#) && out.contains(r#" id="x""#),
+            "{out}"
+        );
+        assert!(out.ends_with(" hidden></picture>"), "{out}");
+        assert_eq!(
+            with_img_attrs("<img src=\"a\"/>", &[v("id", Some("y"))]),
+            "<img src=\"a\" id=\"y\">"
+        );
     }
 }
 

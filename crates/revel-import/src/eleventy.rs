@@ -584,6 +584,16 @@ pub fn map_exprs(nodes: &mut [Node], f: &dyn Fn(&str) -> String) {
                 {
                     *o = f(o);
                 }
+                for a in img.attrs.iter_mut() {
+                    if let Some(v) = &a.value
+                        && (v.contains("{{") || v.contains("{%"))
+                    {
+                        a.value = Some(revel_markup::expr::map_template(v, f));
+                    }
+                    if let Some(w) = &a.when {
+                        a.when = Some(f(w));
+                    }
+                }
             }
             Node::Text { .. } | Node::Html { .. } | Node::Slot | Node::Use { .. } => {}
         }

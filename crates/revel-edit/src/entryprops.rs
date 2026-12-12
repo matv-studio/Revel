@@ -154,7 +154,7 @@ fn image_mut(img: &mut ImageNode, var: &str, f: &mut dyn FnMut(Read) -> String) 
     {
         *x = rewrite_expr(x, var, f)?;
     }
-    Ok(())
+    attrs_mut(&mut img.attrs, var, f)
 }
 
 /// Toutes les expressions des nœuds, réécrites. Une boucle ou une affectation qui reprend le nom

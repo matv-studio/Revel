@@ -31,13 +31,11 @@ fn value(expr: &str, n: usize) -> String {
 }
 
 fn attr<'a>(n: &'a Node, name: &str) -> Option<&'a str> {
-    match n {
-        Node::Element { attrs, .. } => attrs
-            .iter()
-            .find(|a| a.name == name)
-            .and_then(|a| a.value.as_deref()),
-        _ => None,
-    }
+    // Élément, utilisation ou image optimisée (D-223).
+    n.attrs()?
+        .iter()
+        .find(|a| a.name == name)
+        .and_then(|a| a.value.as_deref())
 }
 
 /// Texte direct d'un élément (enfants texte et expressions).
@@ -134,6 +132,13 @@ impl<'a> Out<'a> {
                 }
                 if let Some(c) = &img.class {
                     line.push_str(&format!(" class={}", value(c, 60)));
+                }
+                // Attributs posés sur son `<img>` (interactions, animations, cadrage, D-223).
+                for a in &img.attrs {
+                    match &a.value {
+                        Some(v) => line.push_str(&format!(" {}=\"{}\"", a.name, excerpt(v, 60))),
+                        None => line.push_str(&format!(" {}", a.name)),
+                    }
                 }
                 line.push('>');
                 if let Some(id) = &img.id {

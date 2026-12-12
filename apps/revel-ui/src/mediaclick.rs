@@ -121,6 +121,50 @@ pub fn zoom_rows(
     .into_any()
 }
 
+/// Interactions écrites d'un nœud qui porte des attributs (élément, utilisation, image optimisée,
+/// [`Node::attrs`]) : `Some(valeur)` (absentes : `Some(None)`) ; `None` pour un autre nœud.
+pub fn on_of(node: &Node) -> Option<Option<String>> {
+    node.attrs().map(|attrs| {
+        attrs
+            .iter()
+            .find(|a| a.name == "data-revel-on")
+            .and_then(|a| a.value.clone())
+    })
+}
+
+/// Commande qui écrit les interactions `value` sur `node` (`None` ou vide : retirées) ; `None`
+/// si elles sont déjà ainsi ou si le nœud n'a pas d'attributs.
+pub fn set_on(at: revel_edit::Target, node: &Node, value: Option<String>) -> Option<Command> {
+    let value = value.filter(|v| !v.trim().is_empty());
+    let now = on_of(node)?;
+    match value {
+        None if now.is_none() => None,
+        None => Some(Command::RemoveAttr {
+            at,
+            name: "data-revel-on".into(),
+        }),
+        Some(v) => Some(Command::SetAttr {
+            at,
+            name: "data-revel-on".into(),
+            value: Some(v),
+        }),
+    }
+}
+
+/// Interactions d'un média (image ou vidéo, écrite ou optimisée), voir [`on_of`].
+fn media_on(node: &Node) -> Option<Option<String>> {
+    match node {
+        Node::Element { tag, .. } if is_media(tag) => on_of(node),
+        Node::Image(_) => on_of(node),
+        _ => None,
+    }
+}
+
+/// Commande qui écrit les interactions `list` sur le média `node` (vide : retirées).
+fn write_on(at: revel_edit::Target, node: &Node, list: &[actions::Rule]) -> Option<Command> {
+    set_on(at, node, Some(actions::write(list)))
+}
+
 /// Section « Au clic » de l'onglet Styles, pour une image ou une vidéo.
 #[component]
 pub fn ClickSection() -> impl IntoView {
@@ -139,13 +183,7 @@ pub fn ClickSection() -> impl IntoView {
         ed.doc.with(|d| {
             let d = d.as_ref()?;
             let node = revel_edit::address::node(d, &at).ok()?;
-            let value = match node {
-                Node::Element { attrs, .. } => attrs
-                    .iter()
-                    .find(|a| a.name == "data-revel-on")
-                    .and_then(|a| a.value.clone()),
-                _ => return None,
-            };
+            let value = media_on(node)?;
             let in_link = revel_edit::address::locate(d, &at)
                 .ok()
                 .and_then(|(p, _)| {
@@ -181,17 +219,8 @@ pub fn ClickSection() -> impl IntoView {
             targets
                 .into_iter()
                 .filter_map(|t| {
-                    let Ok(Node::Element { tag, attrs, .. }) = revel_edit::address::node(d, &t)
-                    else {
-                        return None;
-                    };
-                    if !is_media(tag) {
-                        return None;
-                    }
-                    let value = attrs
-                        .iter()
-                        .find(|a| a.name == "data-revel-on")
-                        .and_then(|a| a.value.clone());
+                    let node = revel_edit::address::node(d, &t).ok()?;
+                    let value = media_on(node)?;
                     let rules = match value.as_deref() {
                         Some(v) => actions::parse(v)?,
                         None => Vec::new(),
@@ -200,18 +229,7 @@ pub fn ClickSection() -> impl IntoView {
                     if list == rules {
                         return None;
                     }
-                    Some(if list.is_empty() {
-                        Command::RemoveAttr {
-                            at: t,
-                            name: "data-revel-on".into(),
-                        }
-                    } else {
-                        Command::SetAttr {
-                            at: t,
-                            name: "data-revel-on".into(),
-                            value: Some(actions::write(&list)),
-                        }
-                    })
+                    write_on(t, node, &list)
                 })
                 .collect()
         });
@@ -232,19 +250,13 @@ pub fn ClickSection() -> impl IntoView {
             };
             let list = actions::set_media_click(&rules, &MediaClick::Nothing);
             let mut cmds = Vec::new();
-            if list.len() != rules.len() {
-                cmds.push(if list.is_empty() {
-                    Command::RemoveAttr {
-                        at: at.clone(),
-                        name: "data-revel-on".into(),
-                    }
-                } else {
-                    Command::SetAttr {
-                        at: at.clone(),
-                        name: "data-revel-on".into(),
-                        value: Some(actions::write(&list)),
-                    }
-                });
+            if list.len() != rules.len()
+                && let Some(c) = ed.doc.with_untracked(|d| {
+                    let node = revel_edit::address::node(d.as_ref()?, &at).ok()?;
+                    write_on(at.clone(), node, &list)
+                })
+            {
+                cmds.push(c);
             }
             cmds.push(Command::Wrap {
                 at,

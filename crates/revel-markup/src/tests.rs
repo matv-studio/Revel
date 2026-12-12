@@ -133,6 +133,22 @@ fn set_include_image() {
     let Node::Image(img) = &n[2] else { panic!() };
     assert_eq!(img.src, "b.image");
     assert_eq!(img.class.as_deref(), Some(r#""c""#));
+    assert!(img.attrs.is_empty());
+    // Attributs (huitième argument, objet JSON, D-223), écrits puis relus à l'identique.
+    let n = p(
+        r#"{% image "a.jpg", "", "", "", "", "", "", {"data-revel-on": "click zoom self", "id": "x{{ n }}", "data-b": true, "data-c": {"value": "1", "when": "loop.first"}} %}"#,
+    );
+    let Node::Image(img) = &n[0] else { panic!() };
+    let names: Vec<_> = img.attrs.iter().map(|a| a.name.as_str()).collect();
+    assert_eq!(names, ["data-revel-on", "id", "data-b", "data-c"]);
+    assert_eq!(img.attrs[0].value.as_deref(), Some("click zoom self"));
+    assert_eq!(img.attrs[1].value.as_deref(), Some("x{{ n }}"));
+    assert_eq!(img.attrs[2].value, None);
+    assert_eq!(img.attrs[3].when.as_deref(), Some("loop.first"));
+    let arg = crate::image_attrs_arg(&img.attrs).unwrap();
+    assert_eq!(crate::image_attrs(&arg), img.attrs);
+    // Argument d'un projet Eleventy (expression) : ignoré.
+    assert!(crate::image_attrs("opts").is_empty());
 }
 
 #[test]

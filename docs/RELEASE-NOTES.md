@@ -3,6 +3,27 @@
 Release notes, in English. Each version's notes also live in `docs/notes/vX.Y.Z.md`, which the draft
 release takes automatically when the installers are built; the draft is published by the maintainer.
 
+## v1.0.2
+
+Revel 1.0.2 gives optimised images (the ones **Insert › Image** adds, and every image of a site imported
+from Eleventy) the same tools as other images.
+
+### Fixes
+- **Optimised images now have every image tool**. Until now they lacked several of them. They now have:
+  - **On click** (Enlarge, Open the file, Link);
+  - every **animation** (Appear, Hover, Press, Scroll, Loop, Drag…), set on the image itself instead of a
+    block wrapped around it;
+  - **Crop** (zoom, focal point, Crop window);
+  - **Advanced settings** (identifier, added class, theme, classes that follow a CMS field).
+
+  The mark in Layers and the actions in Interactions work for them too. Layers and Styles name them by
+  their class, like other images.
+- **One image panel for every image**: thumbnail, file name, size, Replace and its menu, in the same order.
+  Written images also get **Function** (Image, Reveal) and can take their address from a site variable or a
+  component property, like optimised images.
+- **Enlarged-media gallery**: images inside a `<picture>` are counted and reached with the keyboard even
+  when the `<picture>` has no box of its own.
+
 ## v1.0.1
 
 Revel 1.0.1 fixes publishing to GitHub Pages on the branch that holds a site's sources, keeps your

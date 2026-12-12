@@ -4,7 +4,7 @@
 
 ## Reprise
 1. Lire `docs/ETAT.md` (section « Reprise », puis la dernière entrée datée) et `docs/DECISIONS.md`
-   (D-01 à D-220). Les décisions récentes priment sur les anciennes qu'elles remplacent.
+   (D-01 à D-223). Les décisions récentes priment sur les anciennes qu'elles remplacent.
 2. Environnement, scripts de vérification et pièges : `docs/ETAT.md` § 3, 4 et 6.
 
 ## Règles propres à l'app
@@ -32,5 +32,12 @@
   par l'utilisateur.
 - Interface : 15 langues (`crates/revel-i18n/locales`), aucune phrase d'explication visible
   (info-bulles), maquette validée avant toute fonction d'interface, captures dans les deux thèmes.
+- Sortes de nœuds (D-223) : un réglage rangé en attribut se lit et s'écrit par `Node::attrs()` /
+  `attrs_mut()` / `attr()` et les commandes `SetAttr`/`RemoveAttr` (élément, utilisation de composant,
+  image optimisée), jamais par un `match Node::Element { attrs, .. }` propre à l'outil. Tout outil d'image
+  s'essaie sur une image écrite ET une image optimisée (`{% image %}`, celle d'Insertion › Image et des
+  sites importés) ; `tools/parity-e2e.mjs` doit passer (d'abord sans les classes, mode par défaut,
+  puis avec `PARITY_CLASSES=1`), et une nouvelle sorte « jumelle » s'y ajoute. Le mode sans classes est
+  prioritaire pour toute compatibilité (demande du 12/12/2026).
 - Modèles : sources `templates/` (Nunjucks), catalogue compilé `catalog/` (`revel templates-compile
   templates catalog`), `revel audit` à 0 pour chaque modèle (D-214, D-215).

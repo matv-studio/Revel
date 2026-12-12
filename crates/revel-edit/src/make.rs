@@ -2681,6 +2681,30 @@ fn mentions(expr: &str, name: &str) -> bool {
     })
 }
 
+/// Variable `name` remplacée par `expr` (ou le texte `lit`) dans un attribut ; vrai si elle y
+/// reste nommée ailleurs (expression plus large).
+fn subst_attr(a: &mut Attr, name: &str, expr: &str, lit: Option<&str>) -> bool {
+    let mut rest = false;
+    if let Some(v) = a.value.as_mut() {
+        if only_var(v, name) {
+            *v = match lit {
+                Some(t) => t.to_string(),
+                None => format!("{{{{ {expr} }}}}"),
+            };
+        } else {
+            rest |= v.contains("{{") && mentions(v, name);
+        }
+    }
+    if let Some(w) = a.when.as_mut() {
+        if w.trim() == name {
+            *w = expr.to_string();
+        } else {
+            rest |= mentions(w, name);
+        }
+    }
+    rest
+}
+
 /// `{{ name }}` seul (espaces de bord permis).
 fn only_var(text: &str, name: &str) -> bool {
     text.trim()
@@ -2771,26 +2795,13 @@ fn substitute(nodes: &mut Vec<Node>, name: &str, expr: &str) -> bool {
             }
             Node::Element { attrs, .. } => {
                 for a in attrs.iter_mut() {
-                    if let Some(v) = a.value.as_mut() {
-                        if only_var(v, name) {
-                            *v = match &lit {
-                                Some(t) => t.clone(),
-                                None => format!("{{{{ {expr} }}}}"),
-                            };
-                        } else {
-                            rest |= v.contains("{{") && mentions(v, name);
-                        }
-                    }
-                    if let Some(w) = a.when.as_mut() {
-                        if w.trim() == name {
-                            *w = expr.to_string();
-                        } else {
-                            rest |= mentions(w, name);
-                        }
-                    }
+                    rest |= subst_attr(a, name, expr, lit.as_deref());
                 }
             }
             Node::Image(img) => {
+                for a in img.attrs.iter_mut() {
+                    rest |= subst_attr(a, name, expr, lit.as_deref());
+                }
                 for f in [
                     Some(&mut img.src),
                     img.alt.as_mut(),
@@ -3501,6 +3512,19 @@ pub fn media_of(n: &Node) -> Media {
                 }
                 if m.poster.is_none() && tag == "video" {
                     m.poster = attr_value(attrs, "poster");
+                }
+                // Image écrite : son adresse, en expression comme celle d'une image optimisée
+                // (`"/media/a.jpg"`, `{{ e }}` -> `e`, D-223).
+                if m.image.is_none()
+                    && tag.eq_ignore_ascii_case("img")
+                    && let Some(src) = attr_value(attrs, "src").filter(|s| !s.trim().is_empty())
+                {
+                    let t = src.trim();
+                    m.image = match t.strip_prefix("{{").and_then(|x| x.strip_suffix("}}")) {
+                        Some(e) if !e.contains("{{") => Some(e.trim().to_string()),
+                        _ if t.contains("{{") || t.contains("{%") => None,
+                        _ => Some(crate::canvas::quote(t)),
+                    };
                 }
                 for c in children {
                     walk(c, m);

@@ -3099,7 +3099,13 @@ fn node_tag_class(n: &revel_model::Node) -> (String, String) {
                 crate::names::with_base(class.to_string(), attrs),
             )
         }
-        revel_model::Node::Image(_) => ("img".into(), String::new()),
+        // Image optimisée : ses classes, comme une image écrite (D-223).
+        revel_model::Node::Image(img) => (
+            "img".into(),
+            revel_edit::canvas::image_class(img)
+                .filter(|c| !c.contains("{{") && !c.contains("{%"))
+                .unwrap_or_default(),
+        ),
         _ => (String::new(), String::new()),
     }
 }

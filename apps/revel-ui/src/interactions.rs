@@ -418,8 +418,8 @@ pub fn Interactions() -> impl IntoView {
             Some(match n {
                 // Utilisation de composant : animation posée sur son élément racine, sans
                 // l'envelopper.
-                Node::Element { .. } | Node::Use { .. } => 0u8,
-                Node::Image(_) => 1,
+                // Image optimisée : animée sur son `<img>` (D-223), comme un élément.
+                Node::Element { .. } | Node::Use { .. } | Node::Image(_) => 0u8,
                 _ => 2,
             })
         })
@@ -428,12 +428,6 @@ pub fn Interactions() -> impl IntoView {
         <div class="interactions panel-pad">
             {move || match (target.get(), kind.get()) {
                 (Some(at), Some(0)) => view! { <Families at=at/> }.into_any(),
-                (Some(at), Some(1)) => view! {
-                    <div class="anim-wrap">
-                        <button class="btn btn--small" title=ui.t("anim-wrap-help")
-                            on:click=move |_| ed.wrap(ui, at.clone())>{icons::wrap()}{ui.t("anim-wrap")}</button>
-                    </div>
-                }.into_any(),
                 _ => view! { <div class="inspector-empty">{icons::empty_tip(ui.tx("editor-no-selection", &[]), ui.tx("inspector-none", &[]))}</div> }.into_any(),
             }}
         </div>
@@ -548,32 +542,23 @@ fn ActionsSection(at: StoredValue<Target>) -> impl IntoView {
     let ed = expect_context::<Ed>();
     let value = Memo::new(move |_| {
         let at = at.get_value();
-        ed.doc.with(
-            |d| match revel_edit::address::node(d.as_ref()?, &at).ok()? {
-                Node::Element { attrs, .. } | Node::Use { attrs, .. } => attrs
-                    .iter()
-                    .find(|a| a.name == "data-revel-on")
-                    .and_then(|a| a.value.clone()),
-                _ => None,
-            },
-        )
+        ed.doc.with(|d| {
+            crate::mediaclick::on_of(revel_edit::address::node(d.as_ref()?, &at).ok()?).flatten()
+        })
     });
+    // Commande qui écrit `value` sur le nœud choisi (attribut, ou champ de l'image optimisée).
+    let on_cmd = move |value: Option<String>| {
+        let at = at.get_value();
+        ed.doc.with_untracked(|d| {
+            let node = revel_edit::address::node(d.as_ref()?, &at).ok()?;
+            crate::mediaclick::set_on(at.clone(), node, value)
+        })
+    };
     let rules = Memo::new(move |_| value.get().map(|v| revel_edit::actions::parse(&v)));
     let write = move |list: Vec<Rule>| {
-        let at = at.get_value();
-        let cmd = if list.is_empty() {
-            Command::RemoveAttr {
-                at,
-                name: "data-revel-on".into(),
-            }
-        } else {
-            Command::SetAttr {
-                at,
-                name: "data-revel-on".into(),
-                value: Some(revel_edit::actions::write(&list)),
-            }
-        };
-        ed.apply(ui, cmd, false);
+        if let Some(cmd) = on_cmd(Some(revel_edit::actions::write(&list))) {
+            ed.apply(ui, cmd, false);
+        }
     };
     let edit = move |i: usize, f: Box<dyn Fn(&mut Rule)>| {
         let mut l = rules.get_untracked().flatten().unwrap_or_default();
@@ -623,13 +608,9 @@ fn ActionsSection(at: StoredValue<Target>) -> impl IntoView {
                 // Forme écrite à la main : modifiable en texte.
                 Some(None) => view! {
                     <input class="input input--mono" prop:value=value.get().unwrap_or_default() on:change=move |e| {
-                        let v = event_target_value(&e);
-                        let at = at.get_value();
-                        ed.apply(ui, if v.trim().is_empty() {
-                            Command::RemoveAttr { at, name: "data-revel-on".into() }
-                        } else {
-                            Command::SetAttr { at, name: "data-revel-on".into(), value: Some(v) }
-                        }, false);
+                        if let Some(cmd) = on_cmd(Some(event_target_value(&e))) {
+                            ed.apply(ui, cmd, false);
+                        }
                     }/>
                 }.into_any(),
                 Some(Some(list)) => list.into_iter().enumerate().map(|(i, r)| {
@@ -808,7 +789,7 @@ fn ActionsSection(at: StoredValue<Target>) -> impl IntoView {
                                             let mut cmds: Vec<Command> = set_id.into_iter().collect();
                                             let mut l = rules.get_untracked().flatten().unwrap_or_default();
                                             if let Some(r) = l.get_mut(i) { r.target = format!("#{hid}"); }
-                                            cmds.push(Command::SetAttr { at: at.get_value(), name: "data-revel-on".into(), value: Some(revel_edit::actions::write(&l)) });
+                                            cmds.extend(on_cmd(Some(revel_edit::actions::write(&l))));
                                             ed.apply(ui, Command::Batch { commands: cmds }, false);
                                             return;
                                         }
@@ -878,15 +859,14 @@ fn ActionsSection(at: StoredValue<Target>) -> impl IntoView {
 fn source_look(ui: Ui, ed: Ed, at: Target, copy: bool) -> AnyView {
     let at = StoredValue::new(at);
     let attr_of = move |name: &'static str| {
-        ed.doc.with(
-            |d| match revel_edit::address::node(d.as_ref()?, &at.get_value()).ok()? {
-                Node::Element { attrs, .. } => attrs
-                    .iter()
-                    .find(|a| a.name == name)
-                    .and_then(|a| a.value.clone()),
-                _ => None,
-            },
-        )
+        ed.doc.with(|d| {
+            revel_edit::address::node(d.as_ref()?, &at.get_value())
+                .ok()?
+                .attrs()?
+                .iter()
+                .find(|a| a.name == name)
+                .and_then(|a| a.value.clone())
+        })
     };
     let set = move |name: &'static str, v: Option<String>| {
         let at = at.get_value();
@@ -1200,15 +1180,14 @@ fn DragSection(at: StoredValue<Target>) -> impl IntoView {
     let ed = expect_context::<Ed>();
     let value = Memo::new(move |_| {
         let at = at.get_value();
-        ed.doc.with(
-            |d| match revel_edit::address::node(d.as_ref()?, &at).ok()? {
-                Node::Element { attrs, .. } => attrs
-                    .iter()
-                    .find(|a| a.name == "data-revel-drag")
-                    .map(|a| a.value.clone().unwrap_or_default()),
-                _ => None,
-            },
-        )
+        ed.doc.with(|d| {
+            revel_edit::address::node(d.as_ref()?, &at)
+                .ok()?
+                .attrs()?
+                .iter()
+                .find(|a| a.name == "data-revel-drag")
+                .map(|a| a.value.clone().unwrap_or_default())
+        })
     });
     // Zone de glisser qui contient l'élément (D-217) : ses réglages valent ici tant que l'élément
     // ne les change pas (orange : repris de la zone ; bleu : réglé sur l'élément).
@@ -1421,17 +1400,16 @@ pub fn TickerSettings(at: Target) -> impl IntoView {
     let at = StoredValue::new(at);
     let anim = Memo::new(move |_| {
         let at = at.get_value();
-        ed.doc.with(
-            |d| match revel_edit::address::node(d.as_ref()?, &at).ok()? {
-                Node::Element { attrs, .. } | Node::Use { attrs, .. } => attrs
-                    .iter()
-                    .find(|a| a.name == f.attr())
-                    .and_then(|a| a.value.as_deref())
-                    .map(Anim::parse)
-                    .filter(|a| a.preset == "ticker"),
-                _ => None,
-            },
-        )
+        ed.doc.with(|d| {
+            revel_edit::address::node(d.as_ref()?, &at)
+                .ok()?
+                .attrs()?
+                .iter()
+                .find(|a| a.name == f.attr())
+                .and_then(|a| a.value.as_deref())
+                .map(Anim::parse)
+                .filter(|a| a.preset == "ticker")
+        })
     });
     let write = StoredValue::new(move |a: Option<Anim>| {
         let Some(a) = a else { return };
@@ -1639,12 +1617,14 @@ fn FamilySection(f: Family, at: StoredValue<Target>) -> impl IntoView {
     let value = Memo::new(move |_| {
         let at = at.get_value();
         ed.doc.with(
-            |d| match revel_edit::address::node(d.as_ref()?, &at).ok()? {
-                Node::Element { attrs, .. } | Node::Use { attrs, .. } => attrs
+            // Élément, utilisation ou image optimisée (D-223).
+            |d| {
+                revel_edit::address::node(d.as_ref()?, &at)
+                    .ok()?
+                    .attrs()?
                     .iter()
                     .find(|a| a.name == f.attr())
-                    .and_then(|a| a.value.clone()),
-                _ => None,
+                    .and_then(|a| a.value.clone())
             },
         )
     });

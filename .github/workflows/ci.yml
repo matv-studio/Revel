@@ -323,6 +323,25 @@ jobs:
           sleep 2
           echo "## Éditeur complet" >> "$GITHUB_STEP_SUMMARY"
           REVEL_E2E_MCP=http://127.0.0.1:8163/mcp node tools/editor-e2e.mjs http://127.0.0.1:8170 http://127.0.0.1:8162 captures-ecarts/editeur "$PWD/editeur-essai" | tee -a "$GITHUB_STEP_SUMMARY"
+      # Parité des outils selon la sorte de nœud (D-223) : image écrite, image optimisée,
+      # `<picture>` écrit, seuls et dans un lien : mêmes outils proposés, même image publiée ; sans
+      # les classes (mode par défaut) puis avec.
+      - name: Parité des outils d'image, de bout en bout
+        shell: bash
+        env:
+          REVEL_NO_DEMO: "1"
+        run: |
+          target/release/revel new parite-essai --lang en --name Eyecandy --template eyecandy
+          export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
+          target/release/revel canvas-serve parite-essai --port 8197 --bridge > pont-parite.log 2>&1 &
+          sleep 2
+          echo "## Parité des outils d'image" >> "$GITHUB_STEP_SUMMARY"
+          # Mode par défaut (sans les classes, D-178), puis avec les classes montrées.
+          node tools/parity-e2e.mjs http://127.0.0.1:8170 http://127.0.0.1:8197 captures-ecarts/parite | tee -a "$GITHUB_STEP_SUMMARY"
+          target/release/revel new parite-classes --lang en --name Eyecandy --template eyecandy
+          target/release/revel canvas-serve parite-classes --port 8198 --bridge > pont-parite-classes.log 2>&1 &
+          sleep 2
+          PARITY_CLASSES=1 node tools/parity-e2e.mjs http://127.0.0.1:8170 http://127.0.0.1:8198 captures-ecarts/parite-classes | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Captures en écart
         if: failure()
         uses: actions/upload-artifact@v7

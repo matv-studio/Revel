@@ -215,6 +215,7 @@ fn write(nodes: &[Node], out: &mut String) {
                     i.ratio.clone(),
                     i.loading.clone(),
                     i.widths.clone(),
+                    revel_markup::image_attrs_arg(&i.attrs),
                 ];
                 let last = parts.iter().rposition(Option::is_some).unwrap_or(0);
                 let args: Vec<String> = parts[..=last]

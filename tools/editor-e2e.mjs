@@ -2003,14 +2003,16 @@ try {
       check('médias : vignette glissée sur la page (image et texte alternatif par défaut)', inserted);
       // Réglages de l'image : choix parmi les médias, puis import depuis la fenêtre (choisi aussitôt).
       await page.click('.dock-tab[data-panel="styles"]');
-      await page.click('.dock-panel[data-panel="styles"] .content-settings .field-line .icon-btn');
+      // Image optimisée : même vignette qu'une image écrite (D-223), clic : choix parmi les médias.
+      await page.click('.dock-panel[data-panel="styles"] .content-settings .image-tile');
       await page.waitForSelector('.picker-tile[data-url="/media/essai-depot.png"]');
       const onlyImages = await page.$$eval('.picker-tile', (a) => a.every((x) => /\.(png|jpe?g|gif|webp|avif|svg)$/i.test(x.dataset.url)));
       if (shots) await page.screenshot({ path: `${shots}/editeur-choix-image.png` });
       await page.click('.picker-tile[data-url="/media/essai-depot.png"]');
       const picked = await until(async () => (await placed()).includes('"src":"\\"/media/essai-depot.png\\""'));
       check('choix d\'une image : fenêtre (images seulement), image choisie, fenêtre fermée', onlyImages && picked && !(await page.$('.picker')));
-      await page.click('.dock-panel[data-panel="styles"] .content-settings .field-line .icon-btn');
+      // Image optimisée : même vignette qu'une image écrite (D-223), clic : choix parmi les médias.
+      await page.click('.dock-panel[data-panel="styles"] .content-settings .image-tile');
       await page.waitForSelector('.picker-tile');
       const [ch3] = await Promise.all([page.waitForEvent('filechooser'), page.click('.picker-foot .btn')]);
       await ch3.setFiles({ name: 'essai-choix.png', mimeType: 'image/png', buffer: PNG_A });

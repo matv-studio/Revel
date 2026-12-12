@@ -1264,7 +1264,7 @@ checksum = "d6f6ff9a378485b298a5286656da665ba74413d36db0979633275d2e708145d4"
 
 [[package]]
 name = "revel-edit"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "revel-markup",
  "revel-model",
@@ -1276,7 +1276,7 @@ dependencies = [
 
 [[package]]
 name = "revel-i18n"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "fluent-bundle",
  "unic-langid",
@@ -1284,16 +1284,17 @@ dependencies = [
 
 [[package]]
 name = "revel-markup"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "htmlize",
  "revel-model",
+ "serde_json",
  "thiserror 2.0.21",
 ]
 
 [[package]]
 name = "revel-model"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "serde",
  "serde_json",
@@ -1302,7 +1303,7 @@ dependencies = [
 
 [[package]]
 name = "revel-protocol"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "serde",
  "serde_json",
@@ -1310,7 +1311,7 @@ dependencies = [
 
 [[package]]
 name = "revel-style"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "revel-model",
  "thiserror 2.0.21",
@@ -1318,7 +1319,7 @@ dependencies = [
 
 [[package]]
 name = "revel-ui"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "base64",
  "console_error_panic_hook",

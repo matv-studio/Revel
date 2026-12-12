@@ -291,7 +291,7 @@ pub fn flatten_with(
     let mut markup_refs: HashSet<String> = HashSet::new();
     for (_, _, body) in site.owners() {
         revel_model::ids::walk(body, &mut |n| {
-            if let Node::Element { attrs, .. } | Node::Use { attrs, .. } = n {
+            if let Some(attrs) = n.attrs() {
                 for a in attrs {
                     if let Some(v) = &a.value {
                         markup_refs.extend(styleaudit::var_refs(v).into_iter().map(str::to_string));
@@ -2399,7 +2399,7 @@ fn substitute_root_only(site: &Site, items: &mut [StyleItem]) {
     }
     for (_, _, body) in site.owners() {
         revel_model::ids::walk(body, &mut |n| {
-            if let Node::Element { attrs, .. } | Node::Use { attrs, .. } = n {
+            if let Some(attrs) = n.attrs() {
                 for a in attrs {
                     if let Some(v) = &a.value {
                         for part in v.split(';') {

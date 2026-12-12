@@ -899,7 +899,17 @@ fn value_settings(ui: Ui, ed: Ed, at: &Target, node: &Node) -> Option<AnyView> {
             let link = tag
                 .eq_ignore_ascii_case("a")
                 .then(|| attr(attrs, "href").unwrap_or_default().to_string());
-            (text, link, None)
+            // Image écrite : `src="{{ site.… }}"`, comme l'image optimisée (D-223).
+            let image = tag.eq_ignore_ascii_case("img").then(|| {
+                attr(attrs, "src")
+                    .unwrap_or_default()
+                    .trim()
+                    .strip_prefix("{{")
+                    .and_then(|v| v.strip_suffix("}}"))
+                    .and_then(|v| v.trim().strip_prefix(&format!("{}.", si::ROOT)))
+                    .map(str::to_string)
+            });
+            (if image.is_some() { None } else { text }, link, image)
         }
         Node::Image(img) => (
             None,
@@ -920,6 +930,7 @@ fn value_settings(ui: Ui, ed: Ed, at: &Target, node: &Node) -> Option<AnyView> {
     if let Node::Element { children, .. } = node
         && children.is_empty()
         && link.is_none()
+        && image.is_none()
     {
         return None;
     }
@@ -1032,8 +1043,31 @@ fn value_settings(ui: Ui, ed: Ed, at: &Target, node: &Node) -> Option<AnyView> {
     let set_image = move |choice: String| {
         let cmd = ed.doc.with_untracked(|d| {
             let d = d.as_ref()?;
-            let Ok(Node::Image(mut img)) = revel_edit::address::node(d, &at.get_value()).cloned()
-            else {
+            let node = revel_edit::address::node(d, &at.get_value()).ok()?.clone();
+            // Image écrite : adresse `{{ site.… }}` dans `src` (D-223).
+            if let Node::Element { attrs, .. } = &node {
+                let cur = attr(attrs, "src").unwrap_or_default();
+                let bound = cur
+                    .trim()
+                    .strip_prefix("{{")
+                    .and_then(|v| v.strip_suffix("}}"))
+                    .and_then(|v| v.trim().strip_prefix(&format!("{}.", si::ROOT)))
+                    .map(str::to_string);
+                let value = if choice.is_empty() {
+                    match bound {
+                        Some(p) => value_of(&p),
+                        None => return None,
+                    }
+                } else {
+                    format!("{{{{ {}.{choice} }}}}", si::ROOT)
+                };
+                return Some(Command::SetAttr {
+                    at: at.get_value(),
+                    name: "src".into(),
+                    value: Some(value),
+                });
+            }
+            let Node::Image(mut img) = node else {
                 return None;
             };
             img.src = if choice.is_empty() {

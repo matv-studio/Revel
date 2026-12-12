@@ -1151,6 +1151,7 @@ impl Fl<'_, '_> {
                         fix(e, self);
                     }
                 }
+                img.attrs = self.attrs(&img.attrs, scope);
                 out.push(Node::Image(img));
             }
         }
@@ -1327,6 +1328,10 @@ fn exprs_of(nodes: &[Node]) -> Vec<String> {
             .flatten()
             {
                 out.push(e.clone());
+            }
+            for a in &img.attrs {
+                out.extend(a.value.as_deref().map(template_exprs).unwrap_or_default());
+                out.extend(a.when.clone());
             }
         }
         _ => {}
@@ -2879,21 +2884,21 @@ fn rename_first(n: &mut Node, first_re: &regex::Regex) {
         }
         e
     };
+    if let Some(attrs) = n.attrs_mut() {
+        for a in attrs.iter_mut() {
+            if let Some(w) = a.when.as_mut() {
+                *w = fix(w);
+            }
+            if let Some(val) = a.value.as_mut()
+                && first_re.is_match(val)
+            {
+                *val = rewrite_template(val, &mut |e, _| Some(fix(e)));
+            }
+        }
+    }
     match n {
         Node::Out { expr } | Node::Set { expr, .. } | Node::Each { expr, .. } => *expr = fix(expr),
         Node::If { cond, .. } => *cond = fix(cond),
-        Node::Element { attrs, .. } | Node::Use { attrs, .. } => {
-            for a in attrs.iter_mut() {
-                if let Some(w) = a.when.as_mut() {
-                    *w = fix(w);
-                }
-                if let Some(val) = a.value.as_mut()
-                    && first_re.is_match(val)
-                {
-                    *val = rewrite_template(val, &mut |e, _| Some(fix(e)));
-                }
-            }
-        }
         Node::Image(img) => {
             img.src = fix(&img.src);
             if let Some(alt) = img.alt.as_mut() {
@@ -3216,23 +3221,23 @@ fn rewrite_ref_lookups(nodes: &mut [Node]) -> usize {
         let mut body = std::mem::take(then);
         walk_mut(&mut body, &mut |x| {
             let fix = |e: &str| look.replace_all(e, item).into_owned();
+            if let Some(attrs) = x.attrs_mut() {
+                for a in attrs.iter_mut() {
+                    if let Some(w) = a.when.as_mut() {
+                        *w = fix(w);
+                    }
+                    if let Some(v) = a.value.as_mut()
+                        && look.is_match(v)
+                    {
+                        *v = rewrite_template(v, &mut |e, _| Some(fix(e)));
+                    }
+                }
+            }
             match x {
                 Node::Out { expr } | Node::Set { expr, .. } | Node::Each { expr, .. } => {
                     *expr = fix(expr)
                 }
                 Node::If { cond, .. } => *cond = fix(cond),
-                Node::Element { attrs, .. } | Node::Use { attrs, .. } => {
-                    for a in attrs.iter_mut() {
-                        if let Some(w) = a.when.as_mut() {
-                            *w = fix(w);
-                        }
-                        if let Some(v) = a.value.as_mut()
-                            && look.is_match(v)
-                        {
-                            *v = rewrite_template(v, &mut |e, _| Some(fix(e)));
-                        }
-                    }
-                }
                 Node::Image(img) => {
                     img.src = fix(&img.src);
                     if let Some(alt) = img.alt.as_mut() {
@@ -4188,21 +4193,22 @@ fn squash(e: &str) -> String {
 /// `f` appliqué à chaque expression du nœud (pas ses enfants) : valeur, condition, liste,
 /// attributs (y compris leurs morceaux `{{ … }}`), image, arguments d'un composant.
 fn map_exprs(n: &mut Node, f: &dyn Fn(&str) -> String) {
+    // Attributs d'un élément, d'une utilisation ou d'une image (D-223).
+    if let Some(attrs) = n.attrs_mut() {
+        for a in attrs.iter_mut() {
+            if let Some(w) = a.when.as_mut() {
+                *w = f(w);
+            }
+            if let Some(val) = a.value.as_mut()
+                && val.contains("{{")
+            {
+                *val = rewrite_template(val, &mut |e, _| Some(f(e)));
+            }
+        }
+    }
     match n {
         Node::Out { expr } | Node::Set { expr, .. } | Node::Each { expr, .. } => *expr = f(expr),
         Node::If { cond, .. } => *cond = f(cond),
-        Node::Element { attrs, .. } | Node::Use { attrs, .. } => {
-            for a in attrs.iter_mut() {
-                if let Some(w) = a.when.as_mut() {
-                    *w = f(w);
-                }
-                if let Some(val) = a.value.as_mut()
-                    && val.contains("{{")
-                {
-                    *val = rewrite_template(val, &mut |e, _| Some(f(e)));
-                }
-            }
-        }
         Node::Image(img) => {
             img.src = f(&img.src);
             if let Some(alt) = img.alt.as_mut() {

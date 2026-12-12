@@ -1312,6 +1312,49 @@ pub struct ImageNode {
     /// Calque masqué : absent du site publié, invisible dans le canevas.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub hidden: bool,
+    /// Attributs posés sur le `<img>` produit (interactions, animations, cadrage, identifiant…),
+    /// comme ceux d'un élément : valeurs en texte, `{{ … }}` permis (D-223, comme les utilisations
+    /// de composant, D-69). Les attributs tenus par le raccourci (`src`, `srcset`, `alt`, `sizes`,
+    /// `loading`, `width`, `height`) n'y sont pas écrits : voir [`IMAGE_OWN_ATTRS`]. `class` n'y est
+    /// que pour des classes calculées (`{{ … }}`, `{% if %}`), ajoutées à celle du raccourci.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub attrs: Vec<Attr>,
+}
+
+/// Attributs du `<img>` tenus par le raccourci `{% image %}` lui-même (jamais dans
+/// `ImageNode::attrs`).
+pub const IMAGE_OWN_ATTRS: &[&str] = &[
+    "src", "srcset", "alt", "sizes", "loading", "width", "height", "decoding",
+];
+
+impl Node {
+    /// Attributs d'un nœud qui en porte : élément, utilisation de composant (posés sur la racine
+    /// du composant) et image optimisée (posés sur son `<img>`). Seul accès à employer pour lire
+    /// un réglage écrit en attribut, quelle que soit la sorte du nœud choisi (D-223).
+    pub fn attrs(&self) -> Option<&[Attr]> {
+        match self {
+            Node::Element { attrs, .. } | Node::Use { attrs, .. } => Some(attrs),
+            Node::Image(img) => Some(&img.attrs),
+            _ => None,
+        }
+    }
+
+    /// Attributs modifiables (mêmes sortes que [`Node::attrs`]).
+    pub fn attrs_mut(&mut self) -> Option<&mut Vec<Attr>> {
+        match self {
+            Node::Element { attrs, .. } | Node::Use { attrs, .. } => Some(attrs),
+            Node::Image(img) => Some(&mut img.attrs),
+            _ => None,
+        }
+    }
+
+    /// Valeur de l'attribut `name` écrit sans condition (`Some(None)` : attribut sans valeur).
+    pub fn attr(&self, name: &str) -> Option<Option<&str>> {
+        self.attrs()?
+            .iter()
+            .find(|a| a.name == name && a.when.is_none())
+            .map(|a| a.value.as_deref())
+    }
 }
 
 /// Attribut du nom de calque donné par l'utilisateur (élément, utilisation de composant) ; jamais
@@ -1747,5 +1790,69 @@ mod tests {
         let json = site.to_json().unwrap();
         assert_eq!(Site::from_json(&json).unwrap(), site);
         assert!(site.layout("base").is_some());
+    }
+}
+
+#[cfg(test)]
+mod attrs_tests {
+    use super::*;
+
+    /// Chaque sorte de nœud dit si elle porte des attributs (D-223). La correspondance est
+    /// exhaustive, sans `_` : une sorte de nœud ajoutée oblige à décider ici si les outils qui
+    /// posent leurs réglages en attributs (interactions, animations, cadrage…) la gèrent.
+    #[test]
+    fn sortes_qui_portent_des_attributs() {
+        fn expected(n: &Node) -> bool {
+            match n {
+                Node::Element { .. } | Node::Use { .. } | Node::Image(_) => true,
+                Node::Text { .. }
+                | Node::Html { .. }
+                | Node::Out { .. }
+                | Node::If { .. }
+                | Node::Each { .. }
+                | Node::Set { .. }
+                | Node::SetBlock { .. }
+                | Node::Slot => false,
+            }
+        }
+        let nodes = [
+            Node::Element {
+                id: None,
+                tag: "img".into(),
+                attrs: vec![],
+                children: vec![],
+            },
+            Node::Use {
+                id: None,
+                component: "c".into(),
+                args: Default::default(),
+                variant: None,
+                attrs: vec![],
+                children: vec![],
+            },
+            Node::Image(ImageNode::default()),
+            Node::Text {
+                text: String::new(),
+            },
+            Node::Html {
+                html: String::new(),
+            },
+            Node::Out { expr: "x".into() },
+            Node::Slot,
+        ];
+        for mut n in nodes {
+            assert_eq!(n.attrs().is_some(), expected(&n), "{n:?}");
+            assert_eq!(n.attrs_mut().is_some(), expected(&n), "{n:?}");
+            if let Some(a) = n.attrs_mut() {
+                a.push(Attr {
+                    name: "data-x".into(),
+                    value: Some("1".into()),
+                    when: None,
+                });
+            }
+            if expected(&n) {
+                assert_eq!(n.attr("data-x"), Some(Some("1")));
+            }
+        }
     }
 }

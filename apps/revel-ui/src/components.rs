@@ -2330,6 +2330,19 @@ fn bind_state(
                 literal(&img.src).map(|t| (None, t))
             }
         }
+        // Image écrite : `src="{{ prop }}"`, comme l'image optimisée (D-223).
+        (Bind::Src, Node::Element { tag, attrs, .. }) if tag.eq_ignore_ascii_case("img") => {
+            let v = attrs
+                .iter()
+                .find(|a| a.name == "src" && a.when.is_none())
+                .and_then(|a| a.value.clone())
+                .unwrap_or_default();
+            match only_var(&v) {
+                Some(n) if is_prop(&n) => Some((Some(n), String::new())),
+                _ if !v.contains("{{") && !v.contains("{%") => Some((None, v)),
+                _ => None,
+            }
+        }
         (Bind::Href, Node::Element { tag, attrs, .. }) if tag.eq_ignore_ascii_case("a") => {
             let v = attrs
                 .iter()
@@ -2416,6 +2429,11 @@ fn bind_commands(
                 image,
             });
         }
+        (Bind::Src, Node::Element { .. }) => commands.push(Command::SetAttr {
+            at: at.clone(),
+            name: "src".into(),
+            value: Some(format!("{{{{ {name} }}}}")),
+        }),
         (Bind::Href, _) => commands.push(Command::SetAttr {
             at: at.clone(),
             name: "href".into(),
@@ -2500,6 +2518,11 @@ fn unbind_commands(
                 image,
             }
         }
+        (Bind::Src, Node::Element { .. }) => Command::SetAttr {
+            at: at.clone(),
+            name: "src".into(),
+            value: Some(dflt),
+        },
         (Bind::Href, _) => Command::SetAttr {
             at: at.clone(),
             name: "href".into(),

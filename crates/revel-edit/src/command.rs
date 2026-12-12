@@ -957,11 +957,48 @@ fn check_props(props: &[revel_model::PropDef]) -> Result<(), EditError> {
 
 /// Attributs d'un élément, ou ceux d'une utilisation de composant (posés sur l'élément racine du
 /// composant pour cette utilisation : animations, classe, ancre).
+/// Attributs du nœud visé : élément, utilisation de composant ou image optimisée (D-223), par le
+/// seul accès commun [`Node::attrs_mut`].
 fn element_attrs<'a>(site: &'a mut Site, at: &Target) -> Result<&'a mut Vec<Attr>, EditError> {
-    match address::node_mut(site, at)? {
-        Node::Element { attrs, .. } | Node::Use { attrs, .. } => Ok(attrs),
-        _ => Err(EditError::NotAnElement(at.node.clone())),
+    address::node_mut(site, at)?
+        .attrs_mut()
+        .ok_or_else(|| EditError::NotAnElement(at.node.clone()))
+}
+
+/// Classes d'une image optimisée : tenues par son raccourci (`class`, une expression), pas par
+/// ses attributs. Une commande d'attribut `class` y est menée là ; renvoie l'inverse.
+fn image_class(site: &mut Site, at: &Target, value: Option<Option<String>>) -> Option<Command> {
+    let Ok(Node::Image(img)) = address::node_mut(site, at) else {
+        return None;
+    };
+    let old = img.clone();
+    let value = value.flatten().filter(|v| !v.trim().is_empty());
+    img.attrs.retain(|a| a.name != "class");
+    // `{{ expr }}` seul : l'expression elle-même ; texte simple : un texte ; classes calculées
+    // (`a {% if … %}b{% endif %}`, `c--{{ … }}`) : attribut `class`, ajouté au rendu (D-223).
+    img.class = None;
+    if let Some(v) = value {
+        let t = v.trim();
+        let single = t
+            .strip_prefix("{{")
+            .and_then(|x| x.strip_suffix("}}"))
+            .filter(|x| !x.contains("{{") && !x.contains("}}") && !x.contains("{%"));
+        if let Some(e) = single {
+            img.class = Some(e.trim().to_string());
+        } else if t.contains("{{") || t.contains("{%") {
+            img.attrs.push(Attr {
+                name: "class".into(),
+                value: Some(v.clone()),
+                when: None,
+            });
+        } else {
+            img.class = Some(crate::canvas::quote(t));
+        }
     }
+    Some(Command::SetImage {
+        at: at.clone(),
+        image: old,
+    })
 }
 
 /// Identifiants contenus dans un nœud (lui compris).
@@ -991,6 +1028,11 @@ fn check_new_ids(site: &Site, n: &Node) -> Result<(), EditError> {
 pub fn apply(site: &mut Site, cmd: &Command) -> Result<Command, EditError> {
     match cmd {
         Command::SetAttr { at, name, value } => {
+            if name == "class"
+                && let Some(inv) = image_class(site, at, Some(value.clone()))
+            {
+                return Ok(inv);
+            }
             let attrs = element_attrs(site, at)?;
             match attrs.iter_mut().position(|a| &a.name == name) {
                 Some(i) => {
@@ -1015,6 +1057,11 @@ pub fn apply(site: &mut Site, cmd: &Command) -> Result<Command, EditError> {
             }
         }
         Command::RemoveAttr { at, name } => {
+            if name == "class"
+                && let Some(inv) = image_class(site, at, None)
+            {
+                return Ok(inv);
+            }
             let attrs = element_attrs(site, at)?;
             let i = attrs
                 .iter()

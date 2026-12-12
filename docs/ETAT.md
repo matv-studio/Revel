@@ -6,8 +6,32 @@ solutions, méthodes et pièges. Les emplacements propres à l'ordinateur de l'u
 `<dossier Revel du PC>` ; l'adresse du chat en cours est donnée par le rappel système de chaque nouveau chat.
 Produite par `tools/etat-public.py`, mise à jour en même temps que la note (règle de la section « Reprise »).
 
-Mis à jour le 11/12/2026 (vignette de l'accueil reprise à la publication et à la synchronisation, vidéos dans Médias, média au clic, version 1.0.1, D-222 ; publication dans `docs/` de la branche des sources, compte gardé, corrections de la 1.0.1, D-221 ; accordéon de MATV, volets ouverts par la sélection, D-220 ; essais de l'éditeur sur Eyecandy et défauts corrigés, D-219 ; relecture MATV, noms des icônes traduits, outil Previous / Next, import des collections, détails mineurs, D-218 ; outils d'Eyecandy refaits, aperçus du référencement, suppression définitive, D-217 ; suppression d'un site sous Windows, titre partagé, maquettes D-216 ; modèles par calque, D-214 ; Eyecandy Demo et site de démonstration, D-215 ; version 0.9.0). Section « Reprise » ajoutée le 21/10/2026 pour continuer
+Mis à jour le 12/12/2026 (images optimisées au niveau des autres images, essai de parité, version 1.0.2, D-223 ; vignette de l'accueil reprise à la publication et à la synchronisation, vidéos dans Médias, média au clic, version 1.0.1, D-222 ; publication dans `docs/` de la branche des sources, compte gardé, corrections de la 1.0.1, D-221 ; accordéon de MATV, volets ouverts par la sélection, D-220 ; essais de l'éditeur sur Eyecandy et défauts corrigés, D-219 ; relecture MATV, noms des icônes traduits, outil Previous / Next, import des collections, détails mineurs, D-218 ; outils d'Eyecandy refaits, aperçus du référencement, suppression définitive, D-217 ; suppression d'un site sous Windows, titre partagé, maquettes D-216 ; modèles par calque, D-214 ; Eyecandy Demo et site de démonstration, D-215 ; version 0.9.0). Section « Reprise » ajoutée le 21/10/2026 pour continuer
 dans un nouveau chat du projet « Sites Webs » sans perdre la façon de travailler.
+
+## 12/12/2026 : images optimisées au niveau des autres images, essai de parité, version 1.0.2 (D-223)
+
+- **Demandes** : « Revel 1.0.1 pourquoi n'ais je pas les options "on clic" ? » (image de MATV), puis
+  « assure toi que ce genre de problème ne se reproduise pas avec d'autres outils ».
+- **Cause** : les images optimisées (`{% image %}` : Insertion › Image, sites importés) n'avaient pas
+  d'attributs ; chaque outil lisait ceux des éléments par son propre `match`.
+- **Fait** : `ImageNode.attrs` + accès commun `Node::attrs()/attrs_mut()/attr()` ; commandes d'attributs,
+  rendu (attributs sur le `<img>`), canevas (`data-rv-image`, `rvMedia`), gabarits (8ᵉ argument JSON),
+  parcours d'expressions et de classes ; interface : Au clic, animations, glisser, actions, cadrage,
+  Paramètres avancés, vignette Image commune, liaison de la source pour les deux sortes ; MCP.
+- **Garde-fou** : `tools/parity-e2e.mjs` (sans les classes, mode par défaut : site `par`, pont 8197 ;
+  avec : `PARITY_CLASSES=1`, site `parc`, pont 8198 ; dans `run-e2e.sh` et la CI) ; essai exhaustif du
+  modèle (`attrs_tests`) ; règle dans CLAUDE.md.
+- **Essais** : `d222-e2e.mjs` (images optimisées : au clic, visionneuse), image d'essai fictive
+  `tools/fixtures/essai.jpg`.
+- **Pièges** :
+  - une image `{% image %}` dont la source est une adresse en ligne ne produit rien dans le site (seuls
+    les fichiers du site sont optimisés) : les essais importent un fichier ;
+  - les relevés des essais qui ne gardent que les nœuds à `attrs` ratent les images optimisées
+    (`findNode` corrigé) ;
+  - un script qui découpe du Rust par accolades se trompe sur `"{{"` dans une chaîne ;
+  - `audit-c` « ressort » lisait la rangée Durée avant que l'interface se redessine : l'essai attend
+    maintenant qu'elle disparaisse (échec intermittent depuis D-222).
 
 ## 11/12/2026 (fin) : vignette reprise, vidéos dans Médias, média au clic, version 1.0.1 (D-222)
 

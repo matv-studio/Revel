@@ -13,6 +13,8 @@ use revel_model::{CROP_ATTR, Crop, Node};
 pub fn img_in(n: &Node) -> Option<String> {
     match n {
         Node::Element { id, tag, .. } if tag.eq_ignore_ascii_case("img") => id.clone(),
+        // Image optimisée : cadrée comme une image écrite (D-223).
+        Node::Image(img) => img.id.clone(),
         _ => revel_model::ids::child_lists(n)
             .into_iter()
             .flatten()
@@ -24,16 +26,14 @@ pub fn img_in(n: &Node) -> Option<String> {
 fn image_of(ed: Ed, at: &Target) -> Option<(String, Option<Crop>)> {
     ed.doc.with_untracked(|d| {
         let d = d.as_ref()?;
-        let Ok(Node::Element { attrs, .. }) = revel_edit::address::node(d, at) else {
-            return None;
+        let n = revel_edit::address::node(d, at).ok()?;
+        let get = |name: &str| n.attr(name).flatten().map(str::to_string);
+        // Adresse : attribut d'une image écrite, ou source (texte) d'une image optimisée.
+        let src = match n {
+            Node::Image(img) => revel_edit::canvas::literal(&img.src).unwrap_or_default(),
+            Node::Element { .. } => get("src").or_else(|| get("data-src")).unwrap_or_default(),
+            _ => return None,
         };
-        let get = |n: &str| {
-            attrs
-                .iter()
-                .find(|a| a.name == n && a.when.is_none())
-                .and_then(|a| a.value.clone())
-        };
-        let src = get("src").or_else(|| get("data-src")).unwrap_or_default();
         Some((src, get(CROP_ATTR).as_deref().and_then(Crop::parse)))
     })
 }

@@ -286,17 +286,13 @@ fn condition_preview(ui: Ui, ed: Ed, id: String, has_else: bool) -> AnyView {
 /// l'onglet Styles.
 /// L'élément porte une classe selon le contenu (valeur d'un champ, ou condition).
 fn has_content_classes(node: &Node) -> bool {
-    let Node::Element { attrs, .. } = node else {
+    if !matches!(node, Node::Element { .. } | Node::Image(_)) {
         return false;
-    };
-    attrs
-        .iter()
-        .find(|a| a.name == "class")
-        .and_then(|a| a.value.as_deref())
-        .is_some_and(|v| {
-            revel_edit::style::value_class(v).is_some()
-                || revel_edit::style::cond_classes(v).is_some_and(|(_, c)| !c.is_empty())
-        })
+    }
+    crate::styles::class_text(node).as_deref().is_some_and(|v| {
+        revel_edit::style::value_class(v).is_some()
+            || revel_edit::style::cond_classes(v).is_some_and(|(_, c)| !c.is_empty())
+    })
 }
 
 #[component]
@@ -322,9 +318,23 @@ pub fn AdvancedSettings() -> impl IntoView {
                     Some(view! {
                         <details class="style-section advanced-settings">
                             <summary><span>{ui.t("inspector-advanced")}</span></summary>
-                            <div class="style-section-body">{element_advanced(ui, ed, apply, at, tag, attrs)}{roles}{classes}</div>
+                            <div class="style-section-body">{element_advanced(ui, ed, apply, at, tag, attrs, false)}{roles}{classes}</div>
                         </details>
-                    })
+                    }.into_any())
+                }
+                // Image optimisée : mêmes réglages sur son `<img>` (D-223) ; ses classes sont
+                // celles du raccourci, lues ici comme un attribut `class`.
+                Node::Image(img) => {
+                    let mut attrs: Vec<Attr> = img.attrs.iter().filter(|a| a.name != "class").cloned().collect();
+                    if let Some(value) = revel_edit::canvas::image_class(&img) {
+                        attrs.insert(0, Attr { name: "class".into(), value: Some(value), when: None });
+                    }
+                    Some(view! {
+                        <details class="style-section advanced-settings">
+                            <summary><span>{ui.t("inspector-advanced")}</span></summary>
+                            <div class="style-section-body">{element_advanced(ui, ed, apply, at, "img".into(), attrs, true)}{classes}</div>
+                        </details>
+                    }.into_any())
                 }
                 _ => None,
             }
@@ -603,7 +613,8 @@ fn element_content(
                     ().into_any()
                 } else if is_img && !dynamic_src {
                     let set_src2 = set_src.clone();
-                    image_tile(ui, ed, src.clone(), pick, move |v| set_src2("src", v)).into_any()
+                    let bind = crate::components::bind_button(ui, ed, &crop_at, crate::components::Bind::Src);
+                    image_tile(ui, ed, src.clone(), pick, move |v| set_src2("src", v), bind).into_any()
                 } else {
                     let set_src = set_src.clone();
                     view! {
@@ -633,6 +644,7 @@ fn image_tile(
     src: String,
     pick: impl Fn() + Send + Sync + 'static,
     set: impl Fn(String) + Clone + Send + Sync + 'static,
+    bind: Option<AnyView>,
 ) -> impl IntoView {
     let pick = std::sync::Arc::new(pick);
     let (pick1, pick2, pick3) = (pick.clone(), pick.clone(), pick.clone());
@@ -703,6 +715,7 @@ fn image_tile(
                     <span class="image-tile-meta">{move || size.get().map(|(w, h)| format!("{w} × {h}")).unwrap_or_default()}</span>
                 </span>
                 <button type="button" class="btn btn--small" on:click=move |_| pick3()>{ui.t(if empty { "image-choose" } else { "image-replace" })}</button>
+                {bind}
                 <button type="button" class="icon-btn icon-btn--small" title=ui.t("image-more") aria-label=ui.t("image-more")
                     on:click=menu>{icons::more()}</button>
             </div>
@@ -715,9 +728,11 @@ fn cur2_external(src: &str) -> bool {
     src.starts_with("http") || src.starts_with("data:")
 }
 
-/// Élément de média écrit (vidéo, son, image) : sa source passe avant ses réglages.
+/// Média (vidéo, son, image écrite ou optimisée) : sa source passe avant ses réglages (D-124),
+/// dans le même ordre pour les deux sortes d'image (D-223).
 fn is_media(n: &Node) -> bool {
-    matches!(n, Node::Element { tag, .. } if matches!(tag.to_ascii_lowercase().as_str(), "video" | "audio" | "img"))
+    matches!(n, Node::Image(_))
+        || matches!(n, Node::Element { tag, .. } if matches!(tag.to_ascii_lowercase().as_str(), "video" | "audio" | "img"))
 }
 
 /// Destination d'un lien : nature de l'adresse écrite (`mailto:`, `tel:`, page du site, autre).
@@ -1000,6 +1015,8 @@ fn element_advanced(
     at: Target,
     tag: String,
     attrs: Vec<Attr>,
+    // Image optimisée : toujours `<img>` (dans `<picture>`), balise sans choix.
+    tag_fixed: bool,
 ) -> impl IntoView {
     let set = setter(apply, at.clone());
     let class_value = attr(&attrs, "class")
@@ -1056,7 +1073,7 @@ fn element_advanced(
         <div class="stack">
             // Nature de l'élément par son nom (« Navigation », « Pied de page »), la balise en
             // info-bulle ; une balise hors de la liste reste proposée telle quelle.
-            <label class="field">
+            <label class="field" hidden=tag_fixed>
                 <span class="label">{ui.t("inspector-tag")}</span>
                 <div class="select">
                     <select class="input" title=format!("<{lower}>")
@@ -1269,19 +1286,41 @@ pub(crate) fn image(
             });
         });
     };
+    let crop_now = img
+        .attrs
+        .iter()
+        .find(|a| a.name == revel_model::CROP_ATTR && a.when.is_none())
+        .and_then(|a| a.value.as_deref())
+        .and_then(revel_model::Crop::parse);
+    let at_crop = at.clone();
+    let src_crop = src.clone();
+    let img4 = img.clone();
+    let at4 = at.clone();
+    let bind = crate::components::bind_button(ui, ed, &at, crate::components::Bind::Src);
     view! {
         <div class="stack">
-            <Field label=Signal::derive(move || ui.tx(if src_expr { "inspector-src-expr" } else { "inspector-src" }, &[]))
-                value=src mono=src_expr
-                on_commit=move |v| {
-                    let mut i = img1.clone();
-                    i.src = if src_expr { v } else { quote(&v) };
-                    apply(Command::SetImage { at: at1.clone(), image: i });
-                }>
-                <button type="button" class="icon-btn icon-btn--small" title=ui.t("picker-choose-image") aria-label=ui.t("picker-choose-image")
-                    disabled=src_expr on:click=move |_| choose()>{icons::image()}</button>
-                {crate::components::bind_button(ui, ed, &at, crate::components::Bind::Src)}
-            </Field>
+            // Même présentation qu'une image écrite (D-223) : vignette, nom, dimensions,
+            // « Remplacer » et son menu ; une adresse calculée (champ d'un contenu) reste un champ.
+            {if src_expr {
+                view! {
+                    <Field label=Signal::derive(move || ui.tx("inspector-src-expr", &[]))
+                        value=src.clone() mono=true
+                        on_commit=move |v| {
+                            let mut i = img1.clone();
+                            i.src = v;
+                            apply(Command::SetImage { at: at1.clone(), image: i });
+                        }>
+                        {bind}
+                    </Field>
+                }.into_any()
+            } else {
+                let set = move |v: String| {
+                    let mut i = img4.clone();
+                    i.src = quote(&v);
+                    apply(Command::SetImage { at: at4.clone(), image: i });
+                };
+                image_tile(ui, ed, src.clone(), choose, set, bind).into_any()
+            }}
             {match lang.filter(|_| !alt_expr && revel_edit::locale::translatable(&alt)) {
                 // Autre langue : texte alternatif traduit.
                 Some(code) => {
@@ -1305,6 +1344,8 @@ pub(crate) fn image(
                         }/>
                 }.into_any(),
             }}
+            // Cadrage sans perte (D-180), posé sur le `<img>` de l'image optimisée (D-223).
+            {(!src_expr).then(|| crop_field(ui, ed, at_crop.clone(), src_crop.clone(), crop_now))}
         </div>
     }
 }

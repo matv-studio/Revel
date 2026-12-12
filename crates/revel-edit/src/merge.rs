@@ -198,9 +198,15 @@ fn classes_in(nodes: &[Node], out: &mut BTreeSet<String>) {
                 }
             }
         }
+        // Image optimisée : classe de son raccourci (texte) et classes calculées (D-223).
         Node::Image(img) => {
-            for c in img.class.as_deref().unwrap_or("").split_whitespace() {
-                out.insert(c.to_string());
+            for c in crate::canvas::image_class(img)
+                .unwrap_or_default()
+                .split_whitespace()
+            {
+                if !c.contains('{') && !c.contains('}') && !c.contains('%') {
+                    out.insert(c.to_string());
+                }
             }
         }
         _ => {}
@@ -230,6 +236,14 @@ fn rename_class_in(nodes: &mut [Node], from: &str, to: &str) {
         Node::Image(img) => {
             if let Some(c) = img.class.as_mut() {
                 *c = swap(c);
+            }
+            for a in img.attrs.iter_mut() {
+                let Some(v) = a.value.as_mut() else { continue };
+                if a.name == "class" {
+                    *v = swap(v);
+                } else if a.name.starts_with("data-revel") && v.contains(&format!(".{from}")) {
+                    *v = rename_in_selector(v, from, to);
+                }
             }
         }
         _ => {}
@@ -278,6 +292,13 @@ fn urls_in_tree(nodes: &mut [Node], map: &BTreeMap<String, String>) {
             if let Some(s) = swap_urls(&img.src, map) {
                 img.src = s;
             }
+            for a in img.attrs.iter_mut() {
+                if let Some(v) = a.value.as_mut()
+                    && let Some(s) = swap_urls(v, map)
+                {
+                    *v = s;
+                }
+            }
         }
         _ => {}
     });
@@ -311,7 +332,12 @@ fn urls_of_tree(nodes: &[Node], out: &mut BTreeSet<String>) {
                 }
             }
         }
-        Node::Image(img) => local_urls(&img.src, out),
+        Node::Image(img) => {
+            local_urls(&img.src, out);
+            for v in img.attrs.iter().filter_map(|a| a.value.as_deref()) {
+                local_urls(v, out);
+            }
+        }
         _ => {}
     });
 }

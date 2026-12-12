@@ -272,6 +272,22 @@ pub fn untypo(new: &str, old: &str) -> String {
 
 /// Texte d'une expression littérale (`"/media/a.jpg"` -> `/media/a.jpg`) ; `None` si c'est une
 /// vraie expression (variable, filtre…).
+/// Classes d'une image optimisée sous la forme de l'attribut `class` d'un élément (D-223) :
+/// classes calculées (`{{ … }}`, `{% if %}`) si elle en a, sinon le texte de son raccourci, sinon
+/// `{{ expression }}` ; `None` sans classe.
+pub fn image_class(img: &revel_model::ImageNode) -> Option<String> {
+    if let Some(v) = img
+        .attrs
+        .iter()
+        .find(|a| a.name == "class" && a.when.is_none())
+        .and_then(|a| a.value.clone())
+    {
+        return Some(v);
+    }
+    let c = img.class.as_deref()?;
+    Some(literal(c).unwrap_or_else(|| format!("{{{{ {} }}}}", c.trim())))
+}
+
 pub fn literal(expr: &str) -> Option<String> {
     let e = expr.trim();
     let q = e.chars().next()?;

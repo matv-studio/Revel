@@ -188,7 +188,8 @@ try {
     // Ressort.
     await page.click(`${P} .curve-pop [data-curve="spring"]`);
     const sp = await until(async () => /ease=spring\(0\.6,25\)/.test(await appear()));
-    const durHidden = !(await page.$(`${P} .style-row [title*="Duration"], ${P} .style-label-text:text-is("Duration")`).catch(() => null));
+    // Rangée « Duration » retirée une fois le ressort pris (laisser l'interface se redessiner).
+    const durHidden = await until(async () => !(await page.$(`${P} .style-row [title*="Duration"], ${P} .style-label-text:text-is("Duration")`).catch(() => null)));
     const bounce = page.locator(`${P} [data-spring="bounce"] .nbox-input`);
     await bounce.fill('40'); await bounce.press('Enter');
     const sp2 = await until(async () => /ease=spring\(0\.6,40\)/.test(await appear()));

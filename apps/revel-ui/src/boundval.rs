@@ -399,6 +399,11 @@ pub fn media(
 /// `bound-unlink-keep-video`, `video-none`…).
 pub fn by_kind(kind: MediaKind, key: &'static str) -> &'static str {
     match (kind, key) {
+        (MediaKind::Animation | MediaKind::Model, "bound-unlink-keep") => "bound-unlink-keep-file",
+        (MediaKind::Animation | MediaKind::Model, "image-none") => "file-none",
+        (MediaKind::Animation | MediaKind::Model, "bound-image-tile-help") => {
+            "bound-file-tile-help"
+        }
         (MediaKind::Video, "bound-unlink-keep") => "bound-unlink-keep-video",
         (MediaKind::Audio, "bound-unlink-keep") => "bound-unlink-keep-audio",
         (MediaKind::Video, "image-none") => "video-none",
@@ -416,6 +421,8 @@ pub fn choose_key(kind: MediaKind) -> &'static str {
     match kind {
         MediaKind::Video => "picker-choose-video",
         MediaKind::Audio => "picker-choose-audio",
+        MediaKind::Animation => "block-lottie-choose",
+        MediaKind::Model => "model-choose",
         _ => "picker-choose-image",
     }
 }
@@ -428,8 +435,142 @@ pub fn media_thumb(kind: MediaKind, url: Option<String>, key: String) -> AnyView
         }
         (MediaKind::Video, None) => icons::video(),
         (MediaKind::Audio, _) => icons::audio(),
+        (MediaKind::Animation, _) => icons::sparkle(),
+        (MediaKind::Model, _) => icons::cube(),
         (_, Some(u)) => view! { <img src=u alt="" draggable="false"/> }.into_any(),
         (_, None) => icons::image(),
+    }
+}
+
+/// Texte d'un attribut relié (texte alternatif, titre, adresse d'un cadre…), D-229 étendu le
+/// 13/12/2026 : la valeur réelle du contenu affiché avec la pastille de sa donnée, jamais
+/// l'expression. Reliée à un champ (ou une donnée, une propriété) : modifiable ici, écrite là où
+/// elle est rangée (`SetBound`) ; calculée : en lecture, l'expression derrière le menu. Menu :
+/// détacher en gardant le texte, modifier l'expression.
+#[allow(clippy::too_many_arguments)]
+pub fn text(
+    ui: Ui,
+    ed: Ed,
+    at: Target,
+    name: &'static str,
+    label: String,
+    expr: String,
+    set_expr: impl Fn(String) + Clone + Send + Sync + 'static,
+    set_literal: impl Fn(String) + Clone + Send + Sync + 'static,
+) -> AnyView {
+    let at = StoredValue::new(at);
+    let expr = StoredValue::new(expr);
+    let state = Memo::new(move |_| {
+        let b = at.with_value(|a| bound_of(ed, a, name));
+        let value = b
+            .as_ref()
+            .map(|b| b.value.clone())
+            .or_else(|| at.with_value(|a| shown_of(ed, a, name)))
+            .unwrap_or_default();
+        (b, value)
+    });
+    let menu = move |e: leptos::ev::MouseEvent| {
+        use crate::ctxmenu::{CtxItem, open};
+        let (_, value) = state.get_untracked();
+        let mut items = Vec::new();
+        if let Some(Binding {
+            source: Source::Entry { folder, file } | Source::EntryItem { folder, file },
+            ..
+        }) = state.get_untracked().0.map(|b| b.binding)
+        {
+            items.push(
+                CtxItem::new(ui.now("cms-open-entry", &[]), move || {
+                    ui.goto_entry.set(Some((folder.clone(), file.clone())));
+                    ui.tab(crate::Tab::Cms);
+                })
+                .icon(icons::external),
+            );
+        }
+        let set_literal = set_literal.clone();
+        let v2 = value.clone();
+        let mut unlink = CtxItem::new(ui.now("bound-unlink-keep-text", &[]), move || {
+            set_literal(v2.clone())
+        })
+        .icon(icons::unlink);
+        if !items.is_empty() {
+            unlink = unlink.sep();
+        }
+        items.push(unlink);
+        let set_expr = set_expr.clone();
+        items.push(
+            CtxItem::new(ui.now("bound-edit-expr", &[]), move || {
+                let set_expr = set_expr.clone();
+                ui.ask.set(Some(crate::dialog::Ask::input(
+                    ui.now("bound-edit-expr", &[]),
+                    ui.now("bound-expr", &[]),
+                    expr.get_value(),
+                    ui.now("image-use-address-ok", &[]),
+                    move |v: String| {
+                        let v = v.trim().to_string();
+                        if !v.is_empty() {
+                            set_expr(v)
+                        }
+                    },
+                )));
+            })
+            .icon(icons::code),
+        );
+        open(ui, &e, items);
+    };
+    let menu = std::sync::Arc::new(menu);
+    view! {
+        <div class="field" data-role="bound-text" data-attr=name>
+            <span class="label">{label.clone()}</span>
+            <div class="bound-line">
+                {move || {
+                    let (b, value) = state.get();
+                    let pill_v = match b.as_ref().map(|b| &b.binding) {
+                        Some(x) => pill(ed, x),
+                        None => computed_pill(ui),
+                    };
+                    let tip = value.clone();
+                    match b.map(|b| b.binding) {
+                        // Reliée : la valeur réelle, modifiée ici, écrite là où elle est rangée.
+                        Some(binding) => view! {
+                            {pill_v}
+                            <input class="bound-input" prop:value=value aria-label=label.clone() title=ui.t("bound-text-help")
+                                on:change=move |e| ed.apply(ui, Command::SetBound { binding: binding.clone(), value: event_target_value(&e) }, false)/>
+                        }.into_any(),
+                        None => view! {
+                            {pill_v}
+                            <span class="bound-resolved" title=tip>{value}</span>
+                        }.into_any(),
+                    }
+                }}
+                {move || {
+                    let m = menu.clone();
+                    view! {
+                        <button type="button" class="icon-btn icon-btn--small bind-btn is-on bound-link" data-action="bound-menu"
+                            title=ui.t("bound-text-menu") aria-label=ui.t("bound-text-menu") on:click=move |e| m(e)>{icons::link()}</button>
+                    }
+                }}
+            </div>
+        </div>
+    }
+    .into_any()
+}
+
+/// Expression entière d'une valeur (`{{ item.data.title }}` → `item.data.title`), sinon la valeur.
+pub fn whole_expr(v: &str) -> String {
+    v.trim()
+        .strip_prefix("{{")
+        .and_then(|r| r.strip_suffix("}}"))
+        .map(|e| e.trim().to_string())
+        .filter(|e| !e.contains("{{"))
+        .unwrap_or_else(|| v.to_string())
+}
+
+/// Valeur écrite d'après une expression choisie (sans accolades : remise dans `{{ }}`).
+pub fn braced(e: String) -> String {
+    if e.contains("{{") || e.contains("{%") {
+        e
+    } else {
+        format!("{{{{ {e} }}}}")
     }
 }
 

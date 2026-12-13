@@ -1470,12 +1470,24 @@ impl<'a> Builder<'a> {
                     return Ok(());
                 }
                 let mut extra = self.image_attrs(&img.attrs, scope, ctx)?;
-                // Adresse reliée à une donnée (D-229) : repère sur l'`<img>`.
-                if self.marking(at)
-                    && let Some(n) =
+                // Adresse et texte alternatif reliés à une donnée (D-229) : repères sur l'`<img>`.
+                if self.marking(at) {
+                    let mut marks: Vec<String> = Vec::new();
+                    if let Some(n) =
                         self.attr_slot(scope, "src", &format!("{{{{ {} }}}}", img.src), ctx)
-                {
-                    extra.push(("data-rv-a".into(), Some(n.to_string())));
+                    {
+                        marks.push(n.to_string());
+                    }
+                    if let Some(alt) = img.alt.as_deref()
+                        && revel_edit::canvas::literal(alt).is_none()
+                        && let Some(n) =
+                            self.attr_slot(scope, "alt", &format!("{{{{ {alt} }}}}"), ctx)
+                    {
+                        marks.push(n.to_string());
+                    }
+                    if !marks.is_empty() {
+                        extra.push(("data-rv-a".into(), Some(marks.join(","))));
+                    }
                 }
                 match self.input.hooks.image(&args) {
                     Some(html) => {

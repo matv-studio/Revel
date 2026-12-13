@@ -5,10 +5,18 @@ release takes automatically when the installers are built; the draft is publishe
 
 ## v1.0.4
 
-Revel 1.0.4 finishes two things 1.0.3 left out for videos placed in the page: their linked address is
-shown in clear, and they can use the Revel player styles.
+Revel 1.0.4 brings letter-by-letter text formatting, shows every linked value in clear (videos first),
+lets videos placed in the page use the Revel player styles, and builds imported sites with per-layer styles.
 
 ### New
+- **Format letters, not only whole texts**. Double-click a text and select some letters: a formatting bar
+  in Revel's colors appears above them, with **text style**, **font**, **weight**, **size**, **color**,
+  **bold**, **italic**, **underline**, **link**, and **More** (letter spacing, case, superscript, subscript,
+  highlight, strikethrough, **Make a text style…**, **Clear formatting**). The **Styles** panel follows the
+  selection (**Selection “…”**, only the **Text** section, **Mixed** when the letters differ). The styled
+  part is saved as its own small style, not as a separate layer, and **Clear formatting** removes it.
+- **A fresh Text field**: the **Text** field of the panel shows the real formatting (colors, bold,
+  italic…), with its own bar (bold, italic, underline, strikethrough) and the number of letters.
 - **Video player styles on any video**. A video placed in the page (function **Video**) now offers
   **Native**, **Minimal** and **Cinema**, with the same **Advanced** settings as the cover player, right
   under **Playback controls**. On the published site the video keeps its place, size, rounding and fit; the
@@ -26,6 +34,20 @@ shown in clear, and they can use the Revel player styles.
 - **One address field per video**. The duplicate **Video (address)** field at the top of the panel is gone;
   **Source** in **Playback** is the only one, shown like a media tile (frame, name, size and duration,
   **Replace**, menu).
+- **Linked values everywhere**: alternative texts, video poster images, the video player address, Lottie
+  and 3D model files linked to a CMS field now show their real value with the field's pill, like images.
+- **Selecting videos and embeds**: clicking a video or sound with controls, an embedded frame or an object
+  in the canvas now selects it.
+
+### Fixed
+- **Preview reload**: the reload button of the preview did nothing; it now reloads the page shown
+  (the one you navigated to), with your latest changes.
+
+### Import
+- **Per-layer styles**: with classes switched off (the default), an imported site is built with per-layer
+  styles, like the templates; text styles are named by role (Heading 1, Body…) instead of the other tool's
+  class names. Nothing is converted if the rendering would change.
+- **Framer videos** keep their autoplay, controls, loop and sound settings (they stayed still before).
 
 ## v1.0.3
 

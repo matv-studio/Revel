@@ -1242,7 +1242,6 @@ fn video_options(ui: Ui, ed: Ed, at: Target, attrs: Vec<Attr>) -> AnyView {
             false,
         );
     };
-    let base = crate::library::canvas_base(ui, &ui.site_path().unwrap_or_default());
     // Source (D-231) : vignette tirée du film, nom, dimensions et durée ; reliée à une donnée
     // (champ d'un contenu) : le fichier réel du contenu affiché, en clair, changé là où il est rangé.
     let dynamic = src.contains("{{") || src.contains("{%");
@@ -1324,28 +1323,47 @@ fn video_options(ui: Ui, ed: Ed, at: Target, attrs: Vec<Attr>) -> AnyView {
         });
         crate::tools::player_skin(ui, ed, at.get_value(), &attrs, cover)
     });
-    let poster_thumb = {
-        let p = poster.clone();
-        move || {
-            (!p.trim().is_empty())
-                .then(|| base.get().map(|b| crate::library::thumb_src(&b, p.trim())))
-                .flatten()
-        }
+    // Image d'attente reliée à une donnée (13/12/2026) : l'image réelle, écrite là où elle est rangée.
+    let poster_view = if poster.contains("{{") || poster.contains("{%") {
+        crate::boundval::media(
+            ui,
+            ed,
+            crate::boundval::Media {
+                at: at.get_value(),
+                kind: revel_protocol::MediaKind::Image,
+                attr: "poster",
+                label: "block-video-poster",
+                help: Some("block-video-poster-help"),
+            },
+            crate::boundval::whole_expr(&poster),
+            move |e: String| set_attr("poster", crate::boundval::braced(e)),
+            move |v: String| set_attr("poster", v),
+            None,
+            None,
+        )
+    } else {
+        // Image d'attente écrite : vignette des médias (charte § 6), comme la source.
+        crate::inspector::media_tile(
+            ui,
+            ed,
+            crate::inspector::TileKind {
+                kind: revel_protocol::MediaKind::Image,
+                label: "block-video-poster",
+                help: Some("block-video-poster-help"),
+            },
+            poster.clone(),
+            move || crate::library::pick_media(ui, true, None, move |u| set_attr("poster", u)),
+            move |v: String| set_attr("poster", v),
+            None,
+            None,
+        )
+        .into_any()
     };
     view! {
         <div class="insp-group">
             <p class="panel-title">{ui.t("block-video")}</p>
             {source}
-            <div class="field">
-                <span class="label" title=ui.t("block-video-poster-help")>{ui.t("block-video-poster")}</span>
-                <span class="field-line">
-                    {move || poster_thumb().map(|s| view! { <img class="cms-thumb" src=s alt=""/> })}
-                    <input class="input" type="text" spellcheck="false" prop:value=poster
-                        on:change=move |e| set_attr("poster", event_target_value(&e))/>
-                    <button type="button" class="icon-btn icon-btn--small" title=ui.t("picker-choose-image") aria-label=ui.t("picker-choose-image")
-                        on:click=move |_| crate::library::pick_media(ui, true, None, move |u| set_attr("poster", u))>{icons::image()}</button>
-                </span>
-            </div>
+            {poster_view}
             {row("block-video-controls", &["controls"], controls)}
             {skin.map(|v| view! { <div class="player-settings player-settings--inline" data-tool="video">{v}</div> })}
             {row("block-video-autoplay", &["autoplay", "muted", "playsinline"], has("autoplay"))}
@@ -1392,6 +1410,32 @@ fn video_player_options(ui: Ui, ed: Ed, at: Target, url: String) -> AnyView {
     } else {
         "file"
     };
+    // Adresse reliée à une donnée (13/12/2026) : le fichier réel, écrit là où il est rangé.
+    if url.contains("{{") || url.contains("{%") {
+        let tile = crate::boundval::media(
+            ui,
+            ed,
+            crate::boundval::Media {
+                at: at.get_value(),
+                kind: revel_protocol::MediaKind::Video,
+                attr: "data-revel-video",
+                label: "block-video-player-url",
+                help: Some("block-video-player-help"),
+            },
+            crate::boundval::whole_expr(&url),
+            move |e: String| set(crate::boundval::braced(e)),
+            move |v: String| set(v),
+            None,
+            None,
+        );
+        return view! {
+            <div class="insp-group">
+                <p class="panel-title">{ui.t("block-video-player")}</p>
+                {tile}
+            </div>
+        }
+        .into_any();
+    }
     view! {
         <div class="insp-group">
             <p class="panel-title">{ui.t("block-video-player")}</p>
@@ -3128,9 +3172,26 @@ fn lottie_options(ui: Ui, ed: Ed, at: Target, attrs: Vec<Attr>) -> AnyView {
         })
     };
     let file = src.rsplit('/').next().unwrap_or_default().to_string();
-    view! {
-        <div class="insp-group">
-            <p class="panel-title">{ui.t("block-lottie")}</p>
+    // Fichier relié à une donnée (13/12/2026) : le fichier réel, écrit là où il est rangé.
+    let file_view = if src.contains("{{") || src.contains("{%") {
+        crate::boundval::media(
+            ui,
+            ed,
+            crate::boundval::Media {
+                at: at.get_value(),
+                kind: revel_protocol::MediaKind::Animation,
+                attr: "data-lottie",
+                label: "block-lottie-file",
+                help: None,
+            },
+            crate::boundval::whole_expr(&src),
+            move |e: String| set("data-lottie", Some(crate::boundval::braced(e))),
+            move |v: String| set("data-lottie", Some(v)),
+            None,
+            None,
+        )
+    } else {
+        view! {
             <div class="field">
                 <span class="label">{ui.t("block-lottie-file")}</span>
                 <span class="field-line">
@@ -3140,6 +3201,13 @@ fn lottie_options(ui: Ui, ed: Ed, at: Target, attrs: Vec<Attr>) -> AnyView {
                         aria-label=ui.t("block-lottie-choose") on:click=move |_| pick()>{crate::icons::sparkle()}</button>
                 </span>
             </div>
+        }
+        .into_any()
+    };
+    view! {
+        <div class="insp-group">
+            <p class="panel-title">{ui.t("block-lottie")}</p>
+            {file_view}
             <label class="field">
                 <span class="label">{ui.t("block-lottie-play")}</span>
                 <div class="select">

@@ -203,7 +203,9 @@ impl Core {
                     }
                 }
                 let mut p = revel_project::Project::create(path, site)?;
-                report.warnings.extend(crate::rebuild_for_ui(&mut p));
+                report
+                    .warnings
+                    .extend(crate::rebuild_imported(&mut p, self.settings().classes));
                 let summary = summarize(&p)?;
                 self.touch_recent(&summary);
                 self.clones
@@ -329,7 +331,9 @@ impl Core {
             Ok(p) => p,
             Err(e) => return Err(fail(e.into())),
         };
-        report.warnings.extend(crate::rebuild_for_ui(&mut p));
+        report
+            .warnings
+            .extend(crate::rebuild_imported(&mut p, self.settings().classes));
         let summary = summarize(&p)?;
         self.touch_recent(&summary);
         Ok(ImportResult {
@@ -450,7 +454,9 @@ impl Core {
             Ok(p) => p,
             Err(e) => return Err(fail(e.into())),
         };
-        report.warnings.extend(crate::rebuild_for_ui(&mut p));
+        report
+            .warnings
+            .extend(crate::rebuild_imported(&mut p, self.settings().classes));
         let summary = summarize(&p)?;
         self.touch_recent(&summary);
         let mut st = stats(&report);
@@ -612,7 +618,9 @@ impl Core {
             Ok(p) => p,
             Err(e) => return Err(fail(e.into())),
         };
-        imp.report.warnings.extend(crate::rebuild_for_ui(&mut p));
+        imp.report
+            .warnings
+            .extend(crate::rebuild_imported(&mut p, self.settings().classes));
         // Polices : copies locales depuis Google Fonts (aucune requête des visiteurs).
         if fonts && !imp.fonts.is_empty() && self.edit_open(&dest).is_ok() {
             for (family, variants) in &imp.fonts {

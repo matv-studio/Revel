@@ -2611,8 +2611,21 @@ component-bar = Component openen
 format-bold = Vet (Ctrl+B)
 format-italic = Cursief (Ctrl+I)
 format-link = Link (leeg adres: link verwijderd)
-format-span = Span: apart opgemaakte tekst (selecteer hem daarna in de lagen)
 format-url = Linkadres, Enter om te bevestigen
+styles-mixed = Gemengd
+text-sel = Selectie
+text-sel-help = De instellingen hieronder gelden voor de gekozen letters; Esc of × gaat terug naar de hele laag
+text-sel-leave = Terug naar de hele laag
+text-clear-format = Opmaak wissen
+text-clear-format-help = Opmaak van de gekozen letters verwijderen (links blijven)
+text-make-style = Tekststijl maken…
+text-bar = Tekstopmaak
+text-more = Meer
+text-sup = Superscript
+text-sub = Subscript
+text-highlight = Markering
+text-count-help = Gekozen letters / letters in de tekst
+text-unlink = Link verwijderen
 
 # Settings added after the site recreation (D-73)
 unit-deg = graden
@@ -4443,6 +4456,12 @@ video-none = Geen video
 audio-none = Geen geluid
 video-tile-help = Klik: vervangen door een video. Rechtsklik: adres, tonen in Media, verwijderen
 video-remove = Video verwijderen
+bound-unlink-keep-file = Ontkoppelen, dit bestand houden
+file-none = Geen bestand
+bound-file-tile-help = Klik: ander bestand kiezen, bewaard in de inhoud
+bound-unlink-keep-text = Ontkoppelen, deze tekst houden
+bound-text-help = Hier gewijzigd, bewaard bij de bron
+bound-text-menu = Gekoppelde waarde
 version-sum-texts = { $n ->
     [one] { $n } tekst gewijzigd
    *[other] { $n } teksten gewijzigd

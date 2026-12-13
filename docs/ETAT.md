@@ -6,8 +6,31 @@ solutions, méthodes et pièges. Les emplacements propres à l'ordinateur de l'u
 `<dossier Revel du PC>` ; l'adresse du chat en cours est donnée par le rappel système de chaque nouveau chat.
 Produite par `tools/etat-public.py`, mise à jour en même temps que la note (règle de la section « Reprise »).
 
-Mis à jour le 12/12/2026 (version 1.0.3 : liens vers une section dans une colonne qui défile, visionneuse, rien de nouveau dans les décisions ; fichiers d'une version allégés, SHA256SUMS.txt, D-224 ; images optimisées au niveau des autres images, essai de parité, version 1.0.2, D-223 ; vignette de l'accueil reprise à la publication et à la synchronisation, vidéos dans Médias, média au clic, version 1.0.1, D-222 ; publication dans `docs/` de la branche des sources, compte gardé, corrections de la 1.0.1, D-221 ; accordéon de MATV, volets ouverts par la sélection, D-220 ; essais de l'éditeur sur Eyecandy et défauts corrigés, D-219 ; relecture MATV, noms des icônes traduits, outil Previous / Next, import des collections, détails mineurs, D-218 ; outils d'Eyecandy refaits, aperçus du référencement, suppression définitive, D-217 ; suppression d'un site sous Windows, titre partagé, maquettes D-216 ; modèles par calque, D-214 ; Eyecandy Demo et site de démonstration, D-215 ; version 0.9.0). Section « Reprise » ajoutée le 21/10/2026 pour continuer
+Mis à jour le 13/12/2026 (version 1.0.4 : édition du texte par lettre, D-233 ; balayage des valeurs reliées, D-234 ; import par calque, D-232 ; vidéo de la page, D-231 ; version 1.0.3 : liens vers une section dans une colonne qui défile, visionneuse, rien de nouveau dans les décisions ; fichiers d'une version allégés, SHA256SUMS.txt, D-224 ; images optimisées au niveau des autres images, essai de parité, version 1.0.2, D-223 ; vignette de l'accueil reprise à la publication et à la synchronisation, vidéos dans Médias, média au clic, version 1.0.1, D-222 ; publication dans `docs/` de la branche des sources, compte gardé, corrections de la 1.0.1, D-221 ; accordéon de MATV, volets ouverts par la sélection, D-220 ; essais de l'éditeur sur Eyecandy et défauts corrigés, D-219 ; relecture MATV, noms des icônes traduits, outil Previous / Next, import des collections, détails mineurs, D-218 ; outils d'Eyecandy refaits, aperçus du référencement, suppression définitive, D-217 ; suppression d'un site sous Windows, titre partagé, maquettes D-216 ; modèles par calque, D-214 ; Eyecandy Demo et site de démonstration, D-215 ; version 0.9.0). Section « Reprise » ajoutée le 21/10/2026 pour continuer
 dans un nouveau chat du projet « Sites Webs » sans perdre la façon de travailler.
+
+## 13/12/2026 (fin) : 1.0.4 — édition du texte par lettre, balayage, import par calque (D-232 à D-234)
+
+- **Demandes** : erreurs de valeurs reliées passées au travers des essais (« sur le reste des outils »), import
+  qui n'utilise pas les outils de Revel (site Framer `able-kangaroo-355317`), import construit en styles
+  par calque sans les classes ; champ d'édition du texte refait (canevas et panneau Styles), mise en forme
+  par lettre (gras, italique, taille, police…) ; instructions du MCP à jour avec chaque outil.
+- **Fait** : D-232 (import par calque : `revel_core::rebuild_imported` après chaque import, styles de texte
+  nommés par rôle, rien si le rendu changerait) ; D-234 (essai `tools/sweep-e2e.mjs`, valeurs reliées en
+  clair partout, sélection des vidéos et cadres dans le canevas, vidéos de Framer, `docs/JUMELLES.md`) ;
+  D-233 (barre de mise en forme de l'interface au-dessus des lettres, `styles/textbar.rs` ; panneau Styles
+  en portée « Sélection » ; champ Texte refait, `textfield.rs` ; parties rangées en `span`/`strong`/`em` à
+  classe propre par `revel_edit::inline::set_inline_at` / `set_text_pieces` ; pas de calque pour elles ;
+  `set_text` du MCP avec `parts`).
+- **Aperçu** : « Recharger » réparé (le cadre était réutilisé sans recharger ; la page de l'aperçu se
+  recharge maintenant à la demande de l'interface).
+- **Essais** : `tools/text-e2e.mjs` (site Blog neuf, pont à part, deux thèmes, 32 vérifications) ;
+  `editor-e2e.mjs` clique le gras dans la barre de l'interface (`.text-bar [data-format=bold]`) et vérifie
+  « Recharger » de l'aperçu. Script local : la section de `run-e2e.sh` doit se placer dans
+  `/tmp/e2e/run` avant de créer ses sites (sinon ils naissent dans le dépôt).
+- **Reste** : image d'attente des vidéos de Framer, variantes de Framer vers les états de calque, allure du
+  lecteur d'une vidéo agrandie dans la visionneuse (D-234) ; mise en forme des lettres d'un texte dans une
+  autre langue (textes traduits un par un, sans parties).
 
 ## 13/12/2026 (suite) : 1.0.4 — vidéo de la page (D-231)
 

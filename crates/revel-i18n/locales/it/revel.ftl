@@ -2612,8 +2612,21 @@ component-bar = Apri il componente
 format-bold = Grassetto (Ctrl+B)
 format-italic = Corsivo (Ctrl+I)
 format-link = Link (indirizzo vuoto: link rimosso)
-format-span = Span: testo con stile separato (poi selezionalo nei livelli)
 format-url = Indirizzo del link, Invio per confermare
+styles-mixed = Misto
+text-sel = Selezione
+text-sel-help = Le impostazioni qui sotto valgono per le lettere scelte; Esc o × torna al livello intero
+text-sel-leave = Torna al livello intero
+text-clear-format = Cancella formattazione
+text-clear-format-help = Rimuovi la formattazione delle lettere scelte (i link restano)
+text-make-style = Crea uno stile di testo…
+text-bar = Formattazione del testo
+text-more = Altro
+text-sup = Apice
+text-sub = Pedice
+text-highlight = Evidenziazione
+text-count-help = Lettere scelte / lettere del testo
+text-unlink = Rimuovi il link
 
 # Settings added after the site recreation (D-73)
 unit-deg = gradi
@@ -4444,6 +4457,12 @@ video-none = Nessun video
 audio-none = Nessun suono
 video-tile-help = Clic: sostituisci con un video. Clic destro: indirizzo, mostra in Media, rimuovi
 video-remove = Rimuovi il video
+bound-unlink-keep-file = Scollega, mantieni questo file
+file-none = Nessun file
+bound-file-tile-help = Clic: scegli un altro file, salvato nel suo contenuto
+bound-unlink-keep-text = Scollega, mantieni questo testo
+bound-text-help = Modificato qui, salvato alla sua origine
+bound-text-menu = Valore collegato
 version-sum-texts = { $n ->
     [one] { $n } testo modificato
    *[other] { $n } testi modificati

@@ -525,3 +525,54 @@ kbd {
   background: linear-gradient(90deg, var(--a) 50%, var(--b) 50%); }
 /* D-217 — repère d'une utilisation de composant. */
 .layer-preview.is-label { color: color-mix(in srgb, var(--comp) 80%, var(--text-faint)); }
+
+/* Barre de mise en forme des lettres choisies dans le canevas (D-233) : aux couleurs de
+   l'interface, au-dessus des lettres. */
+.text-bar {
+  --tb-pad: 4px;
+  position: fixed; z-index: 30; display: flex; align-items: center; gap: 2px;
+  height: calc(var(--control-sm) + 2 * var(--tb-pad) + 4px); padding: var(--tb-pad);
+  border: var(--border) solid var(--line-strong); border-radius: calc(var(--radius-md) + var(--tb-pad));
+  background: var(--surface); color: var(--text); box-shadow: var(--shadow-dialog); font-size: var(--text-sm);
+  white-space: nowrap;
+}
+.text-bar .tb-group { position: relative; display: flex; align-items: center; }
+.tb-sep { flex: none; width: 1px; height: 16px; margin: 0 4px; background: var(--line-strong); }
+.tb-btn { display: grid; place-items: center; width: var(--control-sm); height: var(--control-sm); padding: 0;
+  border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-muted); cursor: pointer; }
+.tb-btn:hover { background: var(--surface-hover); color: var(--text); }
+.tb-btn.is-on { background: var(--surface-active); color: var(--text); }
+.tb-btn:disabled { opacity: .4; cursor: default; }
+.tb-btn svg.icon { width: 16px; height: 16px; }
+.tb-pick { display: inline-flex; align-items: center; gap: 6px; height: var(--control-sm); padding: 0 6px; max-width: 160px;
+  border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text); cursor: pointer; font: inherit; }
+.tb-pick:hover { background: var(--surface-hover); }
+.tb-pick .ts-aa { color: var(--comp); font-weight: var(--weight-medium); }
+.tb-pick-name { overflow: hidden; text-overflow: ellipsis; }
+.tb-pick svg.icon { width: 12px; height: 12px; color: var(--text-muted); }
+.text-bar .select { min-width: 0; }
+.text-bar .select select.input { height: var(--control-sm); border-color: transparent; background-color: transparent; }
+.text-bar .select select.input:hover { background-color: var(--surface-hover); }
+.text-bar .tb-font .select { width: 118px; }
+.text-bar .tb-weight .select { width: 96px; }
+.text-bar .tb-weight.is-here select.input { color: var(--set-text); }
+.text-bar .tb-size { width: 64px; }
+.text-bar .tb-size .nbox { height: var(--control-sm); }
+.text-bar .tb-color .color-input .nbox-input, .text-bar .tb-color .color-input > :not(.color-swatch):not(.pop) { display: none; }
+.text-bar .tb-color .color-swatch { width: 18px; height: 18px; margin: 0 3px; }
+.text-bar .pop { top: calc(100% + 8px); }
+.tb-link-pop { position: absolute; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; padding: 6px; width: 260px; }
+.tb-link-pop .input { flex: 1; }
+/* Menu « Plus » : la fenêtre prend la largeur de son contenu (rien ne dépasse), calée à droite
+   sous ⋯ (dernier bouton de la barre). */
+.text-bar .pop:has(> .tb-more) { width: auto; left: auto; right: 0; padding: 6px; }
+.tb-more { display: flex; flex-direction: column; gap: 6px; width: 268px; box-sizing: border-box; }
+.tb-more-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.tb-more-row > .nbox, .tb-more-row > .seg, .tb-more-row > .color-input { flex: 0 0 136px; width: 136px; min-width: 0; box-sizing: border-box; }
+.tb-more-row > .seg > button { flex: 1; min-width: 0; padding: 0; }
+.tb-more-label { display: inline-flex; align-items: center; gap: 6px; color: var(--text-muted); }
+.tb-more-label svg.icon { width: 14px; height: 14px; }
+.tb-more-toggles { justify-content: flex-start; }
+.tb-more .menu-item { display: flex; align-items: center; gap: 8px; }
+.tb-more .menu-item.is-danger { color: var(--danger-text); }
+.tb-more .menu-item svg.icon { width: 14px; height: 14px; }

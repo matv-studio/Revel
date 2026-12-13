@@ -313,11 +313,27 @@ pub struct Modules {
     /// (attribut, valeur) : horloge « Time & Date » (`data-revel-clock`), « Pixel Trail »
     /// (`data-revel-pixels`).
     pub widgets: HashMap<String, (String, String)>,
+    /// Composant « Video » de Framer, par nom du fichier de la vidéo (`abc.mp4`) : lecture et
+    /// commandes réglées dans Framer, que la page publiée n'écrit pas (le script de Framer lance la
+    /// vidéo) ; reprises par l'outil vidéo de Revel (D-234).
+    pub videos: HashMap<String, FramerVideo>,
     /// Lu module par module, rassemblé dans `spy` à la fin du chargement.
     spy_targets: Vec<Vec<String>>,
     variant_class: HashMap<String, String>,
     variant_rules: Vec<(String, String, Vec<String>)>,
     variant_duration: HashMap<String, f64>,
+}
+
+/// Réglages d'un composant « Video » de Framer.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct FramerVideo {
+    /// Lecture au chargement (« Playing »).
+    pub playing: bool,
+    pub controls: bool,
+    pub looped: bool,
+    pub muted: bool,
+    /// Image d'attente (adresse sur framerusercontent.com).
+    pub poster: Option<String>,
 }
 
 /// Composant à deux variantes passant de l'une à l'autre au clic (carte qui se déplie).
@@ -443,6 +459,7 @@ impl Modules {
         self.read_hover(js, &vars);
         self.read_drag(js);
         self.read_widgets(js);
+        self.read_videos(js);
         self.read_cms(js);
         let loc = regex::Regex::new(r"\{code:`([^`]*)`,id:`([^`]*)`,name:`([^`]*)`,slug:`([^`]*)`")
             .expect("regex");
@@ -603,6 +620,53 @@ impl Modules {
     /// Composants de code devenus des outils de Revel (D-158) : propriétés de l'instance
     /// (`outputType:` de « Time & Date », `tileSize:` de « Pixel Trail ») et classe du conteneur
     /// qui l'enveloppe (`className:`…-container``, juste avant).
+    /// Composants « Video » (`srcFile`, `srcUrl`, `playing`, `controls`, `loop`, `muted`,
+    /// `poster`).
+    fn read_videos(&mut self, js: &str) {
+        let re = regex::Regex::new(r"[,{]srcFile:").expect("regex");
+        for m in re.find_iter(js) {
+            let Some(obj) = enclosing_object(js, m.start() + 1) else {
+                continue;
+            };
+            let entries = top_entries(obj);
+            let get = |k: &str| {
+                entries
+                    .iter()
+                    .find(|(x, _)| x == k)
+                    .map(|(_, v)| v.trim_matches('`').to_string())
+            };
+            let on = |k: &str| get(k).as_deref() == Some("!0");
+            let src = if get("srcType").as_deref() == Some("URL") {
+                get("srcUrl")
+            } else {
+                get("srcFile")
+            };
+            let Some(name) = src
+                .as_deref()
+                .and_then(|u| u.split(['?', '#']).next())
+                .and_then(|u| u.rsplit('/').next())
+                .filter(|n| !n.is_empty())
+                .map(str::to_string)
+            else {
+                continue;
+            };
+            let poster = (get("posterEnabled").as_deref() != Some("!1"))
+                .then(|| get("poster"))
+                .flatten()
+                .filter(|p| p.starts_with("http"));
+            self.videos.insert(
+                name,
+                FramerVideo {
+                    playing: on("playing"),
+                    controls: on("controls"),
+                    looped: on("loop"),
+                    muted: on("muted"),
+                    poster,
+                },
+            );
+        }
+    }
+
     fn read_widgets(&mut self, js: &str) {
         let re = regex::Regex::new(r"[,{](outputType|tileSize):").expect("regex");
         for m in re.captures_iter(js) {
@@ -1258,6 +1322,22 @@ mod tests {
         let fields = cms_fields(schema);
         let titles: Vec<&str> = fields.iter().map(|f| f.1.as_str()).collect();
         assert_eq!(titles, vec!["Project title", "Gallery"]);
+    }
+
+    #[test]
+    fn videos_de_framer() {
+        let js = "m(V,{borderRadius:0,controls:!1,height:`100%`,id:`SgLJm3U_y`,loop:!0,muted:!0,objectFit:`cover`,playing:!0,posterEnabled:!0,srcFile:`https://framerusercontent.com/assets/I8H.mp4`,srcType:`Upload`,srcUrl:`https://framerusercontent.com/assets/MLW.mp4`,startTime:0,volume:25}),\
+m(V,{controls:!0,loop:!1,muted:!1,playing:!1,poster:`https://framerusercontent.com/images/p.jpg`,posterEnabled:!0,srcFile:``,srcType:`URL`,srcUrl:`https://example.com/f.webm?x=1`})";
+        let mut m = Modules::default();
+        m.read(js, "a.mjs");
+        let a = &m.videos["I8H.mp4"];
+        assert!(a.playing && a.looped && a.muted && !a.controls && a.poster.is_none());
+        let b = &m.videos["f.webm"];
+        assert!(!b.playing && b.controls && !b.looped);
+        assert_eq!(
+            b.poster.as_deref(),
+            Some("https://framerusercontent.com/images/p.jpg")
+        );
     }
 
     #[test]

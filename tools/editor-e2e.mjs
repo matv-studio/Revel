@@ -3287,6 +3287,20 @@ try {
     await page.click('.preview-pane .segmented button:nth-child(3)');
     await page.waitForFunction(() => Math.abs(document.querySelector('.preview-frame').getBoundingClientRect().width - 390) < 2).catch(() => {});
     const pw = await page.$eval('.preview-frame', (f) => f.getBoundingClientRect().width);
+    // « Recharger » : la page affichée dans le cadre est rendue de nouveau (signalé le 13/12/2026 :
+    // le bouton ne faisait rien).
+    {
+      const pf = await (await page.$('.preview-frame')).contentFrame();
+      await pf.evaluate(() => { window.__avantRecharge = 1; });
+      await page.click('.preview-pane [data-action="preview-reload"]');
+      let again = false;
+      for (let i = 0; i < 40 && !again; i++) {
+        await page.waitForTimeout(150);
+        const f2 = await (await page.$('.preview-frame')).contentFrame();
+        again = await f2.evaluate(() => document.readyState === 'complete' && !window.__avantRecharge).catch(() => false);
+      }
+      check('aperçu : « Recharger » recharge la page affichée', again);
+    }
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => !document.querySelector('.preview-pane'));
     check('aperçu dans l\'espace de travail (page affichée, largeur mobile, Échap)', psrc.includes('/__preview/') && ptitle.length > 0 && Math.abs(pw - 390) < 2, `${psrc} « ${ptitle} » ${pw}`);
@@ -4140,8 +4154,11 @@ try {
       const box = await page.locator('iframe.canvas-frame').boundingBox();
       const k = box.width / parseFloat(await page.$eval('iframe.canvas-frame', (e) => e.style.width));
       if (shots) await page.screenshot({ path: `${shots}/mise-en-forme.png`, clip: { x: Math.max(0, box.x + word.x * k - 200), y: Math.max(0, box.y + word.y * k - 80), width: 400, height: 140 } });
-      // Premier bouton (gras) : 70 px à gauche du milieu de la sélection, 34 px au-dessus.
-      await page.mouse.click(box.x + word.x * k - 70 + 15, Math.max(box.y + 4 + 15, box.y + word.y * k - 34 + 15));
+      // Barre de mise en forme de l'interface au-dessus des lettres (D-233) : gras.
+      await page.waitForSelector('.text-bar [data-format="bold"]', { timeout: 4000 });
+      await page.click('.text-bar [data-format="bold"]');
+      await page.waitForTimeout(200);
+      await f.evaluate(() => document.querySelector('[data-rv-edit]').focus());
       await page.keyboard.press('Control+i');
       const html = await f.evaluate(() => document.querySelector('[data-rv-edit]').innerHTML);
       check('mise en forme : gras (barre) et italique (clavier) dans le texte', /<(b|strong)\b/.test(html) && /<(i|em)\b/.test(html), html.slice(0, 160));

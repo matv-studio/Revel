@@ -262,6 +262,17 @@ pub fn hide_hidden(html: &str) -> String {
     }
 }
 
+/// « Recharger » de l'aperçu : la page affichée (celle où l'on a navigué) est rendue de nouveau,
+/// à la même place. Demandé par l'interface (le cadre est d'une autre origine).
+macro_rules! preview_reload {
+    () => {
+        concat!(
+            "window.addEventListener(\"message\",function(e){var d=e.data;",
+            "if(e.source===parent&&d&&d.revel===1&&d.type===\"reload\")location.reload()});"
+        )
+    };
+}
+
 /// Aperçu dans l'espace de travail (cadre) : un lien vers un autre site qui s'ouvre dans un nouvel
 /// onglet est confié à l'interface (navigateur du système) ; les autres liens externes se chargent
 /// dans le cadre. Dans la fenêtre d'aperçu, rien ne change (l'application ouvre les nouveaux
@@ -272,7 +283,9 @@ const PREVIEW_LINKS: &str = concat!(
     "var a=e.target.closest&&e.target.closest(\"a[href]\");if(!a)return;var u;try{u=new URL(a.href,location.href)}catch(_){return}",
     "if(!/^https?:$/.test(u.protocol)||u.origin===location.origin)return;",
     "if(a.target===\"_blank\"||e.ctrlKey||e.metaKey||e.shiftKey){e.preventDefault();",
-    "parent.postMessage({revel:1,type:\"open-external\",url:u.href},\"*\")}},true)})()</script>",
+    "parent.postMessage({revel:1,type:\"open-external\",url:u.href},\"*\")}},true);",
+    preview_reload!(),
+    "})()</script>",
 );
 
 /// Aperçu d'un composant seul (D-143) : comme sur son canevas (marge de 32 px, hauteur envoyée à
@@ -287,7 +300,8 @@ const PREVIEW_STAGE: &str = concat!(
     "document.addEventListener(\"submit\",function(e){e.preventDefault()},true);",
     "function h(){var b=document.body;if(!b)return;var m=0;for(var i=0;i<b.children.length;i++){var r=b.children[i].getBoundingClientRect();if(r.height>0)m=Math.max(m,r.bottom+window.scrollY)}",
     "parent.postMessage({revel:1,type:\"stage\",h:Math.ceil((m||b.scrollHeight)+32)},\"*\")}",
-    "h();if(typeof ResizeObserver===\"function\")new ResizeObserver(h).observe(document.body);window.addEventListener(\"load\",h)",
+    "h();if(typeof ResizeObserver===\"function\")new ResizeObserver(h).observe(document.body);window.addEventListener(\"load\",h);",
+    preview_reload!(),
     "})()</script>",
 );
 

@@ -14,6 +14,7 @@ mod ctx;
 mod fx;
 mod layout;
 mod sections;
+mod textbar;
 mod textstyle;
 
 pub(crate) use color::ColorInput;
@@ -30,6 +31,7 @@ use revel_edit::Command;
 use revel_model::Node;
 use sections::*;
 pub(crate) use sections::{font_items, font_label, weight_items};
+pub(crate) use textbar::TextBar;
 use wasm_bindgen::JsCast;
 
 /// États proposés (pseudo-classes ajoutées au sélecteur).
@@ -1145,6 +1147,32 @@ pub fn Styles() -> impl IntoView {
             ed.group.set(None);
         }
     });
+    // Lettres choisies dans le texte en cours de modification (D-233) : seule la section Texte
+    // reste, ses réglages posés sur elles.
+    let sel_mode = Memo::new(move |_| sx.sel_mode());
+    let sel_row = move || {
+        sel_mode.get().then(|| {
+            let text = ed
+                .text_sel
+                .with(|t| t.as_ref().map(|t| t.text.clone()))
+                .unwrap_or_default();
+            let short: String = if text.chars().count() > 24 {
+                format!("{}…", text.chars().take(24).collect::<String>())
+            } else {
+                text
+            };
+            view! {
+                <div class="sel-scope" role="status" title=ui.t("text-sel-help")>
+                    <span class="sel-scope-icon">{icons::text_select()}</span>
+                    <span class="sel-scope-name">{ui.t("text-sel")}</span>
+                    <span class="sel-scope-text">{format!("“{short}”")}</span>
+                    <button class="icon-btn icon-btn--small sel-scope-x" data-action="text-sel-leave"
+                        title=ui.t("text-sel-leave") aria-label=ui.t("text-sel-leave")
+                        on:click=move |_| ed.post(serde_json::json!({ "type": "edit-end", "commit": true }))>{icons::close()}</button>
+                </div>
+            }
+        })
+    };
     let group_chip = move || {
         ed.group.get().map(|(class, ids)| {
             let n = ids.len();
@@ -1158,8 +1186,9 @@ pub fn Styles() -> impl IntoView {
         })
     };
     view! {
-        <div class="styles">
+        <div class="styles" class:is-selection=move || sel_mode.get()>
             {layer_bar}
+            {sel_row}
             {group_chip}
             // Contenu de l'élément (lien, image, composant, condition, liste) en tête, avec ses
             // textes (ceux d'une utilisation de composant après son nom) ; ses paramètres avancés
@@ -1174,6 +1203,7 @@ pub fn Styles() -> impl IntoView {
                 0 => view! { <div class="inspector-empty">{icons::empty_tip(ui.tx("editor-no-selection", &[]), ui.tx("inspector-none", &[]))}</div> }.into_any(),
                 1 => ().into_any(),
                 _ => view! {
+                    <Show when=move || !sel_mode.get()>
                     <div class="style-target">
                         // Classes de l'élément (pastilles, comme le champ de sélecteur de Webflow) :
                         // clic = classe réglée ; × = retirée de l'élément ; champ = nouvelle classe.
@@ -1270,28 +1300,47 @@ pub fn Styles() -> impl IntoView {
                             })}
                         </div>
                     </div>
+                    </Show>
                     <crate::textfield::SelectedTexts/>
-                    <crate::textfield::CmsFields/>
-                    <crate::inspector::ContentSettings/>
-                    // Sans classe ni balise choisie : la première valeur crée la classe.
-                    <PartContent sx/>
-                    // Image ou vidéo : comportement au clic (D-222).
-                    <crate::mediaclick::ClickSection/>
-                    <LayoutSection sx/>
-                    <ChildSection sx/>
-                    <SpacingSection sx/>
-                    <SizeSection sx/>
-                    <PositionSection sx/>
+                    <Show when=move || !sel_mode.get()>
+                        <crate::textfield::CmsFields/>
+                        <crate::inspector::ContentSettings/>
+                        // Sans classe ni balise choisie : la première valeur crée la classe.
+                        <PartContent sx/>
+                        // Image ou vidéo : comportement au clic (D-222).
+                        <crate::mediaclick::ClickSection/>
+                        <LayoutSection sx/>
+                        <ChildSection sx/>
+                        <SpacingSection sx/>
+                        <SizeSection sx/>
+                        <PositionSection sx/>
+                    </Show>
                     // Médias (image, vidéo, cadre) : pas de texte à régler.
                     <Show when=move || !ed.selected.with(|s| s.as_ref().is_some_and(|s| matches!(s.tag.to_ascii_lowercase().as_str(), "img" | "video" | "audio" | "iframe" | "hr" | "picture" | "canvas")))>
                         <TextSection sx/>
                     </Show>
-                    <BackgroundSection sx/>
-                    <BorderSection sx/>
-                    <EffectsSection sx/>
-                    // Sans les classes (D-207, audit § 3) : pas de code CSS écrit à la main.
-                    <Show when=move || ui.settings.with(|s| s.classes)><CodeSection sx/></Show>
-                    <crate::inspector::AdvancedSettings/>
+                    <Show when=move || sel_mode.get()>
+                        <div class="sel-actions">
+                            <button class="btn btn--small" data-action="text-clear-format"
+                                title=ui.t("text-clear-format-help")
+                                on:click=move |_| ed.post(serde_json::json!({ "type": "format-clear", "focus": true }))>
+                                {icons::clear_format()}<span>{ui.t("text-clear-format")}</span>
+                            </button>
+                            <button class="btn btn--small" data-action="text-make-style"
+                                title=ui.t("textstyle-new")
+                                on:click=move |_| textstyle::style_from_selection(ui, ed)>
+                                {icons::plus()}<span>{ui.t("text-make-style")}</span>
+                            </button>
+                        </div>
+                    </Show>
+                    <Show when=move || !sel_mode.get()>
+                        <BackgroundSection sx/>
+                        <BorderSection sx/>
+                        <EffectsSection sx/>
+                        // Sans les classes (D-207, audit § 3) : pas de code CSS écrit à la main.
+                        <Show when=move || ui.settings.with(|s| s.classes)><CodeSection sx/></Show>
+                        <crate::inspector::AdvancedSettings/>
+                    </Show>
                 }.into_any(),
             }}
         </div>

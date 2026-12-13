@@ -49,6 +49,34 @@ pub fn apply_page(head: &mut [Node], body: &mut [Node], m: &Modules, css: &mut S
         else {
             return;
         };
+        // Composant « Video » de Framer (D-234) : lecture, commandes, boucle et son réglés dans
+        // Framer et appliqués par son script (la page publiée n'a ni `autoplay` ni `controls`) ;
+        // repris par les attributs de l'outil vidéo de Revel.
+        if tag == "video"
+            && let Some(v) = attr(attrs, "src")
+                .and_then(|s| s.split(['?', '#']).next())
+                .and_then(|s| s.rsplit('/').next())
+                .and_then(|n| m.videos.get(n))
+                .cloned()
+        {
+            if v.playing {
+                for a in ["autoplay", "muted", "playsinline"] {
+                    set_attr(attrs, a, String::new());
+                }
+                attrs.retain(|a| a.name != "preload");
+            }
+            if v.controls {
+                set_attr(attrs, "controls", String::new());
+            }
+            if v.looped {
+                set_attr(attrs, "loop", String::new());
+            } else {
+                attrs.retain(|a| a.name != "loop");
+            }
+            if v.muted {
+                set_attr(attrs, "muted", String::new());
+            }
+        }
         // Vidéo lancée seule : Framer coupe son son par le script (propriété `muted`, absente du
         // HTML publié) ; sans cela, le navigateur bloque la lecture automatique.
         if tag == "video" && attr(attrs, "autoplay").is_some() && attr(attrs, "muted").is_none() {

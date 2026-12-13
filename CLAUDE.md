@@ -4,7 +4,7 @@
 
 ## Reprise
 1. Lire `docs/ETAT.md` (section « Reprise », puis la dernière entrée datée) et `docs/DECISIONS.md`
-   (D-01 à D-231). Les décisions récentes priment sur les anciennes qu'elles remplacent.
+   (D-01 à D-234). Les décisions récentes priment sur les anciennes qu'elles remplacent.
 2. Environnement, scripts de vérification et pièges : `docs/ETAT.md` § 3, 4 et 6.
 
 ## Règles propres à l'app
@@ -39,5 +39,12 @@
   sites importés) ; `tools/parity-e2e.mjs` doit passer (d'abord sans les classes, mode par défaut,
   puis avec `PARITY_CLASSES=1`), et une nouvelle sorte « jumelle » s'y ajoute. Le mode sans classes est
   prioritaire pour toute compatibilité (demande du 12/12/2026).
+- **Instructions du MCP à jour** (demande du 13/12/2026) : tout outil, réglage, attribut ou règle de
+  construction ajouté ou changé est décrit dans le même lot dans `crates/revel-mcp/src/tools.rs`
+  (`INSTRUCTIONS` et descriptions des outils), pour qu'un assistant construise avec les outils actuels.
+- **Balayage avant livraison** (13/12/2026, après D-231) : un réglage ajouté à un outil est cherché sur
+  toutes ses jumelles (même fonction sur une autre sorte de nœud) et chaque champ qui peut afficher une
+  valeur reliée est couvert par l'essai « aucune expression visible » (`tools/sweep-e2e.mjs`) ; pas
+  seulement le cas demandé. Liste des jumelles : `docs/JUMELLES.md`.
 - Modèles : sources `templates/` (Nunjucks), catalogue compilé `catalog/` (`revel templates-compile
   templates catalog`), `revel audit` à 0 pour chaque modèle (D-214, D-215).

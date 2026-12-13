@@ -624,11 +624,37 @@
 .text-field-bound { display: grid; place-items: center; color: var(--text-faint); }
 .text-field-bound svg.icon { width: 12px; height: 12px; }
 .text-field-input { height: auto; min-height: var(--control-sm); padding: 5px 8px; resize: vertical; font: inherit; font-size: var(--text-sm); --lh: 1.4; }
-/* Texte mis en forme modifié d'un bloc (D-72) : span stylé repérable. */
+/* Texte mis en forme modifié d'un bloc (D-72) : mise en forme réelle visible (D-233). */
 .text-field-rich { cursor: text; overflow-wrap: anywhere; max-height: 180px; overflow: auto; }
-.text-field-rich:focus { outline: 2px solid var(--focus); outline-offset: -1px; border-color: transparent; }
-.text-field-rich span { text-decoration: underline dotted var(--focus); text-underline-offset: 3px; }
 .text-field-rich a { color: var(--focus); }
+/* Champ Texte (D-233) : une boîte (barre de mise en forme au-dessus du texte, nombre de lettres) ;
+   la barre paraît au focus, et tout le temps pendant la modification dans la page. */
+.text-box { display: flex; flex-direction: column; border: var(--border) solid var(--line-strong); border-radius: var(--radius-md);
+  background: var(--surface-raised); transition: border-color var(--fast); }
+.text-box:focus-within, .text-box.is-live { border-color: var(--focus); box-shadow: 0 0 0 1px var(--focus); }
+.text-box .text-field-input { border: 0; background: transparent; box-shadow: none; outline: none; border-radius: 0 0 var(--radius-md) var(--radius-md); }
+.text-box .text-field-input:focus { outline: none; box-shadow: none; }
+.text-tools { display: none; align-items: center; gap: 2px; padding: 3px 4px; border-bottom: var(--border) solid var(--line); }
+.text-box:focus-within .text-tools, .text-box.is-live .text-tools { display: flex; }
+.text-tools-btns { display: inline-flex; align-items: center; gap: 2px; }
+.text-count { margin-left: auto; padding: 0 4px; color: var(--text-faint); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+.text-mirror { cursor: default; user-select: none; }
+.text-mirror mark[data-rv-sel] { color: inherit; background: var(--set-bg); box-shadow: 0 0 0 1px var(--set-text); border-radius: 2px; padding: 0 1px; margin: 0 1px; }
+/* Portée « Sélection » du panneau Styles (D-233) : lettres choisies dans la page. */
+.sel-scope { display: flex; align-items: center; gap: 6px; margin: 0 0 var(--s-2); padding: 3px 4px 3px 8px; min-height: var(--control-sm);
+  border-radius: var(--radius-md); color: var(--set-text); background: var(--set-bg); font-size: var(--text-sm); }
+.sel-scope-icon { display: grid; place-items: center; }
+.sel-scope-icon svg.icon { width: 14px; height: 14px; }
+.sel-scope-name { font-weight: var(--weight-medium); }
+.sel-scope-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+.sel-scope-x { color: var(--set-text); }
+.sel-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); padding: var(--s-2) 0 var(--s-3); }
+.sel-actions .btn svg.icon { width: 14px; height: 14px; }
+/* Réglages du bloc entier pendant la mise en forme de lettres : grisés. */
+.styles.is-selection .style-row:is([data-prop="line-height"], [data-prop="text-align"], [data-prop="white-space"],
+  [data-prop="text-wrap"], [data-prop="overflow-wrap"], [data-prop="word-break"], [data-prop="text-overflow"],
+  [data-prop="-webkit-line-clamp"], [data-prop="writing-mode"], [data-prop="list-style-type"], [data-prop="fill"],
+  [data-prop="--revel-fit"]) { opacity: .45; pointer-events: none; }
 /* Couleurs du site : titre et « + » (couleur choisie ajoutée, nommée). */
 .cp-site-head { display: flex; align-items: center; justify-content: space-between; }
 
@@ -1376,3 +1402,7 @@
 .player-advanced .segmented { width: 100%; }
 .player-advanced .segmented button { flex: 1 1 0; min-width: 0; padding: 0 4px; font-size: var(--text-xs); }
 .bound-line .bound-pill { flex: none; }
+/* Texte relié modifiable (texte alternatif, titre…) : la valeur réelle, dans la ligne de sa pastille. */
+.bound-input { flex: 1; min-width: 0; height: calc(var(--control-md) - 2px); padding: 0; border: 0; background: none; color: var(--text); font: inherit; outline: none; }
+.bound-line:focus-within { border-color: transparent; box-shadow: 0 0 0 2px var(--focus); }
+.bound-line .bound-link { margin-left: auto; flex: none; }

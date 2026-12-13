@@ -1174,10 +1174,13 @@ fn text_groups(a: &Analysis, min: usize, roles: Option<f64>) -> Groups {
         let heading = tags
             .iter()
             .find(|t| t.starts_with('h') && t.len() == 2 && t[1..].parse::<u8>().is_ok());
-        // Classe commune à tous ses éléments : son nom (`card__title` → « Card title »).
+        // Classe commune à tous ses éléments : son nom (`card__title` → « Card title ») ; pas une
+        // classe technique d'un autre outil (`framer-text`, `framer-styles-preset-…`), qui ne dit
+        // rien du rôle du texte.
         let first = &a.els[groups[i].1[0]].classes;
         let common = first
             .iter()
+            .filter(|c| telling_class(c))
             .find(|c| groups[i].1.iter().all(|e| a.els[*e].classes.contains(c)))
             .cloned();
         let quote = groups[i].1.iter().all(|e| {
@@ -1232,6 +1235,22 @@ fn text_groups(a: &Analysis, min: usize, roles: Option<f64>) -> Groups {
         groups[i].3 = if common.is_empty() { tags } else { common };
     }
     groups
+}
+
+/// Classe dont le nom dit quelque chose du texte (« card__title », « hero-lead ») : pas une classe
+/// produite par un outil (Framer, Webflow), ni un nom fait de chiffres et de lettres au hasard.
+fn telling_class(c: &str) -> bool {
+    let l = c.to_ascii_lowercase();
+    if ["framer-", "w-", "wf-", "rv-", "ts-", "css-", "sc-", "jsx-"]
+        .iter()
+        .any(|p| l.starts_with(p))
+        || matches!(l.as_str(), "text" | "framer" | "paragraph" | "rich-text")
+    {
+        return false;
+    }
+    // Nom produit (« t7x9qz », « a1b2c3 ») : chiffres mêlés aux lettres dans un mot court.
+    let digits = l.chars().filter(char::is_ascii_digit).count();
+    !(digits >= 2 && l.len() <= 10 && !l.contains(['-', '_']))
 }
 
 /// Taille du texte courant du site : style « Body », sinon règle `body` / `html`, sinon 16 px.
@@ -2157,6 +2176,22 @@ pub fn to_classes(site: &Site, t: Tolerance, names: &[Option<String>]) -> Vec<Co
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn classes_qui_disent_le_role() {
+        for c in ["card__title", "hero-lead", "eyebrow", "about-title"] {
+            assert!(super::telling_class(c), "{c}");
+        }
+        for c in [
+            "framer-text",
+            "framer-styles-preset-jp479j",
+            "w-richtext",
+            "t7x9qz2",
+            "text",
+        ] {
+            assert!(!super::telling_class(c), "{c}");
+        }
+    }
+
     use super::*;
     use revel_model::{Attr, Stylesheet};
 

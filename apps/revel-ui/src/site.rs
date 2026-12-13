@@ -180,8 +180,8 @@ fn PreviewPane(site: SiteSummary) -> impl IntoView {
                     }).collect_view()}
                 </div>
                 <span class="toolbar-spacer"></span>
-                <button class="icon-btn" title=ui.t("preview-reload") aria-label=ui.t("preview-reload")
-                    on:click=move |_| reload.update(|n| *n += 1)>{icons::reset()}</button>
+                <button class="icon-btn" data-action="preview-reload" title=ui.t("preview-reload") aria-label=ui.t("preview-reload")
+                    on:click=move |_| reload_frame(reload)>{icons::reset()}</button>
                 <button class="icon-btn" title=move || format!("{} ({})", ui.tx("preview-window", &[]), ui.tx("key-preview-window", &[]))
                     aria-label=ui.t("preview-window") on:click=in_window>{icons::external()}</button>
                 <button class="btn" title=ui.t("preview-close-help") on:click=move |_| ui.preview.set(None)>{icons::close()}{ui.t("preview-close")}</button>
@@ -206,6 +206,36 @@ fn PreviewPane(site: SiteSummary) -> impl IntoView {
                 }}
             </div>
         </div>
+    }
+}
+
+/// « Recharger » de l'aperçu : la page affichée dans le cadre (celle où l'on a navigué) se recharge
+/// elle-même à la demande ; un cadre qui ne répond pas (page sans le script de l'aperçu) est
+/// recréé. Un cadre refait par l'interface avec la même adresse ne se rechargeait pas (l'élément
+/// était réutilisé, rien ne bougeait).
+fn reload_frame(reload: RwSignal<u32>) {
+    use wasm_bindgen::JsCast;
+    let frame = document()
+        .query_selector(".preview-stage iframe")
+        .ok()
+        .flatten()
+        .and_then(|f| f.dyn_into::<web_sys::HtmlIFrameElement>().ok());
+    let Some(f) = frame else {
+        reload.update(|n| *n += 1);
+        return;
+    };
+    match f.content_window() {
+        Some(w) => {
+            let msg = js_sys::Object::new();
+            let _ = js_sys::Reflect::set(&msg, &"revel".into(), &1.into());
+            let _ = js_sys::Reflect::set(&msg, &"type".into(), &"reload".into());
+            let _ = w.post_message(&msg, "*");
+        }
+        None => {
+            if let Some(src) = f.get_attribute("src") {
+                let _ = f.set_attribute("src", &src);
+            }
+        }
     }
 }
 

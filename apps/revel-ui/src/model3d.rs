@@ -269,6 +269,25 @@ fn file_field(
         }
     };
     let empty = src.is_empty();
+    // Fichier relié à une donnée (13/12/2026) : le fichier réel, écrit là où il est rangé.
+    if src.contains("{{") || src.contains("{%") {
+        return crate::boundval::media(
+            ui,
+            ed,
+            crate::boundval::Media {
+                at: at.get_value(),
+                kind: kind.unwrap_or(revel_protocol::MediaKind::Image),
+                attr: name,
+                label: key,
+                help: None,
+            },
+            crate::boundval::whole_expr(&src),
+            move |e: String| set(name, Some(crate::boundval::braced(e))),
+            move |v: String| set(name, Some(v)),
+            None,
+            None,
+        );
+    }
     view! {
         <div class="field">
             <span class="label" title=ui.tx(&format!("{key}-help"), &[])>{ui.t(key)}</span>

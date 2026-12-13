@@ -670,8 +670,18 @@ fn element_content(
                         </Field>
                     }.into_any()
                 }}
-                {is_img.then(|| view! {
-                    <Field label=ui.t("inspector-alt") value=alt.clone() on_commit=move |v| set_alt("alt", v)/>
+                {is_img.then(|| if alt.contains("{{") || alt.contains("{%") {
+                    // Texte alternatif relié (13/12/2026) : valeur réelle, écrite là où elle est rangée.
+                    let (set_e, set_l) = (set_alt.clone(), set_alt.clone());
+                    crate::boundval::text(ui, ed, crop_at.clone(), "alt", ui.now("inspector-alt", &[]),
+                        crate::boundval::whole_expr(&alt),
+                        move |e: String| set_e("alt", crate::boundval::braced(e)),
+                        move |v: String| set_l("alt", v))
+                } else {
+                    let set_alt = set_alt.clone();
+                    view! {
+                        <Field label=ui.t("inspector-alt") value=alt.clone() on_commit=move |v| set_alt("alt", v)/>
+                    }.into_any()
                 })}
                 // Cadrage sans perte (D-180) : vignette (double-clic : recadrer), zoom, point.
                 {is_img.then(|| crop_field(ui, ed, crop_at.clone(), src.clone(), crop_now))}
@@ -1567,12 +1577,26 @@ pub(crate) fn image(
                             })/>
                     }.into_any()
                 }
+                // Texte alternatif relié (13/12/2026) : valeur réelle, écrite là où elle est rangée.
+                None if alt_expr => {
+                    let (img_e, at_e, img_l, at_l) = (img2.clone(), at2.clone(), img2.clone(), at2.clone());
+                    crate::boundval::text(ui, ed, at2.clone(), "alt", ui.now("inspector-alt", &[]), alt.clone(),
+                        move |e: String| {
+                            let mut i = img_e.clone();
+                            i.alt = Some(crate::boundval::whole_expr(&e));
+                            apply(Command::SetImage { at: at_e.clone(), image: i });
+                        },
+                        move |v: String| {
+                            let mut i = img_l.clone();
+                            i.alt = Some(quote(&v));
+                            apply(Command::SetImage { at: at_l.clone(), image: i });
+                        })
+                }
                 None => view! {
-                    <Field label=Signal::derive(move || ui.tx(if alt_expr { "inspector-alt-expr" } else { "inspector-alt" }, &[]))
-                        value=alt mono=alt_expr
+                    <Field label=ui.t("inspector-alt") value=alt
                         on_commit=move |v| {
                             let mut i = img2.clone();
-                            i.alt = Some(if alt_expr { v } else { quote(&v) });
+                            i.alt = Some(quote(&v));
                             apply(Command::SetImage { at: at2.clone(), image: i });
                         }/>
                 }.into_any(),

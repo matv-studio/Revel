@@ -354,6 +354,28 @@ jobs:
           sleep 2
           echo "## Valeurs reliées et lecteur" >> "$GITHUB_STEP_SUMMARY"
           node tools/values-e2e.mjs http://127.0.0.1:8170 http://127.0.0.1:8194 "$PWD/valeurs-essai" captures-ecarts/valeurs | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Aucune expression visible, de bout en bout
+        shell: bash
+        env:
+          REVEL_NO_DEMO: "1"
+        run: |
+          target/release/revel new balayage-essai --lang en --name Carnet --template blog
+          export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
+          target/release/revel canvas-serve balayage-essai --port 8195 --bridge > pont-balayage.log 2>&1 &
+          sleep 2
+          echo "## Aucune expression visible" >> "$GITHUB_STEP_SUMMARY"
+          node tools/sweep-e2e.mjs http://127.0.0.1:8170 http://127.0.0.1:8195 "$PWD/balayage-essai" captures-ecarts/balayage | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Édition du texte par lettre, de bout en bout
+        shell: bash
+        env:
+          REVEL_NO_DEMO: "1"
+        run: |
+          target/release/revel new texte-essai --lang en --name Carnet --template blog
+          export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
+          target/release/revel canvas-serve texte-essai --port 8196 --bridge > pont-texte.log 2>&1 &
+          sleep 2
+          echo "## Édition du texte" >> "$GITHUB_STEP_SUMMARY"
+          node tools/text-e2e.mjs http://127.0.0.1:8170 http://127.0.0.1:8196 captures-ecarts/texte | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Captures en écart
         if: failure()
         uses: actions/upload-artifact@v7

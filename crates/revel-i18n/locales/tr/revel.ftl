@@ -2610,8 +2610,21 @@ component-bar = Bileşeni aç
 format-bold = Kalın (Ctrl+B)
 format-italic = İtalik (Ctrl+I)
 format-link = Bağlantı (adres boşsa bağlantı kaldırılır)
-format-span = Satır içi öğe: ayrıca biçimlendirilen metin (sonra katmanlarda seçin)
 format-url = Bağlantı adresi, onaylamak için Enter
+styles-mixed = Karışık
+text-sel = Seçim
+text-sel-help = Aşağıdaki ayarlar seçili harflere uygulanır; Esc veya × tüm katmana döner
+text-sel-leave = Tüm katmana dön
+text-clear-format = Biçimlendirmeyi temizle
+text-clear-format-help = Seçili harflerin biçimlendirmesini kaldır (bağlantılar kalır)
+text-make-style = Metin stili oluştur…
+text-bar = Metin biçimlendirme
+text-more = Daha fazla
+text-sup = Üst simge
+text-sub = Alt simge
+text-highlight = Vurgu
+text-count-help = Seçili harfler / metindeki harfler
+text-unlink = Bağlantıyı kaldır
 
 # Settings added after the site recreation (D-73)
 unit-deg = derece
@@ -4421,6 +4434,12 @@ video-none = Video yok
 audio-none = Ses yok
 video-tile-help = Tıklama: bir videoyla değiştir. Sağ tıklama: adres, Medyada göster, kaldır
 video-remove = Videoyu kaldır
+bound-unlink-keep-file = Bağlantıyı kaldır, bu dosyayı koru
+file-none = Dosya yok
+bound-file-tile-help = Tıkla: başka bir dosya seç, içeriğine kaydedilir
+bound-unlink-keep-text = Bağlantıyı kaldır, bu metni koru
+bound-text-help = Burada değiştirildi, kaynağına kaydedildi
+bound-text-menu = Bağlı değer
 version-sum-texts = { $n ->
     [one] { $n } metin değişti
    *[other] { $n } metin değişti

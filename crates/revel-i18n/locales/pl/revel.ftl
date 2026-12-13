@@ -2703,8 +2703,21 @@ component-bar = Otwórz komponent
 format-bold = Pogrubienie (Ctrl+B)
 format-italic = Kursywa (Ctrl+I)
 format-link = Link (pusty adres: link usunięty)
-format-span = Span: osobno stylizowany tekst (potem zaznacz go w warstwach)
 format-url = Adres linku, Enter zatwierdza
+styles-mixed = Mieszane
+text-sel = Zaznaczenie
+text-sel-help = Ustawienia poniżej dotyczą wybranych liter; Esc lub × wraca do całej warstwy
+text-sel-leave = Wróć do całej warstwy
+text-clear-format = Wyczyść formatowanie
+text-clear-format-help = Usuń formatowanie wybranych liter (linki zostają)
+text-make-style = Utwórz styl tekstu…
+text-bar = Formatowanie tekstu
+text-more = Więcej
+text-sup = Indeks górny
+text-sub = Indeks dolny
+text-highlight = Wyróżnienie
+text-count-help = Wybrane litery / litery w tekście
+text-unlink = Usuń link
 
 # Settings added after the site recreation (D-73)
 unit-deg = stopnie
@@ -4577,6 +4590,12 @@ video-none = Brak filmu
 audio-none = Brak dźwięku
 video-tile-help = Kliknięcie: zastąp filmem. Prawy przycisk: adres, pokaż w multimediach, usuń
 video-remove = Usuń film
+bound-unlink-keep-file = Odłącz, zachowaj ten plik
+file-none = Brak pliku
+bound-file-tile-help = Kliknij: wybierz inny plik, zapisany w treści
+bound-unlink-keep-text = Odłącz, zachowaj ten tekst
+bound-text-help = Zmienione tutaj, zapisane w źródle
+bound-text-menu = Połączona wartość
 version-sum-texts = { $n ->
     [one] zmieniono { $n } tekst
     [few] zmieniono { $n } teksty

@@ -151,13 +151,6 @@
     // Utilisation de composant (couleur des composants, réglable : D-125) ; modification isolée : le reste estompé.
     ".hover.comp{outline-color:var(--rv-comp,#a684ff)}.sel.comp{outline-color:var(--rv-comp,#a684ff)}.tag.comp{background:var(--rv-comp,#a684ff)}" +
     ".dim{position:fixed;inset:0;pointer-events:none;display:none;z-index:2147483645;background:rgba(20,20,24,.5)}" +
-    // Barre de mise en forme du texte en cours de modification.
-    ".fbar{position:fixed;display:none;align-items:center;gap:calc(2px*var(--k));z-index:2147483647;padding:calc(3px*var(--k));" +
-    "background:#1f1f1f;border-radius:calc(6px*var(--k));box-shadow:0 4px 14px rgba(0,0,0,.3);font:600 calc(12px*var(--k))/1 system-ui,-apple-system,'Segoe UI',sans-serif}" +
-    ".fbar button{all:unset;cursor:pointer;color:#fff;min-width:calc(24px*var(--k));height:calc(24px*var(--k));display:grid;place-items:center;border-radius:calc(4px*var(--k))}" +
-    ".fbar button:hover{background:#3a3a3a}.fbar button.on{background:#6d8cff}.fbar svg{width:calc(16px*var(--k));height:calc(16px*var(--k))}" +
-    ".fbar .fb-url{display:none;width:calc(200px*var(--k));height:calc(24px*var(--k));border:0;border-radius:calc(4px*var(--k));padding:0 calc(6px*var(--k));font:inherit;font-weight:400}" +
-    ".fbar.is-link button{display:none}.fbar.is-link .fb-url{display:block}" +
     // Commandes de Revel d'une vidéo de la page (D-231), sous les contours.
     ".skin{position:fixed;display:none;overflow:hidden;pointer-events:none;z-index:2147483640}.skin *{pointer-events:none!important}" +
     "</style><div class='skins'></div><div class='dim'></div><div class='spc'></div><div class='sval'></div>" +
@@ -221,6 +214,8 @@
   };
   // Essais : vidéos dont les commandes de Revel sont montrées (identifiants).
   window.__revelSkins = () => [...skinBoxes.keys()].map((v) => v.getAttribute("data-rv"));
+  // Essais : identifiant de l'élément choisi.
+  window.__revelSelected = () => (selected ? idOf(selected, selectedInst) : null);
   // Cadre actif (plusieurs écrans côte à côte : un seul reçoit les poignées de taille).
   let active = true;
   // Autres éléments sélectionnés (identifiants), espacements montrés pour la sélection.
@@ -626,9 +621,28 @@
     const el = (svg || node).closest("[data-rv]");
     // Partie d'un élément construit fermé (bouton, pastille…) : l'élément entier (D-159).
     const w = el && el.hasAttribute("data-revel-part") ? el.closest("[data-revel-widget]") : null;
-    return w || el;
+    if (w) return w;
+    // Partie mise en forme d'un texte (gras, span réglé, lien… D-233) : le texte entier, sans
+    // calque à part ; la partie se règle en choisissant ses lettres.
+    // Le texte le plus large : un span mis en forme peut lui-même contenir des parties.
+    if (el && richIds.size && RICH[el.tagName]) {
+      let host = null;
+      for (let x = el; x && RICH[x.tagName];) {
+        const p = x.parentElement && x.parentElement.closest("[data-rv]");
+        if (!p) break;
+        if (richIds.has(p.getAttribute("data-rv")) && textHost(p)) host = p;
+        x = p;
+      }
+      if (host) return host;
+    }
+    return el;
   };
 
+  // Texte mis en forme (D-233) : du texte écrit directement dedans, ou une mise en forme autre
+  // qu'un lien ; un élément fait seulement de liens garde ses liens comme calques (comme
+  // `revel_edit::inline::is_text_host`).
+  const textHost = (el) => [...el.childNodes].some((n) => (n.nodeType === 3 && n.data.trim()) ||
+    (n.nodeType === 1 && n.hasAttribute("data-rv") && n.tagName !== "A" && n.tagName !== "BR"));
   // Élément qui porte les styles : l'image d'une `<picture>` (ses classes sont sur `<img>`).
   const styled = (el) => (el && el.tagName === "PICTURE" ? el.querySelector("img") || el : el);
   // Éléments remplacés : largeur et hauteur s'appliquent même en ligne.
@@ -848,7 +862,8 @@
       for (let n = 0; n < ranges.length; n++) {
         const r = ranges[n];
         if (!r || !slots[n] || slots[n].slot !== "text" || !selected.contains(r.startContainer)) continue;
-        items.push({ slot: slots[n], text: richHtml(selected), rich: false, host: hostId });
+        // `view` : mise en forme visible dans le champ Texte (couleur, gras…, D-233).
+        items.push({ slot: slots[n], text: richHtml(selected), rich: false, host: hostId, view: lookHtml(selected, null, true) });
         break;
       }
     }
@@ -945,9 +960,33 @@
     }
   };
 
+  // Cadres intégrés, objets et commandes des vidéos et des sons : sans effet dans le canevas (un clic
+  // y choisit l'élément, comme ailleurs ; avant, le cadre gardait le clic et les commandes de la
+  // vidéo l'arrêtaient). Le cadre sous le pointeur est retrouvé par sa place.
+  const inert = document.createElement("style");
+  inert.setAttribute("data-rv-ui", "");
+  inert.textContent = "iframe,object,embed{pointer-events:none!important}" +
+    "video::-webkit-media-controls,video::-webkit-media-controls-enclosure,video::-webkit-media-controls-panel," +
+    "video::-webkit-media-controls-overlay-play-button,audio::-webkit-media-controls,audio::-webkit-media-controls-enclosure," +
+    "audio::-webkit-media-controls-panel{pointer-events:none!important}" +
+    // Lettres choisies dans le texte en cours de modification (D-233) : surlignées en bleu, aussi
+    // quand la barre ou le panneau de l'interface a le clavier (sinon gris, peu visible).
+    "[data-rv-edit]::selection,[data-rv-edit] ::selection{background:rgba(109,140,255,.32)!important;color:inherit!important}";
+  document.head.appendChild(inert);
+  const hit = (e) => {
+    const t = e.target;
+    if (!t || !t.querySelectorAll || typeof e.clientX !== "number") return t;
+    let found = null;
+    for (const m of t.querySelectorAll("iframe,object,embed")) {
+      const r = m.getBoundingClientRect();
+      if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) found = m;
+    }
+    return found || t;
+  };
+
   // ---------------------------------------------------------------- événements de la page
   document.addEventListener("mousemove", (e) => {
-    const p = pick(e.target);
+    const p = pick(hit(e));
     const t = p ? p.el : null;
     const inst = p ? p.inst : null;
     if (t !== hovered || inst !== hoveredInst) {
@@ -995,7 +1034,7 @@
   const BLOCKS = /^(P|DIV|UL|OL|LI|H[1-6]|BLOCKQUOTE|TABLE|SECTION|FIGURE)$/;
   // Mise en forme d'un texte de la page (gras, italique, souligné, lien, span) : seules ces
   // balises restent ; `null` : texte simple, sans mise en forme.
-  const INLINE = { STRONG: "strong", B: "strong", EM: "em", I: "em", U: "u", A: "a", SPAN: "span", BR: "br" };
+  const INLINE = { STRONG: "strong", B: "strong", EM: "em", I: "em", U: "u", A: "a", SPAN: "span", BR: "br", S: "s", STRIKE: "s", DEL: "s", SUP: "sup", SUB: "sub" };
   const cleanInline = (root) => {
     const out = document.createElement("div");
     let rich = false;
@@ -1012,6 +1051,8 @@
           if (n.getAttribute("target")) el.setAttribute("target", n.getAttribute("target"));
         }
         if (tag === "span" && n.getAttribute("class")) el.setAttribute("class", n.getAttribute("class"));
+        // Réglages posés sur la partie (D-233), et son style de texte.
+        for (const a of ["data-rv-css", "data-rv-ts"]) if (n.hasAttribute(a)) { el.setAttribute(a, n.getAttribute(a)); rich = true; }
         copy(n, el);
         to.appendChild(el);
       }
@@ -1092,10 +1133,11 @@
         if (n.nodeType !== 1) continue;
         const tag = RICH[n.tagName];
         // Span posé par le navigateur (style d'une commande) : son texte seul.
-        const stray = tag === "span" && !n.hasAttribute("data-rv") && !n.hasAttribute("class") && n.attributes.length > 0;
+        const stray = tag === "span" && !n.hasAttribute("data-rv") && !n.hasAttribute("class") &&
+          !n.hasAttribute("data-rv-css") && !n.hasAttribute("data-rv-ts") && n.attributes.length > 0;
         if (!tag || stray) { copy(n, to); continue; }
         const el = document.createElement(tag);
-        for (const a of ["data-rv", "class", "href", "target"]) if (n.hasAttribute(a)) el.setAttribute(a, n.getAttribute(a));
+        for (const a of ["data-rv", "class", "href", "target", "data-rv-css", "data-rv-ts"]) if (n.hasAttribute(a)) el.setAttribute(a, n.getAttribute(a));
         copy(n, el);
         to.appendChild(el);
       }
@@ -1138,7 +1180,11 @@
     const onBlur = () => {
       setTimeout(() => {
         if (!editing || editing.span !== el) return;
-        if (fbar.classList.contains("is-link") || document.activeElement === el) {
+        // Focus parti dans l'interface (barre de mise en forme, panneau Styles, D-233 ; la page
+        // n'a alors plus d'élément actif, ou le sait en retard) : la modification continue ; seul
+        // un autre élément de la page qui prend le focus la termine (un clic dans la page aussi).
+        const a = document.activeElement;
+        if (!a || a === document.body || a === document.documentElement || a === el || el.contains(a)) {
           el.addEventListener("blur", onBlur, { once: true });
           return;
         }
@@ -1147,6 +1193,14 @@
     };
     el.addEventListener("blur", onBlur, { once: true });
   };
+  // Mot choisi par le double-clic : pas encore un choix de lettres (le panneau Styles reste sur le
+  // calque) ; le devient dès que la sélection change ou qu'un réglage s'y pose (D-233).
+  const markAuto = () => {
+    const sel = window.getSelection();
+    if (editing && sel && sel.rangeCount) editing.auto = sel.getRangeAt(0).cloneRange();
+  };
+  const sameRange = (a, b) => !!a && !!b && a.startContainer === b.startContainer && a.startOffset === b.startOffset &&
+    a.endContainer === b.endContainer && a.endOffset === b.endOffset;
   const plainPaste = (e) => {
     e.preventDefault();
     const t = (e.clipboardData && e.clipboardData.getData("text/plain")) || "";
@@ -1180,6 +1234,7 @@
     watchBlur(host);
     host.focus();
     selectIn(host, x, y);
+    markAuto();
     post({ type: "editing", slot: slots[n] });
     return true;
   };
@@ -1213,7 +1268,7 @@
   // Gras, italique, souligné posés par Revel (pas par le navigateur : un titre déjà gras par son
   // style recevrait un « gras retiré » en style) : la sélection est enveloppée, ou sortie de
   // l'élément qui la contient déjà.
-  const FORMAT = { bold: ["strong", "b"], italic: ["em", "i"], underline: ["u"] };
+  const FORMAT = { bold: ["strong", "b"], italic: ["em", "i"], underline: ["u"], strike: ["s", "strike", "del"], sup: ["sup"], sub: ["sub"] };
   const toggleFormat = (kind) => {
     const sel = window.getSelection();
     if (!editing || !sel || !sel.rangeCount) return;
@@ -1278,6 +1333,7 @@
     watchBlur(span);
     span.focus();
     selectIn(span, x, y);
+    markAuto();
     post({ type: "editing", slot: slots[n] });
     return true;
   };
@@ -1329,129 +1385,364 @@
     else post({ type: "editing", slot: null });
   };
 
-  // Barre de mise en forme (comme Webflow) : au-dessus du texte sélectionné pendant la
-  // modification ; gras, italique, lien, span (texte à styler à part).
-  const fbar = document.createElement("div");
-  fbar.className = "fbar";
-  // Mêmes tracés que les icônes de l'interface (16 px, trait de 1,5 px).
-  const fbIcon = (d) => "<svg viewBox='0 0 16 16' fill='none' stroke='currentColor' stroke-width='1.5' " +
-    "stroke-linecap='round' stroke-linejoin='round'><path d='" + d + "'/></svg>";
-  fbar.innerHTML =
-    "<button data-c='bold'>" + fbIcon("M5 3h4a2.5 2.5 0 0 1 0 5H5zM5 8h4.8a2.5 2.5 0 0 1 0 5H5z") + "</button>" +
-    "<button data-c='italic'>" + fbIcon("M6.5 3h6M3.5 13h6M9.5 3l-3 10") + "</button>" +
-    "<button data-c='link'>" + fbIcon("M6.5 9.5l3-3M7 4.5l1-1a2.8 2.8 0 0 1 4 4l-1 1M9 11.5l-1 1a2.8 2.8 0 0 1-4-4l1-1") + "</button>" +
-    "<button data-c='span'>" + fbIcon("M5.5 3H3.5v10h2M10.5 3h2v10h-2") + "</button>" +
-    "<input class='fb-url' placeholder='https://… /page/'>";
-  root.appendChild(fbar);
-  const fbUrl = fbar.querySelector(".fb-url");
-  let fbRange = null;
-  // Événement sur la barre (racine fermée : repérée par sa position).
-  const onBar = (e) => {
-    if (fbar.style.display !== "flex" || typeof e.clientX !== "number") return false;
-    const r = fbar.getBoundingClientRect();
-    return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+  // Mise en forme d'une partie du texte (D-233) : la barre et le panneau Styles sont dessinés par
+  // l'interface, d'après l'état de la sélection envoyé ici (`text_sel` : lettres choisies, place,
+  // valeurs, parties réglées). Les réglages arrivent en messages (`format`, `format-tag`…) et se
+  // posent sur la partie choisie (élément existant de même texte, sinon un `span` créé), visibles
+  // tout de suite ; ils sont enregistrés à la fin de la modification (`data-rv-css`, `data-rv-ts`).
+  const TEXT_PROPS = ["font-family", "font-size", "font-weight", "font-style", "line-height", "letter-spacing", "color",
+    "text-transform", "text-decoration-line", "background-color", "vertical-align", "text-shadow",
+    "-webkit-text-stroke-width", "-webkit-text-stroke-color", "text-decoration-color"];
+  // Réglages lus comme « réglés sur la partie » quand ils diffèrent du texte qui la contient.
+  const OWN = ["font-family", "font-size", "font-weight", "font-style", "letter-spacing", "color", "text-transform", "background-color", "text-shadow"];
+  // Éléments de mise en forme d'une partie (le lien en est un, mais n'est jamais retiré).
+  const PART = new Set(["span", "strong", "b", "em", "i", "u", "s", "strike", "del", "sup", "sub", "mark", "small", "code"]);
+  // Classes des styles de texte du site (envoyées par l'interface).
+  let tsClasses = [];
+  const onBar = () => false;
+  const formatTitles = () => {};
+  // Partie modifiable : texte de la page (pas une valeur du site ni un texte riche venu des données).
+  const canStyle = () => !!editing && (!!editing.block || (slots[editing.n].slot === "text" && !editing.rich));
+  const editRange = () => {
+    if (!editing) return null;
+    const r = editing.range;
+    return r && editing.span.contains(r.startContainer) && editing.span.contains(r.endContainer) ? r : null;
   };
-  const hideFormatBar = () => { fbar.style.display = "none"; fbar.classList.remove("is-link"); fbRange = null; };
-  hideFormatBar();
-  const formatTitles = (t) => {
-    if (!t) return;
-    for (const b of fbar.querySelectorAll("button")) if (t[b.dataset.c]) b.title = t[b.dataset.c];
-    if (t.url) fbUrl.placeholder = t.url;
-  };
-  const showFormatBar = () => {
-    const sel = window.getSelection();
-    if (!editing || !sel || sel.rangeCount === 0 || sel.isCollapsed || !editing.span.contains(sel.anchorNode)) {
-      if (!fbar.classList.contains("is-link")) fbar.style.display = "none";
-      return;
-    }
-    const b = sel.getRangeAt(0).getBoundingClientRect();
-    const k = parseFloat(getComputedStyle(host).getPropertyValue("--k")) || 1;
-    // État des boutons : gras, italique ou lien déjà appliqués à la sélection.
-    const inTag = (tags) => {
-      for (let n = sel.anchorNode; n && n !== editing.span; n = n.parentNode) if (n.nodeType === 1 && tags.includes(n.localName)) return true;
-      return false;
-    };
-    // Span : actif seulement si la sélection en est tout le texte (sinon un clic en crée un
-    // autre dedans).
-    const exactSpan = () => {
-      for (let n = sel.anchorNode; n && n !== editing.span; n = n.parentNode) {
-        if (n.nodeType === 1 && n.localName === "span") return sel.toString() === n.textContent;
-      }
-      return false;
-    };
-    const on = { bold: inTag(["strong", "b"]), italic: inTag(["em", "i"]), link: inTag(["a"]), span: exactSpan() };
-    for (const btn of fbar.querySelectorAll("button")) btn.classList.toggle("on", !!on[btn.dataset.c]);
-    fbar.style.display = "flex";
-    fbar.style.left = Math.max(4, b.left + b.width / 2 - 70 * k) + "px";
-    fbar.style.top = Math.max(4, b.top - 34 * k) + "px";
-  };
-  document.addEventListener("selectionchange", () => { if (editing) showFormatBar(); });
-  // Boutons : la sélection du texte reste (appui sans prise du focus).
-  fbar.addEventListener("mousedown", (e) => { if (e.target !== fbUrl) e.preventDefault(); });
-  fbar.addEventListener("pointerdown", (e) => e.stopPropagation(), true);
-  fbar.addEventListener("click", (e) => {
-    const b = e.target.closest("button");
-    if (!b || !editing) return;
-    e.stopPropagation();
-    const c = b.dataset.c;
-    const sel = window.getSelection();
-    // Élément de mise en forme qui contient déjà la sélection.
-    const around = (tag) => {
-      for (let n = sel && sel.anchorNode; n && n !== editing.span; n = n.parentNode) if (n.nodeType === 1 && n.localName === tag) return n;
-      return null;
-    };
-    if (c === "bold" || c === "italic") toggleFormat(c);
-    else if (c === "span") {
-      // Deuxième appui sur un span sélectionné en entier : retiré ; sinon un span de plus.
-      const cur = around("span");
-      const old = cur && sel.toString() === cur.textContent ? cur : null;
-      if (old) {
-        // Deuxième appui : le span est retiré, son texte reste.
-        const r = document.createRange();
-        const first = old.firstChild, last = old.lastChild;
-        old.replaceWith(...old.childNodes);
-        if (first && last) { r.setStartBefore(first); r.setEndAfter(last); sel.removeAllRanges(); sel.addRange(r); }
-      } else if (sel && sel.rangeCount && !sel.isCollapsed) {
-        const r = sel.getRangeAt(0);
-        const sp = document.createElement("span");
-        sp.appendChild(r.extractContents());
-        r.insertNode(sp);
-        sel.selectAllChildren(sp);
-      }
-    } else if (c === "link") {
-      fbRange = sel && sel.rangeCount ? sel.getRangeAt(0).cloneRange() : null;
-      const a = around("a");
-      fbar.classList.add("is-link");
-      fbUrl.value = a ? a.getAttribute("href") || "" : "";
-      fbUrl.focus();
-      fbUrl.select();
-      return;
-    }
-    showFormatBar();
-  });
-  // Champ d'adresse quitté ailleurs que vers le texte : modification validée.
-  fbUrl.addEventListener("blur", () => setTimeout(() => {
-    if (editing && fbar.classList.contains("is-link") && document.activeElement !== editing.span) {
-      fbar.classList.remove("is-link");
-      finishEdit(true);
-    }
-  }, 0));
-  fbUrl.addEventListener("keydown", (e) => {
-    e.stopPropagation();
-    if (e.key === "Escape") { hideFormatBar(); if (editing) editing.span.focus(); return; }
-    if (e.key !== "Enter") return;
-    e.preventDefault();
-    const url = fbUrl.value.trim();
-    const r = fbRange;
-    fbar.classList.remove("is-link");
-    if (!editing) return;
-    editing.span.focus();
+  const restoreRange = () => {
+    const r = editRange();
     const sel = window.getSelection();
     if (r && sel) { sel.removeAllRanges(); sel.addRange(r); }
-    if (url) document.execCommand("createLink", false, url);
-    else document.execCommand("unlink");
+    return r;
+  };
+  // Textes touchés par la plage (partie choisie de chacun).
+  const textsIn = (r) => {
+    let root = r.commonAncestorContainer;
+    if (root.nodeType === 3) return r.toString().replace(/​/g, "") ? [root] : [];
+    const out = [];
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let n = w.nextNode(); n; n = w.nextNode()) {
+      if (!r.intersectsNode(n)) continue;
+      const s = n === r.startContainer ? r.startOffset : 0;
+      const e = n === r.endContainer ? r.endOffset : n.data.length;
+      if (e > s && n.data.slice(s, e).replace(/​/g, "").length) out.push(n);
+    }
+    return out;
+  };
+  const cssOf = (el) => {
+    const m = {};
+    for (const d of (el.getAttribute("data-rv-css") || "").split(";")) {
+      const k = d.indexOf(":");
+      if (k > 0) m[d.slice(0, k).trim()] = d.slice(k + 1).trim();
+    }
+    return m;
+  };
+  const writeCss = (el, m) => {
+    const s = Object.keys(m).map((p) => p + ":" + m[p]).join(";");
+    if (s) el.setAttribute("data-rv-css", s); else el.removeAttribute("data-rv-css");
+  };
+  // Parties (éléments de mise en forme) entre un texte et l'élément modifié.
+  const partsAbove = (n) => {
+    const out = [];
+    for (let x = n.parentNode; x && x !== editing.span; x = x.parentNode) if (x.nodeType === 1 && (PART.has(x.localName) || x.localName === "a")) out.push(x);
+    return out;
+  };
+  const tsOf = (el) => {
+    for (let x = el; x; x = x === editing.span ? null : x.parentElement) {
+      if (x.hasAttribute && x.hasAttribute("data-rv-ts")) return x.getAttribute("data-rv-ts");
+      if (x.classList) for (const c of tsClasses) if (x.classList.contains(c)) return c;
+      if (x === editing.span && editing.block) break;
+    }
+    // Texte de la page : style du calque qui le contient.
+    const host = editing.block ? editing.span : editing.span.parentElement;
+    if (host && host.classList) for (const c of tsClasses) if (host.classList.contains(c)) return c;
+    return "";
+  };
+  // HTML du texte en cours pour le champ Texte du panneau : mise en forme visible (gras, italique,
+  // couleur, soulignement), lettres choisies marquées.
+  const LOOK = ["color", "font-weight", "font-style", "text-decoration-line", "background-color", "vertical-align", "text-transform"];
+  // `keep` : repères, classes et liens gardés (champ Texte modifiable du panneau).
+  const lookHtml = (host, r, keep) => {
+    const c = host.cloneNode(true);
+    const orig = [host, ...host.querySelectorAll("*")];
+    const copy = [c, ...c.querySelectorAll("*")];
+    const top = getComputedStyle(host);
+    orig.forEach((o, i) => {
+      if (i === 0) return;
+      const cs = getComputedStyle(o);
+      const st = [];
+      for (const p of LOOK) {
+        const v = cs.getPropertyValue(p);
+        if (v && v !== top.getPropertyValue(p) && !(p === "background-color" && /rgba\(0, 0, 0, 0\)|transparent/.test(v))) st.push(p + ":" + v);
+      }
+      copy[i].setAttribute("style", st.join(";"));
+    });
+    if (r && !r.collapsed) {
+      const sn = nodeAt(c, pathOf(host, r.startContainer));
+      const en = nodeAt(c, pathOf(host, r.endContainer));
+      if (sn && en) {
+        try {
+          const cr = document.createRange();
+          cr.setStart(sn, r.startOffset);
+          cr.setEnd(en, r.endOffset);
+          const m = document.createElement("mark");
+          m.setAttribute("data-rv-sel", "");
+          m.appendChild(cr.extractContents());
+          cr.insertNode(m);
+        } catch (_) { /* plage hors du texte */ }
+      }
+    }
+    const out = document.createElement("div");
+    const copyIn = (from, to) => {
+      for (const n of from.childNodes) {
+        if (n.nodeType === 3) { const t = n.data.split(ZWSP).join(""); if (t) to.appendChild(document.createTextNode(t)); continue; }
+        if (n.nodeType !== 1) continue;
+        const tag = n.localName === "mark" && n.hasAttribute("data-rv-sel") ? "mark" : RICH[n.tagName] ? (keep ? RICH[n.tagName] : "span") : null;
+        if (!tag || (!keep && n.hasAttribute("data-revel-clock"))) { copyIn(n, to); continue; }
+        const el = document.createElement(tag);
+        if (tag === "mark") el.setAttribute("data-rv-sel", "");
+        else if (n.getAttribute("style")) el.setAttribute("style", n.getAttribute("style"));
+        if (keep) for (const a of ["data-rv", "class", "href", "target"]) if (n.hasAttribute(a)) el.setAttribute(a, n.getAttribute(a));
+        copyIn(n, el);
+        to.appendChild(el);
+      }
+    };
+    copyIn(c, out);
+    return out.innerHTML;
+  };
+  let selQueued = false;
+  const showFormatBar = () => {
+    if (selQueued) return;
+    selQueued = true;
+    requestAnimationFrame(() => { selQueued = false; sendTextSel(); });
+  };
+  const hideFormatBar = () => post({ type: "text_sel", sel: null });
+  const sendTextSel = () => {
+    if (!editing) return;
+    const host = editing.span;
+    const r = editRange();
+    const total = host.textContent.replace(/​/g, "").length;
+    if (r && !editing.picked && !sameRange(r, editing.auto)) editing.picked = true;
+    const out = { type: "text_sel", sel: { total, count: 0, text: "", styles: canStyle(), rich: !!editing.rich, picked: !!editing.picked,
+      html: lookHtml(host, r), rect: null, values: {}, here: {}, mixed: [], on: [], ts: null, href: null } };
+    if (!r || r.collapsed) {
+      // Curseur seul : valeurs du texte à cet endroit (barre cachée).
+      const at = r ? (r.startContainer.nodeType === 3 ? r.startContainer.parentElement : r.startContainer) : host;
+      const cs = getComputedStyle(at || host);
+      for (const p of TEXT_PROPS) out.sel.values[p] = cs.getPropertyValue(p).trim();
+      post(out);
+      return;
+    }
+    const s = out.sel;
+    s.text = r.toString().replace(/​/g, "");
+    s.count = s.text.length;
+    const b = r.getBoundingClientRect();
+    s.rect = { x: b.left, y: b.top, w: b.width, h: b.height };
+    const nodes = textsIn(r);
+    const hostCs = getComputedStyle(editing.block ? host : (host.parentElement || host));
+    const seen = {};
+    for (const n of nodes) {
+      const cs = getComputedStyle(n.parentElement);
+      for (const p of TEXT_PROPS) {
+        const v = cs.getPropertyValue(p).trim();
+        if (!(p in seen)) seen[p] = v; else if (seen[p] !== v) seen[p] = null;
+      }
+    }
+    for (const p of TEXT_PROPS) {
+      if (seen[p] === null) { s.mixed.push(p); continue; }
+      if (seen[p] === undefined) continue;
+      s.values[p] = seen[p];
+      // Réglée sur la partie : posée pendant la modification (valeur écrite, `#C2410C` plutôt
+      // que `rgb(…)`), ou différente du texte qui la contient (partie déjà enregistrée ; pas pour
+      // les valeurs qui en suivent une autre, comme la couleur du soulignement).
+      const raws = nodes.map((n) => { const x = partsAbove(n).find((y) => cssOf(y)[p]); return x ? cssOf(x)[p] : null; });
+      if (raws.every((v) => v && v === raws[0])) s.here[p] = raws[0];
+      else if (OWN.includes(p) && seen[p] !== hostCs.getPropertyValue(p).trim()) s.here[p] = seen[p];
+    }
+    const has = (tags) => nodes.every((n) => partsAbove(n).some((x) => tags.includes(x.localName)));
+    for (const [k, tags] of Object.entries(FORMAT)) if (has(tags)) s.on.push(k);
+    if (has(["a"])) {
+      s.on.push("link");
+      const a = partsAbove(nodes[0]).find((x) => x.localName === "a");
+      s.href = a ? a.getAttribute("href") || "" : "";
+    }
+    const tss = new Set(nodes.map((n) => tsOf(n.parentElement)));
+    s.ts = tss.size === 1 ? [...tss][0] : null;
+    post(out);
+  };
+  document.addEventListener("selectionchange", () => {
+    if (!editing) return;
+    const sel = window.getSelection();
+    if (sel && sel.rangeCount && editing.span.contains(sel.anchorNode) && editing.span.contains(sel.focusNode)) {
+      editing.range = sel.getRangeAt(0).cloneRange();
+    }
     showFormatBar();
   });
+  window.addEventListener("scroll", () => { if (editing) showFormatBar(); }, true);
+  window.addEventListener("resize", () => { if (editing) showFormatBar(); });
+  // Partie qui reçoit un réglage : élément de mise en forme de même texte que la sélection, sinon
+  // un `span` créé autour d'elle (les réglages de même nom des parties qu'il englobe sont retirés :
+  // la valeur choisie vaut pour toutes les lettres).
+  const targetPart = (r, props) => {
+    const txt = r.toString();
+    for (let x = r.commonAncestorContainer; x && x !== editing.span; x = x.parentNode) {
+      if (x.nodeType === 1 && PART.has(x.localName) && x.textContent === txt) return x;
+    }
+    // Plage qui couvre tout le texte d'un élément (bornes autour de ses enfants).
+    const frag = r.extractContents();
+    for (const inner of frag.querySelectorAll ? frag.querySelectorAll("*") : []) {
+      const m = cssOf(inner);
+      let changed = false;
+      for (const p of props) {
+        if (m[p] !== undefined) { delete m[p]; changed = true; }
+        inner.style && inner.style.removeProperty(p);
+      }
+      if (changed) writeCss(inner, m);
+    }
+    const sp = document.createElement("span");
+    sp.appendChild(frag);
+    r.insertNode(sp);
+    return sp;
+  };
+  const selectPart = (el) => {
+    const sel = window.getSelection();
+    const nr = document.createRange();
+    nr.selectNodeContents(el);
+    if (sel) { sel.removeAllRanges(); sel.addRange(nr); }
+    editing.range = nr.cloneRange();
+  };
+  // Span créé pendant la modification resté sans réglage : retiré (son texte reste).
+  const prune = (el) => {
+    if (el.localName === "span" && !el.hasAttribute("data-rv") && !el.hasAttribute("class") &&
+      !el.hasAttribute("data-rv-css") && !el.hasAttribute("data-rv-ts")) {
+      const kids = [...el.childNodes];
+      el.replaceWith(...kids);
+      if (kids.length) {
+        const nr = document.createRange();
+        nr.setStartBefore(kids[0]);
+        nr.setEndAfter(kids[kids.length - 1]);
+        const sel = window.getSelection();
+        if (sel) { sel.removeAllRanges(); sel.addRange(nr); }
+        editing.range = nr.cloneRange();
+      }
+    }
+  };
+  const applyProps = (list) => {
+    const r = restoreRange();
+    if (!r || r.collapsed || !canStyle()) return;
+    const props = list.map(([p]) => p);
+    const removing = list.every(([, v]) => !v);
+    if (removing) {
+      // Réglage retiré : de toutes les parties touchées par la sélection.
+      for (const n of textsIn(r)) for (const x of partsAbove(n)) {
+        const m = cssOf(x);
+        for (const p of props) { m[p] = ""; x.style.removeProperty(p); }
+        writeCss(x, m);
+      }
+      sendTextSel();
+      return;
+    }
+    const el = targetPart(r, props);
+    const m = cssOf(el);
+    for (const [p, v] of list) {
+      m[p] = v || "";
+      if (v) el.style.setProperty(p, v); else el.style.removeProperty(p);
+    }
+    writeCss(el, m);
+    selectPart(el);
+    sendTextSel();
+  };
+  const applyTextStyle = (cls) => {
+    const r = restoreRange();
+    if (!r || r.collapsed || !canStyle()) return;
+    const el = targetPart(r, []);
+    for (const c of tsClasses) el.classList.remove(c);
+    if (cls) el.classList.add(cls);
+    if (!el.getAttribute("class")) el.removeAttribute("class");
+    el.setAttribute("data-rv-ts", cls || "");
+    selectPart(el);
+    sendTextSel();
+  };
+  // Lien posé sur la sélection (adresse vide : lien retiré).
+  const applyLink = (href) => {
+    const r = restoreRange();
+    if (!r || r.collapsed) return;
+    let a = null;
+    for (let x = r.commonAncestorContainer; x && x !== editing.span; x = x.parentNode) if (x.nodeType === 1 && x.localName === "a") { a = x; break; }
+    if (!href) {
+      if (a) { const kids = [...a.childNodes]; a.replaceWith(...kids); }
+    } else if (a && a.textContent === r.toString()) {
+      a.setAttribute("href", href);
+    } else {
+      const el = document.createElement("a");
+      el.setAttribute("href", href);
+      const frag = r.extractContents();
+      for (const inner of frag.querySelectorAll("a")) inner.replaceWith(...inner.childNodes);
+      el.appendChild(frag);
+      r.insertNode(el);
+      selectPart(el);
+    }
+    sendTextSel();
+  };
+  // Mise en forme effacée sur la sélection : éléments de mise en forme coupés aux bornes, la
+  // partie choisie sortie d'eux (liens gardés).
+  const clearFormat = () => {
+    const r = restoreRange();
+    if (!r || r.collapsed || !canStyle()) return;
+    const host = editing.span;
+    const mark = () => { const m = document.createElement("i"); m.setAttribute("data-rv-mark", ""); return m; };
+    const mA = mark(), mB = mark();
+    const end = r.cloneRange(); end.collapse(false); end.insertNode(mB);
+    const start = r.cloneRange(); start.collapse(true); start.insertNode(mA);
+    // Bornes remontées au niveau de l'élément modifié : chaque élément qui les contient est coupé.
+    const lift = (m, after) => {
+      while (m.parentNode && m.parentNode !== host) {
+        const p = m.parentNode;
+        const cut = document.createRange();
+        if (after) { cut.setStartAfter(m); cut.setEnd(p, p.childNodes.length); }
+        else { cut.setStart(p, 0); cut.setEndBefore(m); }
+        const frag = cut.extractContents();
+        if (frag.textContent.replace(/​/g, "").length) {
+          const twin = p.cloneNode(false);
+          twin.appendChild(frag);
+          if (after) p.after(twin); else p.before(twin);
+        }
+        if (after) p.after(m); else p.before(m);
+        if (!p.textContent.length && !p.querySelector("br,[data-revel-clock]")) p.remove();
+      }
+    };
+    lift(mA, false);
+    lift(mB, true);
+    const between = [];
+    for (let x = mA.nextSibling; x && x !== mB; x = x.nextSibling) between.push(x);
+    const unwrap = (n) => {
+      if (n.nodeType !== 1) return [n];
+      if (n.hasAttribute("data-revel-clock")) return [n];
+      const kids = [...n.childNodes].flatMap(unwrap);
+      if (PART.has(n.localName)) { n.replaceWith(...kids); return kids; }
+      return [n];
+    };
+    const flat = between.flatMap(unwrap);
+    const nr = document.createRange();
+    if (flat.length) { nr.setStartBefore(flat[0]); nr.setEndAfter(flat[flat.length - 1]); }
+    else { nr.setStartAfter(mA); nr.collapse(true); }
+    mA.remove();
+    mB.remove();
+    const sel = window.getSelection();
+    if (sel) { sel.removeAllRanges(); sel.addRange(nr); }
+    editing.range = nr.cloneRange();
+    sendTextSel();
+  };
+  const onFormat = (m) => {
+    if (!editing) return;
+    if (m.type !== "edit-end") editing.picked = true;
+    if (m.type === "format") applyProps((m.props || []).map(([p, v]) => [String(p), v ? String(v) : ""]));
+    else if (m.type === "format-tag") { restoreRange(); toggleFormat(String(m.kind)); const s = window.getSelection(); if (s && s.rangeCount) editing.range = s.getRangeAt(0).cloneRange(); sendTextSel(); }
+    else if (m.type === "format-ts") applyTextStyle(String(m.cls || ""));
+    else if (m.type === "format-link") applyLink(m.href ? String(m.href) : "");
+    else if (m.type === "format-clear") clearFormat();
+    else if (m.type === "edit-end") finishEdit(m.commit !== false);
+    if (m.focus) { editing && editing.span.focus(); restoreRange(); }
+  };
 
   // ---------------------------------------------------------------- glisser-déposer
   // Emplacement de dépôt sous le pointeur, selon le modèle de Webflow : sur le bord d'un élément
@@ -1643,7 +1934,7 @@
   window.addEventListener("pointerdown", () => post({ type: "down" }), true);
   document.addEventListener("pointerdown", (e) => {
     if (e.button !== 0 || editing || inEdit(e.target) || onBar(e) || inOrbit(e.target)) return;
-    const p = pick(e.target);
+    const p = pick(hit(e));
     if (p) press = { el: p.el, inst: p.inst, x: e.clientX, y: e.clientY, id: e.pointerId };
   }, true);
   document.addEventListener("pointermove", (e) => {
@@ -1862,7 +2153,7 @@
     if (editing) finishEdit(true);
     block(e);
     if (dragged || onHandle(e) || resized) return;
-    const p = pick(e.target);
+    const p = pick(hit(e));
     // Maj+clic : élément ajouté à la sélection (ou retiré), géré par l'interface.
     if (e.shiftKey && p && selected) { post({ type: "toggle", id: idOf(p.el, p.inst), tag: p.inst ? "" : p.el.tagName.toLowerCase(), label: label(p.el, p.inst) }); return; }
     select(p ? p.el : null, true, p ? p.inst : null);
@@ -1872,7 +2163,7 @@
     if (inEdit(e.target) || onBar(e)) return;
     block(e);
     if (onHandle(e)) return;
-    const p = pick(e.target);
+    const p = pick(hit(e));
     if (p && (p.el !== selected || p.inst !== selectedInst)) select(p.el, true, p.inst);
     post({ type: "context", x: e.clientX, y: e.clientY });
   }, true);
@@ -1940,7 +2231,7 @@
       return;
     }
     let n = slotAt(e.clientX, e.clientY);
-    const p = pick(e.target);
+    const p = pick(hit(e));
     // À côté des lettres, dans l'élément d'un texte : ce texte (pas dans un bloc qui contient
     // plusieurs éléments).
     if (n === null && e.target && e.target.closest) {
@@ -2607,6 +2898,8 @@
     switch (m.type) {
       case "select": {
         const { el, inst } = findId(m.id);
+        // Autre élément choisi dans l'interface (calques…) : la modification du texte se termine.
+        if (editing && el !== selected) finishEdit(true);
         select(el, false, inst);
         if (el && m.reveal) reveal(el);
         break;
@@ -2703,6 +2996,19 @@
       case "branches":
         branchNames = m.map || {};
         redraw();
+        break;
+      case "format":
+      case "format-tag":
+      case "format-ts":
+      case "format-link":
+      case "format-clear":
+      case "edit-end":
+        onFormat(m);
+        break;
+      case "text-tools":
+        // Classes des styles de texte du site (style d'une partie, D-233).
+        tsClasses = Array.isArray(m.styles) ? m.styles.map(String) : [];
+        if (editing) sendTextSel();
         break;
       case "labels":
         tagNames = m.tags || null;

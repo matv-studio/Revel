@@ -194,8 +194,55 @@ pub fn SelectedTexts() -> impl IntoView {
             ed.apply(ui, cmd, false);
         }
     };
+    // Texte en cours de modification dans le canevas (D-233) : le champ le montre tel qu'il est,
+    // lettres choisies marquées, avec sa barre (qui agit sur la page) et le nombre de lettres.
+    let live = Memo::new(move |_| ed.text_sel.get());
+    let fmt = move |kind: &'static str| {
+        let msg = match kind {
+            "clear" => serde_json::json!({ "type": "format-clear", "focus": true }),
+            k => serde_json::json!({ "type": "format-tag", "kind": k, "focus": true }),
+        };
+        ed.post(msg);
+    };
+    let mirror = move || {
+        let t = live.get()?;
+        let on = |k: &str| t.on.iter().any(|o| o == k);
+        let styles = t.styles;
+        let rich = t.rich;
+        let tools = text_tools(
+            ui,
+            Callback::new(move |k: &'static str| fmt(k)),
+            [on("bold"), on("italic"), on("underline"), on("strike")],
+            styles || rich,
+            styles,
+        );
+        let count = if t.count > 0 {
+            format!("{} / {}", t.count, t.total)
+        } else {
+            t.total.to_string()
+        };
+        Some(view! {
+            <section class="text-fields" aria-label=ui.t("text-field")>
+                <div class="text-field is-live">
+                    <span class="text-field-head">
+                        <span class="style-label" title=ui.t("text-field-help")>
+                            <span class="style-label-text">{ui.t("text-field")}</span>
+                        </span>
+                    </span>
+                    <div class="text-box is-live">
+                        <div class="text-tools">
+                            {tools}
+                            <span class="text-count" title=ui.t("text-count-help")>{count}</span>
+                        </div>
+                        <div class="text-field-input text-field-rich text-mirror" inner_html=t.html.clone()></div>
+                    </div>
+                </div>
+            </section>
+        })
+    };
     view! {
-        <Show when=move || free.with(|i| !i.is_empty())>
+        {mirror}
+        <Show when=move || free.with(|i| !i.is_empty()) && live.with(Option::is_none)>
             <section class="text-fields" aria-label=ui.t("text-field")>
                 <For each=move || free.get().into_iter().enumerate()
                     key=|(i, it)| (*i, it.text.clone(), it.rich)
@@ -216,6 +263,8 @@ pub fn SelectedTexts() -> impl IntoView {
                         let rich = item.with_value(|i| i.rich);
                         let host = item.with_value(|i| i.host.clone());
                         let text = item.with_value(|i| i.text.clone());
+                        let view_html = item.with_value(|i| i.view.clone()).unwrap_or_else(|| text.clone());
+                        let total = plain_len(&text, host.is_some() || rich);
                         let lines = text.lines().count().max(1);
                         let rows = (lines + text.chars().count() / 34).clamp(1, 8);
                         let field = if let Some(host) = host {
@@ -226,19 +275,54 @@ pub fn SelectedTexts() -> impl IntoView {
                                 }
                                 sent.set_value(Some(v.clone()));
                                 let cmd = item.with_value(|i| ed.rich_text_command(&i.slot, &host, &v));
-                                if let Some((cmd, _)) = cmd {
+                                if let Some(cmd) = cmd {
                                     ed.apply(ui, cmd, false);
                                 }
                             });
-                            view! { <InlineText html=text.clone() on_commit/> }.into_any()
+                            view! { <InlineText html=view_html.clone() on_commit total/> }.into_any()
                         } else if rich {
                             view! {
                                 <RichText value=Signal::derive(move || item.with_value(|i| i.text.clone())) format=Format::Html
                                     on_commit=Callback::new(move |v: String| item.with_value(|i| commit(i, v)))/>
                             }.into_any()
                         } else {
+                            let area = NodeRef::<leptos::html::Textarea>::new();
+                            // Mise en forme d'une partie du texte : lettres choisies dans le champ
+                            // enveloppées (gras, italique, souligné, barré), comme dans la page.
+                            let wrap = Callback::new(move |k: &'static str| {
+                                let Some(a) = area.get_untracked() else { return };
+                                let v = a.value();
+                                let chars: Vec<char> = v.chars().collect();
+                                let utf16 = |n: u32| -> usize {
+                                    let mut u = 0u32;
+                                    for (i, c) in chars.iter().enumerate() {
+                                        if u >= n { return i; }
+                                        u += c.len_utf16() as u32;
+                                    }
+                                    chars.len()
+                                };
+                                let (s0, s1) = (a.selection_start().ok().flatten().unwrap_or(0), a.selection_end().ok().flatten().unwrap_or(0));
+                                let (s0, s1) = (utf16(s0), utf16(s1));
+                                if s1 <= s0 || k == "clear" { return; }
+                                let esc = |t: String| t.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('\n', "<br>");
+                                let tag = match k { "bold" => "strong", "italic" => "em", "underline" => "u", _ => "s" };
+                                let html = format!("{}<{tag}>{}</{tag}>{}",
+                                    esc(chars[..s0].iter().collect()), esc(chars[s0..s1].iter().collect()), esc(chars[s1..].iter().collect()));
+                                sent.set_value(Some(html.clone()));
+                                if let Some(cmd) = item.with_value(|i| ed.text_html_command(&i.slot, &html)) {
+                                    ed.apply(ui, cmd, false);
+                                }
+                            });
+                            let plain_slot = item.with_value(|i| matches!(i.slot, Slot::Text { .. }));
+                            let tools = plain_slot.then(|| text_tools(ui, wrap, [false; 4], true, false));
                             view! {
+                                <div class="text-box">
+                                <div class="text-tools">
+                                    {tools}
+                                    <span class="text-count" title=ui.t("text-count-help")>{total}</span>
+                                </div>
                                 <textarea class="input text-field-input" aria-label=ui.t("text-field") rows=rows.to_string() spellcheck="true"
+                                    node_ref=area
                                     prop:value=text.clone()
                                     on:change=move |e| { let v = event_target_value(&e); item.with_value(|i| commit(i, v)) }
                                     on:keydown=move |e: leptos::ev::KeyboardEvent| {
@@ -249,6 +333,7 @@ pub fn SelectedTexts() -> impl IntoView {
                                             item.with_value(|i| commit(i, v));
                                         }
                                     }></textarea>
+                                </div>
                             }.into_any()
                         };
                         view! {
@@ -579,10 +664,11 @@ pub fn cms_text_menu(
     crate::ctxmenu::open_at(ui, pos.0, pos.1, items, true);
 }
 
-/// Texte mis en forme d'un élément (D-72), modifié d'un bloc dans le panneau : gras (Ctrl+B),
-/// italique (Ctrl+I), retour à la ligne (Maj+Entrée) ; Entrée ou sortie du champ valide.
+/// Texte mis en forme d'un élément (D-72), modifié d'un bloc dans le panneau : sa mise en forme
+/// visible (D-233) ; gras (Ctrl+B), italique (Ctrl+I), souligné, barré et « effacer » dans sa
+/// barre ; retour à la ligne (Maj+Entrée) ; Entrée ou sortie du champ valide.
 #[component]
-fn InlineText(html: String, on_commit: Callback<String>) -> impl IntoView {
+fn InlineText(html: String, on_commit: Callback<String>, total: usize) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let node = NodeRef::<leptos::html::Div>::new();
     Effect::new(move |_| {
@@ -595,15 +681,110 @@ fn InlineText(html: String, on_commit: Callback<String>) -> impl IntoView {
             .map(|d| d.inner_html())
             .unwrap_or_default()
     };
+    let exec = Callback::new(move |k: &'static str| {
+        use wasm_bindgen::JsCast;
+        let cmd = match k {
+            "bold" => "bold",
+            "italic" => "italic",
+            "underline" => "underline",
+            "strike" => "strikeThrough",
+            _ => "removeFormat",
+        };
+        if let Some(d) = node.get_untracked() {
+            let _ = d.focus();
+        }
+        if let Some(doc) = document().dyn_ref::<web_sys::HtmlDocument>() {
+            let _ = doc.exec_command_with_show_ui_and_value("styleWithCSS", false, "false");
+            let _ = doc.exec_command(cmd);
+        }
+    });
+    let tools = text_tools(ui, exec, [false; 4], true, false);
     view! {
-        <div class="input text-field-input text-field-rich" contenteditable="true" spellcheck="true"
-            role="textbox" aria-label=ui.t("text-field") node_ref=node
-            on:keydown=move |e: leptos::ev::KeyboardEvent| {
-                if e.key() == "Enter" && !e.shift_key() {
-                    e.prevent_default();
-                    on_commit.run(read());
+        <div class="text-box">
+            <div class="text-tools">
+                {tools}
+                <span class="text-count" title=ui.t("text-count-help")>{total}</span>
+            </div>
+            <div class="input text-field-input text-field-rich" contenteditable="true" spellcheck="true"
+                role="textbox" aria-label=ui.t("text-field") node_ref=node
+                on:keydown=move |e: leptos::ev::KeyboardEvent| {
+                    if e.key() == "Enter" && !e.shift_key() {
+                        e.prevent_default();
+                        on_commit.run(read());
+                    }
                 }
-            }
-            on:blur=move |_| on_commit.run(read())></div>
+                on:blur=move |e: leptos::ev::FocusEvent| {
+                    // Vers la barre du champ : la saisie continue.
+                    use wasm_bindgen::JsCast;
+                    let to_tools = e.related_target()
+                        .and_then(|t| t.dyn_into::<web_sys::Element>().ok())
+                        .and_then(|el| el.closest(".text-tools").ok().flatten())
+                        .is_some();
+                    if !to_tools {
+                        on_commit.run(read())
+                    }
+                }></div>
+        </div>
     }
+}
+
+/// Bouton de la barre d'un champ Texte : action, libellé, icône.
+type Tool = (&'static str, &'static str, fn() -> AnyView);
+
+/// Barre d'un champ Texte (D-233) : gras, italique, souligné, barré (`on` : déjà posés), effacer
+/// la mise en forme (`clear`). Les boutons ne prennent pas le focus (la sélection reste).
+fn text_tools(
+    ui: Ui,
+    run: Callback<&'static str>,
+    on: [bool; 4],
+    enabled: bool,
+    clear: bool,
+) -> AnyView {
+    let list: [Tool; 4] = [
+        ("bold", "format-bold", icons::bold),
+        ("italic", "format-italic", icons::italic),
+        ("underline", "text-underline", icons::underline),
+        ("strike", "text-strike", icons::strike),
+    ];
+    view! {
+        <span class="text-tools-btns" role="toolbar" aria-label=ui.t("text-bar")>
+            {list.into_iter().enumerate().map(|(i, (k, key, icon))| view! {
+                <button type="button" class="tb-btn" class:is-on=on[i] data-format=k disabled=!enabled
+                    title=ui.t(key) aria-label=ui.t(key) aria-pressed=on[i].to_string()
+                    on:mousedown=|e: leptos::ev::MouseEvent| e.prevent_default()
+                    on:click=move |_| run.run(k)>{icon()}</button>
+            }).collect_view()}
+            {clear.then(|| view! {
+                <button type="button" class="tb-btn" data-format="clear" title=ui.t("text-clear-format") aria-label=ui.t("text-clear-format")
+                    on:mousedown=|e: leptos::ev::MouseEvent| e.prevent_default()
+                    on:click=move |_| run.run("clear")>{icons::clear_format()}</button>
+            })}
+        </span>
+    }
+    .into_any()
+}
+
+/// Nombre de lettres d'un texte (`html` : balises et entités retirées).
+fn plain_len(text: &str, html: bool) -> usize {
+    if !html {
+        return text.chars().count();
+    }
+    let mut n = 0;
+    let mut tag = false;
+    let mut ent = false;
+    for c in text.chars() {
+        match c {
+            '<' => tag = true,
+            '>' if tag => tag = false,
+            _ if tag => {}
+            '&' => {
+                ent = true;
+                n += 1;
+            }
+            ';' if ent => ent = false,
+            _ if ent => {}
+            _ => n += 1,
+        }
+    }
+    n
 }

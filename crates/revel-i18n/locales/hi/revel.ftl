@@ -2610,8 +2610,21 @@ component-bar = कंपोनेंट खोलें
 format-bold = बोल्ड (Ctrl+B)
 format-italic = इटैलिक (Ctrl+I)
 format-link = लिंक (खाली पता: लिंक हटाया जाता है)
-format-span = स्पैन: अलग से स्टाइल किया गया टेक्स्ट (फिर उसे लेयर में चुनें)
 format-url = लिंक का पता, पुष्टि के लिए Enter
+styles-mixed = मिश्रित
+text-sel = चयन
+text-sel-help = नीचे की सेटिंग चुने हुए अक्षरों पर लागू होती हैं; Esc या × पूरी लेयर पर लौटाता है
+text-sel-leave = पूरी लेयर पर लौटें
+text-clear-format = फ़ॉर्मैटिंग हटाएँ
+text-clear-format-help = चुने हुए अक्षरों की फ़ॉर्मैटिंग हटाएँ (लिंक बने रहते हैं)
+text-make-style = टेक्स्ट स्टाइल बनाएँ…
+text-bar = टेक्स्ट फ़ॉर्मैटिंग
+text-more = और
+text-sup = सुपरस्क्रिप्ट
+text-sub = सबस्क्रिप्ट
+text-highlight = हाइलाइट
+text-count-help = चुने हुए अक्षर / टेक्स्ट के अक्षर
+text-unlink = लिंक हटाएँ
 
 # Settings added after the site recreation (D-73)
 unit-deg = डिग्री
@@ -4439,6 +4452,12 @@ video-none = कोई वीडियो नहीं
 audio-none = कोई ध्वनि नहीं
 video-tile-help = क्लिक: वीडियो से बदलें। राइट-क्लिक: पता, मीडिया में दिखाएँ, हटाएँ
 video-remove = वीडियो हटाएँ
+bound-unlink-keep-file = अलग करें, यह फ़ाइल रखें
+file-none = कोई फ़ाइल नहीं
+bound-file-tile-help = क्लिक: दूसरी फ़ाइल चुनें, उसकी सामग्री में सहेजी जाएगी
+bound-unlink-keep-text = अलग करें, यह टेक्स्ट रखें
+bound-text-help = यहाँ बदला गया, अपने स्रोत में सहेजा गया
+bound-text-menu = जुड़ा हुआ मान
 version-sum-texts = { $n ->
     [one] { $n } टेक्स्ट बदला
    *[other] { $n } टेक्स्ट बदले

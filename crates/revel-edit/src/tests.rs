@@ -2372,6 +2372,8 @@ fn texte_mis_en_forme_modifie_d_un_bloc() {
         class: None,
         href: None,
         target: None,
+        css: None,
+        text_style: None,
         children: kids,
     };
     // Contenu inchangé (typographie de la page comprise) : pas de commande.
@@ -2392,6 +2394,8 @@ fn texte_mis_en_forme_modifie_d_un_bloc() {
             class: None,
             href: None,
             target: None,
+            css: None,
+            text_style: None,
             children: vec![t(" d’études")],
         },
         span(Some(&span_id), vec![t(" !")]),
@@ -2401,6 +2405,8 @@ fn texte_mis_en_forme_modifie_d_un_bloc() {
             class: None,
             href: None,
             target: None,
+            css: None,
+            text_style: None,
             children: vec![],
         },
     ];
@@ -2440,6 +2446,8 @@ fn texte_mis_en_forme_modifie_d_un_bloc() {
         class: None,
         href: Some("/contact/".into()),
         target: None,
+        css: None,
+        text_style: None,
         children: vec![t("Le bureau")],
     }];
     let cmd = set_inline(&s, &at, &link, false).unwrap().unwrap();
@@ -2452,6 +2460,199 @@ fn texte_mis_en_forme_modifie_d_un_bloc() {
     };
     assert_eq!(tag, "a");
     assert_eq!(attrs[0].value.as_deref(), Some("/contact/"));
+}
+
+/// Lettres mises en forme dans le canevas (D-233) : la partie devient un `span` à classe propre
+/// dont la règle prend ses réglages ; réglée de nouveau, la même règle change ; style de texte
+/// posé ; « Effacer la mise en forme » retire la partie et sa règle ; tout s'annule à l'identique.
+#[test]
+fn parties_mises_en_forme() {
+    use crate::inline::{Piece, set_inline_at, set_text_pieces};
+    let mut s = sample();
+    s.settings.text_styles.push(revel_model::TextStyle {
+        class: "ts-lead".into(),
+        name: "Lead".into(),
+    });
+    let base = json(&s);
+    let h1 = at(&s, "h1");
+    let parent = crate::address::Parent {
+        owner: page(),
+        node: Some(h1.node.clone()),
+        branch: Default::default(),
+    };
+    let t = |s: &str| Piece::Text { text: s.into() };
+    let styled =
+        |id: Option<&str>, css: &str, kids: Vec<Piece>| match Piece::element("span", id, kids) {
+            Piece::Element {
+                tag,
+                id,
+                class,
+                href,
+                target,
+                children,
+                ..
+            } => Piece::Element {
+                tag,
+                id,
+                class,
+                href,
+                target,
+                css: Some(css.into()),
+                text_style: None,
+                children,
+            },
+            p => p,
+        };
+    // « Bon » en 56 px orange.
+    let pieces = vec![
+        styled(None, "font-size:56px;color:#c2410c", vec![t("Bon")]),
+        t("jour"),
+    ];
+    let cmd = set_text_pieces(&s, &parent, 0, &pieces, false, None)
+        .unwrap()
+        .unwrap();
+    let inv = apply(&mut s, &cmd).unwrap();
+    assert!(
+        css(&s).contains(".text-span { font-size: 56px; color: #c2410c; }"),
+        "{}",
+        css(&s)
+    );
+    let Node::Element { children, .. } = address::node(&s, &h1).unwrap().clone() else {
+        panic!()
+    };
+    assert_eq!(children.len(), 2);
+    let Node::Element {
+        id: Some(span),
+        attrs,
+        ..
+    } = &children[0]
+    else {
+        panic!()
+    };
+    assert_eq!(attrs[0].value.as_deref(), Some("text-span"));
+    assert!(crate::inline::is_rich_host(address::node(&s, &h1).unwrap()));
+    // Réglée de nouveau (taille seulement, sur la tablette) : règle de la même classe.
+    let again = vec![
+        styled(Some(span), "font-size:40px", vec![t("Bon")]),
+        t("jour"),
+    ];
+    let cmd = set_inline_at(&s, &h1, &again, false, Some("(max-width: 991px)".into()))
+        .unwrap()
+        .unwrap();
+    apply(&mut s, &cmd).unwrap();
+    assert!(
+        css(&s).contains("@media (max-width: 991px) {\n  .text-span { font-size: 40px; }"),
+        "{}",
+        css(&s)
+    );
+    // Couleur retirée, style de texte posé.
+    let ts = vec![
+        match styled(Some(span), "color:", vec![t("Bon")]) {
+            Piece::Element {
+                tag,
+                id,
+                class,
+                href,
+                target,
+                css,
+                children,
+                ..
+            } => Piece::Element {
+                tag,
+                id,
+                class,
+                href,
+                target,
+                css,
+                text_style: Some("ts-lead".into()),
+                children,
+            },
+            p => p,
+        },
+        t("jour"),
+    ];
+    let cmd = set_inline_at(&s, &h1, &ts, false, None).unwrap().unwrap();
+    apply(&mut s, &cmd).unwrap();
+    assert!(!css(&s).contains("#c2410c"));
+    let Node::Element { children, .. } = address::node(&s, &h1).unwrap().clone() else {
+        panic!()
+    };
+    let Node::Element { attrs, .. } = &children[0] else {
+        panic!()
+    };
+    assert_eq!(attrs[0].value.as_deref(), Some("text-span ts-lead"));
+    // Mise en forme effacée : la partie et ses règles (toutes largeurs) retirées.
+    let cmd = set_inline_at(&s, &h1, &[t("Bonjour")], false, None)
+        .unwrap()
+        .unwrap();
+    apply(&mut s, &cmd).unwrap();
+    assert!(!css(&s).contains("text-span"), "{}", css(&s));
+    // Partie copiée sur deux morceaux : la copie reçoit sa propre classe.
+    let mut s2 = sample();
+    let cmd = set_text_pieces(&s2, &parent, 0, &pieces, false, None)
+        .unwrap()
+        .unwrap();
+    apply(&mut s2, &cmd).unwrap();
+    let Node::Element { children, .. } = address::node(&s2, &h1).unwrap().clone() else {
+        panic!()
+    };
+    let Node::Element { id: Some(sp), .. } = &children[0] else {
+        panic!()
+    };
+    let two = vec![
+        styled(Some(sp), "font-size:56px", vec![t("Bo")]),
+        styled(Some(sp), "font-weight:700", vec![t("n")]),
+        t("jour"),
+    ];
+    let cmd = set_inline_at(&s2, &h1, &two, false, None).unwrap().unwrap();
+    apply(&mut s2, &cmd).unwrap();
+    assert!(
+        css(&s2).contains(".text-span-2 { font-weight: 700; }"),
+        "{}",
+        css(&s2)
+    );
+    assert!(!css(&s2).contains("text-span-3"), "{}", css(&s2));
+    // Retour au départ.
+    let _ = inv;
+    let mut s3 = sample();
+    s3.settings.text_styles = s.settings.text_styles.clone();
+    let cmd = set_text_pieces(&s3, &parent, 0, &pieces, false, None)
+        .unwrap()
+        .unwrap();
+    let inv = apply(&mut s3, &cmd).unwrap();
+    apply(&mut s3, &inv).unwrap();
+    assert_eq!(json(&s3), base);
+}
+
+/// Texte mis en forme (D-233) : un titre avec une partie l'est ; un menu fait de liens ne l'est pas
+/// (ses liens restent des calques).
+#[test]
+fn texte_mis_en_forme_ou_menu() {
+    use crate::inline::{is_rich_host, is_text_host};
+    let h = el(
+        "h1",
+        &[],
+        vec![
+            text("Slow "),
+            el("span", &[("class", "x")], vec![text("stories")]),
+        ],
+    );
+    assert!(is_text_host(&h));
+    let nav = el(
+        "nav",
+        &[],
+        vec![
+            el("a", &[("href", "/a/")], vec![text("A")]),
+            el("a", &[("href", "/b/")], vec![text("B")]),
+        ],
+    );
+    assert!(is_rich_host(&nav) && !is_text_host(&nav));
+    let div = el(
+        "div",
+        &[],
+        vec![text("Hello "), el("strong", &[], vec![text("you")])],
+    );
+    assert!(is_text_host(&div));
 }
 
 /// Bloc qui contient une horloge (D-158) : le texte enregistré de l'horloge reste celui du
@@ -2487,6 +2688,8 @@ fn bloc_avec_horloge() {
             class: None,
             href: None,
             target: None,
+            css: None,
+            text_style: None,
             children: vec![t("14:37")],
         },
         t(" bloc"),

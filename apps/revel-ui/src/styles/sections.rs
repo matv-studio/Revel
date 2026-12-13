@@ -353,7 +353,7 @@ fn g_lower() -> AnyView {
 fn g_cap() -> AnyView {
     view! { <span class="glyph">"Aa"</span> }.into_any()
 }
-const CASE: &[Opt] = &[
+pub(super) const CASE: &[Opt] = &[
     oi("none", "case-none", g_none),
     oi("uppercase", "case-upper", g_upper),
     oi("lowercase", "case-lower", g_lower),
@@ -550,7 +550,7 @@ pub fn font_label(sheet: &revel_model::Stylesheet, value: &str) -> String {
 /// `@font-face`, polices du système.
 /// Graisses proposées : celles déclarées par la police en vigueur (`@font-face`) d'abord, les
 /// autres ensuite, marquées « non chargée » (le navigateur les imiterait).
-fn weight_options(sx: Sx) -> Signal<Vec<Item>> {
+pub(super) fn weight_options(sx: Sx) -> Signal<Vec<Item>> {
     let ui = sx.ui;
     let family = Memo::new(move |_| first_family(&sx.get("font-family").computed));
     Signal::derive(move || {
@@ -628,7 +628,7 @@ pub(crate) fn weight_items(ui: Ui, d: &revel_model::Site, fam: &str) -> Vec<Item
     on
 }
 
-fn font_options(sx: Sx) -> Signal<Vec<Item>> {
+pub(super) fn font_options(sx: Sx) -> Signal<Vec<Item>> {
     let ui = sx.ui;
     Signal::derive(move || {
         sx.ed

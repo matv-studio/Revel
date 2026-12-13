@@ -2901,6 +2901,9 @@ fn import_remis_en_forme() {
 .faq-question { font-size: 20px; }\n.faq-answer { display: none; font-size: 15px; }\n.quote { font-size: 20px; }\n",
     )
     .unwrap();
+    // Copie des sources (import refait avec les classes activées, plus bas).
+    let copie = d.path().join("atelier-copie");
+    copy_dir(&src, &copie);
     let r = c
         .import_site(
             &src,
@@ -2975,6 +2978,31 @@ fn import_remis_en_forme() {
     );
     // État replié du site retiré : l'outil montre et cache le panneau.
     assert!(!css.contains("display: none"), "{css}");
+    // Classes désactivées (défaut) : site passé aux styles par calque à l'import (D-232), plus
+    // rien à convertir.
+    assert!(bilan.contains("styles par calque"), "{bilan}");
+    assert!(revel_edit::convert::plan_layers(&doc.site).is_empty());
+    // Classes activées : site gardé en classes.
+    let d2 = tempfile::tempdir().unwrap();
+    let c2 = core(d2.path());
+    let mut st = c2.settings();
+    st.classes = true;
+    c2.set_settings(st);
+    let src2 = d2.path().join("atelier");
+    copy_dir(&copie, &src2);
+    let r2 = c2
+        .import_site(
+            &src2,
+            &revel_protocol::ImportOptions {
+                lang: "fr".into(),
+                ..Default::default()
+            },
+            |_| {},
+        )
+        .unwrap();
+    assert!(!r2.warnings.join("\n").contains("styles par calque"));
+    let doc2 = c2.edit_open(&src2).unwrap();
+    assert!(!revel_edit::convert::plan_layers(&doc2.site).is_empty());
 }
 
 /// Copie abandonnée : retirée ; site à construire : signalé, pas importé.
@@ -4479,4 +4507,18 @@ fn site_de_demonstration() {
     );
     assert!(!other.join("sites").join("eyecandy-demo").exists());
     let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// Copie d'un dossier (essais).
+fn copy_dir(from: &Path, to: &Path) {
+    std::fs::create_dir_all(to).unwrap();
+    for e in std::fs::read_dir(from).unwrap() {
+        let e = e.unwrap();
+        let p = e.path();
+        if p.is_dir() {
+            copy_dir(&p, &to.join(e.file_name()));
+        } else {
+            std::fs::copy(&p, to.join(e.file_name())).unwrap();
+        }
+    }
 }

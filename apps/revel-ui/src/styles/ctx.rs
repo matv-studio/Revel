@@ -104,6 +104,27 @@ const WATCHED: &[&str] = &[
     "text-overflow",
 ];
 
+/// Réglages qui se posent sur des lettres choisies dans le texte (D-233) ; les autres réglages
+/// de la section Texte valent pour le bloc entier (grisés pendant la modification).
+pub const PART_PROPS: &[&str] = &[
+    "font-family",
+    "font-size",
+    "font-weight",
+    "font-style",
+    "letter-spacing",
+    "color",
+    "text-transform",
+    "text-decoration-line",
+    "text-decoration-color",
+    "text-decoration-thickness",
+    "text-underline-offset",
+    "background-color",
+    "vertical-align",
+    "text-shadow",
+    "-webkit-text-stroke-width",
+    "-webkit-text-stroke-color",
+];
+
 /// Propriétés suivies par le canevas.
 pub fn watched() -> Vec<String> {
     WATCHED.iter().map(|p| p.to_string()).collect()
@@ -237,6 +258,9 @@ pub struct Sx {
     pub live: RwSignal<Vec<(String, String)>>,
     /// Style de texte suivi par l'élément sélectionné : (classe, nom) (D-207).
     pub text_style: Memo<Option<(String, String)>>,
+    /// Barre de mise en forme du canevas (D-233) : réglages des lettres choisies, même le mot
+    /// pris par le double-clic (le panneau, lui, attend un choix de lettres).
+    pub bar: bool,
 }
 
 /// Sélecteur complet : classe et état ; dans une variante, préfixé par la racine du composant
@@ -362,6 +386,21 @@ impl Sx {
         });
         let tag = Memo::new(move |_| ed.selected.get().map(|s| s.tag).unwrap_or_default());
         let text_style = Memo::new(move |_| {
+            // Lettres choisies (D-233) : style de texte de la partie.
+            if let Some(ts) = ed
+                .text_sel
+                .with(|t| t.as_ref().filter(|t| t.active()).map(|t| t.ts.clone()))
+            {
+                let class = ts.filter(|c| !c.is_empty())?;
+                return ed.doc.with(|d| {
+                    d.as_ref()?
+                        .settings
+                        .text_styles
+                        .iter()
+                        .find(|t| t.class == class)
+                        .map(|t| (t.class.clone(), t.name.clone()))
+                });
+            }
             let t = ed.selected_target()?;
             ed.doc.with(|d| {
                 let d = d.as_ref()?;
@@ -383,6 +422,7 @@ impl Sx {
             scope,
             live: RwSignal::new(Vec::new()),
             text_style,
+            bar: false,
         }
     }
 
@@ -414,13 +454,80 @@ impl Sx {
 
     /// Valeur effective dans le canevas.
     pub fn computed(self, prop: &str) -> String {
+        if let Some(v) = self.ed.text_sel.with(|t| {
+            t.as_ref()
+                .filter(|t| self.sel_ok(t))
+                .and_then(|t| t.values.get(prop).cloned())
+        }) {
+            return v;
+        }
         self.ed
             .computed
             .with(|c| c.get(prop).cloned().unwrap_or_default())
     }
 
+    /// Lettres choisies dans le texte en cours de modification (D-233) : les réglages de texte
+    /// se lisent et se posent sur elles.
+    pub fn sel_mode(self) -> bool {
+        self.ed
+            .text_sel
+            .with(|t| t.as_ref().is_some_and(|t| self.sel_ok(t)))
+    }
+
+    /// Lettres réglables pour ce contexte (la barre : dès qu'il y en a ; le panneau : choisies).
+    fn sel_ok(self, t: &crate::editor::TextSel) -> bool {
+        if self.bar {
+            t.styles && t.count > 0
+        } else {
+            t.active()
+        }
+    }
+
+    fn sel_mode_now(self) -> bool {
+        untrack(|| self.sel_mode())
+    }
+
+    /// Valeur d'un réglage des lettres choisies : réglée sur la partie (`here`), effective, ou
+    /// « Mélangé ».
+    fn sel_get(self, prop: &str) -> Option<PropValue> {
+        let live = self
+            .live
+            .with(|l| l.iter().find(|(p, _)| p == prop).map(|(_, v)| v.clone()));
+        self.ed.text_sel.with(|t| {
+            let t = t.as_ref().filter(|t| self.sel_ok(t))?;
+            if !PART_PROPS.contains(&prop) {
+                return None;
+            }
+            if t.mixed.iter().any(|m| m == prop) && live.is_none() {
+                return Some(PropValue {
+                    here: None,
+                    inherited: Some(self.ui.now("styles-mixed", &[])),
+                    origin: Origin::None,
+                    computed: String::new(),
+                    resettable: false,
+                });
+            }
+            let computed = t.values.get(prop).cloned().unwrap_or_default();
+            let here = live.or_else(|| t.here.get(prop).cloned());
+            Some(PropValue {
+                resettable: here.is_some(),
+                origin: if here.is_some() {
+                    Origin::Here
+                } else {
+                    Origin::None
+                },
+                here,
+                inherited: None,
+                computed,
+            })
+        })
+    }
+
     /// Valeur d'une propriété et son origine (réactif).
     pub fn get(self, prop: &str) -> PropValue {
+        if let Some(pv) = self.sel_get(prop) {
+            return pv;
+        }
         let live = self
             .live
             .with(|l| l.iter().find(|(p, _)| p == prop).map(|(_, v)| v.clone()));
@@ -531,7 +638,8 @@ impl Sx {
     /// valeur en vigueur, valeur réglée ici). Lue dans le canevas (règles qui visent l'élément à
     /// sa largeur) ; rien pour un état ou une partie (`:hover`, `::before`).
     pub fn beaten(self, prop: &str) -> Option<Beaten> {
-        if !self.state.get().is_empty() {
+        // Lettres choisies (D-233) : leurs réglages sont écrits pour elles seules.
+        if !self.state.get().is_empty() || self.sel_mode() {
             return None;
         }
         let pv = self.get(prop);
@@ -625,6 +733,12 @@ impl Sx {
     /// précédente si elle porte sur le même champ (flèches du clavier).
     pub fn set_many(self, list: Vec<(String, Option<String>)>, coalesce: bool) {
         self.live.set(Vec::new());
+        // Lettres choisies (D-233) : réglages posés sur elles dans le canevas, écrits à la fin de
+        // la modification.
+        if self.sel_mode_now() {
+            self.format(&list, false);
+            return;
+        }
         // Pas de valeur négative là où elle n'a pas de sens (D-125).
         let list: Vec<(String, Option<String>)> = list
             .into_iter()
@@ -785,7 +899,37 @@ impl Sx {
         self.preview(list);
     }
 
+    /// Réglages envoyés au canevas pour les lettres choisies (`focus` : le texte reprend la
+    /// main).
+    pub fn format(self, list: &[(String, Option<String>)], focus: bool) {
+        let props: Vec<(String, String)> = list
+            .iter()
+            .filter(|(p, _)| PART_PROPS.contains(&p.as_str()))
+            .map(|(p, v)| {
+                let v = v
+                    .as_deref()
+                    .map(|v| revel_style::values::clamp_non_negative(p, v))
+                    .unwrap_or_default();
+                (p.clone(), v)
+            })
+            .collect();
+        if props.is_empty() {
+            return;
+        }
+        self.ed
+            .post(serde_json::json!({ "type": "format", "props": props, "focus": focus }));
+    }
+
     pub fn preview(self, list: &[(String, String)]) {
+        if self.sel_mode_now() {
+            let l: Vec<(String, Option<String>)> = list
+                .iter()
+                .filter(|(_, v)| !v.trim().is_empty())
+                .map(|(p, v)| (p.clone(), Some(v.clone())))
+                .collect();
+            self.format(&l, false);
+            return;
+        }
         let sel = self.full_selector_now();
         let body: String = list
             .iter()
@@ -805,6 +949,9 @@ impl Sx {
 
     pub fn clear_preview(self) {
         self.live.set(Vec::new());
+        if self.sel_mode_now() {
+            return;
+        }
         self.ed
             .post(serde_json::json!({ "type": "preview", "css": "" }));
     }

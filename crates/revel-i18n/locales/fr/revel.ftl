@@ -2615,8 +2615,21 @@ component-bar = Composant ouvert
 format-bold = Gras (Ctrl+B)
 format-italic = Italique (Ctrl+I)
 format-link = Lien (adresse vide : lien retiré)
-format-span = Span : texte à styler à part (sélectionnez-le ensuite dans les calques)
 format-url = Adresse du lien, Entrée pour valider
+styles-mixed = Mélangé
+text-sel = Sélection
+text-sel-help = Les réglages ci-dessous s'appliquent aux lettres choisies ; Échap ou × revient au calque entier
+text-sel-leave = Revenir au calque entier
+text-clear-format = Effacer la mise en forme
+text-clear-format-help = Retirer la mise en forme des lettres choisies (les liens restent)
+text-make-style = Créer un style de texte…
+text-bar = Mise en forme du texte
+text-more = Plus
+text-sup = Exposant
+text-sub = Indice
+text-highlight = Surlignage
+text-count-help = Lettres choisies / lettres du texte
+text-unlink = Retirer le lien
 
 # Réglages ajoutés après la recréation (D-73)
 unit-deg = degrés
@@ -4447,6 +4460,12 @@ video-none = Aucune vidéo
 audio-none = Aucun son
 video-tile-help = Clic : remplacer par une vidéo. Clic droit : adresse, montrer dans les médias, retirer
 video-remove = Retirer la vidéo
+bound-unlink-keep-file = Détacher, garder ce fichier
+file-none = Aucun fichier
+bound-file-tile-help = Clic : choisir un autre fichier, enregistré dans son contenu
+bound-unlink-keep-text = Détacher, garder ce texte
+bound-text-help = Modifié ici, enregistré là d'où il vient
+bound-text-menu = Valeur reliée
 version-sum-texts = { $n ->
     [one] { $n } texte modifié
    *[other] { $n } textes modifiés

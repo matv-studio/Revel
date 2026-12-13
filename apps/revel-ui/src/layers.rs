@@ -432,6 +432,9 @@ impl<'a> Builder<'a> {
                 Node::Image(_) if self.chrome => Vis::Hide,
                 // Dessin d'une icône d'une partie : pas de ligne.
                 Node::Html { .. } if self.chrome => Vis::Hide,
+                // Texte mis en forme (D-233) : ses parties (gras, span réglé, lien) n'ont pas de
+                // ligne à elles ; le texte entier en aperçu.
+                Node::Element { .. } if revel_edit::inline::is_text_host(n) => Vis::Leaf,
                 Node::Element { tag, attrs, .. } => {
                     let t = tag.to_ascii_lowercase();
                     if t == "html" {
@@ -478,7 +481,18 @@ impl<'a> Builder<'a> {
                 kind,
                 has_children: false,
                 inside: inside.filter(|_| id.is_some()),
-                preview: None,
+                preview: revel_edit::inline::is_text_host(n).then(|| {
+                    let mut t = String::new();
+                    revel_model::ids::walk(std::slice::from_ref(n), &mut |x| {
+                        if let Node::Text { text } = x {
+                            t.push_str(text);
+                        }
+                    });
+                    short(
+                        t.split_whitespace().collect::<Vec<_>>().join(" ").as_str(),
+                        48,
+                    )
+                }),
                 animated: n.attrs().is_some_and(|attrs| {
                     attrs.iter().any(|a| {
                         a.name.starts_with("data-revel-")

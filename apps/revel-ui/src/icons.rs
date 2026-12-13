@@ -999,3 +999,39 @@ pub fn sound_off() -> AnyView {
 pub fn fullscreen() -> AnyView {
     svg(r#"<path d="M3 6V3h3M10 3h3v3M13 10v3h-3M6 13H3v-3"/>"#)
 }
+
+/// Lettres choisies dans un texte (portée « Sélection » du panneau Styles, D-233).
+pub fn text_select() -> AnyView {
+    svg(
+        r#"<path d="M2.5 4h11M2.5 8h3M10.5 8h3M2.5 12h7"/><rect x="5.5" y="6" width="5" height="4" rx="1"/>"#,
+    )
+}
+
+/// Effacer la mise en forme (T barré).
+pub fn clear_format() -> AnyView {
+    svg(r#"<path d="M4 3.5h8M8 3.5l-2 9M3 3l10 10"/>"#)
+}
+
+/// Exposant.
+pub fn superscript() -> AnyView {
+    svg(
+        r#"<path d="M2.5 5.5l6 7M8.5 5.5l-6 7M11 4.2c.2-.6.7-1 1.3-1 .8 0 1.3.5 1.3 1.1 0 1.1-2.6 1.6-2.6 3.2h2.6"/>"#,
+    )
+}
+
+/// Indice.
+pub fn subscript() -> AnyView {
+    svg(
+        r#"<path d="M2.5 3.5l6 7M8.5 3.5l-6 7M11 10.2c.2-.6.7-1 1.3-1 .8 0 1.3.5 1.3 1.1 0 1.1-2.6 1.6-2.6 3.2h2.6"/>"#,
+    )
+}
+
+/// Surlignage (marqueur).
+pub fn highlight() -> AnyView {
+    svg(r#"<path d="M9.5 2.5l4 4-6 6H3.5v-4zM2.5 14h11"/>"#)
+}
+
+/// Interlettrage.
+pub fn letter_spacing() -> AnyView {
+    svg(r#"<path d="M5 9.5 7 3.5l2 6M5.6 7.7h2.8M2 12.5h12M2 11v3M14 11v3"/>"#)
+}

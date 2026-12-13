@@ -246,6 +246,8 @@ pub fn CanvasArea(failed: RwSignal<bool>) -> impl IntoView {
             <Show when=move || ed.rulers.get()>
                 <Rulers/>
             </Show>
+            // Barre de mise en forme des lettres choisies (D-233).
+            <crate::styles::TextBar/>
             // Canevas des composants : retour à la page, nom du composant, transition des
             // variantes.
             {move || ed.comp.get().map(|c| view! { <ComponentBar id=c/> })}

@@ -2695,8 +2695,21 @@ component-bar = Открыть компонент
 format-bold = Жирный (Ctrl+B)
 format-italic = Курсив (Ctrl+I)
 format-link = Ссылка (пустой адрес: ссылка удаляется)
-format-span = Фрагмент: отдельно оформленный текст (затем выберите его в слоях)
 format-url = Адрес ссылки, Enter для подтверждения
+styles-mixed = Разные
+text-sel = Выделение
+text-sel-help = Настройки ниже применяются к выбранным буквам; Esc или × возвращает ко всему слою
+text-sel-leave = Вернуться ко всему слою
+text-clear-format = Очистить форматирование
+text-clear-format-help = Убрать форматирование выбранных букв (ссылки остаются)
+text-make-style = Создать стиль текста…
+text-bar = Форматирование текста
+text-more = Ещё
+text-sup = Надстрочный
+text-sub = Подстрочный
+text-highlight = Выделение цветом
+text-count-help = Выбранные буквы / буквы в тексте
+text-unlink = Убрать ссылку
 
 # Settings added after the site recreation (D-73)
 unit-deg = градусы
@@ -4573,6 +4586,12 @@ video-none = Нет видео
 audio-none = Нет звука
 video-tile-help = Щелчок: заменить видео. Правый щелчок: адрес, показать в медиа, удалить
 video-remove = Удалить видео
+bound-unlink-keep-file = Отвязать, оставить этот файл
+file-none = Нет файла
+bound-file-tile-help = Щелчок: выбрать другой файл, он сохранится в материале
+bound-unlink-keep-text = Отвязать, оставить этот текст
+bound-text-help = Изменено здесь, сохранено в источнике
+bound-text-menu = Связанное значение
 version-sum-texts = { $n ->
     [one] изменён { $n } текст
     [few] изменено { $n } текста

@@ -890,7 +890,9 @@ impl Core {
         let profile = revel_import::eleventy::load_profile(path)?;
         let (site, mut report) = revel_import::eleventy::import(path, &profile)?;
         let mut p = revel_project::Project::create(path, site)?;
-        report.warnings.extend(rebuild_for_ui(&mut p));
+        report
+            .warnings
+            .extend(rebuild_imported(&mut p, self.settings().classes));
         let summary = summarize(&p)?;
         self.touch_recent(&summary);
         Ok(ImportResult {
@@ -1730,6 +1732,48 @@ fn reference_source(p: &revel_project::Project, folder: &str, source: &str) -> S
 /// propriétés, réglages ; même rendu) : ce que l'interface ne pouvait pas modifier le devient.
 /// Rend une ligne du bilan (points restants), ou l'erreur si la reconstruction échoue (site
 /// importé gardé tel quel).
+/// Site importé remis dans la forme de l'interface ([`rebuild_for_ui`]), puis, quand les classes
+/// sont désactivées dans Revel (mode par défaut, D-178), passé aux styles par calque comme un
+/// modèle (D-207, D-232) : chaque élément porte ses réglages, styles de texte tirés des textes
+/// semblables. Les passes se répètent tant qu'il reste à convertir (une règle convertie peut en
+/// ouvrir une autre) ; le rendu est comparé avant et après par la conversion elle-même.
+pub fn rebuild_imported(p: &mut revel_project::Project, classes: bool) -> Vec<String> {
+    let mut out: Vec<String> = rebuild_for_ui(p).into_iter().collect();
+    if classes || std::env::var_os("REVEL_NO_FLATTEN").is_some() {
+        return out;
+    }
+    let before = revel_edit::convert::plan_layers(&p.site);
+    if before.is_empty() {
+        return out;
+    }
+    // Fidélité d'abord : une conversion qui changerait le rendu d'un élément n'est pas faite ;
+    // le site reste en classes et l'interface propose la conversion à l'ouverture (D-207).
+    if before.differences > 0 {
+        out.push(format!(
+            "styles par calque non appliqués : {} écarts de rendu prévus (Settings › Styles › Classes)",
+            before.differences
+        ));
+        return out;
+    }
+    for _ in 0..4 {
+        if revel_edit::convert::plan_layers(&p.site).is_empty() {
+            break;
+        }
+        if let Err(e) = per_layer(p) {
+            out.push(format!("styles par calque non appliqués : {e}"));
+            return out;
+        }
+    }
+    let after = revel_edit::convert::plan_layers(&p.site);
+    out.push(format!(
+        "styles par calque : {} calques, {} styles de texte ; {} règles gardées en classes",
+        before.layers,
+        before.text_styles.len(),
+        after.kept.len()
+    ));
+    out
+}
+
 pub fn rebuild_for_ui(p: &mut revel_project::Project) -> Option<String> {
     // `REVEL_NO_TOOLS` : constructions du site laissées telles quelles (comparaison du rendu).
     rebuild_for_ui_with(p, std::env::var_os("REVEL_NO_TOOLS").is_none())

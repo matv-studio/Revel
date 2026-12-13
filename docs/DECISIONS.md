@@ -4294,3 +4294,106 @@ couvrait pas l'adresse d'une vidéo, D-230 ne posait l'allure que sur le lecteur
   Native laissés), `values-e2e.mjs` (vidéo reliée dans la boucle de l'accueil du modèle Blog : tuile du
   champ, un seul champ, « Replace » écrit la fiche, allure Cinema montrée dans le canevas, « Advanced »,
   annulation).
+
+## D-232 — Import : site construit en styles par calque quand les classes sont désactivées (13/12/2026)
+
+Demande de l'utilisateur (13/12, site d'essai `able-kangaroo-355317.framer.app`) : « Il faut que l'import
+construise le site en style si le mode classe est désactivé ».
+
+- Tout import (dossier, lien, WordPress, Figma, Eleventy, projet construit) passe par
+  `rebuild_imported(p, classes)` : remise dans la forme de l'interface (D-157, D-178), puis, classes
+  désactivées dans Revel (défaut), passage aux styles par calque comme un modèle (D-207, D-214) : passes
+  répétées tant qu'il reste à convertir. Classes activées : site gardé en classes (inchangé).
+- **Fidélité d'abord** : si la conversion prévoit un écart de rendu (cascade rejouée), rien n'est fait,
+  le bilan le dit et l'interface propose la conversion à l'ouverture (D-207).
+- **Styles de texte nommés par rôle** : une classe technique d'un autre outil (`framer-*`, `w-*`, nom
+  produit) ne donne plus son nom au style (« Framer text 2 » → « Body », « Heading 1 », « Small »).
+- Mesure sur le site d'essai : 345 calques, 7 styles de texte, 25 règles gardées en classes (variantes
+  Framer : état, condition, parent) ; rendu comparé à 1440, 900 et 390 px : 320 éléments, 0 écart.
+- En suspens (tâches suivantes) : variantes Framer en états du calque ; styles de texte de Framer repris
+  sous leur nom ; vidéos Framer (lecture à l'entrée à l'écran) en outil vidéo ; images en images
+  optimisées.
+
+## D-233 — Édition du texte : nouveau regard, mise en forme d'une partie du texte (13/12/2026, maquettes validées)
+
+Demande de l'utilisateur (13/12) : « revoir le champ d'édition de texte dans le canvas et dans le panneau
+style, lui donner un fresh look et surtout la possibilité de changer le style gras italique, taille de la
+police etc. par lettre ». Maquettes `docs/maquettes/2026-12-13/texte-1` à `texte-5` (sombre et clair,
+`LISEZMOI-texte.md`) validées le 13/12.
+
+- Barre du canevas au-dessus des lettres choisies, aux couleurs de l'interface : style de texte, police,
+  graisse, taille, couleur | gras, italique, souligné, lien | plus (interlettrage, casse, exposant /
+  indice, surlignage, barré, créer un style de texte, effacer la mise en forme).
+- Panneau Styles pendant la modification : ligne « Selection “…” × » (Échap : retour au calque) ; champ
+  Text mis en forme avec sa barre et le nombre de lettres ; seule la section Texte (réglages de bloc
+  grisés) ; « Mixed » quand la sélection couvre des parties différentes.
+- Hors modification, le champ Text montre la mise en forme réelle.
+- Rangement : une partie mise en forme est un `<span>` (gras et italique : `<strong>`, `<em>`) qui porte ses
+  réglages (styles par calque ; classe propre en mode classes), sans calque séparé ; « Clear formatting »
+  le retire.
+
+Réalisation (13/12) :
+- **Barre dans l'interface, pas dans le canevas** : dessinée par Leptos (`styles/textbar.rs`) au-dessus des
+  lettres, d'après leur place envoyée par le canevas (`text_sel`) ; elle reprend les contrôles du panneau
+  Styles (même contexte `Sx`), donc les mêmes listes de polices et de graisses, le même sélecteur de couleur
+  (couleurs du site comprises), les deux thèmes et les 15 langues sans double. Pourquoi : une barre dans le
+  cadre aurait dû recopier tout cela en JavaScript, sans les jetons de la charte.
+- **Lettres choisies → `Sx` en portée « Sélection »** : lecture des valeurs dans `TextSel` (effectives,
+  réglées sur la partie, « Mixed »), écriture par messages au canevas (`format`, `format-tag`, `format-ts`,
+  `format-link`, `format-clear`, `edit-end`) ; rien n'est écrit avant la fin de la modification (une seule
+  étape d'annulation). Réglages du bloc entier (interligne, alignement, retour à la ligne…) grisés.
+- **Rangement** : partie = élément de mise en forme existant de même texte, sinon `span` ; ses réglages
+  (`data-rv-css`) vont dans la règle de sa classe propre (`text-span`, `bold-text`… ; la copie d'une partie
+  coupée en deux en reçoit une à elle), au point de rupture choisi ; style de texte posé par sa classe
+  (`data-rv-ts`). « Effacer la mise en forme » coupe les parties aux bornes et en sort les lettres (liens
+  gardés) ; les règles des classes devenues sans élément sont retirées.
+- **Mot du double-clic** : la barre paraît dessus et règle ce mot ; le panneau Styles reste sur le
+  calque (réglages, liaisons d'un composant) tant que des lettres ne sont pas choisies ou qu'un réglage
+  de la barre n'y est pas posé (`TextSel.picked`). Pourquoi : chaque modification commence par ce mot,
+  et le panneau ne doit pas perdre ses réglages de calque à chaque double-clic (essai de l'éditeur :
+  relier le texte d'un composant pendant sa modification).
+- **Focus dans l'interface** : la modification du texte continue quand la barre ou le panneau prend le
+  clavier ; elle se termine par Entrée, un clic ailleurs dans la page, le choix d'un autre calque, ou ×.
+- **Pas de calque à part** : un texte mis en forme (texte écrit directement dedans, ou mise en forme autre
+  qu'un lien ; `inline::is_text_host` ; un élément fait seulement de liens garde ses liens comme calques) est une feuille dans les calques (aperçu du texte
+  entier) ; un clic sur une partie dans le canevas choisit le texte entier.
+- **Champ Texte** : mise en forme visible (couleurs, gras…), barre au focus (gras, italique, souligné, barré,
+  effacer), nombre de lettres ; pendant la modification dans la page, il montre le texte en cours, lettres
+  choisies marquées, « 7 / 36 ».
+- **MCP** : `set_text` accepte `parts` (textes et parties avec `style`, `text_style`, `href`), même rangement.
+- **En suspens** : mise en forme par lettre dans une autre langue que la principale (les textes s'y traduisent
+  un par un) ; liens d'un texte riche venu des données (gras, italique et liens seulement).
+
+## D-234 — Balayage des outils : aucune expression visible ; sélection des vidéos et cadres ; vidéos de Framer (13/12/2026)
+
+Demande de l'utilisateur (13/12) : « je croyais qu'on avait déjà vérifié que ce genre d'erreur avec les
+medias ne pouvait pas se produire […] sur le reste des outils de l'app ». Cause relevée : D-229 et D-230
+vérifiaient les cas construits, pas chaque champ de l'interface qui peut montrer une valeur reliée, ni
+les fonctions « jumelles » (même réglage sur une autre sorte de nœud).
+
+- **Essai `tools/sweep-e2e.mjs`** (CI, après `values`) : douze sortes d'éléments reliées à un champ du
+  CMS dans la liste des articles du modèle Blog (image écrite et optimisée avec texte alternatif, vidéo
+  et image d'attente, son, cadre intégré, image de fond, lien composé, libellé accessible, lecteur vidéo,
+  média au survol, Lottie, modèle 3D) ; chacune choisie dans le canevas (vérifié), toutes les parties
+  du panneau Styles ouvertes, aucun champ ni texte visible avec `{{` ou `{%`.
+- **Corrigé d'après lui** : texte alternatif relié (image écrite et optimisée : valeur réelle, pastille,
+  modifiable et écrite là où elle est rangée, `boundval::text` ; le canevas repère aussi le texte
+  alternatif d'une image optimisée), image d'attente d'une vidéo (vignette, reliée ou non), adresse du
+  lecteur vidéo, fichier Lottie et modèle 3D reliés (vignette du fichier réel, `boundval::media`
+  étendu aux animations et modèles), libellé du lecteur écrit avec une donnée (texte et pastilles).
+- **Sélection dans le canevas** : un clic sur une vidéo ou un son à commandes, un cadre intégré
+  (`iframe`), un objet n'arrivait pas à l'élément (commandes du navigateur, cadre qui garde le clic) :
+  commandes et cadres sans effet dans le canevas, cadre retrouvé sous le pointeur.
+- **Fonctions jumelles** : liste tenue dans `docs/JUMELLES.md` (fonction, sortes de nœuds, essais) ;
+  règle ajoutée au `CLAUDE.md`.
+- **Vidéos de Framer à l'import** : réglages du composant « Video » lus dans les modules (`playing`,
+  `controls`, `loop`, `muted`), que la page publiée n'écrit pas ; repris par les attributs de l'outil
+  vidéo (lecture automatique sans le son, commandes, boucle). Avant : vidéos immobiles (site d'essai :
+  quatre vidéos noires).
+- Images importées : déjà optimisées à la publication comme les images écrites (D-226), sans conversion.
+- **« Recharger » de l'aperçu** (signalé le 13/12) : le cadre refait par l'interface avec la même
+  adresse était réutilisé tel quel, rien ne se rechargeait. L'interface demande maintenant à la page de
+  l'aperçu de se recharger (script de l'aperçu, `PREVIEW_RELOAD`) : la page où l'on a navigué est rendue de
+  nouveau depuis le document en cours ; essai dans `editor-e2e.mjs`.
+- En suspens : image d'attente d'une vidéo de Framer (adresse lue, fichier non copié) ; variantes de
+  Framer en états du calque ; allure du lecteur pour une vidéo agrandie dans la visionneuse.

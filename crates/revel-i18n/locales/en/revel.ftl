@@ -2611,8 +2611,21 @@ component-bar = Open component
 format-bold = Bold (Ctrl+B)
 format-italic = Italic (Ctrl+I)
 format-link = Link (empty address: link removed)
-format-span = Span: text styled separately (then select it in the layers)
 format-url = Link address, Enter to confirm
+styles-mixed = Mixed
+text-sel = Selection
+text-sel-help = Settings below apply to the selected letters; Esc or × returns to the whole layer
+text-sel-leave = Back to the whole layer
+text-clear-format = Clear formatting
+text-clear-format-help = Remove the formatting of the selected letters (links stay)
+text-make-style = Make a text style…
+text-bar = Text formatting
+text-more = More
+text-sup = Superscript
+text-sub = Subscript
+text-highlight = Highlight
+text-count-help = Selected letters / letters in the text
+text-unlink = Remove link
 
 # Settings added after the site recreation (D-73)
 unit-deg = degrees
@@ -4443,6 +4456,12 @@ video-none = No video
 audio-none = No sound
 video-tile-help = Click: replace with a video. Right-click: address, show in Media, remove
 video-remove = Remove the video
+bound-unlink-keep-file = Unlink, keep this file
+file-none = No file
+bound-file-tile-help = Click: choose another file, saved in its content
+bound-unlink-keep-text = Unlink, keep this text
+bound-text-help = Changed here, saved where it comes from
+bound-text-menu = Linked value
 version-sum-texts = { $n ->
     [one] { $n } text changed
    *[other] { $n } texts changed

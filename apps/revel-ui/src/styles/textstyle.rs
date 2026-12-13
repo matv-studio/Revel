@@ -103,6 +103,12 @@ pub fn TextStyleRow(sx: Sx) -> impl IntoView {
         }
     };
     let follow = move |class: Option<String>| {
+        // Lettres choisies (D-233) : le style se pose sur elles.
+        if untrack(|| sx.sel_mode()) {
+            sx.menu.set(None);
+            ed.post(serde_json::json!({ "type": "format-ts", "cls": class.unwrap_or_default(), "focus": true }));
+            return;
+        }
         let Some(t) = ed.selected_target() else {
             return;
         };
@@ -163,6 +169,10 @@ pub fn TextStyleRow(sx: Sx) -> impl IntoView {
     };
     let create = move |_| {
         sx.menu.set(None);
+        if untrack(|| sx.sel_mode()) {
+            style_from_selection(ui, ed);
+            return;
+        }
         // Valeurs effectives à l'ordinateur pour ce que la feuille ne donne pas.
         let desktop = sx.media.get_untracked().is_none();
         // Valeurs par défaut du navigateur laissées de côté ; interligne en pixels ramené à un
@@ -234,8 +244,15 @@ pub fn TextStyleRow(sx: Sx) -> impl IntoView {
             }),
         ));
     };
+    let mixed = move || {
+        sx.sel_mode()
+            && ed
+                .text_sel
+                .with(|t| t.as_ref().is_some_and(|t| t.ts.is_none()))
+    };
     let label = move || match cur.get() {
         Some((_, name)) => name,
+        None if mixed() => ui.tx("styles-mixed", &[]),
         None => ui.tx("textstyle-none", &[]),
     };
     view! {
@@ -284,7 +301,7 @@ pub fn TextStyleRow(sx: Sx) -> impl IntoView {
                                 }
                             </For>
                             {move || list.with(|l| !l.is_empty()).then(|| view! { <div class="menu-sep" role="separator"></div> })}
-                            {move || (cur.with(Option::is_some) && own.get()).then(|| view! {
+                            {move || (cur.with(Option::is_some) && own.get() && !sx.sel_mode()).then(|| view! {
                                 <button class="menu-item ts-action" role="menuitem" data-action="update" on:click=update>
                                     <span class="ts-item-icon">{icons::sync()}</span>
                                     <span class="ts-item-name">{move || ui.tx("textstyle-update", &[("name", cur.get().map(|c| c.1).unwrap_or_default())])}</span>
@@ -303,13 +320,13 @@ pub fn TextStyleRow(sx: Sx) -> impl IntoView {
                     </Pop>
                 </div>
                 <button class="icon-btn icon-btn--small ts-detach" title=ui.t("textstyle-detach") aria-label=ui.t("textstyle-detach")
-                    disabled=move || cur.with(Option::is_none)
+                    disabled=move || cur.with(Option::is_none) || sx.sel_mode()
                     on:click=detach>
                     {icons::unlink()}
                 </button>
             </div>
         </div>
-        <Show when=move || used.get().is_some()>
+        <Show when=move || used.get().is_some() && !sx.sel_mode()>
             <div class="style-row ts-used-row">
                 <span class="style-label ts-label"><span class="style-label-text">{ui.t("textstyle-used-by")}</span></span>
                 <div class="style-control">
@@ -320,4 +337,104 @@ pub fn TextStyleRow(sx: Sx) -> impl IntoView {
             </div>
         </Show>
     }
+}
+
+/// Style de texte créé d'après les lettres choisies (D-233) : nom demandé ; valeurs écrites du
+/// texte (style qu'il suit, réglages du calque, style des lettres) puis celles réglées sur les
+/// lettres, la couleur seulement si elle l'est ; le style est écrit avec la fin de la
+/// modification et les lettres le suivent.
+pub(crate) fn style_from_selection(ui: crate::Ui, ed: crate::editor::Ed) {
+    let media = ed.current_media();
+    let (here, part_ts) = ed
+        .text_sel
+        .with_untracked(|t| {
+            t.as_ref().map(|t| {
+                let here: Vec<(String, String)> = ts::PROPS
+                    .iter()
+                    .filter(|p| !t.mixed.iter().any(|m| m == *p))
+                    .filter_map(|p| Some((p.to_string(), t.here.get(*p)?.clone())))
+                    .collect();
+                (here, t.ts.clone().filter(|c| !c.is_empty()))
+            })
+        })
+        .unwrap_or_default();
+    let host = ed.selected_target();
+    let values: ts::ByMedia = ed
+        .doc
+        .with_untracked(|d| {
+            let d = d.as_ref()?;
+            let put = |vals: &mut ts::ByMedia, m: &Option<String>, p: &str, v: &str| {
+                let i = match vals.iter().position(|(x, _)| x == m) {
+                    Some(i) => i,
+                    None => {
+                        vals.push((m.clone(), Vec::new()));
+                        vals.len() - 1
+                    }
+                };
+                let l = &mut vals[i].1;
+                match l.iter_mut().find(|(q, _)| q == p) {
+                    Some(x) => x.1 = v.to_string(),
+                    None => l.push((p.to_string(), v.to_string())),
+                }
+            };
+            let mut vals: ts::ByMedia = Vec::new();
+            let mut layer: Vec<ts::ByMedia> = Vec::new();
+            if let Some(at) = &host
+                && let Ok(n) = revel_edit::address::node(d, at)
+            {
+                if let Some(st) = ts::style_of(d, &ts::node_classes(n)) {
+                    layer.push(ts::values_of(d, &st.class));
+                }
+                layer.push(ts::layer_values(d, at));
+            }
+            if let Some(c) = &part_ts {
+                layer.push(ts::values_of(d, c));
+            }
+            for by in layer {
+                for (m, l) in by {
+                    for (p, v) in l.iter().filter(|(p, _)| p != "color") {
+                        put(&mut vals, &m, p, v);
+                    }
+                }
+            }
+            for (p, v) in &here {
+                put(&mut vals, &media, p, v);
+            }
+            Some(vals)
+        })
+        .unwrap_or_default();
+    let n = ed
+        .doc
+        .with_untracked(|d| d.as_ref().map(|d| d.settings.text_styles.len()))
+        .unwrap_or(0)
+        + 1;
+    let initial = ui.now("textstyle-default-name", &[("n", n.to_string())]);
+    let initial = ed
+        .doc
+        .with_untracked(|d| d.as_ref().map(|d| ts::free_name(d, &initial)))
+        .unwrap_or(initial);
+    let taken = ui.now("textstyle-name-taken", &[]);
+    ui.ask.set(Some(
+        crate::dialog::Ask::input(
+            ui.now("textstyle-new", &[]),
+            ui.now("textstyle-name", &[]),
+            initial,
+            ui.now("textstyle-create", &[]),
+            move |name: String| {
+                let made = ed
+                    .doc
+                    .with_untracked(|d| d.as_ref().map(|d| ts::create(d, &name, &values)));
+                let Some((class, cmds)) = made else {
+                    return;
+                };
+                ed.pending_style.set(cmds);
+                ed.post(serde_json::json!({ "type": "format-ts", "cls": class, "focus": true }));
+            },
+        )
+        .with_check(move |v| {
+            ed.doc
+                .with_untracked(|d| d.as_ref().is_some_and(|d| ts::name_taken(d, v, None)))
+                .then(|| taken.clone())
+        }),
+    ));
 }

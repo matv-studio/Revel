@@ -2611,8 +2611,21 @@ component-bar = Komponente öffnen
 format-bold = Fett (Ctrl+B)
 format-italic = Kursiv (Ctrl+I)
 format-link = Link (leere Adresse: Link entfernt)
-format-span = Span: separat formatierter Text (dann in den Ebenen auswählen)
 format-url = Linkadresse, Enter zum Bestätigen
+styles-mixed = Gemischt
+text-sel = Auswahl
+text-sel-help = Die Einstellungen unten gelten für die ausgewählten Buchstaben; Esc oder × kehrt zur ganzen Ebene zurück
+text-sel-leave = Zurück zur ganzen Ebene
+text-clear-format = Formatierung entfernen
+text-clear-format-help = Formatierung der ausgewählten Buchstaben entfernen (Links bleiben)
+text-make-style = Textstil erstellen…
+text-bar = Textformatierung
+text-more = Mehr
+text-sup = Hochgestellt
+text-sub = Tiefgestellt
+text-highlight = Hervorhebung
+text-count-help = Ausgewählte Buchstaben / Buchstaben im Text
+text-unlink = Link entfernen
 
 # Settings added after the site recreation (D-73)
 unit-deg = Grad
@@ -4443,6 +4456,12 @@ video-none = Kein Video
 audio-none = Kein Ton
 video-tile-help = Klick: durch ein Video ersetzen. Rechtsklick: Adresse, in Medien zeigen, entfernen
 video-remove = Video entfernen
+bound-unlink-keep-file = Verknüpfung lösen, diese Datei behalten
+file-none = Keine Datei
+bound-file-tile-help = Klick: andere Datei wählen, im Inhalt gespeichert
+bound-unlink-keep-text = Verknüpfung lösen, diesen Text behalten
+bound-text-help = Hier geändert, an seiner Quelle gespeichert
+bound-text-menu = Verknüpfter Wert
 version-sum-texts = { $n ->
     [one] { $n } Text geändert
    *[other] { $n } Texte geändert

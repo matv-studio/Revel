@@ -779,6 +779,20 @@ pub fn video_player(ui: Ui, ed: Ed, at: &Target, node: &Node) -> Option<AnyView>
         }
     });
     let label_row = attr_holder(node, "aria-label").map(|(id, value)| {
+        // Libellé écrit avec une donnée (« Play {{ item.data.title }} ») : texte et pastilles de
+        // ses valeurs, jamais l'expression (13/12/2026).
+        if (value.contains("{{") || value.contains("{%"))
+            && let Some(ed_view) =
+                crate::boundattr::attr_editor(ui, ed, target(&id), "aria-label".into(), value.clone())
+        {
+            return view! {
+                <div class="field" data-row="player-label">
+                    <span class="label" title=ui.t("player-label-help")>{ui.t("tooltext-label")}</span>
+                    {ed_view}
+                </div>
+            }
+            .into_any();
+        }
         view! {
             <div class="style-row" data-row="player-label">
                 <span class="style-label" title=ui.t("player-label-help")><span class="style-label-text">{ui.t("tooltext-label")}</span></span>
@@ -790,6 +804,7 @@ pub fn video_player(ui: Ui, ed: Ed, at: &Target, node: &Node) -> Option<AnyView>
                 </div>
             </div>
         }
+        .into_any()
     });
     let base = ed.base.get_untracked().unwrap_or_default();
     let cover = cover_of(node).map(|c| Cover::Image(crate::library::thumb_src(&base, &c)));

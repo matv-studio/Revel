@@ -273,6 +273,16 @@ enum FromCanvas {
     SpacingFocus {
         prop: String,
     },
+    /// Texte en cours de modification (`slot` : son emplacement ; `None` : modification finie).
+    Editing {
+        #[serde(default)]
+        slot: Option<revel_edit::canvas::Slot>,
+    },
+    /// Lettres choisies dans le texte en cours de modification (D-233 ; `None` : fini).
+    TextSel {
+        #[serde(default)]
+        sel: Option<TextSel>,
+    },
     /// Textes rendus des éléments liés (calques : texte venu des données, sans l'expression).
     Previews {
         #[serde(default)]
@@ -293,6 +303,69 @@ pub struct TextItem {
     /// Texte mis en forme modifié d'un bloc : identifiant de l'élément (`text` : son HTML).
     #[serde(default)]
     pub host: Option<String>,
+    /// Le même, mise en forme visible (couleur, gras, italique…) pour le champ Texte (D-233).
+    #[serde(default)]
+    pub view: Option<String>,
+}
+
+/// Lettres choisies dans le texte en cours de modification (D-233), envoyées par le canevas :
+/// place, nombre, valeurs des réglages de texte et ce qui est réglé sur la partie choisie.
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+pub struct TextSel {
+    #[serde(default)]
+    pub text: String,
+    #[serde(default)]
+    pub count: u32,
+    #[serde(default)]
+    pub total: u32,
+    /// Parties réglables (texte de la page ; pas une valeur du site, pas un texte des données).
+    #[serde(default)]
+    pub styles: bool,
+    /// Texte riche venu des données (gras, italique et liens seulement).
+    #[serde(default)]
+    pub rich: bool,
+    /// Texte en cours, mise en forme visible, lettres choisies dans `<mark data-rv-sel>`.
+    #[serde(default)]
+    pub html: String,
+    /// Place des lettres choisies dans le cadre (`None` : curseur seul).
+    #[serde(default)]
+    pub rect: Option<SelRect>,
+    /// Valeurs effectives (les mélangées n'y sont pas).
+    #[serde(default)]
+    pub values: std::collections::HashMap<String, String>,
+    /// Valeurs réglées sur la partie choisie.
+    #[serde(default)]
+    pub here: std::collections::HashMap<String, String>,
+    #[serde(default)]
+    pub mixed: Vec<String>,
+    /// Mises en forme présentes sur toutes les lettres : bold, italic, underline, strike, sup,
+    /// sub, link.
+    #[serde(default)]
+    pub on: Vec<String>,
+    /// Style de texte des lettres (classe ; vide : aucun ; `None` : plusieurs).
+    #[serde(default)]
+    pub ts: Option<String>,
+    #[serde(default)]
+    pub href: Option<String>,
+    /// Lettres choisies par l'utilisateur (pas seulement le mot du double-clic, ou un réglage
+    /// déjà posé) : le panneau Styles passe alors en portée « Sélection ».
+    #[serde(default)]
+    pub picked: bool,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Deserialize)]
+pub struct SelRect {
+    pub x: f64,
+    pub y: f64,
+    pub w: f64,
+    pub h: f64,
+}
+
+impl TextSel {
+    /// Lettres choisies (pas seulement le curseur) dans un texte réglable par partie.
+    pub fn active(&self) -> bool {
+        self.styles && self.count > 0 && self.picked
+    }
 }
 
 /// Attribut de l'élément sélectionné relié à une donnée (D-229) : nom, expression, origine
@@ -571,6 +644,11 @@ pub struct Ed {
     pub hovered: RwSignal<Option<String>>,
     /// Textes modifiables de l'élément sélectionné (identifiant, textes), envoyés par le canevas.
     pub texts: RwSignal<(Option<String>, Vec<TextItem>)>,
+    /// Texte en cours de modification dans le canevas et lettres choisies (D-233).
+    pub text_sel: RwSignal<Option<TextSel>>,
+    /// Style de texte à créer avec la fin de la modification (« Créer un style de texte » sur des
+    /// lettres) : commandes du style, ajoutées avant celles du texte.
+    pub pending_style: RwSignal<Vec<Command>>,
     /// Attributs reliés de l'élément sélectionné, avec leur valeur affichée, et valeurs de tous
     /// ses attributs dans le canevas (D-229).
     #[allow(clippy::type_complexity)]
@@ -756,6 +834,9 @@ impl Ed {
                     | "model-view"
             )
         );
+        // Mise en forme des lettres choisies (D-233) : le texte reprend la main après un bouton
+        // de la barre ou du panneau (le cadre reçoit le focus, la saisie continue dans la page).
+        let focus = msg.get("focus").and_then(|v| v.as_bool()) == Some(true);
         if only_active {
             if let Some(f) = self.frame_el() {
                 post_to(&f, msg);
@@ -764,6 +845,9 @@ impl Ed {
             for (_, f) in self.frames_el() {
                 post_to(&f, msg.clone());
             }
+        }
+        if focus && let Some(f) = self.frame_el() {
+            let _ = f.focus();
         }
     }
 
@@ -2619,6 +2703,17 @@ impl Ed {
     /// Texte de la page mis en forme sur place : le nœud texte remplacé par du texte et des
     /// éléments (`strong`, `em`, `u`, `a`, `span`, `br`) ; dans une autre langue, texte seul.
     pub fn text_html_command(self, slot: &revel_edit::canvas::Slot, html: &str) -> Option<Command> {
+        let d = self.doc.get_untracked()?;
+        self.text_html_in(&d, slot, html)
+    }
+
+    /// La même, sur le site `d` (style de texte créé pendant la modification).
+    pub fn text_html_in(
+        self,
+        d: &Site,
+        slot: &revel_edit::canvas::Slot,
+        html: &str,
+    ) -> Option<Command> {
         use revel_edit::canvas::Slot;
         let tpl: web_sys::HtmlTemplateElement =
             wasm_bindgen::JsCast::dyn_into(document().create_element("template").ok()?).ok()?;
@@ -2631,92 +2726,63 @@ impl Ed {
         let Slot::Text { parent, index } = slot else {
             return None;
         };
+        let pieces = dom_pieces(&content);
+        let media = self.current_media();
+        let typo = d.settings.typography.as_deref() == Some("fr");
+        revel_edit::inline::set_text_pieces(d, parent, *index, &pieces, typo, media).ok()?
+    }
+
+    /// Commande d'un texte modifié, précédée du style de texte créé pendant la modification
+    /// (« Créer un style de texte » sur des lettres, D-233) : calculée sur le site où le style
+    /// existe déjà, pour que les lettres le suivent.
+    pub fn with_pending_style(self, f: impl FnOnce(&Site) -> Option<Command>) -> Option<Command> {
+        let pending = self.pending_style.get_untracked();
+        let mut d = self.doc.get_untracked()?;
+        if pending.is_empty() {
+            return f(&d);
+        }
+        self.pending_style.set(Vec::new());
+        let style = Command::Batch { commands: pending };
+        revel_edit::apply(&mut d, &style).ok()?;
+        let mut commands = vec![style];
+        commands.extend(f(&d));
+        Some(Command::Batch { commands })
+    }
+
+    /// Requête média du point de rupture choisi (`None` : de base).
+    pub fn current_media(self) -> Option<String> {
+        let bp = self.breakpoint.get_untracked();
         self.doc.with_untracked(|d| {
-            let d = d.as_ref()?;
-            let old = match revel_edit::address::list(d, parent).ok()?.get(*index)? {
-                revel_model::Node::Text { text } => text.clone(),
-                _ => return None,
-            };
-            let typo = d.settings.typography.as_deref() == Some("fr");
-            let mut taken = d.node_ids();
-            fn convert(
-                n: &web_sys::Node,
-                old: &str,
-                typo: bool,
-                taken: &mut std::collections::HashSet<String>,
-            ) -> Option<revel_model::Node> {
-                use wasm_bindgen::JsCast;
-                if n.node_type() == web_sys::Node::TEXT_NODE {
-                    let t = n.text_content().unwrap_or_default();
-                    let t = if typo {
-                        revel_edit::canvas::untypo(&t, old)
-                    } else {
-                        t
-                    };
-                    return (!t.is_empty()).then_some(revel_model::Node::Text { text: t });
-                }
-                let el = n.dyn_ref::<web_sys::Element>()?;
-                let tag = el.tag_name().to_ascii_lowercase();
-                if !matches!(tag.as_str(), "strong" | "em" | "u" | "a" | "span" | "br") {
-                    return None;
-                }
-                let attrs = ["href", "target", "class"]
-                    .iter()
-                    .filter_map(|a| {
-                        el.get_attribute(a).map(|v| revel_model::Attr {
-                            name: a.to_string(),
-                            value: Some(v),
-                            when: None,
-                        })
-                    })
-                    .collect();
-                let kids = el.child_nodes();
-                let children = (0..kids.length())
-                    .filter_map(|i| convert(&kids.item(i)?, old, typo, taken))
-                    .collect();
-                let id = revel_model::ids::fresh(taken);
-                taken.insert(id.clone());
-                Some(revel_model::Node::Element {
-                    id: Some(id),
-                    tag,
-                    attrs,
-                    children,
-                })
-            }
-            let kids = content.child_nodes();
-            let nodes: Vec<revel_model::Node> = (0..kids.length())
-                .filter_map(|i| convert(&kids.item(i)?, &old, typo, &mut taken))
-                .collect();
-            let mut it = nodes.into_iter();
-            let first = it.next()?;
-            let mut commands = vec![Command::Replace {
-                parent: parent.clone(),
-                index: *index,
-                node: first,
-            }];
-            for (i, node) in it.enumerate() {
-                commands.push(Command::Insert {
-                    parent: parent.clone(),
-                    index: index + 1 + i,
-                    node,
-                });
-            }
-            Some(Command::Batch { commands })
+            d.as_ref()?
+                .breakpoints
+                .iter()
+                .find(|b| b.id == bp)
+                .and_then(|b| b.media())
         })
     }
 
     /// Élément de texte mis en forme modifié d'un bloc (D-72), sur la page ou dans le panneau :
-    /// contenu remplacé, éléments existants repris par leur repère `data-rv`. Renvoie aussi le
-    /// span ajouté par la barre de mise en forme (un seul), à sélectionner. `None` : rien de
-    /// changé.
+    /// contenu remplacé, éléments existants repris par leur repère `data-rv`, réglages des
+    /// parties écrits dans leurs règles (D-233). `None` : rien de changé.
     pub fn rich_text_command(
         self,
         slot: &revel_edit::canvas::Slot,
         id: &str,
         html: &str,
-    ) -> Option<(Command, Option<String>)> {
+    ) -> Option<Command> {
+        let d = self.doc.get_untracked()?;
+        self.rich_text_in(&d, slot, id, html)
+    }
+
+    /// La même, sur le site `d`.
+    pub fn rich_text_in(
+        self,
+        d: &Site,
+        slot: &revel_edit::canvas::Slot,
+        id: &str,
+        html: &str,
+    ) -> Option<Command> {
         use revel_edit::canvas::Slot;
-        use revel_edit::inline::Piece;
         use wasm_bindgen::JsCast;
         let Slot::Text { parent, .. } = slot else {
             return None;
@@ -2727,55 +2793,14 @@ impl Ed {
             .dyn_into()
             .ok()?;
         tpl.set_inner_html(html);
-        fn pieces(n: &web_sys::Node) -> Vec<Piece> {
-            let kids = n.child_nodes();
-            (0..kids.length())
-                .filter_map(|i| kids.item(i))
-                .filter_map(|c| {
-                    if c.node_type() == web_sys::Node::TEXT_NODE {
-                        return Some(Piece::Text {
-                            text: c.text_content().unwrap_or_default(),
-                        });
-                    }
-                    let el = c.dyn_ref::<web_sys::Element>()?;
-                    Some(Piece::Element {
-                        tag: el.tag_name().to_ascii_lowercase(),
-                        id: el.get_attribute("data-rv"),
-                        class: el.get_attribute("class"),
-                        href: el.get_attribute("href"),
-                        target: el.get_attribute("target"),
-                        children: pieces(&c),
-                    })
-                })
-                .collect()
-        }
-        let pieces = pieces(&tpl.content());
+        let pieces = dom_pieces(&tpl.content());
+        let media = self.current_media();
         let at = revel_edit::Target {
             owner: parent.owner.clone(),
             node: id.to_string(),
         };
-        self.doc.with_untracked(|d| {
-            let d = d.as_ref()?;
-            let typo = d.settings.typography.as_deref() == Some("fr");
-            let cmd = revel_edit::inline::set_inline(d, &at, &pieces, typo).ok()??;
-            // Span nouveau : identifiant absent du document.
-            let taken = d.node_ids();
-            let mut spans = Vec::new();
-            if let Command::Replace { node, .. } = &cmd {
-                revel_model::ids::walk(std::slice::from_ref(node), &mut |n| {
-                    if let revel_model::Node::Element {
-                        id: Some(i), tag, ..
-                    } = n
-                        && tag == "span"
-                        && !taken.contains(i)
-                    {
-                        spans.push(i.clone());
-                    }
-                });
-            }
-            let span = (spans.len() == 1).then(|| spans.remove(0));
-            Some((cmd, span))
-        })
+        let typo = d.settings.typography.as_deref() == Some("fr");
+        revel_edit::inline::set_inline_at(d, &at, &pieces, typo, media).ok()?
     }
 
     /// Éléments de texte mis en forme modifiables d'un bloc, envoyés au canevas (aucun dans une
@@ -3230,6 +3255,8 @@ pub fn Editor(site: SiteSummary) -> impl IntoView {
         style_state: RwSignal::new(String::new()),
         hovered: RwSignal::new(None),
         texts: RwSignal::new((None, Vec::new())),
+        text_sel: RwSignal::new(None),
+        pending_style: RwSignal::new(Vec::new()),
         bound: RwSignal::new((None, Vec::new(), Vec::new())),
         previews: RwSignal::new(std::collections::HashMap::new()),
         col_labels: RwSignal::new(std::collections::HashMap::new()),
@@ -3561,7 +3588,9 @@ pub fn Editor(site: SiteSummary) -> impl IntoView {
                 | FromCanvas::Keyup { .. }
                 | FromCanvas::Pan { .. }
                 | FromCanvas::Zoom { .. }
-                | FromCanvas::Moved { .. } => {}
+                | FromCanvas::Moved { .. }
+                | FromCanvas::Editing { .. }
+                | FromCanvas::TextSel { .. } => {}
                 _ => return,
             }
         }
@@ -3752,23 +3781,16 @@ pub fn Editor(site: SiteSummary) -> impl IntoView {
                 }
             }
             FromCanvas::TextHtml { slot, html } => {
-                if let Some(cmd) = ed.text_html_command(&slot, &html) {
+                ed.text_sel.set(None);
+                let cmd = ed.with_pending_style(|d| ed.text_html_in(d, &slot, &html));
+                if let Some(cmd) = cmd {
                     ed.apply(ui, cmd, false);
                 }
             }
             FromCanvas::RichText { slot, id, html } => {
-                match ed.rich_text_command(&slot, &id, &html) {
-                    Some((cmd, span)) => {
-                        // Span créé par la barre de mise en forme : sélectionné, prêt à styler.
-                        if let Some(span) = span {
-                            ed.selected.set(Some(Selection {
-                                id: span,
-                                tag: "span".into(),
-                                label: crate::names::type_name(ui, "span"),
-                            }));
-                        }
-                        ed.apply(ui, cmd, false)
-                    }
+                ed.text_sel.set(None);
+                match ed.with_pending_style(|d| ed.rich_text_in(d, &slot, &id, &html)) {
+                    Some(cmd) => ed.apply(ui, cmd, false),
                     // Rien de changé (ou contenu refusé) : la page reprend son texte.
                     None => ed.refresh(),
                 }
@@ -3841,6 +3863,41 @@ pub fn Editor(site: SiteSummary) -> impl IntoView {
             FromCanvas::Previews { map } => {
                 if ed.previews.with_untracked(|m| *m != map) {
                     ed.previews.set(map);
+                }
+            }
+            FromCanvas::Editing { slot } => {
+                if slot.is_some() {
+                    // Classes des styles de texte (style d'une partie, D-233).
+                    let styles: Vec<String> = ed.doc.with_untracked(|d| {
+                        d.as_ref()
+                            .map(|d| {
+                                d.settings
+                                    .text_styles
+                                    .iter()
+                                    .map(|t| t.class.clone())
+                                    .collect()
+                            })
+                            .unwrap_or_default()
+                    });
+                    post_to(
+                        &from_frame,
+                        serde_json::json!({ "type": "text-tools", "styles": styles }),
+                    );
+                } else {
+                    ed.text_sel.set(None);
+                    ed.pending_style.set(Vec::new());
+                }
+            }
+            FromCanvas::TextSel { sel } => {
+                // Autre langue : textes traduits un par un, sans mise en forme des parties.
+                let sel = sel.map(|mut s| {
+                    if ed.lang_untracked().is_some() {
+                        s.styles = false;
+                    }
+                    s
+                });
+                if ed.text_sel.with_untracked(|t| *t != sel) {
+                    ed.text_sel.set(sel);
                 }
             }
             FromCanvas::Other => {}
@@ -4760,4 +4817,34 @@ fn SchemeSwitch() -> impl IntoView {
             </Show>
         </div>
     }
+}
+
+/// Contenu mis en forme de la page (barre de mise en forme, champ Texte) en morceaux : texte,
+/// éléments de mise en forme (repère `data-rv`, classes, lien), réglages posés sur une partie
+/// (`data-rv-css`) et style de texte choisi (`data-rv-ts`, D-233).
+pub fn dom_pieces(n: &web_sys::Node) -> Vec<revel_edit::inline::Piece> {
+    use revel_edit::inline::Piece;
+    use wasm_bindgen::JsCast;
+    let kids = n.child_nodes();
+    (0..kids.length())
+        .filter_map(|i| kids.item(i))
+        .filter_map(|c| {
+            if c.node_type() == web_sys::Node::TEXT_NODE {
+                return Some(Piece::Text {
+                    text: c.text_content().unwrap_or_default(),
+                });
+            }
+            let el = c.dyn_ref::<web_sys::Element>()?;
+            Some(Piece::Element {
+                tag: el.tag_name().to_ascii_lowercase(),
+                id: el.get_attribute("data-rv"),
+                class: el.get_attribute("class"),
+                href: el.get_attribute("href"),
+                target: el.get_attribute("target"),
+                css: el.get_attribute("data-rv-css"),
+                text_style: el.get_attribute("data-rv-ts"),
+                children: dom_pieces(&c),
+            })
+        })
+        .collect()
 }

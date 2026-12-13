@@ -474,7 +474,9 @@ impl Core {
         report.files = count_files(&dest);
         let mut p = revel_project::Project::create(&dest, site)?;
         // Site construit (Git) : reconstruit dans la forme de l'interface comme les autres imports.
-        report.warnings.extend(crate::rebuild_for_ui(&mut p));
+        report
+            .warnings
+            .extend(crate::rebuild_imported(&mut p, self.settings().classes));
         let summary = summarize(&p)?;
         self.touch_recent(&summary);
         Ok(ImportResult {

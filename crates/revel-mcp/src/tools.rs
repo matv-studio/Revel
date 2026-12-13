@@ -176,6 +176,29 @@ elements of the same container push each other). Lottie: `data-lottie=\"/media/x
 rotate|play|view:normals\"`. Same 3D model element in Marmoset format (preset `mview`, one tool in the \
 interface, format chosen in its settings): `data-mview=\"/media/x.mview\"`, \
 `data-mview-autostart|transparent|noui`, `data-mview-thumbnail`.\n\
+- Formatted text (letters styled apart, like in the canvas: select letters, then font, weight, size, color, \
+letter spacing, case, highlight, bold, italic, underline, strikethrough, superscript, subscript, link): `set_text` \
+with `parts` — plain strings and parts `{\"tag\": \"span\", \"text\": \"…\", \"style\": \"font-size: 56px; color: #c2410c\"}` \
+(tags strong, em, u, s, sup, sub, a with href, span, br; `inner: [\"em\"]` nests tags inside a part). A styled part is not a separate layer: it gets its own \
+class (`text-span`, `bold-text`…) whose rule holds its CSS, at the base or at `media`; `text_style` makes it follow \
+a text style of the site; giving the text again without a part (\"Clear formatting\") removes it and its rule. \
+Without the class mode, never style such parts with shared classes.\n\
+- Media (images, videos, sounds): an address bound to a CMS field or a property is written whole \
+(`src=\"{{ item.data.cover }}\"`, `src=\"{{ item.data.video }}\"` on a `<video>` or `<audio>`); the user sees and \
+replaces the real file from the panel, so never copy a field's file into a written address. Images are \
+optimised when the site is published (sizes, AVIF and WebP); `data-revel-native` on an image (written `<img>` or \
+`{% image %}`) publishes it as is (Styles › Image, lightning switched off); never optimise images by hand. \
+Framing without loss: `data-revel-crop=\"<x%> <y%> <zoom> [<radius px>]\"` (Styles › Image › Crop). On click \
+(Styles › On click, also Interactions): `data-revel-on=\"click zoom:<zoom|fade|none>:<gallery|one>:<caption+count|caption|count|->:<hex6@opacity|none> self\"` \
+enlarges the media in a viewer (gallery: the other enlarged media of the same section), `click open self` opens \
+the file; a media in a link follows the link. Video in the page: `<video>` with `controls`, `autoplay` (always \
+with `muted` and `playsinline`), `loop`, `muted`, `preload=\"none|metadata|auto\"`, `poster`; a background video \
+plays with `autoplay muted loop playsinline` and no `controls`. Player style, on a `<video controls>` or on the \
+video player box (`data-revel-video`): `data-revel-skin=\"minimal|cinema\"` (absent: the browser's controls) and \
+optional `data-revel-skin-opts=\"accent:#ffffff;bar:#10101099;icons:#ffffff;icon:line|solid;play:round|square|none;\
+size:64;shape:pill|square|wide;show:time,volume,fullscreen,speed;hide:2\"` (Styles › Playback › Style and \
+Advanced); Revel's controls replace the browser's on video files, YouTube and Vimeo keep their own player. A \
+file published to GitHub must stay under 100 MB (GitHub refuses larger files): compress long videos first.\n\
 - Page settings (title, description, share image, body class, theme, share type, publication date) and site settings (site name, \
 icons, organisation, RSS feeds, forms) are settings, not markup: Revel writes the `<head>`. Redirections \
 (old address, with or without `?parameters`, to a new one) are a site setting: `apply_commands` with \
@@ -336,12 +359,95 @@ pub struct StylesArg {
 
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
 pub struct SetTextArg {
-    /// Element id (its text is replaced; the element must contain only text).
+    /// Element id (its text is replaced; the element must contain only text, or text and
+    /// formatting parts when `parts` is given).
     pub id: String,
-    /// New text (plain text, no HTML).
+    /// New text (plain text, no HTML). Ignored when `parts` is given.
+    #[serde(default)]
     pub text: String,
+    /// Formatted text instead of `text`: plain strings and formatting parts, e.g.
+    /// ["Slow ", {"tag": "span", "inner": ["em"], "text": "stories", "style": "color: #c2410c; font-size: 56px"}, ", written on the road."].
+    /// A part with `style` gets its own class whose rule holds that CSS (like letters styled in the
+    /// canvas); existing parts are matched by `id` (kept with their classes). Part keys: `tag`
+    /// (strong, em, u, s, sup, sub, span, a, br, small, mark, code), `text`, `inner` (tags nested
+    /// inside, outermost first), `style` (CSS of the part; an empty value removes it), `text_style`
+    /// (class of a text style of the site, "" for none), `id`, `class`, `href`, `target`.
+    #[serde(default)]
+    pub parts: Option<Vec<Value>>,
+    /// Breakpoint media for the parts' CSS (e.g. "(max-width: 991px)"); omit for the base.
+    #[serde(default)]
+    pub media: Option<String>,
     #[serde(default)]
     pub site: Option<String>,
+}
+
+/// Piece of a formatted text (`set_text` `parts`): a plain string, or a formatting part (read
+/// from JSON values: no nested schema in the tool description).
+#[derive(Debug, Deserialize)]
+#[serde(untagged)]
+pub enum TextPart {
+    Text(String),
+    Part(FormattedPart),
+}
+
+/// Formatting part of a text: `strong`, `em`, `u`, `s`, `sup`, `sub`, `span`, `a`, `br`, `small`,
+/// `mark`, `code`.
+#[derive(Debug, Deserialize)]
+pub struct FormattedPart {
+    pub tag: String,
+    /// Its text.
+    #[serde(default)]
+    pub text: Option<String>,
+    /// Formatting tags nested inside the part, outermost first (e.g. ["em"] for italic letters
+    /// inside a sized span).
+    #[serde(default)]
+    pub inner: Vec<String>,
+    /// Id of an existing part (from get_node) to keep it with its classes.
+    #[serde(default)]
+    pub id: Option<String>,
+    /// CSS of this part only ("font-size: 56px; color: #c2410c"; an empty value removes it).
+    #[serde(default)]
+    pub style: Option<String>,
+    /// Text style class it follows (Settings › Styles, e.g. "ts-heading-1"); "" for none.
+    #[serde(default)]
+    pub text_style: Option<String>,
+    /// Class of a new part.
+    #[serde(default)]
+    pub class: Option<String>,
+    /// Link address and target (tag `a`).
+    #[serde(default)]
+    pub href: Option<String>,
+    #[serde(default)]
+    pub target: Option<String>,
+}
+
+impl TextPart {
+    fn piece(&self) -> revel_edit::inline::Piece {
+        use revel_edit::inline::Piece;
+        match self {
+            TextPart::Text(t) => Piece::Text { text: t.clone() },
+            TextPart::Part(p) => {
+                let mut children: Vec<Piece> = p
+                    .text
+                    .iter()
+                    .map(|t| Piece::Text { text: t.clone() })
+                    .collect();
+                for tag in p.inner.iter().rev() {
+                    children = vec![Piece::element(&tag.to_ascii_lowercase(), None, children)];
+                }
+                Piece::Element {
+                    tag: p.tag.to_ascii_lowercase(),
+                    id: p.id.clone(),
+                    class: p.class.clone(),
+                    href: p.href.clone(),
+                    target: p.target.clone(),
+                    css: p.style.clone(),
+                    text_style: p.text_style.clone(),
+                    children,
+                }
+            }
+        }
+    }
 }
 
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
@@ -1206,7 +1312,7 @@ impl Revel {
     }
 
     #[tool(
-        description = "Replace the text of an element that contains only text (heading, paragraph, button, link…)."
+        description = "Replace the text of an element that contains only text (heading, paragraph, button, link…). With `parts`, the text is formatted: bold, italic, underline, strikethrough, superscript, subscript, links, and spans whose own CSS (size, weight, font, color, letter spacing, case, highlight) is written as a class rule of that part — the way letters are styled in the canvas."
     )]
     async fn set_text(&self, Parameters(a): Parameters<SetTextArg>) -> CallToolResult {
         let d = match self.doc(&a.site).await {
@@ -1216,6 +1322,30 @@ impl Revel {
         let Some(t) = target_of(&d, &a.id) else {
             return fail(format!("No element #{}.", a.id));
         };
+        if let Some(parts) = &a.parts {
+            let parts: Vec<TextPart> = match parts
+                .iter()
+                .map(|v| serde_json::from_value(v.clone()))
+                .collect::<Result<_, _>>()
+            {
+                Ok(p) => p,
+                Err(e) => return fail(format!("parts: {e}")),
+            };
+            let pieces: Vec<revel_edit::inline::Piece> =
+                parts.iter().map(TextPart::piece).collect();
+            let typo = d.settings.typography.as_deref() == Some("fr");
+            return match revel_edit::inline::set_inline_at(&d, &t, &pieces, typo, a.media.clone()) {
+                Ok(Some(cmd)) => {
+                    self.apply(&a.site, cmd, &format!("Formatted text of #{} set", a.id))
+                        .await
+                }
+                Ok(None) => ok("Text unchanged."),
+                Err(e) => fail(format!(
+                    "#{}: {e} (formatted text needs an element holding only text and formatting parts).",
+                    a.id
+                )),
+            };
+        }
         let Ok(Node::Element { children, .. }) = address::node(&d, &t) else {
             return fail(format!("#{} is not an HTML element.", a.id));
         };

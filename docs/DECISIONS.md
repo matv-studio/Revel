@@ -4263,3 +4263,34 @@ Maquettes `docs/maquettes/2026-12-12` (`lecteur-*`) validées « tel quel ».
   rendu et recalculées sur place dans le canevas (`applySkin`).
 - Essais : `revel-model` (allures, relecture, bornes), `runtime-e2e.mjs` (Cinema réglé, Minimal, Native,
   vitesse, masquage, clavier), `values-e2e.mjs` (vignettes, « Advanced », réglages, canevas).
+
+## D-231 — Vidéo de la page : adresse en clair, allure du lecteur (13/12/2026)
+
+Demande de l'utilisateur (capture du 13/12, vidéo d'un projet MATV reliée au champ `video` du CMS) :
+« pourquoi j'ai encore le code et pas de choix de custom du player ? ». Deux oublis de la 1.0.3 : D-229 ne
+couvrait pas l'adresse d'une vidéo, D-230 ne posait l'allure que sur le lecteur à couverture (fonction
+« Player »). Choix de l'utilisateur : l'allure se règle **dans chaque vidéo** (pas de réglage du site).
+
+- **Adresse de la vidéo, un seul champ** : le champ « Video (address) » du haut de l'inspecteur n'est plus
+  montré pour une vidéo (reliée ou non) ; la « Source » du groupe « Playback » devient la vignette des médias
+  (charte § 6) : image tirée du film, nom, dimensions et durée, « Replace », menu. Reliée à une donnée : la
+  vignette du fichier réel du contenu affiché avec la pastille du champ (`boundval::media`, genre `Video`),
+  « Replace » écrit dans la fiche (`SetBound`). Un son relié (`<audio>`) a la même vignette.
+- **Allure sur la vidéo** (`data-revel-skin` et `data-revel-skin-opts` posés sur le `<video>`, mêmes
+  valeurs que D-230) : vignettes Native / Minimal / Cinema et « Advanced » sous « Playback controls », quand
+  les commandes sont montrées ; vignettes faites de l'image d'attente ou d'une image du film.
+- **Site** : le lecteur de Revel est un fichier à part (`revel-render/src/player.js`), placé dans
+  `revel-actions.js` à la construction. Une `<video controls data-revel-skin>` passe dans une boîte qui reprend
+  sa classe, son style et son identifiant (mise en page et règles inchangées), ses commandes sont posées
+  par-dessus ; un appui sur l'image lit ou met en pause. Vidéo sans commandes (fond animé) ou « Native » :
+  inchangée. Le script est ajouté aux pages qui portent `data-revel-skin`.
+- **Canevas** : le même dessin (`window.__revelPlayer`, servi devant `canvas.js`) est montré par-dessus la
+  vidéo dans le calque de l'éditeur, sans effet ; les commandes du navigateur y sont cachées.
+- Correction au passage : `video_options` lit les attributs par `Node::attrs()` (règle D-223).
+- **Champ vide d'un contenu** : « Replace » sur un média relié à un champ absent de l'en-tête du contenu
+  (projet sans vidéo) n'écrivait rien (`SetBound` ne trouvait pas la valeur) : le champ est ajouté par
+  `SetEntryField` ; annuler remet le fichier tel quel.
+- Essais : `runtime-e2e.mjs` (boîte, classe et style repris, Cinema, Minimal réglé, appui, fond animé et
+  Native laissés), `values-e2e.mjs` (vidéo reliée dans la boucle de l'accueil du modèle Blog : tuile du
+  champ, un seul champ, « Replace » écrit la fiche, allure Cinema montrée dans le canevas, « Advanced »,
+  annulation).

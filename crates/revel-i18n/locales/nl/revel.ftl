@@ -2071,6 +2071,8 @@ block-bound = Gekoppeld aan het item
 block-bound-text = Tekst
 block-bound-text-label = Tekst
 block-bound-image = Afbeelding
+block-bound-video = Video
+block-bound-audio = Geluid
 block-bound-link = Link
 block-bound-written = Geschreven tekst
 block-bound-none = Geen
@@ -4432,6 +4434,15 @@ image-use-address = Een adres gebruiken…
 image-use-address-ok = Gebruiken
 image-show-in-media = Tonen in Media
 image-remove = Afbeelding verwijderen
+picker-choose-audio = Kies een geluid uit de media
+bound-unlink-keep-video = Ontkoppelen, deze video houden
+bound-unlink-keep-audio = Ontkoppelen, dit geluid houden
+bound-video-tile-help = Klik: andere video kiezen, bewaard in de inhoud
+bound-audio-tile-help = Klik: ander geluid kiezen, bewaard in de inhoud
+video-none = Geen video
+audio-none = Geen geluid
+video-tile-help = Klik: vervangen door een video. Rechtsklik: adres, tonen in Media, verwijderen
+video-remove = Video verwijderen
 version-sum-texts = { $n ->
     [one] { $n } tekst gewijzigd
    *[other] { $n } teksten gewijzigd

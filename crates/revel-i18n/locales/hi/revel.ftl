@@ -2070,6 +2070,8 @@ block-bound = एंट्री से जुड़ा
 block-bound-text = टेक्स्ट
 block-bound-text-label = टेक्स्ट
 block-bound-image = इमेज
+block-bound-video = वीडियो
+block-bound-audio = ध्वनि
 block-bound-link = लिंक
 block-bound-written = लिखा हुआ टेक्स्ट
 block-bound-none = कोई नहीं
@@ -4428,6 +4430,15 @@ image-use-address = पता उपयोग करें…
 image-use-address-ok = उपयोग करें
 image-show-in-media = मीडिया में दिखाएँ
 image-remove = इमेज हटाएँ
+picker-choose-audio = मीडिया में से ध्वनि चुनें
+bound-unlink-keep-video = अलग करें, यह वीडियो रखें
+bound-unlink-keep-audio = अलग करें, यह ध्वनि रखें
+bound-video-tile-help = क्लिक: दूसरा वीडियो चुनें, उसकी सामग्री में सहेजा जाएगा
+bound-audio-tile-help = क्लिक: दूसरी ध्वनि चुनें, उसकी सामग्री में सहेजी जाएगी
+video-none = कोई वीडियो नहीं
+audio-none = कोई ध्वनि नहीं
+video-tile-help = क्लिक: वीडियो से बदलें। राइट-क्लिक: पता, मीडिया में दिखाएँ, हटाएँ
+video-remove = वीडियो हटाएँ
 version-sum-texts = { $n ->
     [one] { $n } टेक्स्ट बदला
    *[other] { $n } टेक्स्ट बदले

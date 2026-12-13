@@ -2070,6 +2070,8 @@ block-bound = Girdiye bağlı
 block-bound-text = Metin
 block-bound-text-label = Metin
 block-bound-image = Görsel
+block-bound-video = Video
+block-bound-audio = Ses
 block-bound-link = Bağlantı
 block-bound-written = Yazılı metin
 block-bound-none = Yok
@@ -4410,6 +4412,15 @@ image-use-address = Adres kullan…
 image-use-address-ok = Kullan
 image-show-in-media = Medyada göster
 image-remove = Görseli kaldır
+picker-choose-audio = Medyadan bir ses seçin
+bound-unlink-keep-video = Bağlantıyı kaldır, bu videoyu koru
+bound-unlink-keep-audio = Bağlantıyı kaldır, bu sesi koru
+bound-video-tile-help = Tıkla: başka bir video seç, içeriğine kaydedilir
+bound-audio-tile-help = Tıkla: başka bir ses seç, içeriğine kaydedilir
+video-none = Video yok
+audio-none = Ses yok
+video-tile-help = Tıklama: bir videoyla değiştir. Sağ tıklama: adres, Medyada göster, kaldır
+video-remove = Videoyu kaldır
 version-sum-texts = { $n ->
     [one] { $n } metin değişti
    *[other] { $n } metin değişti

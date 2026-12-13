@@ -794,6 +794,30 @@ fn textes_lies_ecrits_dans_leur_source() {
         revel_project::Project::open(&site).unwrap().site.pages[0].props["title"],
         "Bonjour"
     );
+    // Champ encore vide, absent de l'en-tête (vidéo ajoutée à un projet, D-231) : ajouté.
+    c.edit_apply(
+        &site,
+        Command::SetBound {
+            binding: Binding {
+                source: Source::Entry {
+                    folder: "contenus/projets".into(),
+                    file: "wattr".into(),
+                },
+                path: vec![k("video")],
+            },
+            value: "/media/film.webm".into(),
+        },
+        false,
+    )
+    .unwrap();
+    let md = std::fs::read_to_string(site.join("contenus/projets/wattr.md")).unwrap();
+    assert!(md.contains("video: /media/film.webm\n---"), "{md}");
+    c.edit_undo(&site).unwrap();
+    assert_eq!(
+        std::fs::read_to_string(site.join("contenus/projets/wattr.md")).unwrap(),
+        entry.replace("title: 'Wattr'", "title: 'Wattr, l''eau'"),
+        "annuler retire le champ ajouté"
+    );
     // Tout annuler : fichiers identiques octet pour octet.
     for _ in 0..3 {
         c.edit_undo(&site).unwrap();

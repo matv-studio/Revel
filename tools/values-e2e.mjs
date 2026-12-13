@@ -127,6 +127,66 @@ try {
   check('lien vers la page du contenu : pastille « Entry page », adresse réelle', href && href.pill === 'Entry page' && /^\/.+\/$/.test(href.v), JSON.stringify(href));
   if (shots) await page.screenshot({ path: `${shots}/valeurs-lien.png` });
 
+  // ---- vidéo reliée à un champ du contenu (D-231) : fichier réel en clair, un seul champ
+  // d'adresse, « Replace » écrit dans la fiche ; allure du lecteur sur la vidéo de la page.
+  {
+    const site0 = (await invoke('edit_open')).site;
+    const home = site0.pages.find((p) => (p.body || []).length && JSON.stringify(p.body).includes('featured__link'));
+    let loop = null;
+    const walk = (nodes) => { for (const x of nodes || []) { if (x.node === 'each' && JSON.stringify(x.children || []).includes('featured__link')) loop = x.id; for (const k of ['children', 'then', 'otherwise', 'empty']) walk(x[k]); } };
+    walk(home.body);
+    const film = await invoke('edit_import_media', { name: 'essai-film.webm', data: fs.readFileSync(new URL('./fixtures/essai.webm', import.meta.url)).toString('base64') });
+    await invoke('edit_apply', { command: { cmd: 'insert', parent: { owner: { kind: 'page', id: home.id }, node: loop, branch: 'children' }, index: 1,
+      node: { node: 'element', id: 'essaivid1', tag: 'video', attrs: [{ name: 'class', value: 'featured__video' }, { name: 'src', value: '{{ item.data.video }}' },
+        { name: 'controls' }, { name: 'muted' }, { name: 'playsinline' }, { name: 'style', value: 'display:block;width:100%;aspect-ratio:16/9;background:#000' }] } }, coalesce: false });
+    await until(() => frameOf().evaluate(() => !!document.querySelector('video.featured__video')));
+    // L'interface connaît la vidéo ajoutée (son calque) : choisie dans le canevas.
+    await page.click('.dock-tab[data-panel="layers"]').catch(() => {});
+    await until(async () => (await page.locator('.layers-tree .layer', { hasText: /^Video$/ }).count()) > 0, 15000);
+    await page.click('.dock-tab[data-panel="styles"]').catch(() => {});
+    await clickIn('video.featured__video');
+    const vt = '[data-panel="styles"] [data-role="bound-media"]';
+    const empty = await until(async () => {
+      const name = ((await page.textContent(`${vt} .image-tile-name`)) || '').trim();
+      const pill = ((await page.textContent(`${vt} .bound-pill`)) || '').trim();
+      return name && pill ? { name, pill } : false;
+    });
+    const labels = await page.$$eval('[data-panel="styles"] .label', (l) => l.filter((e) => e.offsetParent).map((e) => e.textContent.trim()));
+    const vcode = await page.$$eval('[data-panel="styles"] input', (l) => l.filter((i) => /\{\{/.test(i.value) && i.offsetParent).map((i) => i.value));
+    check('vidéo reliée : tuile du champ (« No video », pastille Video), un seul champ d\'adresse, aucune expression',
+      empty && empty.name === 'No video' && empty.pill === 'Video' && !labels.includes('Video (address)') && !labels.includes('Shown as') && labels.filter((x) => x === 'Source').length === 1 && vcode.length === 0,
+      JSON.stringify({ empty, labels, vcode }));
+    const before2 = readAll();
+    await page.click(`${vt} [data-action="bound-replace"]`);
+    await page.waitForSelector(`.picker-tile[data-url="${film.url}"]`);
+    await page.click(`.picker-tile[data-url="${film.url}"]`);
+    const wrote = await until(() => { const now = readAll(); const ch = Object.keys(now).filter((f) => now[f] !== before2[f]); return ch.length === 1 && now[ch[0]].includes(film.url) ? ch : false; });
+    const named = await until(async () => ((await page.textContent(`${vt} .image-tile-name`)) || '').trim() === 'essai-film.webm');
+    const thumb = await until(async () => !!(await page.$(`${vt} .image-tile .asset-thumb--video`)));
+    check('vidéo reliée : « Replace » écrit le fichier dans la fiche du contenu, nom et image du film montrés', wrote && named && thumb, JSON.stringify({ wrote, named, thumb }));
+    const vtiles = await until(async () => (await page.$$eval('[data-panel="styles"] [data-tool="video"] .skin-tile', (l) => l.map((t) => t.dataset.skin + (t.classList.contains('is-on') ? '*' : '')))).join(','));
+    check('vidéo de la page : trois allures (Native choisie) sous « Playback controls »', vtiles === 'native*,minimal,cinema', vtiles);
+    await page.click('[data-tool="video"] .skin-tile[data-skin="cinema"]');
+    const vid = await frameOf().evaluate(() => document.querySelector('video.featured__video').getAttribute('data-rv'));
+    const shownSkin = await until(() => frameOf().evaluate((id) => document.querySelector(`[data-rv="${id}"]`).getAttribute('data-revel-skin') === 'cinema'
+      && (window.__revelSkins() || []).includes(id), vid));
+    check('vidéo de la page : allure Cinema écrite, commandes de Revel montrées dans le canevas', shownSkin);
+    if (shots) {
+      await frameOf().evaluate(() => document.querySelector('video.featured__video').scrollIntoView({ block: 'center' })); await w(500);
+      await page.screenshot({ path: `${shots}/video-reliee.png` });
+    }
+    await page.click('[data-tool="video"] [data-row="player-advanced"] .switch');
+    await until(() => frameOf().evaluate((id) => /shape:pill/.test(document.querySelector(`[data-rv="${id}"]`).getAttribute('data-revel-skin-opts') || ''), vid));
+    await page.click('[data-tool="video"] [data-row="player-shape"] [data-value="player-wide"]');
+    const wide = await until(() => frameOf().evaluate((id) => /shape:wide/.test(document.querySelector(`[data-rv="${id}"]`).getAttribute('data-revel-skin-opts') || ''), vid));
+    check('vidéo de la page : réglages avancés de l\'allure (barre pleine largeur)', wide);
+    for (let i = 0; i < 6; i++) await invoke('edit_undo');
+    const restored = await until(() => JSON.stringify(readAll()) === JSON.stringify(before2) || JSON.stringify(readAll()) === JSON.stringify(before));
+    const gone = await until(() => frameOf().evaluate(() => !document.querySelector('video.featured__video')));
+    check('vidéo reliée : annulée, fiche du contenu remise', restored && gone, JSON.stringify({ restored, gone }));
+    fs.rmSync(path.join(siteDir, 'media/essai-film.webm'), { force: true });
+  }
+
   // ---- lecteur vidéo : allures
   const doc = (await invoke('edit_open')).site;
   const parent = { owner: { kind: 'page', id: doc.pages[0].id }, branch: 'children' };

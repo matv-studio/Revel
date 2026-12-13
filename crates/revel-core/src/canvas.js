@@ -158,7 +158,9 @@
     ".fbar button:hover{background:#3a3a3a}.fbar button.on{background:#6d8cff}.fbar svg{width:calc(16px*var(--k));height:calc(16px*var(--k))}" +
     ".fbar .fb-url{display:none;width:calc(200px*var(--k));height:calc(24px*var(--k));border:0;border-radius:calc(4px*var(--k));padding:0 calc(6px*var(--k));font:inherit;font-weight:400}" +
     ".fbar.is-link button{display:none}.fbar.is-link .fb-url{display:block}" +
-    "</style><div class='dim'></div><div class='spc'></div><div class='sval'></div>" +
+    // Commandes de Revel d'une vidéo de la page (D-231), sous les contours.
+    ".skin{position:fixed;display:none;overflow:hidden;pointer-events:none;z-index:2147483640}.skin *{pointer-events:none!important}" +
+    "</style><div class='skins'></div><div class='dim'></div><div class='spc'></div><div class='sval'></div>" +
     "<div class='box hover'></div><div class='extra'></div><div class='box sel'></div><div class='box drop'></div>" +
     "<div class='box line'></div><div class='tag'></div><div class='into'></div><div class='ghost'></div><div class='size'></div>" +
     "<div class='h h-e' data-axis='e'></div><div class='h h-s' data-axis='s'></div><div class='h h-se' data-axis='se'></div>";
@@ -170,6 +172,55 @@
   const sizeBox = root.querySelector(".size");
   const handles = [...root.querySelectorAll(".h")];
   document.documentElement.appendChild(host);
+  // Allure d'une vidéo de la page (D-231) : commandes de Revel montrées par-dessus, sans effet
+  // (même dessin que le site, `window.__revelPlayer`) ; celles du navigateur cachées.
+  const PL = window.__revelPlayer;
+  const skinLayer = root.querySelector(".skins");
+  const skinBoxes = new Map();
+  if (PL) {
+    PL.plCss(root);
+    const hideNative = document.createElement("style");
+    hideNative.setAttribute("data-rv-ui", "");
+    hideNative.textContent = "video[data-revel-skin=minimal][controls]::-webkit-media-controls," +
+      "video[data-revel-skin=cinema][controls]::-webkit-media-controls{display:none!important}";
+    document.head.appendChild(hideNative);
+  }
+  const drawSkins = () => {
+    if (!PL) return;
+    const seen = new Set();
+    for (const v of document.querySelectorAll("video[data-revel-skin][controls]")) {
+      const o = PL.skinOf(v);
+      if (!o) continue;
+      seen.add(v);
+      const key = [v.getAttribute("data-revel-skin"), v.getAttribute("data-revel-skin-opts"), v.duration, v.autoplay, v.muted].join("|");
+      let s = skinBoxes.get(v);
+      if (!s || s.key !== key) {
+        if (s) s.box.remove();
+        const box = document.createElement("div");
+        box.className = "skin";
+        box.setAttribute("data-skin-preview", v.getAttribute("data-rv") || "");
+        box.appendChild(PL.skinned(box, null, "", o, v, true).root);
+        skinLayer.appendChild(box);
+        s = { box, key };
+        skinBoxes.set(v, s);
+        if (!v.__rvSkinMeta) {
+          v.__rvSkinMeta = true;
+          v.addEventListener("loadedmetadata", () => redraw());
+        }
+      }
+      const r = v.getBoundingClientRect();
+      Object.assign(s.box.style, {
+        display: r.width && r.height ? "block" : "none",
+        left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px",
+        borderRadius: getComputedStyle(v).borderRadius,
+      });
+    }
+    for (const [v, s] of skinBoxes) {
+      if (!seen.has(v)) { s.box.remove(); skinBoxes.delete(v); }
+    }
+  };
+  // Essais : vidéos dont les commandes de Revel sont montrées (identifiants).
+  window.__revelSkins = () => [...skinBoxes.keys()].map((v) => v.getAttribute("data-rv"));
   // Cadre actif (plusieurs écrans côte à côte : un seul reçoit les poignées de taille).
   let active = true;
   // Autres éléments sélectionnés (identifiants), espacements montrés pour la sélection.
@@ -536,6 +587,7 @@
   };
 
   const draw = () => {
+    drawSkins();
     drawDim();
     drawSpacing();
     drawExtra();
@@ -2526,6 +2578,7 @@
       if (window.RevelMview) window.RevelMview.refresh();
       markEmpty();
       applyToolPreview();
+      redraw();
       for (const path of new Set(sheets)) reloadSheet(path);
       // Sélection retrouvée par son identifiant (l'interface la confirme sur `refreshed`).
       hovered = null;
@@ -2609,6 +2662,8 @@
             if (names.includes("data-revel-crop")) applyCrop(el, el.getAttribute("data-revel-crop"));
             // Allure du lecteur vidéo (D-230) : variables recalculées sur place (même calcul que le site).
             if (names.some((n) => n.startsWith("data-revel-skin"))) applySkin(el);
+            // Vidéo de la page (D-231) : aperçu de ses commandes refait.
+            if (el.tagName === "VIDEO" && names.some((n) => n.startsWith("data-revel-skin") || n === "controls" || n === "autoplay" || n === "muted")) redraw();
             if (el.__rvModel && window.RevelModel && names.some((n) => n.startsWith("data-model"))) window.RevelModel.update(el);
             // Animation Lottie : relue avec ses nouveaux réglages (fichier, lecture, boucle).
             const lottie = names.some((n) => n.startsWith("data-lottie"));

@@ -23,6 +23,18 @@ use std::sync::Arc;
 pub const CANVAS_JS: &str = include_str!("canvas.js");
 /// Adresse du script dans le canevas (préfixe réservé à Revel).
 pub const CANVAS_JS_URL: &str = "/__revel/canvas.js";
+
+/// Script du canevas, précédé du lecteur de Revel (aperçu des allures d'une vidéo, D-231) :
+/// `window.__revelPlayer`.
+fn canvas_script() -> &'static str {
+    static S: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+    S.get_or_init(|| {
+        format!(
+            "window.__revelPlayer=(function(){{\n{}\nreturn {{skinOf:skinOf,skinned:skinned,plCss:plCss}};}})();\n{CANVAS_JS}",
+            revel_render::actions::PLAYER
+        )
+    })
+}
 /// Image d'une page du canevas (vignette de la page d'accueil dans l'accueil de Revel) :
 /// modern-screenshot 4.7.0 (licence MIT, `vendor/modern-screenshot/`), chargé à la demande.
 pub const SHOT_JS: &str = include_str!("../vendor/modern-screenshot/modern-screenshot.js");
@@ -691,7 +703,7 @@ impl Core {
         if path == CANVAS_JS_URL && !preview {
             return Ok(Some(CanvasResponse::ok(
                 "text/javascript; charset=utf-8",
-                CANVAS_JS.as_bytes().to_vec(),
+                canvas_script().as_bytes().to_vec(),
             )));
         }
         if path == SHOT_JS_URL && !preview {

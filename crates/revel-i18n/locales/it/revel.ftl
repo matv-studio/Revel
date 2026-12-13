@@ -2072,6 +2072,8 @@ block-bound = Collegato alla voce
 block-bound-text = Testo
 block-bound-text-label = Testo
 block-bound-image = Immagine
+block-bound-video = Video
+block-bound-audio = Suono
 block-bound-link = Link
 block-bound-written = Testo scritto
 block-bound-none = Nessuno
@@ -4433,6 +4435,15 @@ image-use-address = Usa un indirizzo…
 image-use-address-ok = Usa
 image-show-in-media = Mostra in Media
 image-remove = Rimuovi l'immagine
+picker-choose-audio = Scegli un suono dai media
+bound-unlink-keep-video = Scollega, mantieni questo video
+bound-unlink-keep-audio = Scollega, mantieni questo suono
+bound-video-tile-help = Clic: scegli un altro video, salvato nel suo contenuto
+bound-audio-tile-help = Clic: scegli un altro suono, salvato nel suo contenuto
+video-none = Nessun video
+audio-none = Nessun suono
+video-tile-help = Clic: sostituisci con un video. Clic destro: indirizzo, mostra in Media, rimuovi
+video-remove = Rimuovi il video
 version-sum-texts = { $n ->
     [one] { $n } testo modificato
    *[other] { $n } testi modificati

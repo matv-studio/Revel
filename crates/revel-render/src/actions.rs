@@ -11,9 +11,17 @@ pub const URL: &str = "/assets/revel-actions.js";
 /// Script (source commentée).
 const SOURCE: &str = include_str!("actions.js");
 
+/// Lecteur aux commandes de Revel (D-230, D-231) : fonctions partagées avec l'aperçu du canevas.
+pub const PLAYER: &str = include_str!("player.js");
+
+/// Script complet (source commentée) : le lecteur à sa place.
+fn source() -> String {
+    SOURCE.replacen("  /*@player*/\n", PLAYER, 1)
+}
+
 /// Script sans commentaires ni indentation (le site publié).
 pub fn script() -> String {
-    strip(SOURCE)
+    strip(&source())
 }
 
 /// Source d'un script sans commentaires ni indentation.
@@ -47,6 +55,7 @@ pub fn uses(html: &str) -> bool {
         || html.contains(" data-revel-tabs")
         || html.contains(" data-revel-slider")
         || html.contains(" data-revel-video")
+        || html.contains(" data-revel-skin=")
         || html.contains(" data-revel-filters")
         || html.contains(" data-revel-toc")
         || html.contains(" data-revel-consent")

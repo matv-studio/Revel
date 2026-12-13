@@ -2071,6 +2071,8 @@ block-bound = Linked to the entry
 block-bound-text = Text
 block-bound-text-label = Text
 block-bound-image = Image
+block-bound-video = Video
+block-bound-audio = Sound
 block-bound-link = Link
 block-bound-written = Written text
 block-bound-none = None
@@ -4432,6 +4434,15 @@ image-use-address = Use an address…
 image-use-address-ok = Use
 image-show-in-media = Show in Media
 image-remove = Remove the image
+picker-choose-audio = Choose a sound from the media
+bound-unlink-keep-video = Unlink, keep this video
+bound-unlink-keep-audio = Unlink, keep this sound
+bound-video-tile-help = Click: choose another video, saved in its content
+bound-audio-tile-help = Click: choose another sound, saved in its content
+video-none = No video
+audio-none = No sound
+video-tile-help = Click: replace with a video. Right-click: address, show in Media, remove
+video-remove = Remove the video
 version-sum-texts = { $n ->
     [one] { $n } text changed
    *[other] { $n } texts changed

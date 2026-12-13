@@ -2139,6 +2139,8 @@ block-bound = Связано с записью
 block-bound-text = Текст
 block-bound-text-label = Текст
 block-bound-image = Изображение
+block-bound-video = Видео
+block-bound-audio = Звук
 block-bound-link = Ссылка
 block-bound-written = Написанный текст
 block-bound-none = Нет
@@ -4562,6 +4564,15 @@ image-use-address = Указать адрес…
 image-use-address-ok = Применить
 image-show-in-media = Показать в медиа
 image-remove = Удалить изображение
+picker-choose-audio = Выбрать звук из медиа
+bound-unlink-keep-video = Отвязать, оставить это видео
+bound-unlink-keep-audio = Отвязать, оставить этот звук
+bound-video-tile-help = Щелчок: выбрать другое видео, оно сохранится в материале
+bound-audio-tile-help = Щелчок: выбрать другой звук, он сохранится в материале
+video-none = Нет видео
+audio-none = Нет звука
+video-tile-help = Щелчок: заменить видео. Правый щелчок: адрес, показать в медиа, удалить
+video-remove = Удалить видео
 version-sum-texts = { $n ->
     [one] изменён { $n } текст
     [few] изменено { $n } текста

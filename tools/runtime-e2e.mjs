@@ -10,7 +10,9 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const { chromium } = createRequire(here + '/')('playwright');
 const dir = path.join(here, '../crates/revel-render/src');
 const shots = process.argv[2] || '';
-const actions = fs.readFileSync(path.join(dir, 'actions.js'), 'utf8');
+// Lecteur de Revel (D-231) posé à sa place, comme `actions::script`.
+const actions = fs.readFileSync(path.join(dir, 'actions.js'), 'utf8')
+  .replace('  /*@player*/\n', fs.readFileSync(path.join(dir, 'player.js'), 'utf8'));
 const anims = fs.readFileSync(path.join(dir, 'animations.js'), 'utf8');
 const rs = fs.readFileSync(path.join(dir, 'animations.rs'), 'utf8');
 const headSrc = rs.slice(rs.indexOf('const HEAD: &str = concat!('), rs.indexOf('\n);', rs.indexOf('const HEAD')));
@@ -441,6 +443,62 @@ ${box('pn', '')}</body></html>` });
     await page.screenshot({ path: `${shots}/lecteur-allures.png`, clip: { x: 0, y: 0, width: 520, height: 820 } });
   }
   check('lecteur : aucune erreur', errors.length === 0, errors.join(' | '));
+  await page.close();
+}
+
+// Vidéo de la page aux commandes de Revel (D-231) : boîte qui reprend classe, style et
+// identifiant ; commandes du navigateur retirées ; appui sur l'image : lecture puis pause ; vidéo
+// sans commandes (fond animé) laissée telle quelle ; « Native » : commandes du navigateur.
+{
+  const webm = fs.readFileSync(path.join(here, 'fixtures/essai.webm'));
+  const page = await browser.newPage({ viewport: { width: 1000, height: 900 } });
+  const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.route('http://revel.test/**', (r) => {
+    const u = r.request().url();
+    if (u.endsWith('/assets/revel-actions.js')) return r.fulfill({ contentType: 'text/javascript', body: actions });
+    if (u.endsWith('/v.webm')) return r.fulfill({ contentType: 'video/webm', body: webm });
+    return r.fulfill({ contentType: 'text/html; charset=utf-8', body: `<!doctype html><html lang="en"><head><script src="/assets/revel-actions.js" defer></script>
+<style>.film{width:480px;aspect-ratio:16/9;object-fit:cover;border-radius:12px;margin:0 0 20px}.grille>.film{display:block}</style></head><body>
+<div class="grille"><video id="vc" class="film" src="/v.webm" controls muted playsinline data-revel-skin="cinema" style="outline:1px solid red"></video>
+<video id="vm" class="film" src="/v.webm" controls data-revel-skin="minimal" data-revel-skin-opts="accent:#00ff88;bar:#00000000;icons:#ffffff;icon:line;play:none;size:56;shape:wide;show:time,volume,fullscreen;hide:2"></video>
+<video id="vb" class="film" src="/v.webm" autoplay muted loop playsinline data-revel-skin="cinema"></video>
+<video id="vn" class="film" src="/v.webm" controls></video></div></body></html>` });
+  });
+  await page.goto('http://revel.test/inline/'); await wait(page, 400);
+  const st = await page.evaluate(() => {
+    const host = document.getElementById('vc');
+    const v = host && host.querySelector(':scope > video');
+    const r = host.getBoundingClientRect();
+    return host && v && { tag: host.tagName, cls: host.className, style: host.getAttribute('style'), controls: v.controls, vcls: v.getAttribute('class'),
+      fit: getComputedStyle(v).objectFit, w: Math.round(r.width), h: Math.round(r.height), radius: getComputedStyle(host).borderRadius,
+      bar: !!host.querySelector('.rv-pl-bar .rv-pl-seek'), muted: host.querySelector('.rv-pl-bar .rv-pl-btn:nth-of-type(2)')?.getAttribute('aria-label'),
+      big: getComputedStyle(host.querySelector('.rv-pl-big')).display,
+      bg: !!document.querySelector('#vb').closest('.rv-pl-host'), bgControls: document.querySelector('#vb').controls,
+      native: document.querySelector('#vn').controls && !document.querySelector('#vn').closest('.rv-pl-host') };
+  });
+  check('vidéo de la page en Cinema : boîte avec classe, style et identifiant de la vidéo, commandes de Revel',
+    st && st.tag === 'DIV' && st.cls === 'film rv-pl-host' && /outline/.test(st.style) && !st.controls && st.vcls === null && st.fit === 'cover'
+      && st.w === 480 && st.h === 270 && st.radius === '12px' && st.bar && st.big === 'grid', JSON.stringify(st));
+  check('vidéo coupée au départ : bouton « Rétablir le son »', st && st.muted === 'Unmute', st && st.muted);
+  check('vidéo sans commandes (fond animé) et vidéo Native : laissées telles quelles', st && !st.bg && !st.bgControls && st.native, JSON.stringify(st));
+  await page.click('#vc', { position: { x: 60, y: 40 } });
+  const playing = await page.waitForFunction(() => { const v = document.querySelector('#vc video'); return v.currentTime > 0.3 && document.querySelector('#vc .rv-pl').classList.contains('is-playing'); },
+    null, { timeout: 8000 }).then(() => true).catch(() => false);
+  check('appui sur la vidéo : lecture', playing);
+  await page.click('#vc', { position: { x: 60, y: 40 } }); await wait(page, 200);
+  const paused = await page.evaluate(() => document.querySelector('#vc video').paused);
+  check('second appui : pause', paused);
+  const mm = await page.evaluate(() => {
+    const host = document.getElementById('vm');
+    return { line: !!host.querySelector('.rv-pl-line span'), accent: getComputedStyle(host.querySelector('.rv-pl')).getPropertyValue('--rv-pl-accent').trim(),
+      btns: [...host.querySelectorAll('.rv-pl-bar .rv-pl-btn')].map((b) => b.getAttribute('aria-label')).join() };
+  });
+  check('vidéo de la page en Minimal, réglages avancés : ligne, accent, son et plein écran', mm.line && mm.accent === '#00ff88' && mm.btns === 'Play,Mute,Full screen', JSON.stringify(mm));
+  if (shots) {
+    await page.hover('#vc'); await wait(page, 300);
+    await page.screenshot({ path: `${shots}/lecteur-video-page.png`, clip: { x: 0, y: 0, width: 520, height: 620 } });
+  }
+  check('vidéo de la page : aucune erreur', errors.length === 0, errors.join(' | '));
   await page.close();
 }
 

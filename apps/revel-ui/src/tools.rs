@@ -791,7 +791,9 @@ pub fn video_player(ui: Ui, ed: Ed, at: &Target, node: &Node) -> Option<AnyView>
             </div>
         }
     });
-    let skin_view = player_skin(ui, ed, at.clone(), node);
+    let base = ed.base.get_untracked().unwrap_or_default();
+    let cover = cover_of(node).map(|c| Cover::Image(crate::library::thumb_src(&base, &c)));
+    let skin_view = player_skin(ui, ed, at.clone(), attrs, Signal::stored(cover));
     Some(
         view! {
             <div class="insp-group player-settings" data-tool="video-player">
@@ -812,6 +814,14 @@ type SkinChoice = (
     Box<dyn Fn(&mut revel_model::player::Skin) + Send + Sync>,
 );
 
+/// Image des vignettes des allures : couverture du lecteur, image d'attente ou film d'une vidéo
+/// (adresses de vignette).
+#[derive(Clone)]
+pub(crate) enum Cover {
+    Image(String),
+    Video(String),
+}
+
 /// Image de couverture du lecteur (vignettes des allures).
 fn cover_of(n: &Node) -> Option<String> {
     match n {
@@ -824,11 +834,14 @@ fn cover_of(n: &Node) -> Option<String> {
 /// Allure du lecteur (D-230, maquette du 12/12/2026) : « Native », « Minimal », « Cinema » en
 /// vignettes ; « Advanced » (pas pour « Native ») : accent, barre, icônes, style des icônes,
 /// bouton de lecture, taille, forme de la barre, commandes montrées, masquage.
-fn player_skin(ui: Ui, ed: Ed, at: Target, node: &Node) -> AnyView {
+pub(crate) fn player_skin(
+    ui: Ui,
+    ed: Ed,
+    at: Target,
+    attrs: &[Attr],
+    cover: Signal<Option<Cover>>,
+) -> AnyView {
     use revel_model::player::{Play, SKIN_ATTR, SKIN_OPTS_ATTR, Shape, Skin};
-    let Node::Element { attrs, .. } = node else {
-        return ().into_any();
-    };
     let name = attr_of(attrs, SKIN_ATTR).unwrap_or_default();
     let name = if name == "minimal" || name == "cinema" {
         name
@@ -839,8 +852,6 @@ fn player_skin(ui: Ui, ed: Ed, at: Target, node: &Node) -> AnyView {
     let advanced = opts.is_some() && !name.is_empty();
     let skin = Skin::parse(&name, opts.as_deref());
     let at = StoredValue::new(at);
-    let base = ed.base.get_untracked().unwrap_or_default();
-    let cover = cover_of(node).map(|c| crate::library::thumb_src(&base, &c));
     // Allure choisie : réglages avancés retirés (ceux de la nouvelle allure).
     let set_name = move |n: &'static str| {
         let at = at.get_value();
@@ -868,13 +879,18 @@ fn player_skin(ui: Ui, ed: Ed, at: Target, node: &Node) -> AnyView {
         .into_iter()
         .map(|(id, key)| {
             let on = id == name;
-            let cover = cover.clone();
             view! {
                 <button type="button" role="radio" class="skin-tile" class:is-on=on aria-checked=on.to_string()
                     data-skin=if id.is_empty() { "native" } else { id } title=ui.tx(&format!("{key}-help"), &[])
                     on:click=move |_| { if !on { set_name(id) } }>
                     <span class="skin-tile__thumb" data-skin=if id.is_empty() { "native" } else { id }>
-                        {cover.map(|c| view! { <img src=c alt="" draggable="false"/> })}
+                        {move || cover.get().map(|c| match c {
+                            Cover::Image(c) => view! { <img src=c alt="" draggable="false"/> }.into_any(),
+                            // Vidéo sans image d'attente : une image du film (une seconde après le début).
+                            Cover::Video(c) => view! {
+                                <video src=format!("{c}#t=1") preload="metadata" prop:muted=true playsinline=true aria-hidden="true"></video>
+                            }.into_any(),
+                        })}
                         <span class="skin-tile__deco" aria-hidden="true"></span>
                     </span>
                     <span class="skin-tile__name">{ui.t(key)}</span>

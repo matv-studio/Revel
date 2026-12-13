@@ -9,6 +9,14 @@ Produite par `tools/etat-public.py`, mise à jour en même temps que la note (r�
 Mis à jour le 12/12/2026 (version 1.0.3 : liens vers une section dans une colonne qui défile, visionneuse, rien de nouveau dans les décisions ; fichiers d'une version allégés, SHA256SUMS.txt, D-224 ; images optimisées au niveau des autres images, essai de parité, version 1.0.2, D-223 ; vignette de l'accueil reprise à la publication et à la synchronisation, vidéos dans Médias, média au clic, version 1.0.1, D-222 ; publication dans `docs/` de la branche des sources, compte gardé, corrections de la 1.0.1, D-221 ; accordéon de MATV, volets ouverts par la sélection, D-220 ; essais de l'éditeur sur Eyecandy et défauts corrigés, D-219 ; relecture MATV, noms des icônes traduits, outil Previous / Next, import des collections, détails mineurs, D-218 ; outils d'Eyecandy refaits, aperçus du référencement, suppression définitive, D-217 ; suppression d'un site sous Windows, titre partagé, maquettes D-216 ; modèles par calque, D-214 ; Eyecandy Demo et site de démonstration, D-215 ; version 0.9.0). Section « Reprise » ajoutée le 21/10/2026 pour continuer
 dans un nouveau chat du projet « Sites Webs » sans perdre la façon de travailler.
 
+## 13/12/2026 (suite) : 1.0.4 — vidéo de la page (D-231)
+
+- **Demande** : vidéo d'un projet MATV reliée au CMS : `{{ video }}` encore visible, pas d'allure du lecteur
+  (fonction « Video »). Allure réglée dans chaque vidéo (choix de l'utilisateur).
+- **Fait** : D-231 (adresse en clair et un seul champ, allure sur `<video controls>`, lecteur partagé
+  `player.js` entre le site et le canevas).
+- **Essais** : `canvas-e2e.mjs` ajouté au `run-e2e.sh` du bloc-notes de session (il n'était lancé que par la CI).
+
 ## 13/12/2026 : 1.0.3 terminée (D-225 à D-230)
 
 - **Consigne** : les cinq derniers points faits en autonomie, CI lancée seulement à la fin, puis

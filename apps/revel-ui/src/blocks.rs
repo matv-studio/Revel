@@ -1176,12 +1176,8 @@ fn video_options(ui: Ui, ed: Ed, at: Target, attrs: Vec<Attr>) -> AnyView {
         let present = ed.doc.with_untracked(|d| {
             d.as_ref()
                 .and_then(|d| revel_edit::address::node(d, &at).ok())
-                .map(|n| match n {
-                    Node::Element { attrs, .. } => {
-                        attrs.iter().map(|a| a.name.clone()).collect::<Vec<_>>()
-                    }
-                    _ => Vec::new(),
-                })
+                .and_then(|n| n.attrs())
+                .map(|a| a.iter().map(|a| a.name.clone()).collect::<Vec<_>>())
                 .unwrap_or_default()
         });
         let commands: Vec<Command> = names
@@ -1247,6 +1243,87 @@ fn video_options(ui: Ui, ed: Ed, at: Target, attrs: Vec<Attr>) -> AnyView {
         );
     };
     let base = crate::library::canvas_base(ui, &ui.site_path().unwrap_or_default());
+    // Source (D-231) : vignette tirée du film, nom, dimensions et durée ; reliée à une donnée
+    // (champ d'un contenu) : le fichier réel du contenu affiché, en clair, changé là où il est rangé.
+    let dynamic = src.contains("{{") || src.contains("{%");
+    let source = if dynamic {
+        let expr = src
+            .trim()
+            .strip_prefix("{{")
+            .and_then(|r| r.strip_suffix("}}"))
+            .map(|e| e.trim().to_string())
+            .filter(|e| !e.contains("{{"))
+            .unwrap_or_else(|| src.clone());
+        crate::boundval::media(
+            ui,
+            ed,
+            crate::boundval::Media {
+                at: at.get_value(),
+                kind: revel_protocol::MediaKind::Video,
+                attr: src_attr,
+                label: "block-video-src",
+                help: Some("block-video-src-help"),
+            },
+            expr,
+            move |e: String| {
+                set_attr(
+                    src_attr,
+                    if e.contains("{{") || e.contains("{%") {
+                        e
+                    } else {
+                        format!("{{{{ {e} }}}}")
+                    },
+                )
+            },
+            move |v: String| set_attr(src_attr, v),
+            None,
+            None,
+        )
+    } else {
+        crate::inspector::media_tile(
+            ui,
+            ed,
+            crate::inspector::TileKind {
+                kind: revel_protocol::MediaKind::Video,
+                label: "block-video-src",
+                help: Some("block-video-src-help"),
+            },
+            src.clone(),
+            move || {
+                crate::library::pick_kind(ui, revel_protocol::MediaKind::Video, move |u| {
+                    set_attr(src_attr, u)
+                })
+            },
+            move |v: String| set_attr(src_attr, v),
+            None,
+            None,
+        )
+        .into_any()
+    };
+    // Allure du lecteur (D-231, comme le lecteur à couverture, D-230) : commandes de Revel à la
+    // place de celles du navigateur, quand les commandes sont montrées.
+    let controls = has("controls");
+    let skin = controls.then(|| {
+        let (poster, src, at_c) = (poster.clone(), src.clone(), at.get_value());
+        let cover = Signal::derive(move || {
+            let base = ed.base.get()?;
+            if !poster.trim().is_empty() {
+                return Some(crate::tools::Cover::Image(crate::library::thumb_src(
+                    &base,
+                    poster.trim(),
+                )));
+            }
+            let shown =
+                crate::boundval::shown_of(ed, &at_c, src_attr).unwrap_or_else(|| src.clone());
+            let shown = shown.trim();
+            (!shown.is_empty()
+                && !shown.contains("{{")
+                && !shown.contains("youtu")
+                && !shown.contains("vimeo.com"))
+            .then(|| crate::tools::Cover::Video(crate::library::thumb_src(&base, shown)))
+        });
+        crate::tools::player_skin(ui, ed, at.get_value(), &attrs, cover)
+    });
     let poster_thumb = {
         let p = poster.clone();
         move || {
@@ -1258,15 +1335,7 @@ fn video_options(ui: Ui, ed: Ed, at: Target, attrs: Vec<Attr>) -> AnyView {
     view! {
         <div class="insp-group">
             <p class="panel-title">{ui.t("block-video")}</p>
-            <div class="field">
-                <span class="label" title=ui.t("block-video-src-help")>{ui.t("block-video-src")}</span>
-                <span class="field-line">
-                    <input class="input" type="text" spellcheck="false" prop:value=src placeholder="/media/film.mp4"
-                        on:change=move |e| set_attr(src_attr, event_target_value(&e))/>
-                    <button type="button" class="icon-btn icon-btn--small" title=ui.t("picker-choose-video") aria-label=ui.t("picker-choose-video")
-                        on:click=move |_| crate::library::pick_kind(ui, revel_protocol::MediaKind::Video, move |u| set_attr(src_attr, u))>{icons::video()}</button>
-                </span>
-            </div>
+            {source}
             <div class="field">
                 <span class="label" title=ui.t("block-video-poster-help")>{ui.t("block-video-poster")}</span>
                 <span class="field-line">
@@ -1277,7 +1346,8 @@ fn video_options(ui: Ui, ed: Ed, at: Target, attrs: Vec<Attr>) -> AnyView {
                         on:click=move |_| crate::library::pick_media(ui, true, None, move |u| set_attr("poster", u))>{icons::image()}</button>
                 </span>
             </div>
-            {row("block-video-controls", &["controls"], has("controls"))}
+            {row("block-video-controls", &["controls"], controls)}
+            {skin.map(|v| view! { <div class="player-settings player-settings--inline" data-tool="video">{v}</div> })}
             {row("block-video-autoplay", &["autoplay", "muted", "playsinline"], has("autoplay"))}
             {row("block-video-loop", &["loop"], has("loop"))}
             {row("block-video-muted", &["muted"], has("muted"))}
@@ -5783,8 +5853,13 @@ fn bindings_in(
     let mut text: Option<TextBind> = None;
     let mut link_affix: Option<(String, String)> = None;
     match node {
-        // Image écrite (`<img src="{{ … }}">`) : même réglage qu'une image optimisée (D-229).
-        Node::Element { tag, attrs, .. } if tag.eq_ignore_ascii_case("img") => {
+        // Image écrite (`<img src="{{ … }}">`) : même réglage qu'une image optimisée (D-229) ;
+        // vidéo et son : leur fichier (D-231).
+        Node::Element { tag, attrs, .. }
+            if ["img", "video", "audio"]
+                .iter()
+                .any(|t| tag.eq_ignore_ascii_case(t)) =>
+        {
             let src = attr(attrs, "src")
                 .and_then(|a| a.value.clone())
                 .unwrap_or_default();
@@ -5865,6 +5940,12 @@ fn bindings_in(
     if slots.is_empty() {
         return None;
     }
+    // Vidéo ou son (D-231) : leur fichier se relie à un champ du même genre.
+    let media_tag: Option<&'static str> = match node {
+        Node::Element { tag, .. } if tag.eq_ignore_ascii_case("video") => Some("video"),
+        Node::Element { tag, .. } if tag.eq_ignore_ascii_case("audio") => Some("audio"),
+        _ => None,
+    };
     let cols = collections(ed);
     let at = StoredValue::new(at.clone());
     let prefix = StoredValue::new(prefix.clone());
@@ -5915,6 +5996,11 @@ fn bindings_in(
                         // Champ à plusieurs valeurs : pas un texte ni une image seule.
                         .filter(|f| !f.list)
                         .filter(|f| match slot {
+                            Slot::Src if media_tag.is_some() => {
+                                f.kind.is_none()
+                                    || matches!(f.kind.as_deref(), Some("file"))
+                                    || f.kind.as_deref() == media_tag
+                            }
                             Slot::Src | Slot::Bg => {
                                 matches!(f.kind.as_deref(), Some("image" | "file") | None)
                             }
@@ -6208,6 +6294,8 @@ fn bindings_in(
     let shape: Option<&'static str> = match node {
         Node::Image(_) => Some("image"),
         Node::Element { tag, .. } if tag.eq_ignore_ascii_case("img") => Some("image"),
+        // Vidéo, son : pas d'autre forme (D-231).
+        _ if media_tag.is_some() => None,
         Node::Element { tag, children, .. }
             if children
                 .iter()
@@ -6348,7 +6436,11 @@ fn bindings_in(
                 {slots.into_iter().map(|(slot, cur)| {
                     let key = match slot {
                         Slot::Text => "block-bound-text-label",
-                        Slot::Src => "block-bound-image",
+                        Slot::Src => match media_tag {
+                            Some("video") => "block-bound-video",
+                            Some(_) => "block-bound-audio",
+                            None => "block-bound-image",
+                        },
                         Slot::Href => "block-bound-link",
                         Slot::Bg => "block-bound-bg",
                     };

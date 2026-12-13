@@ -5680,7 +5680,7 @@ try {
     await status('à jour');
     const help = await page.getAttribute(`${card} .label:has-text("Recevoir les préversions")`, 'title');
     await page.click(`${card} .switch`);
-    await status('^Préversion 1\\.0\\.4-beta\\.1 disponible$');
+    await status('^Préversion 1\\.0\\.5-beta\\.1 disponible$');
     await page.waitForSelector('.update-pill');
     const pill = (await page.textContent('.update-pill')).trim();
     // Pastille (D-175) : fenêtre « installer et redémarrer », installation lancée à l'accord.
@@ -5690,7 +5690,7 @@ try {
     const stayed = (await page.$('.settings-nav')) !== null;
     await page.click('.dialog .btn--primary');
     await page.waitForFunction(() => window.__revelInstalled === true);
-    check('mise à jour : la pastille demande d\'installer et de redémarrer, puis installe', /Installer Revel 1\.0\.4-beta\.1 et redémarrer/.test(askTitle) && stayed, askTitle);
+    check('mise à jour : la pastille demande d\'installer et de redémarrer, puis installe', /Installer Revel 1\.0\.5-beta\.1 et redémarrer/.test(askTitle) && stayed, askTitle);
     const saved = await page.evaluate(() => window.__revelSettings?.prereleases === true);
     if (shots) await page.screenshot({ path: `${shots}/reglages-preversions.png` });
     await page.click(`${card} .switch`);
@@ -5699,7 +5699,7 @@ try {
     const off = await page.evaluate(() => window.__revelSettings?.prereleases === false);
     await page.evaluate(() => { window.__revelUpdates = false; });
     check('réglages : préversions demandées puis retirées (enregistrées, recherche relancée, « Préversion » dans la barre)',
-      !!help && pill === 'Préversion 1.0.4-beta.1' && saved && pillGone && off, pill);
+      !!help && pill === 'Préversion 1.0.5-beta.1' && saved && pillGone && off, pill);
   }
 
   // Réglages › Assistants IA (4.2, serveur simulé) : activation, port, clé, configurations.

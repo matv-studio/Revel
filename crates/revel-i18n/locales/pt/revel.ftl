@@ -2072,6 +2072,8 @@ block-bound = Vinculado à entrada
 block-bound-text = Texto
 block-bound-text-label = Texto
 block-bound-image = Imagem
+block-bound-video = Vídeo
+block-bound-audio = Som
 block-bound-link = Link
 block-bound-written = Texto digitado
 block-bound-none = Nenhum
@@ -4433,6 +4435,15 @@ image-use-address = Usar um endereço…
 image-use-address-ok = Usar
 image-show-in-media = Mostrar em Mídia
 image-remove = Remover a imagem
+picker-choose-audio = Escolher um som entre as mídias
+bound-unlink-keep-video = Desligar, manter este vídeo
+bound-unlink-keep-audio = Desligar, manter este som
+bound-video-tile-help = Clique: escolher outro vídeo, guardado no seu conteúdo
+bound-audio-tile-help = Clique: escolher outro som, guardado no seu conteúdo
+video-none = Sem vídeo
+audio-none = Sem som
+video-tile-help = Clique: substituir por um vídeo. Clique direito: endereço, mostrar em Mídia, remover
+video-remove = Remover o vídeo
 version-sum-texts = { $n ->
     [one] { $n } texto alterado
    *[other] { $n } textos alterados

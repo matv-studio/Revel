@@ -9,6 +9,7 @@ use crate::{Ui, icons};
 use leptos::prelude::*;
 use revel_edit::canvas::{Binding, Seg, Source};
 use revel_edit::{Command, Target};
+use revel_protocol::MediaKind;
 
 /// Attribut `name` de l'élément `at` relié à une donnée, avec sa valeur affichée (suivi).
 pub fn bound_of(ed: Ed, at: &Target, name: &str) -> Option<BoundAttr> {
@@ -126,8 +127,9 @@ fn file_name(url: &str) -> String {
         .unwrap_or_default()
 }
 
-/// Champs image d'un contenu : nom, libellé, valeur dans le contenu affiché.
-fn image_fields(b: &Binding) -> Vec<(String, String, String)> {
+/// Champs d'un contenu du même genre de média (image, vidéo, son) : nom, libellé, valeur dans le
+/// contenu affiché.
+fn media_fields(b: &Binding, kind: MediaKind) -> Vec<(String, String, String)> {
     let (Source::Entry { folder, file } | Source::EntryItem { folder, file }) = &b.source else {
         return Vec::new();
     };
@@ -142,7 +144,16 @@ fn image_fields(b: &Binding) -> Vec<(String, String, String)> {
         .unwrap_or_default();
     c.fields
         .iter()
-        .filter(|f| !f.list && matches!(f.kind.as_deref(), Some("image" | "file")))
+        .filter(|f| {
+            !f.list
+                && match f.kind.as_deref() {
+                    Some("file") => true,
+                    Some("image") => kind == MediaKind::Image,
+                    Some("video") => kind == MediaKind::Video,
+                    Some("audio") => kind == MediaKind::Audio,
+                    _ => false,
+                }
+        })
         .map(|f| {
             let v = data
                 .get(&f.name)
@@ -170,17 +181,64 @@ pub fn image(
     optim: Option<AnyView>,
     bind: Option<AnyView>,
 ) -> AnyView {
+    media(
+        ui,
+        ed,
+        Media {
+            at,
+            kind: MediaKind::Image,
+            attr: "src",
+            label: "image-label",
+            help: None,
+        },
+        expr,
+        set_expr,
+        set_literal,
+        optim,
+        bind,
+    )
+}
+
+/// Média relié : élément, genre de média, attribut de l'adresse, libellé et son aide.
+pub struct Media {
+    pub at: Target,
+    pub kind: MediaKind,
+    pub attr: &'static str,
+    pub label: &'static str,
+    pub help: Option<&'static str>,
+}
+
+/// Média (image, vidéo, son) dont l'adresse est une donnée : comme [`image`] ; une vidéo montre
+/// une image tirée du film, un son son icône.
+#[allow(clippy::too_many_arguments)]
+pub fn media(
+    ui: Ui,
+    ed: Ed,
+    m: Media,
+    expr: String,
+    set_expr: impl Fn(String) + Clone + Send + Sync + 'static,
+    set_literal: impl Fn(String) + Clone + Send + Sync + 'static,
+    optim: Option<AnyView>,
+    bind: Option<AnyView>,
+) -> AnyView {
+    let Media {
+        at,
+        kind,
+        attr,
+        label,
+        help,
+    } = m;
     let at = StoredValue::new(at);
     let expr = StoredValue::new(expr);
     let base = ed.base.get_untracked().unwrap_or_default();
     let reveal = crate::assets::media_revealer();
     // Donnée reliée et valeur affichée (adresse réelle du média) de l'image sélectionnée.
     let state = Memo::new(move |_| {
-        let b = at.with_value(|a| bound_of(ed, a, "src"));
+        let b = at.with_value(|a| bound_of(ed, a, attr));
         let value = b
             .as_ref()
             .map(|b| b.value.clone())
-            .or_else(|| at.with_value(|a| shown_of(ed, a, "src")))
+            .or_else(|| at.with_value(|a| shown_of(ed, a, attr)))
             .unwrap_or_default();
         (b, value)
     });
@@ -194,7 +252,7 @@ pub fn image(
         let cur = expr.get_value();
         if let Some(b) = &binding {
             let key = last_key(&b.path).unwrap_or("").to_string();
-            let fields = image_fields(b);
+            let fields = media_fields(b, kind);
             // Autre champ image du même contenu : `….data.icon` -> `….data.icon_dark`.
             if fields.len() > 1 && cur.ends_with(&format!(".{key}")) {
                 let stem = cur[..cur.len() - key.len()].to_string();
@@ -240,7 +298,7 @@ pub fn image(
         }
         let (v2, set_literal) = (value.clone(), set_literal.clone());
         items.push(
-            CtxItem::new(ui.now("bound-unlink-keep", &[]), move || {
+            CtxItem::new(ui.now(by_kind(kind, "bound-unlink-keep"), &[]), move || {
                 set_literal(v2.clone())
             })
             .icon(icons::unlink)
@@ -272,24 +330,29 @@ pub fn image(
     let menu = std::sync::Arc::new(menu);
     let menu_b = menu.clone();
     view! {
-        <div class="field image-tile-field is-bound" data-role="bound-image">
+        <div class="field image-tile-field is-bound" data-role=if kind == MediaKind::Image { "bound-image" } else { "bound-media" }>
             <div class="image-tile-head">
-                <span class="label">{ui.t("image-label")}</span>
+                <span class="label" title=help.map(|h| ui.t(h))>{ui.t(label)}</span>
                 {optim}
             </div>
             <div class="image-tile-row">
                 {move || {
                     let (b, value) = state.get();
                     let url = (!value.is_empty()).then(|| crate::library::thumb_src(&base, &value));
-                    let name = if value.is_empty() { ui.now("image-none", &[]) } else { file_name(&value) };
+                    let name = if value.is_empty() { ui.now(by_kind(kind, "image-none"), &[]) } else { file_name(&value) };
                     let binding = b.as_ref().map(|b| b.binding.clone());
                     let writable = binding.is_some();
                     // Média choisi : écrit dans la donnée.
                     let pick = move || {
                         let Some(binding) = binding.clone() else { return };
-                        crate::library::pick_image(ui, crate::library::media_shelf(ed), move |url| {
+                        let write = move |url: String| {
                             ed.apply(ui, Command::SetBound { binding: binding.clone(), value: url }, false);
-                        });
+                        };
+                        if kind == MediaKind::Image {
+                            crate::library::pick_image(ui, crate::library::media_shelf(ed), write);
+                        } else {
+                            crate::library::pick_kind(ui, kind, write);
+                        }
                     };
                     let (pick1, pick2) = (pick.clone(), pick.clone());
                     let pill = match b.as_ref().map(|b| &b.binding) {
@@ -299,14 +362,11 @@ pub fn image(
                     let title = value.clone();
                     let m = menu.clone();
                     view! {
-                        <button type="button" class="image-tile" title=ui.t(if writable { "bound-image-tile-help" } else { "bound-computed-help" })
-                            aria-label=ui.t("picker-choose-image") disabled=!writable
+                        <button type="button" class="image-tile" title=ui.t(if writable { by_kind(kind, "bound-image-tile-help") } else { "bound-computed-help" })
+                            aria-label=ui.t(choose_key(kind)) disabled=!writable
                             on:click=move |_| pick1()
                             on:contextmenu=move |e| { e.prevent_default(); m(e) }>
-                            {match url {
-                                Some(u) => view! { <img src=u alt="" draggable="false"/> }.into_any(),
-                                None => icons::image(),
-                            }}
+                            {media_thumb(kind, url, value.clone())}
                         </button>
                         <span class="image-tile-text">
                             <span class="image-tile-name" title=title>{name}</span>
@@ -333,6 +393,44 @@ pub fn image(
         </div>
     }
     .into_any()
+}
+
+/// Clé d'un texte propre au genre de média (« image » remplacé par « video » ou « audio » : clés
+/// `bound-unlink-keep-video`, `video-none`…).
+pub fn by_kind(kind: MediaKind, key: &'static str) -> &'static str {
+    match (kind, key) {
+        (MediaKind::Video, "bound-unlink-keep") => "bound-unlink-keep-video",
+        (MediaKind::Audio, "bound-unlink-keep") => "bound-unlink-keep-audio",
+        (MediaKind::Video, "image-none") => "video-none",
+        (MediaKind::Audio, "image-none") => "audio-none",
+        (MediaKind::Video, "bound-image-tile-help") => "bound-video-tile-help",
+        (MediaKind::Audio, "bound-image-tile-help") => "bound-audio-tile-help",
+        (MediaKind::Video, "image-tile-help") => "video-tile-help",
+        (MediaKind::Video, "image-remove") => "video-remove",
+        _ => key,
+    }
+}
+
+/// Libellé du choix d'un média de ce genre.
+pub fn choose_key(kind: MediaKind) -> &'static str {
+    match kind {
+        MediaKind::Video => "picker-choose-video",
+        MediaKind::Audio => "picker-choose-audio",
+        _ => "picker-choose-image",
+    }
+}
+
+/// Vignette d'un média dans un réglage : l'image, une image tirée du film, l'icône d'un son.
+pub fn media_thumb(kind: MediaKind, url: Option<String>, key: String) -> AnyView {
+    match (kind, url) {
+        (MediaKind::Video, Some(u)) => {
+            view! { <crate::mediaplay::VideoThumb src=u key=key/> }.into_any()
+        }
+        (MediaKind::Video, None) => icons::video(),
+        (MediaKind::Audio, _) => icons::audio(),
+        (_, Some(u)) => view! { <img src=u alt="" draggable="false"/> }.into_any(),
+        (_, None) => icons::image(),
+    }
 }
 
 /// Valeur affichée d'un attribut calculé (lien, attribut écrit avec des données) : en clair, sous

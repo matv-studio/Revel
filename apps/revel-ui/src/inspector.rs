@@ -8,6 +8,7 @@ use crate::{Ui, icons};
 use leptos::prelude::*;
 use revel_edit::{Command, Target};
 use revel_model::{Attr, ImageNode, Node};
+use revel_protocol::MediaKind;
 
 /// Chaîne littérale d'une expression (`"/media/a.jpg"` -> `/media/a.jpg`) ; `None` si c'est une
 /// vraie expression (variable, filtre…).
@@ -626,14 +627,21 @@ fn element_content(
                 </label>
             </div>
         })}
-        {(media && !hover_display).then(|| view! {
+        // Vidéo : rien ici, sa source est dans « Playback » (D-231).
+        {(media && !hover_display && lower != "video").then(|| view! {
             <div class="stack insp-content">
                 // Image du site : vignette, nom et dimensions (audit § 6, D-209) ; adresse écrite
                 // par le menu. Vidéo, son, adresse reliée à un contenu : champ d'adresse.
-                // Vidéo : source réglée par son groupe « Vidéo » (fichier, adresse, YouTube), un
-                // seul champ (audit § 5, D-209).
-                {if lower == "video" && !dynamic_src {
-                    ().into_any()
+                {if lower == "audio" && dynamic_src {
+                    // Son relié à une donnée (D-231) : le fichier réel, en clair.
+                    let (set_e, set_l) = (set_src.clone(), set_src.clone());
+                    let expr = src.trim().strip_prefix("{{").and_then(|r| r.strip_suffix("}}"))
+                        .map(|e| e.trim().to_string()).filter(|e| !e.contains("{{")).unwrap_or_else(|| src.clone());
+                    crate::boundval::media(ui, ed, crate::boundval::Media {
+                        at: crop_at.clone(), kind: MediaKind::Audio, attr: "src", label: "inspector-src-audio", help: None,
+                    }, expr,
+                        move |e: String| set_e("src", if e.contains("{{") || e.contains("{%") { e } else { format!("{{{{ {e} }}}}") }),
+                        move |v: String| set_l("src", v), None, None)
                 } else if is_img && !dynamic_src {
                     let set_src2 = set_src.clone();
                     let bind = crate::components::bind_button(ui, ed, &crop_at, crate::components::Bind::Src);
@@ -684,6 +692,45 @@ fn image_tile(
     bind: Option<AnyView>,
     optim: Option<AnyView>,
 ) -> impl IntoView {
+    media_tile(
+        ui,
+        ed,
+        TileKind {
+            kind: MediaKind::Image,
+            label: "image-label",
+            help: None,
+        },
+        src,
+        pick,
+        set,
+        bind,
+        optim,
+    )
+}
+
+/// Genre d'une vignette de média dans un réglage : genre, libellé et son aide.
+pub struct TileKind {
+    pub kind: MediaKind,
+    pub label: &'static str,
+    pub help: Option<&'static str>,
+}
+
+/// Vignette d'un média (image, vidéo) dans un réglage, à la place d'un champ d'adresse (charte
+/// § 6) : vignette (image tirée du film pour une vidéo), nom, dimensions (et durée), « Remplacer »
+/// et menu (choisir, adresse, montrer dans les médias, retirer).
+#[allow(clippy::too_many_arguments)]
+pub fn media_tile(
+    ui: Ui,
+    ed: Ed,
+    k: TileKind,
+    src: String,
+    pick: impl Fn() + Send + Sync + 'static,
+    set: impl Fn(String) + Clone + Send + Sync + 'static,
+    bind: Option<AnyView>,
+    optim: Option<AnyView>,
+) -> impl IntoView {
+    use crate::boundval::by_kind;
+    let TileKind { kind, label, help } = k;
     let pick = std::sync::Arc::new(pick);
     let (pick1, pick2, pick3) = (pick.clone(), pick.clone(), pick.clone());
     let src = src.trim().to_string();
@@ -695,8 +742,9 @@ fn image_tile(
         .next()
         .map(|n| n.split(['?', '#']).next().unwrap_or(n).to_string())
         .filter(|n| !n.is_empty())
-        .unwrap_or_else(|| ui.now("image-none", &[]));
+        .unwrap_or_else(|| ui.now(by_kind(kind, "image-none"), &[]));
     let size = RwSignal::new(None::<(u32, u32)>);
+    let length = RwSignal::new(None::<f64>);
     let src2 = src.clone();
     let reveal = crate::assets::media_revealer();
     let menu = move |e: leptos::ev::MouseEvent| {
@@ -707,12 +755,25 @@ fn image_tile(
         let reveal = reveal.clone();
         let p = pick1.clone();
         let items = vec![
-            CtxItem::new(ui.now("picker-choose-image", &[]), move || p()).icon(icons::image),
+            CtxItem::new(ui.now(crate::boundval::choose_key(kind), &[]), move || p()).icon(
+                if kind == MediaKind::Video {
+                    icons::video
+                } else {
+                    icons::image
+                },
+            ),
             CtxItem::new(ui.now("image-use-address", &[]), move || {
                 let set = set1.clone();
                 ui.ask.set(Some(crate::dialog::Ask::input(
                     ui.now("image-use-address", &[]),
-                    ui.now("inspector-src", &[]),
+                    ui.now(
+                        if kind == MediaKind::Video {
+                            "inspector-src-video"
+                        } else {
+                            "inspector-src"
+                        },
+                        &[],
+                    ),
                     cur.clone(),
                     ui.now("image-use-address-ok", &[]),
                     move |v: String| set(v.trim().to_string()),
@@ -722,40 +783,57 @@ fn image_tile(
             CtxItem::new(ui.now("image-show-in-media", &[]), move || reveal(&cur2))
                 .icon(icons::search)
                 .disabled(empty || cur2_external(&src2)),
-            CtxItem::new(ui.now("image-remove", &[]), move || set2(String::new()))
-                .icon(icons::trash)
-                .disabled(empty)
-                .danger()
-                .sep(),
+            CtxItem::new(ui.now(by_kind(kind, "image-remove"), &[]), move || {
+                set2(String::new())
+            })
+            .icon(icons::trash)
+            .disabled(empty)
+            .danger()
+            .sep(),
         ];
         open(ui, &e, items);
     };
     let menu2 = menu.clone();
     view! {
-        <div class="field image-tile-field">
+        <div class="field image-tile-field" data-role=if kind == MediaKind::Video { "media-tile" } else { "image-tile" }>
             // Éclair « optimisée » (D-226) sur la ligne du titre, à côté de la chaîne des
             // informations du site.
             <div class="image-tile-head">
-                <span class="label">{ui.t("image-label")}</span>
+                <span class="label" title=help.map(|h| ui.t(h))>{ui.t(label)}</span>
                 {optim}
             </div>
             <div class="image-tile-row">
-                <button type="button" class="image-tile" title=ui.t("image-tile-help") aria-label=ui.t("picker-choose-image")
+                <button type="button" class="image-tile" title=ui.t(by_kind(kind, "image-tile-help")) aria-label=ui.t(crate::boundval::choose_key(kind))
                     on:click=move |_| pick2() on:contextmenu=move |e| { e.prevent_default(); menu2(e) }>
-                    {match url {
-                        Some(u) => view! {
+                    {match (kind, url) {
+                        // Vidéo : image tirée du film ; dimensions et durée lues dans le fichier.
+                        (MediaKind::Video, Some(u)) => view! {
+                            <crate::mediaplay::VideoThumb src=u.clone() key=src.clone()/>
+                            <video class="is-hidden" src=u preload="metadata" prop:muted=true aria-hidden="true" on:loadedmetadata=move |e| {
+                                if let Some(v) = e.target().and_then(|t| wasm_bindgen::JsCast::dyn_into::<web_sys::HtmlVideoElement>(t).ok()) {
+                                    size.set((v.video_width() > 0).then(|| (v.video_width(), v.video_height())));
+                                    length.set(v.duration().is_finite().then(|| v.duration()));
+                                }
+                            }></video>
+                        }.into_any(),
+                        (MediaKind::Video, None) => icons::video(),
+                        (_, Some(u)) => view! {
                             <img src=u alt="" draggable="false" on:load=move |e| {
                                 if let Some(i) = e.target().and_then(|t| wasm_bindgen::JsCast::dyn_into::<web_sys::HtmlImageElement>(t).ok()) {
                                     size.set(Some((i.natural_width(), i.natural_height())));
                                 }
                             }/>
                         }.into_any(),
-                        None => icons::image(),
+                        (_, None) => icons::image(),
                     }}
                 </button>
                 <span class="image-tile-text">
                     <span class="image-tile-name" title=src.clone()>{name}</span>
-                    <span class="image-tile-meta">{move || size.get().map(|(w, h)| format!("{w} × {h}")).unwrap_or_default()}</span>
+                    <span class="image-tile-meta">{move || {
+                        let dims = size.get().map(|(w, h)| format!("{w} × {h}"));
+                        let len = length.get().map(crate::mediaplay::clock);
+                        [dims, len].into_iter().flatten().collect::<Vec<_>>().join(" · ")
+                    }}</span>
                 </span>
                 <button type="button" class="btn btn--small" on:click=move |_| pick3()>{ui.t(if empty { "image-choose" } else { "image-replace" })}</button>
                 {bind}

@@ -125,6 +125,26 @@ fn exec(
                     if let Some(c) = created {
                         let _ = exec(project, site, &c);
                     }
+                    // Champ d'un contenu encore vide, absent de son en-tête (une vidéo ajoutée à
+                    // un projet qui n'en avait pas, D-231) : ajouté ; annuler remet le fichier.
+                    if let revel_edit::canvas::Binding {
+                        source: revel_edit::canvas::Source::Entry { folder, file },
+                        path,
+                    } = binding
+                        && let [revel_edit::canvas::Seg::Key(key)] = path.as_slice()
+                        && let Ok(inv) = exec(
+                            project,
+                            site,
+                            &Command::SetEntryField {
+                                folder: folder.clone(),
+                                file: file.clone(),
+                                key: key.clone(),
+                                value: Some(serde_json::Value::String(value.clone())),
+                            },
+                        )
+                    {
+                        return Ok(inv);
+                    }
                     Err(revel_edit::EditError::Bound(e))
                 }
             }

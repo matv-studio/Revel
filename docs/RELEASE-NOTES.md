@@ -3,6 +3,16 @@
 Release notes, in English. Each version's notes also live in `docs/notes/vX.Y.Z.md`, which the draft
 release takes automatically when the installers are built; the draft is published by the maintainer.
 
+## v1.0.5
+
+Revel 1.0.5 fixes the video player on sites published from Windows.
+
+### Fixed
+- **Video player on the published site (Windows)**. With Revel 1.0.4 for Windows, a video set to the
+  **Minimal** or **Cinema** player style kept the browser's own controls on the published site (the
+  canvas showed the right player). The site script was built without the player. Publish your site again
+  with 1.0.5 to get the Revel player. macOS and Linux were not affected.
+
 ## v1.0.4
 
 Revel 1.0.4 brings letter-by-letter text formatting, shows every linked value in clear (videos first),

@@ -17,7 +17,7 @@ mod sections;
 mod textbar;
 mod textstyle;
 
-pub(crate) use color::ColorInput;
+pub(crate) use color::{ColorInput, site_color_css};
 pub use ctx::watched;
 pub(crate) use ctx::{bp_name, find_rule, style_command};
 

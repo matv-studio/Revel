@@ -40,6 +40,22 @@ impl Session {
         self.saved_mtime = mtime(&self.project.dir);
         Ok(())
     }
+
+    /// `site.revel.json` modifié hors de Revel depuis le dernier enregistrement (Pages CMS, script,
+    /// éditeur de texte, autre ordinateur) : relu avant toute modification, pour ne pas l'écraser
+    /// avec le document gardé en mémoire (D-236). L'historique repart de zéro, comme à la
+    /// réouverture ; l'interface relit le document au relevé suivant (révision changée).
+    fn refresh_if_changed(&mut self) -> Result<bool> {
+        let now = mtime(&self.project.dir);
+        if self.saved_mtime.is_none() || now.is_none() || now == self.saved_mtime {
+            return Ok(false);
+        }
+        self.project = Project::open(&self.project.dir)?;
+        self.history = History::default();
+        self.revision += 1;
+        self.saved_mtime = now;
+        Ok(true)
+    }
 }
 
 /// Exécutant des commandes d'une session : `SetBound` écrit la source de la valeur (fichier de
@@ -851,6 +867,7 @@ impl Core {
         f: impl FnOnce(&mut Project) -> Result<()>,
     ) -> Result<()> {
         self.with_session(path, |s| {
+            s.refresh_if_changed()?;
             f(&mut s.project)?;
             s.save()
         })
@@ -926,6 +943,7 @@ impl Core {
         group: Option<&str>,
     ) -> Result<EditState> {
         self.with_session(path, |s| {
+            s.refresh_if_changed()?;
             // Texte lié saisi dans le canevas : sans la typographie de la page si la source ne
             // l'utilisait pas.
             let cmd = match cmd {
@@ -981,6 +999,7 @@ impl Core {
 
     pub fn edit_undo(&self, path: &Path) -> Result<EditState> {
         self.with_session(path, |s| {
+            s.refresh_if_changed()?;
             let project = &s.project;
             let mut site = project.site.clone();
             let applied = s
@@ -998,6 +1017,7 @@ impl Core {
 
     pub fn edit_redo(&self, path: &Path) -> Result<EditState> {
         self.with_session(path, |s| {
+            s.refresh_if_changed()?;
             let project = &s.project;
             let mut site = project.site.clone();
             let applied = s

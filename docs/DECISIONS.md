@@ -4397,3 +4397,49 @@ les fonctions « jumelles » (même réglage sur une autre sorte de nœud).
   nouveau depuis le document en cours ; essai dans `editor-e2e.mjs`.
 - En suspens : image d'attente d'une vidéo de Framer (adresse lue, fichier non copié) ; variantes de
   Framer en états du calque ; allure du lecteur pour une vidéo agrandie dans la visionneuse.
+
+## D-235 — Lecteur absent des sites construits sous Windows : fins de ligne (13/12/2026, version 1.0.5)
+
+Signalé par l'utilisateur (13/12, capture du site MATV publié, navigation privée) : les vidéos du portfolio
+gardent les commandes du navigateur au lieu du lecteur Minimal réglé (D-231).
+
+- **Cause** : `revel-actions.js` publié (Revel 1.0.4 pour Windows) contient l'appel du lecteur mais pas ses
+  fonctions (`skinOf`… absentes, 75 Ko contre 88 Ko construit sous Linux) ; erreur à l'exécution, vidéo
+  laissée telle quelle. Le lecteur est placé dans le script par `replacen("  /*@player*/\n", …)` ; les
+  machines Windows de GitHub Actions extraient le dépôt avec `core.autocrlf=true`, `actions.js` y a des
+  fins de ligne `\r\n` et la marque n'est pas trouvée. Le canevas (lecteur servi seul) n'était pas
+  touché ; macOS et Linux non plus.
+- **Correction** : la ligne de la marque est remplacée quelle que soit la fin de ligne (`with_player`) ;
+  `.gitattributes` (`* text=auto eol=lf`) : fins de ligne Unix dans toute extraction, pour tous les
+  fichiers lus par `include_str!`. Essai `lecteur_dans_le_script` (script publié avec le lecteur, source
+  en `\r\n` comprise).
+- Relevé des autres lectures de fichiers inclus par des motifs contenant `\n` : aucune autre (textes
+  littéraux du code seulement).
+- Site déjà publié avec 1.0.4 pour Windows : le publier de nouveau avec 1.0.5.
+
+## D-236 — 1.0.5 : couleurs du site dans le lecteur, site modifié hors de Revel, voisin d'une liste filtrée, info-bulle au clavier (14/12/2026)
+
+Relevés sur le site MATV (13/12) ; demande de l'utilisateur du 14/12 : « continue la 1.0.5 ».
+
+- **Couleurs du lecteur** (D-230, D-231, même réglage pour le lecteur à couverture et la vidéo de la
+  page) : une couleur du site choisie dans « Advanced » ne faisait rien (le panneau n'écrivait qu'un code
+  hexadécimal). La valeur `var(--nom)` est gardée (`data-revel-skin-opts`, déjà accepté par le rendu et
+  le script) : elle suit le site et son thème sombre ; la pastille montre la couleur du site
+  (`styles::site_color_css`). « Accent » devient **Progress** (ligne d'avancement, poignée, focus) et
+  « Bar » **Background** (fond des commandes) dans les 15 langues, avec info-bulles : l'utilisateur avait
+  mis son vert sur « Bar » en voulant colorer l'avancement. Instructions du MCP à jour.
+- **Site modifié hors de Revel pendant l'édition** : l'interface relit déjà le document à la seconde
+  (`edit_stamp`), mais une commande envoyée avant ce relevé enregistrait le document gardé en mémoire
+  par-dessus le fichier changé. Avant chaque commande, annulation, rétablissement ou réglage, la session
+  compare la date du fichier à celle de son dernier enregistrement et relit le fichier s'il a changé
+  (historique remis à zéro, comme à la réouverture). Essai `session_edition_enregistre_et_annule`.
+- **Précédent / suivant parmi des contenus filtrés** : `Query::parse` accepte
+  `collections.c | selectattr("data.f", "equalto", "v") | neighbor(page, …)` (manuels de plusieurs apps
+  dans une même collection) : liste modifiable par l'outil « Previous / Next », filtre gardé quand on
+  change ses réglages ; plus de relevé « List » dans `revel audit`. En suspens : choix du filtre dans le
+  panneau de l'outil (maquette à faire).
+- **Info-bulle au survol** (« Open as overlay » au survol) : ouverte au focus clavier, elle restait
+  ouverte quand le focus partait ; fermée maintenant quand il quitte le déclencheur et l'info-bulle. Et
+  fermée à la souris, elle ne met plus le focus sur le déclencheur (il n'était dans l'info-bulle que pour
+  une fenêtre ouverte au clic). Essais `runtime-e2e.mjs`.
+- **Lecteur absent des sites construits sous Windows** : voir D-235.

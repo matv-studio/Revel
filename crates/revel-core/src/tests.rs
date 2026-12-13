@@ -284,6 +284,48 @@ fn session_edition_enregistre_et_annule() {
     let again = c.edit_open(&site).unwrap();
     assert_eq!(again.site.name, "Renommé");
     assert!(!again.state.can_undo);
+    // D-236 : modification hors de Revel puis commande sans réouverture (l'interface n'a pas
+    // encore relu) : le fichier est relu avant la commande, rien n'est écrasé.
+    std::thread::sleep(std::time::Duration::from_millis(20));
+    let mut p = revel_project::Project::open(&site).unwrap();
+    p.site.name = "Changé dehors".into();
+    p.save().unwrap();
+    let before = again.state.revision;
+    let st = c
+        .edit_apply(
+            &site,
+            Command::SetAttr {
+                at: target.clone(),
+                name: "class".into(),
+                value: Some("titre-2".into()),
+            },
+            false,
+        )
+        .unwrap();
+    let saved = std::fs::read_to_string(&file).unwrap();
+    assert!(
+        saved.contains("Changé dehors") && saved.contains("\"titre-2\""),
+        "{saved}"
+    );
+    assert!(st.revision >= before + 2 && st.can_undo);
+    // Annuler ne revient pas avant la modification extérieure.
+    c.edit_undo(&site).unwrap();
+    let saved = std::fs::read_to_string(&file).unwrap();
+    assert!(saved.contains("Changé dehors") && !saved.contains("\"titre-2\""));
+    assert!(!c.edit_undo(&site).unwrap().can_undo);
+    // Annulation après une modification extérieure : relue, plus rien à annuler.
+    c.edit_redo(&site).unwrap();
+    std::thread::sleep(std::time::Duration::from_millis(20));
+    let mut p = revel_project::Project::open(&site).unwrap();
+    p.site.name = "Encore dehors".into();
+    p.save().unwrap();
+    let st = c.edit_undo(&site).unwrap();
+    assert!(st.applied.is_none() && !st.can_undo);
+    assert!(
+        std::fs::read_to_string(&file)
+            .unwrap()
+            .contains("Encore dehors")
+    );
 }
 
 /// Gabarit vu seul dans l'éditeur (D-179) : en-tête et pied de page sans contenu de page, repères

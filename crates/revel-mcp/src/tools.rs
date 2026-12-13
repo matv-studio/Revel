@@ -197,7 +197,9 @@ plays with `autoplay muted loop playsinline` and no `controls`. Player style, on
 video player box (`data-revel-video`): `data-revel-skin=\"minimal|cinema\"` (absent: the browser's controls) and \
 optional `data-revel-skin-opts=\"accent:#ffffff;bar:#10101099;icons:#ffffff;icon:line|solid;play:round|square|none;\
 size:64;shape:pill|square|wide;show:time,volume,fullscreen,speed;hide:2\"` (Styles › Playback › Style and \
-Advanced); Revel's controls replace the browser's on video files, YouTube and Vimeo keep their own player. A \
+Advanced: `accent` colors the progress line, its handle and the focus, `bar` the background behind the controls, \
+`icons` the buttons and time; each color is a hex value or a site color `var(--name)`, which follows the site \
+and its dark theme); Revel's controls replace the browser's on video files, YouTube and Vimeo keep their own player. A \
 file published to GitHub must stay under 100 MB (GitHub refuses larger files): compress long videos first.\n\
 - Page settings (title, description, share image, body class, theme, share type, publication date) and site settings (site name, \
 icons, organisation, RSS feeds, forms) are settings, not markup: Revel writes the `<head>`. Redirections \
@@ -563,7 +565,7 @@ pub struct InsertHtmlArg {
 pub struct InsertPresetArg {
     /// Element of Revel's Add panel: section, container, heading, paragraph, link, button, image,
     /// list, grid, columns, rich_text, video, icon, embed, lottie, tabs, accordion,
-    /// collection_list, prev_next (link to the next or previous item of the page's collection), locale_switch, navbar, ticker, carousel, slideshow, block_hero,
+    /// collection_list, prev_next (link to the next or previous item of the page's collection; its list `collections.<c> | neighbor(page, "next")` may be narrowed to the items sharing a field value: `collections.<c> | selectattr("data.<field>", "equalto", "<value>") | neighbor(page, "next")`), locale_switch, navbar, ticker, carousel, slideshow, block_hero,
     /// block_features, block_text_image, block_cta, block_testimonial, block_faq, block_contact,
     /// block_form, video_player, list_filters, consent, switch, theme_switch, scroll_progress,
     /// model (3D, GLB/glTF), mview (Marmoset scene).

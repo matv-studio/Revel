@@ -208,8 +208,16 @@ impl Query {
         if let Some(n) = self.neighbor {
             let dir = if n.next { "next" } else { "previous" };
             let wrap = if n.wrap { ", true" } else { "" };
+            let filter = match &self.filter {
+                Some((path, Some(v))) => format!(
+                    " | selectattr({}, \"equalto\", {v})",
+                    crate::canvas::quote(path)
+                ),
+                Some((path, None)) => format!(" | selectattr({})", crate::canvas::quote(path)),
+                None => String::new(),
+            };
             return format!(
-                "{} | neighbor(page, \"{dir}\"{wrap})",
+                "{}{filter} | neighbor(page, \"{dir}\"{wrap})",
                 one(&self.collection)
             );
         }
@@ -338,9 +346,11 @@ impl Query {
             let args = args.strip_suffix(')')?;
             let args = split_top(args, ',');
             match name.trim() {
-                // Seul filtre, sur une seule collection.
+                // Seul filtre, ou après un `selectattr` (manuels de plusieurs apps dans une même
+                // collection : voisin parmi les contenus de l'app, D-236), sur une seule collection.
                 "neighbor"
-                    if filters.len() == 1
+                    if (filters.len() == 1
+                        || (filters.len() == 2 && fi == 1 && q.filter.is_some()))
                         && q.also.is_empty()
                         && q.limit.is_none()
                         && q.offset == 0
@@ -594,6 +604,24 @@ mod tests {
             assert_eq!(q.key(), "pieces");
         }
         // Avec d'autres filtres, ou une autre forme : pas un voisin réglable.
+        // D-236 : voisin parmi les contenus filtrés (manuels de plusieurs apps), relu à l'identique.
+        for e in [
+            r#"collections.manuals | selectattr("data.app", "equalto", "revel") | neighbor(page, "next")"#,
+            r#"collections.manuals | selectattr("data.app", "equalto", "cleis") | neighbor(page, "previous", true)"#,
+            r#"collections.a | selectattr("data.une") | neighbor(page, "next")"#,
+        ] {
+            let q = Query::parse(e).unwrap_or_else(|| panic!("{e}"));
+            assert!(q.neighbor.is_some() && q.filter.is_some());
+            assert_eq!(q.to_expr(), e);
+        }
+        assert!(
+            Query::parse(r#"collections.a | neighbor(page, "next") | selectattr("data.x")"#)
+                .is_none()
+        );
+        assert!(
+            Query::parse(r#"collections.a | sort(attribute="date") | neighbor(page, "next")"#)
+                .is_none()
+        );
         assert!(Query::parse("collections.a | neighbor(page, \"up\")").is_none());
         assert!(Query::parse("collections.a | neighbor(page.url, \"next\")").is_none());
         assert!(

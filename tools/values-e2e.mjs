@@ -222,10 +222,17 @@ try {
     const vars = await until(() => frameOf().evaluate((id) => { const s = document.querySelector(`[data-rv="${id}"]`).style; return s.getPropertyValue('--rv-pl-size') === '88px' && s.getPropertyValue('--rv-pl-radius') === '14px'; }, figId));
     check('lecteur : allure Cinema, « Advanced » (réglages de l\'allure écrits), bouton carré 88 px, vitesse montrée, couverture du canevas à jour',
       cinema && adv && opts && vars, JSON.stringify({ cinema, adv, opts: (await attrOf('data-revel-skin-opts')), vars: await frameOf().evaluate((id) => document.querySelector(`[data-rv="${id}"]`).getAttribute('style'), figId) }));
+    // Couleur du site pour l'avancement (D-236) : gardée en variable, pastille à sa couleur.
+    await page.fill('[data-row="player-accent"] .nbox-input', '--accent'); await page.press('[data-row="player-accent"] .nbox-input', 'Enter');
+    const siteColor = await until(async () => /accent:var\(--accent\)/.test((await attrOf('data-revel-skin-opts')) || ''));
+    const swatch = await page.$eval('[data-row="player-accent"] .color-swatch', (e) => e.getAttribute('style') || '');
+    const labels = await page.$$eval('[data-role="player-advanced"] .style-label-text', (l) => l.slice(0, 2).map((x) => x.textContent.trim()).join(','));
+    check('lecteur : couleur du site pour l\'avancement (variable gardée, pastille), libellés « Progress » et « Background »',
+      siteColor && /background/.test(swatch) && labels === 'Progress,Background', JSON.stringify({ opts: await attrOf('data-revel-skin-opts'), swatch, labels }));
     await page.click('.skin-tile[data-skin="native"]');
     const native = await until(async () => (await attrOf('data-revel-skin')) === null && (await attrOf('data-revel-skin-opts')) === null);
     check('lecteur : retour à Native, réglages avancés retirés', native);
-    await invoke('edit_undo'); await invoke('edit_undo'); await invoke('edit_undo'); await invoke('edit_undo'); await invoke('edit_undo'); await invoke('edit_undo'); await invoke('edit_undo');
+    await invoke('edit_undo'); await invoke('edit_undo'); await invoke('edit_undo'); await invoke('edit_undo'); await invoke('edit_undo'); await invoke('edit_undo'); await invoke('edit_undo'); await invoke('edit_undo');
   }
   check('aucune erreur de l\'interface', errors.length === 0, errors.join(' | '));
 } catch (e) {

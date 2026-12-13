@@ -10,9 +10,11 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const { chromium } = createRequire(here + '/')('playwright');
 const dir = path.join(here, '../crates/revel-render/src');
 const shots = process.argv[2] || '';
-// Lecteur de Revel (D-231) posé à sa place, comme `actions::script`.
-const actions = fs.readFileSync(path.join(dir, 'actions.js'), 'utf8')
-  .replace('  /*@player*/\n', fs.readFileSync(path.join(dir, 'player.js'), 'utf8'));
+// Lecteur de Revel (D-231) posé à sa place, comme `actions::script` (ligne de la marque, quelle que soit
+// la fin de ligne : D-235).
+const actionsSrc = fs.readFileSync(path.join(dir, 'actions.js'), 'utf8');
+if (!/^[ \t]*\/\*@player\*\/\r?$/m.test(actionsSrc)) throw new Error('marque /*@player*/ absente de actions.js');
+const actions = actionsSrc.replace(/^[ \t]*\/\*@player\*\/\r?\n/m, () => fs.readFileSync(path.join(dir, 'player.js'), 'utf8'));
 const anims = fs.readFileSync(path.join(dir, 'animations.js'), 'utf8');
 const rs = fs.readFileSync(path.join(dir, 'animations.rs'), 'utf8');
 const headSrc = rs.slice(rs.indexOf('const HEAD: &str = concat!('), rs.indexOf('\n);', rs.indexOf('const HEAD')));
@@ -163,6 +165,16 @@ const state = (page, sel) => page.evaluate((s) => {
   check('pointeur sur l\'info-bulle : reste ouverte', (await state(page, '.aide')).shown);
   await page.mouse.move(900, 700); await wait(page, 400);
   check('survol quitté : fermée', !(await state(page, '.aide')).shown);
+  check('survol quitté : le focus n\'est pas mis sur le déclencheur', await page.evaluate(() => document.activeElement.id !== 'tip'));
+  // Au clavier : ouverte au focus, fermée quand le focus part ailleurs (D-236).
+  await page.focus('#tip'); await wait(page, 400);
+  const kbOpen = (await state(page, '.aide')).shown;
+  await page.evaluate(() => { const b = document.createElement('button'); b.id = 'after-tip'; b.textContent = 'x'; document.body.appendChild(b); b.focus(); });
+  await wait(page, 400);
+  const kbClosed = !(await state(page, '.aide')).shown;
+  check('info-bulle au clavier : ouverte au focus, fermée quand il part', kbOpen && kbClosed, JSON.stringify({ kbOpen, kbClosed }));
+  await page.evaluate(() => { document.getElementById('after-tip').remove(); document.activeElement.blur(); scrollTo(0, 0); });
+  await page.mouse.move(900, 700); await wait(page, 200);
 
   // Glisser : zone du conteneur, bord élastique, retour.
   const z = await page.$eval('#zone', (e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y }; });

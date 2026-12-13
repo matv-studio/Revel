@@ -510,6 +510,21 @@ fn Picker(
     }
 }
 
+/// Couleur effective d'une couleur du site (`var(--accent)` -> `#2563eb`, valeur claire) ; autre
+/// valeur : rendue telle quelle. Pour les réglages rangés hors des styles (lecteur vidéo, D-236).
+pub(crate) fn site_color_css(sx: Sx, v: &str) -> String {
+    if !is_var(v) {
+        return v.to_string();
+    }
+    let name = var_name(v);
+    site_colors(sx)
+        .0
+        .into_iter()
+        .find(|(n, _)| n == name)
+        .map(|(_, c)| c.to_css())
+        .unwrap_or_default()
+}
+
 /// Couleur : pastille (ouvre le sélecteur) et valeur modifiable (`#3d7eff`, `rgb()`, `--variable`).
 #[component]
 pub fn ColorInput(

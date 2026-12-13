@@ -14,9 +14,33 @@ const SOURCE: &str = include_str!("actions.js");
 /// Lecteur aux commandes de Revel (D-230, D-231) : fonctions partagées avec l'aperçu du canevas.
 pub const PLAYER: &str = include_str!("player.js");
 
+/// Marque de la place du lecteur dans `actions.js` (ligne à elle seule).
+const PLAYER_MARK: &str = "/*@player*/";
+
 /// Script complet (source commentée) : le lecteur à sa place.
 fn source() -> String {
-    SOURCE.replacen("  /*@player*/\n", PLAYER, 1)
+    with_player(SOURCE, PLAYER)
+}
+
+/// `source` avec la ligne de la marque remplacée par `player`, quelle que soit la fin de ligne :
+/// un dépôt extrait sous Windows avec conversion des fins de ligne donne `\r\n`, et une
+/// recherche de `"  /*@player*/\n"` y échouait (D-235 : lecteur absent des sites construits par
+/// Revel 1.0.4 pour Windows).
+fn with_player(source: &str, player: &str) -> String {
+    let Some(at) = source.find(PLAYER_MARK) else {
+        debug_assert!(false, "marque du lecteur absente de actions.js");
+        return source.to_string();
+    };
+    let start = source[..at].rfind('\n').map_or(0, |i| i + 1);
+    let end = source[at..].find('\n').map_or(source.len(), |i| at + i + 1);
+    let mut out = String::with_capacity(source.len() + player.len());
+    out.push_str(&source[..start]);
+    out.push_str(player);
+    if !player.ends_with('\n') {
+        out.push('\n');
+    }
+    out.push_str(&source[end..]);
+    out
 }
 
 /// Script sans commentaires ni indentation (le site publié).
@@ -211,6 +235,20 @@ mod tests {
         assert!(uses(r#"<div class="revele" data-revel-reveal="spot">"#));
     }
     use super::*;
+
+    /// D-235 : le lecteur est dans le script publié, fins de ligne Unix ou Windows.
+    #[test]
+    fn lecteur_dans_le_script() {
+        let s = script();
+        assert!(s.contains("function skinOf(box)"));
+        assert!(s.contains("function inlineVideo(v)"));
+        assert!(!s.contains(PLAYER_MARK));
+        let crlf = SOURCE.replace('\n', "\r\n");
+        let out = strip(&with_player(&crlf, &PLAYER.replace('\n', "\r\n")));
+        assert!(out.contains("function skinOf(box)"));
+        assert!(!out.contains(PLAYER_MARK));
+        assert_eq!(strip(&with_player(&crlf, PLAYER)), strip(&source()));
+    }
 
     #[test]
     fn page_avec_interactions() {

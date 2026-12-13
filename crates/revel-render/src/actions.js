@@ -186,7 +186,7 @@
     if (prev && prev.open) return;
     if (prev && prev.done) prev.done();
     ovPrep(t);
-    var st = t.__rvOv = { open: true, src: src, o: o, saved: {}, back: null, back0: null, focus: document.activeElement };
+    var st = t.__rvOv = { open: true, src: src, o: o, saved: {}, back: null, back0: null, focus: document.activeElement, took: !!focus };
     var col = ovColor(o.back);
     // Fond : toujours derrière une fenêtre au centre (il capte les clics), derrière un menu
     // seulement s'il a une couleur.
@@ -240,9 +240,10 @@
     if (st.o.lock) lockPage(false);
     st.src.setAttribute("aria-expanded", "false");
     openLook(st.src, false);
-    // Focus rendu au déclencheur s'il était dans la surimpression (ou perdu).
+    // Focus rendu au déclencheur s'il était dans la surimpression (ou perdu après y avoir été
+    // mis). Info-bulle ouverte au survol : le focus reste où il est (D-236).
     var a = document.activeElement;
-    if (!a || a === document.body || t.contains(a)) {
+    if (t.contains(a) || ((!a || a === document.body) && st.took)) {
       var back = st.src.isConnected ? st.src : st.focus;
       if (back && back.focus) { try { back.focus({ preventScroll: true }); } catch (_) { back.focus(); } }
     }
@@ -790,6 +791,14 @@
         src.addEventListener("mouseenter", enter);
         src.addEventListener("mouseleave", leave);
         src.addEventListener("focusin", enter);
+        // Ouverte au clavier : fermée quand le focus quitte le déclencheur et l'info-bulle (D-236).
+        var away = function (e) {
+          var to = e.relatedTarget;
+          if (to && (src.contains(to) || targets(src, key).some(function (t) { return t.contains(to); }))) return;
+          leave();
+        };
+        src.addEventListener("focusout", away);
+        targets(src, key).forEach(function (t) { t.addEventListener("focusout", away); });
         targets(src, key).forEach(function (t) {
           t.addEventListener("mouseenter", function () { clearTimeout(timer); });
           t.addEventListener("mouseleave", leave);

@@ -958,19 +958,27 @@ pub(crate) fn player_skin(
     let sx = crate::styles::Sx::new(ui, ed);
     let color_row = move |key: &'static str, value: String, f: fn(&mut Skin, String)| {
         let v2 = value.clone();
+        let v3 = value.clone();
         view! {
             <div class="style-row" data-row=key>
-                <span class="style-label"><span class="style-label-text">{ui.t(key)}</span></span>
+                <span class="style-label" title=ui.tx(&format!("{key}-help"), &[])><span class="style-label-text">{ui.t(key)}</span></span>
                 <div class="style-control">
                     <crate::styles::ColorInput sx
                         value=Signal::derive(move || Some(value.clone()))
                         hint=Signal::derive(move || v2.clone())
-                        resolved=Signal::derive(String::new)
+                        resolved=Signal::derive(move || crate::styles::site_color_css(sx, &v3))
                         on_preview=Callback::new(|_: String| {})
                         on_commit=Callback::new(move |v: Option<String>| {
-                            let Some(v) = v.and_then(|v| revel_style::values::Rgba::parse(&v)) else { return };
-                            let hex = if v.alpha() >= 1.0 { v.hex6() } else { format!("{}{:02x}", v.hex6(), (v.a * 255.0).round() as u8) };
-                            set(Box::new(move |s| f(s, hex.clone())))
+                            let Some(v) = v else { return };
+                            // Couleur du site (`var(--accent)`) gardée telle quelle : elle suit le site
+                            // et son thème (D-236) ; sinon écrite en hexadécimal.
+                            let css = if revel_style::values::is_var(&v) {
+                                v
+                            } else {
+                                let Some(c) = revel_style::values::Rgba::parse(&v) else { return };
+                                if c.alpha() >= 1.0 { c.hex6() } else { format!("{}{:02x}", c.hex6(), (c.a * 255.0).round() as u8) }
+                            };
+                            set(Box::new(move |s| f(s, css.clone())))
                         })
                         label=key/>
                 </div>

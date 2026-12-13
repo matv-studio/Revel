@@ -4,7 +4,7 @@
 
 ## Reprise
 1. Lire `docs/ETAT.md` (section « Reprise », puis la dernière entrée datée) et `docs/DECISIONS.md`
-   (D-01 à D-234). Les décisions récentes priment sur les anciennes qu'elles remplacent.
+   (D-01 à D-236). Les décisions récentes priment sur les anciennes qu'elles remplacent.
 2. Environnement, scripts de vérification et pièges : `docs/ETAT.md` § 3, 4 et 6.
 
 ## Règles propres à l'app
@@ -31,7 +31,8 @@
 - Jamais de publication de version, de réglage, de secret ni de clé du dépôt : le brouillon est publié
   par l'utilisateur.
 - Interface : 15 langues (`crates/revel-i18n/locales`), aucune phrase d'explication visible
-  (info-bulles), maquette validée avant toute fonction d'interface, captures dans les deux thèmes.
+  (info-bulles), maquette validée avant toute fonction d'interface, maquettes et captures en **thème sombre seulement**
+  (demande du 14/12/2026).
 - Sortes de nœuds (D-223) : un réglage rangé en attribut se lit et s'écrit par `Node::attrs()` /
   `attrs_mut()` / `attr()` et les commandes `SetAttr`/`RemoveAttr` (élément, utilisation de composant,
   image optimisée), jamais par un `match Node::Element { attrs, .. }` propre à l'outil. Tout outil d'image

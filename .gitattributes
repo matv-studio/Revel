@@ -1,0 +1,3 @@
+# Fins de ligne Unix partout, y compris sous Windows (D-235) : les fichiers lus par
+# include_str! (scripts, modèles, traductions) sont identiques sur toutes les plateformes.
+* text=auto eol=lf

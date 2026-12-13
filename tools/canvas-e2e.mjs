@@ -78,19 +78,22 @@ try {
         return null;
       })(),
       ranges: (() => {
-        let ok = 0, missing = 0;
+        // Un attribut relié (D-229) n'a pas de plage : son élément porte `data-rv-a`.
+        let ok = 0, missing = 0, attrs = 0;
+        const marked = new Set([...document.querySelectorAll('[data-rv-a]')]
+          .flatMap((e) => e.getAttribute('data-rv-a').split(',').map(Number)));
         for (let n = 0; ; n++) {
           const s = window.__revelSlot(n);
           if (!s.slot) break;
-          if (s.range) ok++; else missing++;
+          if (s.slot.slot === 'attr') { if (marked.has(n)) attrs++; else missing++; } else if (s.range) ok++; else missing++;
         }
-        return { ok, missing };
+        return { ok, missing, attrs };
       })(),
     };
   });
   check('repères retirés de la page (commentaires, liste, script)', dom.marks === 0 && !dom.slotsScript && !dom.ownScript);
-  check('plages des repères retrouvées', dom.ranges.missing === 0 && dom.ranges.ok === ready.slots,
-    `${dom.ranges.ok} plages, premier texte « ${(dom.firstText || '').trim().slice(0, 40)} »`);
+  check('plages des repères retrouvées', dom.ranges.missing === 0 && dom.ranges.ok + dom.ranges.attrs === ready.slots,
+    `${dom.ranges.ok} plages, ${dom.ranges.attrs} attributs reliés, premier texte « ${(dom.firstText || '').trim().slice(0, 40)} »`);
 
   // Clic : sélection de l'élément, sans action du site.
   const h1 = frame.locator('h1').first();

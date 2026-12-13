@@ -2711,3 +2711,74 @@ fn image_publiee_telle_quelle() {
         .unwrap();
     assert!(!ed.html.contains("srcset=\"/img/"), "{}", ed.html);
 }
+
+/// Attributs reliés à une donnée (D-229) : repère `data-rv-a` sur l'élément d'une boucle (champ du
+/// contenu affiché) et sur une image optimisée ; rien pour une valeur calculée ou mêlée de texte ;
+/// page générée inchangée.
+#[test]
+fn attributs_relies_pour_l_editeur() {
+    use revel_edit::canvas::{Binding, Seg, Slot, Source};
+    let mut s = site();
+    s.data.insert("hero".into(), json!({"img": "/media/h.jpg"}));
+    s.pages[0].body.extend(parse(
+        r#"<ul>{% for p in collections.projets %}<li><img src="{{ p.data.cover }}" alt="x"><a href="{{ p.url }}" data-k="/m/{{ p.data.slug }}.json">v</a></li>{% endfor %}</ul>{% image hero.img, "h" %}"#,
+    ));
+    s.ensure_ids();
+    let entries = vec![
+        entry(
+            "a",
+            json!({"slug": "a", "title": "A", "date": "2026-01-02", "cover": "/media/a.jpg"}),
+        ),
+        entry(
+            "b",
+            json!({"slug": "b", "title": "B", "date": "2026-03-01", "cover": "/media/b.jpg"}),
+        ),
+    ];
+    let inp = input(&s, entries);
+    let built = build(&inp).unwrap();
+    let ed = render_editor(&inp, "/", &EditorOptions::default())
+        .unwrap()
+        .unwrap();
+    assert_eq!(strip_editor_marks(&ed.html), file(&built, "index.html"));
+    let attrs: Vec<(&str, &Binding)> = ed
+        .slots
+        .iter()
+        .filter_map(|s| match s {
+            Slot::Attr { name, binding, .. } => Some((name.as_str(), binding)),
+            _ => None,
+        })
+        .collect();
+    let cover = |f: &str| Binding {
+        source: Source::Entry {
+            folder: "content/projets".into(),
+            file: f.into(),
+        },
+        path: vec![Seg::Key("cover".into())],
+    };
+    // Plus récent d'abord (tri de la collection), puis l'image optimisée, puis la classe du
+    // `body` du gabarit (variable de la page).
+    assert_eq!(
+        attrs,
+        vec![
+            ("src", &cover("b")),
+            ("src", &cover("a")),
+            (
+                "src",
+                &Binding {
+                    source: Source::Data,
+                    path: vec![Seg::Key("hero".into()), Seg::Key("img".into())]
+                }
+            ),
+            (
+                "class",
+                &Binding {
+                    source: Source::Page {
+                        page: "index".into()
+                    },
+                    path: vec![Seg::Key("bodyClass".into())]
+                }
+            ),
+        ]
+    );
+    assert_eq!(ed.html.matches("data-rv-a=").count(), 4, "{}", ed.html);
+}

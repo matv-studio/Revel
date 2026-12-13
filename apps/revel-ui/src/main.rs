@@ -8,6 +8,7 @@ mod assistants;
 mod autotr;
 mod blocks;
 mod boundattr;
+mod boundval;
 mod canvas;
 mod carousel;
 mod classes;

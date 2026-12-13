@@ -306,7 +306,15 @@ fn git_failure(e: &revel_git::GitError) -> Failure {
         G::CodeExpired => Failure::new("error-github-code-expired"),
         G::Denied => Failure::new("error-github-denied"),
         G::AppConfig(d) => Failure::new("error-github-app").arg("detail", d.clone()),
+        // Refus par une règle du dépôt (GitHub : fichier trop gros, secret, règle de branche) :
+        // pas une branche modifiée ailleurs ; le détail dit laquelle (D-228).
+        G::Rejected(d) if d.contains("hook") || d.contains("GH0") => {
+            Failure::new("error-git-hook").arg("detail", d.clone())
+        }
         G::Rejected(d) => Failure::new("error-git-rejected").arg("detail", d.clone()),
+        G::TooLarge(path, size) => Failure::new("error-git-too-large")
+            .arg("path", path.clone())
+            .arg("size", format!("{:.0}", *size as f64 / 1_048_576.0)),
         G::Http(d) => Failure::new("error-network").arg("detail", d.clone()),
         G::Api(status, d) => Failure::new("error-github-api")
             .arg("status", status.to_string())

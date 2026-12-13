@@ -342,6 +342,18 @@ jobs:
           target/release/revel canvas-serve parite-classes --port 8198 --bridge > pont-parite-classes.log 2>&1 &
           sleep 2
           PARITY_CLASSES=1 node tools/parity-e2e.mjs http://127.0.0.1:8170 http://127.0.0.1:8198 captures-ecarts/parite-classes | tee -a "$GITHUB_STEP_SUMMARY"
+      # Valeurs reliées en clair (D-229) et allure du lecteur vidéo (D-230), site Blog neuf.
+      - name: Valeurs reliées et lecteur, de bout en bout
+        shell: bash
+        env:
+          REVEL_NO_DEMO: "1"
+        run: |
+          target/release/revel new valeurs-essai --lang en --name Carnet --template blog
+          export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
+          target/release/revel canvas-serve valeurs-essai --port 8194 --bridge > pont-valeurs.log 2>&1 &
+          sleep 2
+          echo "## Valeurs reliées et lecteur" >> "$GITHUB_STEP_SUMMARY"
+          node tools/values-e2e.mjs http://127.0.0.1:8170 http://127.0.0.1:8194 "$PWD/valeurs-essai" captures-ecarts/valeurs | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Captures en écart
         if: failure()
         uses: actions/upload-artifact@v7

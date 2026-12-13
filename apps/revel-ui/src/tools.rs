@@ -791,15 +791,260 @@ pub fn video_player(ui: Ui, ed: Ed, at: &Target, node: &Node) -> Option<AnyView>
             </div>
         }
     });
+    let skin_view = player_skin(ui, ed, at.clone(), node);
     Some(
         view! {
             <div class="insp-group player-settings" data-tool="video-player">
+                <p class="panel-title">{ui.t("player-title")}</p>
+                {skin_view}
                 {icon_row}
                 {label_row}
             </div>
         }
         .into_any(),
     )
+}
+
+/// Choix d'un réglage de l'allure : libellé, choisi, changement.
+type SkinChoice = (
+    &'static str,
+    bool,
+    Box<dyn Fn(&mut revel_model::player::Skin) + Send + Sync>,
+);
+
+/// Image de couverture du lecteur (vignettes des allures).
+fn cover_of(n: &Node) -> Option<String> {
+    match n {
+        Node::Image(i) => revel_edit::canvas::literal(&i.src).filter(|s| !s.is_empty()),
+        Node::Element { children, .. } => children.iter().find_map(cover_of),
+        _ => None,
+    }
+}
+
+/// Allure du lecteur (D-230, maquette du 12/12/2026) : « Native », « Minimal », « Cinema » en
+/// vignettes ; « Advanced » (pas pour « Native ») : accent, barre, icônes, style des icônes,
+/// bouton de lecture, taille, forme de la barre, commandes montrées, masquage.
+fn player_skin(ui: Ui, ed: Ed, at: Target, node: &Node) -> AnyView {
+    use revel_model::player::{Play, SKIN_ATTR, SKIN_OPTS_ATTR, Shape, Skin};
+    let Node::Element { attrs, .. } = node else {
+        return ().into_any();
+    };
+    let name = attr_of(attrs, SKIN_ATTR).unwrap_or_default();
+    let name = if name == "minimal" || name == "cinema" {
+        name
+    } else {
+        String::new()
+    };
+    let opts = attr_of(attrs, SKIN_OPTS_ATTR);
+    let advanced = opts.is_some() && !name.is_empty();
+    let skin = Skin::parse(&name, opts.as_deref());
+    let at = StoredValue::new(at);
+    let base = ed.base.get_untracked().unwrap_or_default();
+    let cover = cover_of(node).map(|c| crate::library::thumb_src(&base, &c));
+    // Allure choisie : réglages avancés retirés (ceux de la nouvelle allure).
+    let set_name = move |n: &'static str| {
+        let at = at.get_value();
+        let mut commands = vec![if n.is_empty() {
+            Command::RemoveAttr {
+                at: at.clone(),
+                name: SKIN_ATTR.into(),
+            }
+        } else {
+            Command::SetAttr {
+                at: at.clone(),
+                name: SKIN_ATTR.into(),
+                value: Some(n.into()),
+            }
+        }];
+        if advanced {
+            commands.push(Command::RemoveAttr {
+                at,
+                name: SKIN_OPTS_ATTR.into(),
+            });
+        }
+        ed.apply(ui, Command::Batch { commands }, false);
+    };
+    let tiles = [("", "player-native"), ("minimal", "player-minimal"), ("cinema", "player-cinema")]
+        .into_iter()
+        .map(|(id, key)| {
+            let on = id == name;
+            let cover = cover.clone();
+            view! {
+                <button type="button" role="radio" class="skin-tile" class:is-on=on aria-checked=on.to_string()
+                    data-skin=if id.is_empty() { "native" } else { id } title=ui.tx(&format!("{key}-help"), &[])
+                    on:click=move |_| { if !on { set_name(id) } }>
+                    <span class="skin-tile__thumb" data-skin=if id.is_empty() { "native" } else { id }>
+                        {cover.map(|c| view! { <img src=c alt="" draggable="false"/> })}
+                        <span class="skin-tile__deco" aria-hidden="true"></span>
+                    </span>
+                    <span class="skin-tile__name">{ui.t(key)}</span>
+                </button>
+            }
+        })
+        .collect_view();
+    let name_v = StoredValue::new(name.clone());
+    // Réglage avancé changé : tous les réglages écrits (relus à l'identique), à partir de ceux du
+    // document (deux réglages changés de suite, avant que le panneau soit refait, s'ajoutent).
+    let set = move |f: Box<dyn Fn(&mut Skin)>| {
+        let now = ed.doc.with_untracked(|d| {
+            let n = revel_edit::address::node(d.as_ref()?, &at.get_value()).ok()?;
+            let a = n.attrs()?;
+            let name = attr_of(a, SKIN_ATTR)?;
+            Skin::parse(&name, attr_of(a, SKIN_OPTS_ATTR).as_deref())
+        });
+        let Some(mut s) = now else {
+            return;
+        };
+        f(&mut s);
+        ed.apply(
+            ui,
+            Command::SetAttr {
+                at: at.get_value(),
+                name: SKIN_OPTS_ATTR.into(),
+                value: Some(s.write()),
+            },
+            false,
+        );
+    };
+    let toggle_adv = move |on: bool| {
+        let at = at.get_value();
+        let cmd = if on {
+            Skin::preset(&name_v.get_value()).map(|s| Command::SetAttr {
+                at,
+                name: SKIN_OPTS_ATTR.into(),
+                value: Some(s.write()),
+            })
+        } else {
+            Some(Command::RemoveAttr {
+                at,
+                name: SKIN_OPTS_ATTR.into(),
+            })
+        };
+        if let Some(c) = cmd {
+            ed.apply(ui, c, false);
+        }
+    };
+    let sx = crate::styles::Sx::new(ui, ed);
+    let color_row = move |key: &'static str, value: String, f: fn(&mut Skin, String)| {
+        let v2 = value.clone();
+        view! {
+            <div class="style-row" data-row=key>
+                <span class="style-label"><span class="style-label-text">{ui.t(key)}</span></span>
+                <div class="style-control">
+                    <crate::styles::ColorInput sx
+                        value=Signal::derive(move || Some(value.clone()))
+                        hint=Signal::derive(move || v2.clone())
+                        resolved=Signal::derive(String::new)
+                        on_preview=Callback::new(|_: String| {})
+                        on_commit=Callback::new(move |v: Option<String>| {
+                            let Some(v) = v.and_then(|v| revel_style::values::Rgba::parse(&v)) else { return };
+                            let hex = if v.alpha() >= 1.0 { v.hex6() } else { format!("{}{:02x}", v.hex6(), (v.a * 255.0).round() as u8) };
+                            set(Box::new(move |s| f(s, hex.clone())))
+                        })
+                        label=key/>
+                </div>
+            </div>
+        }
+    };
+    let seg = move |key: &'static str, items: Vec<SkinChoice>| {
+        let buttons = items.into_iter().map(|(k, on, f)| {
+            let f = std::sync::Arc::new(f);
+            view! {
+                <button type="button" role="radio" class:is-on=on aria-checked=on.to_string() data-value=k
+                    on:click=move |_| { if !on { let f = f.clone(); set(Box::new(move |s| f(s))) } }>{ui.t(k)}</button>
+            }
+        }).collect_view();
+        view! {
+            <div class="style-row" data-row=key>
+                <span class="style-label"><span class="style-label-text">{ui.t(key)}</span></span>
+                <div class="style-control">
+                    <div class="segmented segmented--small" role="radiogroup" aria-label=ui.t(key)>{buttons}</div>
+                </div>
+            </div>
+        }
+    };
+    let switch = move |key: &'static str, on: bool, f: fn(&mut Skin, bool)| {
+        view! {
+            <label class="view-line" data-row=key>
+                <span>{ui.t(key)}</span>
+                <span class="switch">
+                    <input type="checkbox" prop:checked=on on:change=move |e| {
+                        let v = event_target_checked(&e);
+                        set(Box::new(move |s| f(s, v)))
+                    }/>
+                    <span class="switch-track"></span>
+                </span>
+            </label>
+        }
+    };
+    let num = move |key: &'static str,
+                    value: String,
+                    suffix: &'static str,
+                    f: fn(&mut Skin, f64)| {
+        view! {
+            <div class="style-row" data-row=key>
+                <span class="style-label"><span class="style-label-text">{ui.t(key)}</span></span>
+                <div class="style-control">
+                    <div class="nbox has-units">
+                        <input class="nbox-input" type="text" inputmode="decimal" spellcheck="false" prop:value=value aria-label=ui.t(key)
+                            on:change=move |e| {
+                                if let Ok(n) = event_target_value(&e).trim().replace(',', ".").parse::<f64>() {
+                                    set(Box::new(move |s| f(s, n)))
+                                }
+                            }/>
+                        <span class="nbox-suffix" aria-hidden="true">{suffix}</span>
+                    </div>
+                </div>
+            </div>
+        }
+    };
+    let adv = (advanced).then(|| skin.clone()).flatten().map(|s| view! {
+        <div class="player-advanced" data-role="player-advanced">
+            {color_row("player-accent", s.accent.clone(), |s, v| s.accent = v)}
+            {color_row("player-bar", s.bar.clone(), |s, v| s.bar = v)}
+            {color_row("player-icons", s.icons.clone(), |s, v| s.icons = v)}
+            {seg("player-icon-style", vec![
+                ("player-line", !s.solid, Box::new(|s: &mut Skin| s.solid = false)),
+                ("player-solid", s.solid, Box::new(|s: &mut Skin| s.solid = true)),
+            ])}
+            {seg("player-play", vec![
+                ("player-round", s.play == Play::Round, Box::new(|s: &mut Skin| s.play = Play::Round)),
+                ("player-square", s.play == Play::Square, Box::new(|s: &mut Skin| s.play = Play::Square)),
+                ("player-none", s.play == Play::None, Box::new(|s: &mut Skin| s.play = Play::None)),
+            ])}
+            {num("player-size", s.size.to_string(), "px", |s, n| s.size = (n.round() as u32).clamp(24, 160))}
+            {seg("player-shape", vec![
+                ("player-pill", s.shape == Shape::Pill, Box::new(|s: &mut Skin| s.shape = Shape::Pill)),
+                ("player-square", s.shape == Shape::Square, Box::new(|s: &mut Skin| s.shape = Shape::Square)),
+                ("player-wide", s.shape == Shape::Wide, Box::new(|s: &mut Skin| s.shape = Shape::Wide)),
+            ])}
+            <p class="style-sublabel">{ui.t("player-shown")}</p>
+            {switch("player-time", s.time, |s, v| s.time = v)}
+            {switch("player-volume", s.volume, |s, v| s.volume = v)}
+            {switch("player-fullscreen", s.fullscreen, |s, v| s.fullscreen = v)}
+            {switch("player-speed", s.speed, |s, v| s.speed = v)}
+            {num("player-hide", revel_style::values::fmt_num(s.hide), "s", |s, n| s.hide = n.clamp(0.0, 60.0))}
+        </div>
+    });
+    let native = name.is_empty();
+    view! {
+        <div class="style-row skin-row" data-row="player-style">
+            <span class="style-label" title=ui.t("player-style-help")><span class="style-label-text">{ui.t("player-style")}</span></span>
+            <div class="style-control">
+                <div class="skin-tiles" role="radiogroup" aria-label=ui.t("player-style")>{tiles}</div>
+            </div>
+        </div>
+        <label class="view-line" class:is-disabled=native data-row="player-advanced" title=ui.t(if native { "player-advanced-native" } else { "player-advanced-help" })>
+            <span>{ui.t("player-advanced")}</span>
+            <span class="switch">
+                <input type="checkbox" data-action="player-advanced" prop:checked=advanced disabled=native
+                    on:change=move |e| toggle_adv(event_target_checked(&e))/>
+                <span class="switch-track"></span>
+            </span>
+        </label>
+        {adv}
+    }
+    .into_any()
 }
 
 // ------------------------------------------------------------------ blocs qui portent un outil

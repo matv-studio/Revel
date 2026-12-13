@@ -1211,7 +1211,7 @@ try {
       await rename(`${STY} .player-settings [data-row="player-label"] input`, 'Voir le film');
       const f2 = await waitFrame(() => !!document.querySelector('[data-revel-base="video-player"] [aria-label="Voir le film"]'), 'nom du bouton de lecture');
       const cover = (await page.$(`${STY} .insp-group[data-role="widget-image"]`)) !== null;
-      check('lecteur vidéo : couverture, icône et nom du bouton au panneau', !!f2 && cover && rows === 'player-icon,player-label', rows);
+      check('lecteur vidéo : couverture, icône et nom du bouton au panneau', !!f2 && cover && rows === 'player-style,player-icon,player-label', rows);
       await undo(3);
     }
   }
@@ -2159,9 +2159,56 @@ try {
         check('image d\'un fichier « Ne pas optimiser » : éclair éteint, clic : fichier montré dans les médias', revealed && !(await placed()).includes('data-revel-native'));
         await page.click('.dock-tab[data-panel="styles"]');
       }
+      // Sélection de plusieurs médias (D-227) : Ctrl + clic, rangement de la sélection dans un
+      // dossier, Ctrl + A dans le dossier, suppression confirmée (fichiers à la corbeille du site,
+      // réglages retirés de la bibliothèque).
+      {
+        const A = '/media/essai-import.png', B = '/media/essai-depot.png';
+        const tileOf = (u) => `.media .asset[data-url="${u}"]`;
+        await assetsView(page, 'media');
+        await page.click('.media .panel-foot .icon-btn:not(.is-planned)');
+        await page.keyboard.type('Lot'); await page.keyboard.press('Enter');
+        await page.waitForSelector('.media .list-folder[data-folder="Lot"]');
+        await page.click(tileOf(A), { modifiers: ['Control'] });
+        await page.click(tileOf(B), { modifiers: ['Control'] });
+        const two = await until(async () => (await page.$$('.media .asset.is-selected')).length === 2
+          && /^2 sélectionnés$/.test((await page.textContent('[data-role="media-selection"] .panel-foot-text') || '').trim())
+          && !(await page.$('.media-details')));
+        if (shots) await page.screenshot({ path: `${shots}/editeur-medias-selection.png` });
+        check('médias : Ctrl + clic choisit plusieurs vignettes, barre de sélection (nombre), pas de fiche', two);
+        await page.click('[data-action="media-move"]');
+        await page.click('.context-item:has-text("Déplacer dans « Lot »")');
+        const moved = await until(async () => {
+          const it = (await lib()).media?.items || {};
+          return it[A] === 'Lot' && it[B] === 'Lot' && !(await page.$('[data-role="media-selection"]'));
+        });
+        check('médias : sélection rangée dans un dossier en une fois, sélection vidée', moved);
+        await page.click('.media .list-folder[data-folder="Lot"]');
+        await page.waitForSelector(tileOf(A));
+        await page.focus(tileOf(A));
+        await page.keyboard.press('Control+a');
+        const all = await until(async () => (await page.$$('.media .asset.is-selected')).length === 2);
+        await page.keyboard.press('Escape');
+        const none = await until(async () => (await page.$$('.media .asset.is-selected')).length === 0);
+        await page.focus(tileOf(A));
+        await page.keyboard.press('Control+a');
+        await page.keyboard.press('Delete');
+        await page.waitForSelector('.dialog .btn--danger');
+        const title = (await page.textContent('.dialog #dialog-title') || '').trim();
+        await page.click('.dialog .btn--danger');
+        const gone = await until(async () => !fs.existsSync(path.join(mediaDir, 'essai-import.png'))
+          && !fs.existsSync(path.join(mediaDir, 'essai-depot.png'))
+          && !(await page.$(tileOf(A))) && !(await page.$(tileOf(B)))
+          && !((await lib()).media?.items || {})[A] && !(await lib()).alt?.[A]);
+        const trash = path.join(siteDir, '.revel/corbeille');
+        check('médias : Ctrl + A, Échap, Suppr : confirmation, fichiers à la corbeille du site, réglages retirés',
+          all && none && /^Supprimer 2 fichiers/.test(title) && gone && fs.readdirSync(trash).some((f) => f.endsWith('-essai-depot.png')), title);
+        await page.click('.media-crumb >> nth=0');
+        await page.click('.dock-tab[data-panel="styles"]');
+      }
       await page.click('.canvas-area', { position: { x: 5, y: 5 } }).catch(() => {});
       // Ctrl+Z jusqu'au document d'avant (choix, placement, texte alternatif, rangement des médias).
-      for (let i = 0; i < 20 && (await placed()) !== docM; i++) { await page.keyboard.press('Control+z'); await page.waitForTimeout(250); }
+      for (let i = 0; i < 30 && (await placed()) !== docM; i++) { await page.keyboard.press('Control+z'); await page.waitForTimeout(250); }
       const back = await until(async () => (await placed()) === docM);
       check('médias : Ctrl+Z (choix, placement, texte alternatif), document identique', back);
       for (const f of essais) fs.rmSync(path.join(mediaDir, f), { force: true });

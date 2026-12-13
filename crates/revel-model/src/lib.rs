@@ -21,6 +21,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 pub mod ids;
 pub mod migrations;
+pub mod player;
 
 /// Version courante du schéma du document de site.
 pub const SCHEMA_VERSION: u32 = 3;

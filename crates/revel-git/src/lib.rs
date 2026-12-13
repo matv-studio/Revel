@@ -14,6 +14,7 @@
 pub mod clone;
 #[cfg(feature = "github")]
 pub mod github;
+pub mod limits;
 pub mod merge;
 pub mod publish;
 pub mod versions;
@@ -30,6 +31,9 @@ pub enum GitError {
     FileName(String),
     #[error("envoi refusé par le dépôt : {0}")]
     Rejected(String),
+    /// Fichier plus gros que ce qu'accepte le dépôt (GitHub : 100 Mio) : chemin, taille.
+    #[error("fichier trop gros pour le dépôt : {0} ({1} octets)")]
+    TooLarge(String, u64),
     #[error("réseau : {0}")]
     Http(String),
     #[error("GitHub ({0}) : {1}")]

@@ -677,6 +677,8 @@ error-github-denied = Доступ отклонён на github.com.
 error-github-app = Приложение Revel неправильно настроено на GitHub ({ $detail }).
 error-github-api = GitHub вернул ошибку ({ $status }): { $detail }
 error-git-rejected = Репозиторий отклонил отправку: { $detail }. Возможно, ветку изменили в другом месте; опубликуйте ещё раз.
+error-git-hook = Репозиторий отклонил отправку: { $detail }
+error-git-too-large = «{ $path }» ({ $size } МБ) больше 100 МБ, которые принимает репозиторий. Замените его более лёгким файлом (например, сжатым видео) и опубликуйте снова.
 error-git = Ошибка Git: { $detail }
 error-network = Не удаётся подключиться. Проверьте подключение к интернету. ({ $detail })
 error-edit-not-found = Элемент не найден: возможно, его тем временем удалили. ({ $detail })
@@ -1463,6 +1465,31 @@ media-published-native = Как есть · { $size }
 media-published-optimized = Оптимизировано · AVIF, WebP, несколько размеров
 media-native = Не оптимизировать
 media-native-help = Публикуется как есть, в исходном качестве: без уменьшенных размеров, без AVIF и WebP. Все страницы с этим файлом следуют этому.
+media-delete = Удалить
+media-delete-count = { $count ->
+        [one] Удалить { $count } файл
+        [few] Удалить { $count } файла
+        [many] Удалить { $count } файлов
+       *[other] Удалить { $count } файла
+    }
+media-delete-one = Удалить «{ $name }»?
+media-delete-many = { $count ->
+        [one] Удалить { $count } файл?
+        [few] Удалить { $count } файла?
+        [many] Удалить { $count } файлов?
+       *[other] Удалить { $count } файла?
+    }
+media-delete-used-one = Этот файл используется на сайте: эти места останутся пустыми.
+media-delete-used = { $count ->
+        [one] { $count } из этих файлов используется на сайте: эти места останутся пустыми.
+       *[other] { $count } из этих файлов используются на сайте: эти места останутся пустыми.
+    }
+media-delete-help = Файлы перемещаются в корзину сайта (.revel/corbeille), откуда их можно восстановить.
+media-selected = { $count ->
+       *[other] Выбрано: { $count }
+    }
+media-move = Переместить в папку
+media-unselect = Снять выделение (Esc)
 media-replace = Заменить
 media-replace-help = При замене адрес сохраняется: все страницы, где используется этот файл, обновятся. Старый файл сохраняется в .revel/corbeille.
 media-copy-url = Скопировать адрес
@@ -3032,6 +3059,38 @@ navbar-collapse-small = Небольшой телефон (479 px)
 navbar-collapse-always = Всегда
 navbar-collapse-never = Никогда
 player-label-help = Название кнопки воспроизведения для программ чтения с экрана
+player-title = Плеер
+player-style = Стиль
+player-style-help = Вид элементов управления во время воспроизведения (YouTube и Vimeo сохраняют свой плеер)
+player-native = Стандартный
+player-native-help = Элементы управления браузера
+player-minimal = Минимальный
+player-minimal-help = Тонкая панель и несколько значков
+player-cinema = Кино
+player-cinema-help = Кнопка воспроизведения в центре и плавающая панель
+player-advanced = Дополнительно
+player-advanced-help = Цвета, кнопки и показываемые элементы
+player-advanced-native = Элементы управления браузера не настраиваются
+player-accent = Акцент
+player-bar = Панель
+player-icons = Значки
+player-icon-style = Стиль значков
+player-line = Контур
+player-solid = Заливка
+player-play = Кнопка воспроизведения
+player-round = Круглая
+player-square = Квадратная
+player-none = Нет
+player-size = Размер кнопки
+player-shape = Форма панели
+player-pill = Капсула
+player-wide = Широкая
+player-shown = Показывать
+player-time = Время
+player-volume = Громкость
+player-fullscreen = Полный экран
+player-speed = Скорость
+player-hide = Скрывать через
 tooltext-accept = Принять
 tooltext-refuse = Отклонить
 navbar-open = Показать меню
@@ -4488,6 +4547,16 @@ image-more = Ещё
 image-optimized = Оптимизируется при публикации: уменьшенные размеры, более лёгкие форматы. Щелчок: публиковать как есть
 image-native = Публикуется как есть, в исходном качестве. Щелчок: оптимизировать
 image-native-file = Для этого файла включено «Не оптимизировать». Щелчок: показать в медиа
+bound-computed = Вычисляется
+bound-computed-help = Значение, вычисленное выражением: показано так, как на странице
+bound-field = Поле
+bound-unlink-keep = Отвязать, оставить это изображение
+bound-edit-expr = Изменить выражение
+bound-expr = Выражение
+bound-linked-to = Связано с «{ $label }»
+bound-image-tile-help = Щелчок: выбрать другое изображение, оно сохранится в материале
+bound-entry-page = Страница материала
+bound-entry-page-help = Адрес страницы показанного материала
 image-tile-help = Щелчок: заменить файлом из медиа. Правый щелчок: адрес, показать в медиа, удалить
 image-use-address = Указать адрес…
 image-use-address-ok = Применить

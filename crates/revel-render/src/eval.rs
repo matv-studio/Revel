@@ -338,6 +338,26 @@ impl<'a> Builder<'a> {
         scope.origin(&head)?.extend(&segs)
     }
 
+    /// Repère d'un attribut relié (D-229) : valeur entière `{{ chemin }}` d'une donnée qu'on peut
+    /// écrire (contenu, données, variable, propriété) ; indice du repère, sinon `None`.
+    fn attr_slot(&self, scope: &Scope, name: &str, value: &str, ctx: &str) -> Option<usize> {
+        self.editor.as_ref()?;
+        let v = value.trim();
+        let inner = v.strip_prefix("{{")?.strip_suffix("}}")?.trim();
+        if inner.contains("{{") || inner.contains("}}") {
+            return None;
+        }
+        let binding = match source_path(inner) {
+            Some((head, segs, false)) => scope.origin(&head).and_then(|o| o.extend(&segs)),
+            _ => self.origin_of_entry_path(scope, inner, ctx),
+        }?;
+        Some(self.slot(Slot::Attr {
+            name: name.to_string(),
+            expr: inner.to_string(),
+            binding,
+        }))
+    }
+
     /// Origine d'un champ d'un contenu choisi par filtre (D-191) :
     /// `(collections.c | by_slug("x")).data.titre`.
     fn origin_of_entry_path(&self, scope: &Scope, expr: &str, ctx: &str) -> Option<Binding> {
@@ -924,6 +944,23 @@ impl<'a> Builder<'a> {
                 if neutralize {
                     out.push_str(" type=\"text/plain\" data-rv-script");
                 }
+                // Attributs reliés à une donnée (D-229) : repère pour le panneau.
+                if marking {
+                    let mut marks = Vec::new();
+                    for a in attrs {
+                        if a.when.is_none()
+                            && let Some(v) = &a.value
+                            && let Some(n) = self.attr_slot(scope, &a.name, v, ctx)
+                        {
+                            marks.push(n.to_string());
+                        }
+                    }
+                    if !marks.is_empty() {
+                        out.push_str(" data-rv-a=\"");
+                        out.push_str(&marks.join(","));
+                        out.push('"');
+                    }
+                }
                 // Image écrite optimisée à la publication (D-226).
                 let srcset = if lower == "img" {
                     self.written_srcset(attrs, scope, ctx)?
@@ -931,12 +968,29 @@ impl<'a> Builder<'a> {
                     None
                 };
                 // Cadrage sans perte d'une image (D-180) : style ajouté à celui de l'élément.
-                let mut crop_left = attrs
+                let crop = attrs
                     .iter()
                     .find(|a| a.name == revel_model::CROP_ATTR && a.when.is_none())
                     .and_then(|a| a.value.as_deref())
                     .and_then(revel_model::Crop::parse)
                     .map(|c| c.style());
+                // Allure du lecteur vidéo (D-230) : ses variables, pour la couverture sans script.
+                let skin = attrs
+                    .iter()
+                    .find(|a| a.name == revel_model::player::SKIN_ATTR && a.when.is_none())
+                    .and_then(|a| a.value.as_deref())
+                    .and_then(|n| {
+                        let opts = attrs
+                            .iter()
+                            .find(|a| a.name == revel_model::player::SKIN_OPTS_ATTR)
+                            .and_then(|a| a.value.as_deref());
+                        revel_model::player::Skin::parse(n.trim(), opts)
+                    })
+                    .map(|s| s.css_vars());
+                let mut crop_left = match (crop, skin) {
+                    (Some(c), Some(k)) => Some(format!("{c};{k}")),
+                    (c, k) => c.or(k),
+                };
                 for a in attrs {
                     if a.name == revel_model::LAYER_NAME_ATTR
                         || a.name == revel_model::NATIVE_ATTR
@@ -1415,7 +1469,14 @@ impl<'a> Builder<'a> {
                 if img.optional && args.src.is_empty() {
                     return Ok(());
                 }
-                let extra = self.image_attrs(&img.attrs, scope, ctx)?;
+                let mut extra = self.image_attrs(&img.attrs, scope, ctx)?;
+                // Adresse reliée à une donnée (D-229) : repère sur l'`<img>`.
+                if self.marking(at)
+                    && let Some(n) =
+                        self.attr_slot(scope, "src", &format!("{{{{ {} }}}}", img.src), ctx)
+                {
+                    extra.push(("data-rv-a".into(), Some(n.to_string())));
+                }
                 match self.input.hooks.image(&args) {
                     Some(html) => {
                         let html = if img.hidden {

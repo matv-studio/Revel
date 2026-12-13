@@ -378,6 +378,72 @@ ${[300, 180, 240, 120, 200, 260].map((h) => `<div style="height:${h}px"></div>`)
   await page.close();
 }
 
+// Allure du lecteur vidéo (D-230) : « Cinema » réglé (accent, bouton carré de 80 px, temps et
+// vitesse seulement, masquage après 1 s), « Minimal » (ligne d'avancement), « Native » (commandes du
+// navigateur) ; clavier (K : pause), vitesse, masquage des commandes.
+{
+  const webm = fs.readFileSync(path.join(here, 'fixtures/essai.webm'));
+  const page = await browser.newPage({ viewport: { width: 1000, height: 900 } });
+  const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  const box = (id, skin) => `<figure id="${id}" data-revel-video="/v.webm"${skin} style="position:relative;width:480px;aspect-ratio:16/9;margin:0 0 20px;background:#000">
+<button data-revel-play aria-label="Play the film" style="width:100%;height:100%"><span data-revel-part="play">▶</span></button></figure>`;
+  await page.route('http://revel.test/**', (r) => {
+    const u = r.request().url();
+    if (u.endsWith('/assets/revel-actions.js')) return r.fulfill({ contentType: 'text/javascript', body: actions });
+    if (u.endsWith('/v.webm')) return r.fulfill({ contentType: 'video/webm', body: webm });
+    return r.fulfill({ contentType: 'text/html; charset=utf-8', body: `<!doctype html><html lang="en"><head><script src="/assets/revel-actions.js" defer></script></head><body>
+${box('pc', ' data-revel-skin="cinema" data-revel-skin-opts="accent:#ff3300;bar:#10101099;icons:#ffffff;icon:solid;play:square;size:80;shape:pill;show:time,speed;hide:1"')}
+${box('pm', ' data-revel-skin="minimal"')}
+${box('pn', '')}</body></html>` });
+  });
+  await page.goto('http://revel.test/player/'); await wait(page, 300);
+  await page.click('#pc [data-revel-play]');
+  const c = await page.waitForFunction(() => {
+    const v = document.querySelector('#pc .rv-pl video');
+    return v && v.currentTime > 0.3 && {
+      controls: v.controls, seek: !!document.querySelector('#pc .rv-pl-seek'), time: document.querySelector('#pc .rv-pl-time')?.textContent,
+      speed: !!document.querySelector('#pc .rv-pl-speed'), vol: document.querySelectorAll('#pc .rv-pl-bar .rv-pl-btn').length,
+      size: getComputedStyle(document.querySelector('#pc .rv-pl-big')).width, radius: getComputedStyle(document.querySelector('#pc .rv-pl-big')).borderRadius,
+      accent: getComputedStyle(document.querySelector('#pc .rv-pl')).getPropertyValue('--rv-pl-accent').trim(),
+      solid: document.querySelector('#pc .rv-pl-bar .rv-pl-btn svg').getAttribute('fill'),
+    };
+  }, null, { timeout: 8000 }).then((h) => h.jsonValue()).catch(() => null);
+  check('lecteur Cinema : commandes de Revel (pas celles du navigateur), réglages avancés appliqués',
+    c && !c.controls && c.seek && /^0:0\d \/ 0:0[34]$/.test(c.time) && c.speed && c.vol === 2 && c.size === '80px' && c.radius === '14px' && c.accent === '#ff3300' && c.solid === 'currentColor',
+    JSON.stringify(c));
+  await page.click('#pc .rv-pl-speed');
+  const rate = await page.evaluate(() => [document.querySelector('#pc video').playbackRate, document.querySelector('#pc .rv-pl-speed').textContent]);
+  check('lecteur : vitesse changée au bouton', rate[0] === 1.25 && rate[1] === '1.25×', JSON.stringify(rate));
+  await page.mouse.move(5, 850); await wait(page, 1400);
+  const idle = await page.evaluate(() => document.querySelector('#pc .rv-pl').classList.contains('is-idle'));
+  await page.mouse.move(200, 120); await wait(page, 100);
+  const woke = await page.evaluate(() => !document.querySelector('#pc .rv-pl').classList.contains('is-idle'));
+  check('lecteur : commandes cachées après le délai sans mouvement, revenues au mouvement', idle && woke);
+  await page.focus('#pc .rv-pl'); await page.keyboard.press('k'); await wait(page, 200);
+  const paused = await page.evaluate(() => [document.querySelector('#pc video').paused, document.querySelector('#pc .rv-pl').classList.contains('is-playing'),
+    document.querySelector('#pc .rv-pl-bar .rv-pl-btn').getAttribute('aria-label')]);
+  check('lecteur : K met en pause (bouton « Play » de nouveau)', paused[0] && !paused[1] && paused[2] === 'Play', JSON.stringify(paused));
+  await page.click('#pm [data-revel-play]');
+  const m = await page.waitForFunction(() => {
+    const v = document.querySelector('#pm .rv-pl video');
+    return v && v.currentTime > 0.3 && { line: !!document.querySelector('#pm .rv-pl-line span'), seek: !!document.querySelector('#pm .rv-pl-seek'),
+      time: document.querySelector('#pm .rv-pl-time')?.textContent, big: getComputedStyle(document.querySelector('#pm .rv-pl-big')).display,
+      btns: [...document.querySelectorAll('#pm .rv-pl-bar .rv-pl-btn')].map((b) => b.getAttribute('aria-label')) };
+  }, null, { timeout: 8000 }).then((h) => h.jsonValue()).catch(() => null);
+  check('lecteur Minimal : ligne d\'avancement, temps écoulé seul, pas de bouton central, son et plein écran',
+    m && m.line && !m.seek && /^0:0\d$/.test(m.time) && m.big === 'none' && m.btns.join() === 'Pause,Mute,Full screen', JSON.stringify(m));
+  await page.click('#pn [data-revel-play]'); await wait(page, 300);
+  const n = await page.evaluate(() => { const v = document.querySelector('#pn video'); return v && { controls: v.controls, pl: !!document.querySelector('#pn .rv-pl') }; });
+  check('lecteur Native : commandes du navigateur', n && n.controls && !n.pl, JSON.stringify(n));
+  if (shots) {
+    await page.hover('#pc .rv-pl'); await page.evaluate(() => { const v = document.querySelector('#pc video'); v.pause(); v.currentTime = 1.5; });
+    await wait(page, 300);
+    await page.screenshot({ path: `${shots}/lecteur-allures.png`, clip: { x: 0, y: 0, width: 520, height: 820 } });
+  }
+  check('lecteur : aucune erreur', errors.length === 0, errors.join(' | '));
+  await page.close();
+}
+
 await browser.close();
 const bad = results.filter((x) => !x).length;
 console.log(`\n${results.length - bad}/${results.length} essais réussis`);

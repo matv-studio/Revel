@@ -25,6 +25,8 @@ pub struct CtxItem {
     pub checked: bool,
     /// Trait de séparation au-dessus.
     pub sep: bool,
+    /// Titre d'un groupe de lignes, au-dessus de celle-ci (« Field »).
+    pub heading: Option<String>,
     pub run: Arc<dyn Fn() + Send + Sync>,
 }
 
@@ -39,6 +41,7 @@ impl CtxItem {
             disabled: false,
             checked: false,
             sep: false,
+            heading: None,
             run: Arc::new(run),
         }
     }
@@ -68,6 +71,10 @@ impl CtxItem {
     }
     pub fn sep(mut self) -> Self {
         self.sep = true;
+        self
+    }
+    pub fn heading(mut self, h: String) -> Self {
+        self.heading = Some(h);
         self
     }
 }
@@ -192,6 +199,7 @@ pub fn ContextLayer() -> impl IntoView {
                         let run = it.run.clone();
                         view! {
                             {it.sep.then(|| view! { <hr class="menu-sep"/> })}
+                            {it.heading.clone().map(|h| view! { <div class="menu-heading" role="presentation">{h}</div> })}
                             <button class="menu-item context-item" class:is-danger=it.danger role="menuitem"
                                 disabled=it.disabled aria-checked=it.checked.then_some("true")
                                 on:click=move |_| { close(); run() }>

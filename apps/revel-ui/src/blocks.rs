@@ -5783,6 +5783,20 @@ fn bindings_in(
     let mut text: Option<TextBind> = None;
     let mut link_affix: Option<(String, String)> = None;
     match node {
+        // Image écrite (`<img src="{{ … }}">`) : même réglage qu'une image optimisée (D-229).
+        Node::Element { tag, attrs, .. } if tag.eq_ignore_ascii_case("img") => {
+            let src = attr(attrs, "src")
+                .and_then(|a| a.value.clone())
+                .unwrap_or_default();
+            let cur = src
+                .trim()
+                .strip_prefix("{{")
+                .and_then(|r| r.strip_suffix("}}"))
+                .map(|e| e.trim().to_string())
+                .filter(|e| !e.contains("{{"))
+                .map(|e| field_of(&e).unwrap_or(e));
+            slots.push((Slot::Src, cur));
+        }
         Node::Element {
             tag,
             attrs,
@@ -6082,10 +6096,28 @@ fn bindings_in(
                 value: Some(format!("background-image: url('{{{{ {} }}}}')", expr(&v))),
             },
             Slot::Src => {
-                let Some(Node::Image(mut img)) = ed.doc.with_untracked(|d| {
+                let node = ed.doc.with_untracked(|d| {
                     d.as_ref()
                         .and_then(|d| revel_edit::address::node(d, &at).ok().cloned())
-                }) else {
+                });
+                // Image écrite : son attribut `src`.
+                if let Some(Node::Element { .. }) = node {
+                    ed.apply(
+                        ui,
+                        Command::SetAttr {
+                            at,
+                            name: "src".into(),
+                            value: Some(if v.is_empty() {
+                                String::new()
+                            } else {
+                                format!("{{{{ {} }}}}", expr(&v))
+                            }),
+                        },
+                        false,
+                    );
+                    return;
+                }
+                let Some(Node::Image(mut img)) = node else {
                     return;
                 };
                 img.src = if v.is_empty() {
@@ -6175,6 +6207,7 @@ fn bindings_in(
     // Affiché en texte, en image ou en lien : élément sans autre élément dedans.
     let shape: Option<&'static str> = match node {
         Node::Image(_) => Some("image"),
+        Node::Element { tag, .. } if tag.eq_ignore_ascii_case("img") => Some("image"),
         Node::Element { tag, children, .. }
             if children
                 .iter()

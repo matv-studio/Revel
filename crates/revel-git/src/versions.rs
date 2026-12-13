@@ -734,12 +734,18 @@ pub fn sync(
 /// de versions envoyées.
 fn push_ahead(repo: &Repository, branch: &str, token: Option<&str>) -> Result<usize, GitError> {
     // Envoi : seulement si le site a des versions que le dépôt distant n'a pas.
-    if let Some(h) = head_commit(repo).map(|c| c.id()) {
-        let ahead = match repo
+    if let Some(mut h) = head_commit(repo).map(|c| c.id()) {
+        let upstream = repo
             .find_reference(&format!("refs/remotes/origin/{branch}"))
             .ok()
-            .and_then(|r| r.target())
+            .and_then(|r| r.target());
+        // Fichier de plus de 100 Mio dans une version pas encore envoyée (D-228).
+        if let Some(n) =
+            crate::limits::squash_big(repo, branch, h, upstream, crate::limits::MAX_FILE)?
         {
+            h = n;
+        }
+        let ahead = match upstream {
             Some(u) => repo.graph_ahead_behind(h, u)?.0,
             None => repo.revwalk().map(|mut w| {
                 let _ = w.push(h);
@@ -749,8 +755,13 @@ fn push_ahead(repo: &Repository, branch: &str, token: Option<&str>) -> Result<us
         if ahead > 0 {
             let mut remote = repo.find_remote("origin")?;
             let rejected = std::cell::RefCell::new(None::<String>);
+            let said = std::cell::RefCell::new(String::new());
             {
                 let mut cb = callbacks(token);
+                cb.sideband_progress(|data| {
+                    said.borrow_mut().push_str(&String::from_utf8_lossy(data));
+                    true
+                });
                 cb.push_update_reference(|_, status| {
                     if let Some(s) = status {
                         *rejected.borrow_mut() = Some(s.to_string());
@@ -764,7 +775,7 @@ fn push_ahead(repo: &Repository, branch: &str, token: Option<&str>) -> Result<us
                 remote.push(&[spec.as_str()], Some(&mut po))?;
             }
             if let Some(r) = rejected.into_inner() {
-                return Err(GitError::Rejected(r));
+                return Err(GitError::Rejected(with_remote(r, &said.into_inner())));
             }
             repo.reference(
                 &format!("refs/remotes/origin/{branch}"),
@@ -776,6 +787,16 @@ fn push_ahead(repo: &Repository, branch: &str, token: Option<&str>) -> Result<us
         }
     }
     Ok(0)
+}
+
+/// Raison d'un refus, avec ce qu'en dit le dépôt distant (GitHub : `GH001`…).
+pub(crate) fn with_remote(reason: String, said: &str) -> String {
+    let more = crate::limits::remote_errors(said);
+    if more.is_empty() {
+        reason
+    } else {
+        format!("{reason} — {more}")
+    }
 }
 
 /// Le dépôt distant a une version que le site n'a pas : liste des branches du dépôt distant,

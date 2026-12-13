@@ -213,6 +213,14 @@ impl Shelves {
         self.set(s);
     }
 
+    /// Plusieurs éléments rangés dans `folder` (une seule étape d'annulation).
+    fn put_many(self, items: &[String], folder: &str) {
+        let s = self
+            .shelf
+            .with_untracked(|s| items.iter().fold(s.clone(), |acc, i| put(&acc, i, folder)));
+        self.set(s);
+    }
+
     /// Menu d'un dossier : ouvrir, nouveau sous-dossier, renommer, supprimer.
     fn folder_menu(
         self,
@@ -252,33 +260,56 @@ impl Shelves {
     /// Lignes « Déplacer dans … » d'un élément (dossiers autres que le sien) et « Retirer du
     /// dossier ».
     fn move_items(self, item: &str) -> Vec<crate::ctxmenu::CtxItem> {
+        self.move_items_for(vec![item.to_string()], || {})
+    }
+
+    /// Lignes « Déplacer dans … » de plusieurs éléments (dossiers autres que leur dossier commun)
+    /// et « Retirer du dossier » si l'un d'eux est rangé ; `after` : appelé après le déplacement.
+    fn move_items_for(
+        self,
+        items: Vec<String>,
+        after: impl Fn() + Clone + Send + Sync + 'static,
+    ) -> Vec<crate::ctxmenu::CtxItem> {
         use crate::ctxmenu::CtxItem;
         let ui = self.ui;
-        let (folders, cur) = self.shelf.with_untracked(|s| {
+        let (folders, common, any_in) = self.shelf.with_untracked(|s| {
             let mut f = s.folders.clone();
             f.sort_by_key(|x| x.to_lowercase());
-            (f, folder_of(s, item).to_string())
+            let dirs: Vec<&str> = items.iter().map(|i| folder_of(s, i)).collect();
+            let common = dirs
+                .first()
+                .filter(|d| dirs.iter().all(|x| x == *d))
+                .map(|d| d.to_string());
+            (f, common, dirs.iter().any(|d| !d.is_empty()))
         });
+        let items = std::sync::Arc::new(items);
         let mut out = Vec::new();
         for (i, f) in folders
             .into_iter()
-            .filter(|f| *f != cur)
+            .filter(|f| common.as_deref() != Some(f.as_str()))
             .take(12)
             .enumerate()
         {
-            let it = item.to_string();
+            let (it, after) = (items.clone(), after.clone());
             let label = ui.now("library-move-to", &[("folder", f.replace('/', " › "))]);
-            let mut c = CtxItem::new(label, move || self.put(&it, &f)).icon(icons::folder);
+            let mut c = CtxItem::new(label, move || {
+                self.put_many(&it, &f);
+                after();
+            })
+            .icon(icons::folder);
             if i == 0 {
                 c = c.sep();
             }
             out.push(c);
         }
-        if !cur.is_empty() {
-            let it = item.to_string();
+        if any_in {
+            let it = items.clone();
             out.push(
-                CtxItem::new(ui.now("library-move-out", &[]), move || self.put(&it, ""))
-                    .icon(icons::arrow_up),
+                CtxItem::new(ui.now("library-move-out", &[]), move || {
+                    self.put_many(&it, "");
+                    after();
+                })
+                .icon(icons::arrow_up),
             );
         }
         out
@@ -823,6 +854,64 @@ pub fn Media() -> impl IntoView {
             .ok()??
             .get_attribute("data-drop-folder")
     };
+    // Sélection de plusieurs médias (Ctrl ou Cmd + clic, Maj + clic) : rangés ou supprimés
+    // ensemble ; vidée au changement de dossier ou de recherche, et par Échap.
+    let selected = RwSignal::new(Vec::<String>::new());
+    let anchor = StoredValue::new(None::<String>);
+    Effect::new(move |_| {
+        folder.track();
+        q.track();
+        selected.set(Vec::new());
+    });
+    let is_sel = move |u: &str| selected.with(|s| s.iter().any(|x| x == u));
+    // Médias visés par une action sur `url` : la sélection s'il en fait partie, sinon lui seul.
+    let targets = move |url: &str| -> Vec<String> {
+        let sel = selected.get_untracked();
+        if sel.iter().any(|x| x == url) {
+            sel
+        } else {
+            vec![url.to_string()]
+        }
+    };
+    // Vignettes affichées, dans l'ordre de l'écran (dossier ouvert et dossiers dépliés).
+    let visible = move || -> Vec<String> {
+        let mut v = Vec::new();
+        if let Ok(list) = document().query_selector_all(".media .list-scroll .asset[data-url]") {
+            for i in 0..list.length() {
+                if let Some(u) = list
+                    .item(i)
+                    .and_then(|n| wasm_bindgen::JsCast::dyn_into::<web_sys::Element>(n).ok())
+                    .and_then(|e| e.get_attribute("data-url"))
+                {
+                    v.push(u);
+                }
+            }
+        }
+        v
+    };
+    // Maj + clic : de la dernière vignette choisie à celle-ci.
+    let select_range = move |url: &str| {
+        let all = visible();
+        let to = all.iter().position(|u| u == url);
+        let from = anchor
+            .get_value()
+            .and_then(|a| all.iter().position(|u| *u == a))
+            .or(to);
+        if let (Some(a), Some(b)) = (from, to) {
+            let (a, b) = if a <= b { (a, b) } else { (b, a) };
+            selected.set(all[a..=b].to_vec());
+        }
+    };
+    let toggle = move |url: &str| {
+        selected.update(|s| match s.iter().position(|x| x == url) {
+            Some(i) => {
+                s.remove(i);
+            }
+            None => s.push(url.to_string()),
+        });
+        anchor.set_value(Some(url.to_string()));
+    };
+    let delete = move |urls: Vec<String>| delete_media(ui, ed, urls, selected, details, refresh);
     let tile = move |f: MediaFile| {
         let url = StoredValue::new(f.url.clone());
         let name = file_name(&f.url);
@@ -853,19 +942,48 @@ pub fn Media() -> impl IntoView {
                 CtxItem::new(ui.now("media-copy-url", &[]), move || api::copy_text(&u3))
                     .icon(icons::link),
             ];
-            items.extend(sh.move_items(&url.get_value()));
+            let these = targets(&url.get_value());
+            let many = these.len() > 1;
+            items.extend(sh.move_items_for(these.clone(), move || selected.set(Vec::new())));
+            items.push(
+                CtxItem::new(
+                    if many {
+                        ui.now("media-delete-count", &[("count", these.len().to_string())])
+                    } else {
+                        ui.now("media-delete", &[])
+                    },
+                    move || delete(these.clone()),
+                )
+                .icon(icons::trash)
+                .key(ui.now("key-delete", &[]))
+                .danger()
+                .sep(),
+            );
             open(ui, &e, items);
         };
         let item = move || media_drag_item(ed, &url.get_value(), kind);
         view! {
             <figure class="asset" title=tip data-url=f.url.clone() tabindex="0" role="button"
-                aria-label=aria
+                aria-label=aria aria-selected=move || is_sel(&url.get_value()).to_string()
+                class:is-selected=move || is_sel(&url.get_value())
                 class:is-dragging=move || sh.dragging.get().as_deref() == Some(url.get_value().as_str())
-                // Clavier : Entrée ouvre les détails, Maj+Entrée insère le média dans la page.
+                // Clavier : Entrée ouvre les détails, Maj+Entrée insère le média dans la page ;
+                // Ctrl ou Cmd + Espace ajoute à la sélection, Ctrl ou Cmd + A choisit toutes les
+                // vignettes, Suppr supprime, Échap vide la sélection.
                 on:keydown=move |e: leptos::ev::KeyboardEvent| {
-                    if e.key() != "Enter" && e.key() != " " { return; }
-                    e.prevent_default();
-                    if e.shift_key() { insert_media(ui, ed, &url.get_value(), kind) } else { details.set(Some(url.get_value())) }
+                    let k = e.key();
+                    let cmd = e.ctrl_key() || e.meta_key();
+                    match k.as_str() {
+                        " " if cmd => { e.prevent_default(); toggle(&url.get_value()) }
+                        "Enter" | " " => {
+                            e.prevent_default();
+                            if e.shift_key() { insert_media(ui, ed, &url.get_value(), kind) } else { details.set(Some(url.get_value())) }
+                        }
+                        "a" | "A" if cmd => { e.prevent_default(); selected.set(visible()) }
+                        "Delete" | "Backspace" => { e.prevent_default(); delete(targets(&url.get_value())) }
+                        "Escape" if selected.with_untracked(|s| !s.is_empty()) => { e.prevent_default(); e.stop_propagation(); selected.set(Vec::new()) }
+                        _ => {}
+                    }
                 }
                 on:contextmenu=menu
                 on:pointerdown=move |e: leptos::ev::PointerEvent| drag.down(&e)
@@ -888,9 +1006,19 @@ pub fn Media() -> impl IntoView {
                     let primary = e.button() == 0;
                     match drag.finish(Some(&e)) {
                         None if !primary => {}
-                        None => details.set(Some(url.get_value())),
+                        None if e.ctrl_key() || e.meta_key() => toggle(&url.get_value()),
+                        None if e.shift_key() => select_range(&url.get_value()),
+                        None => {
+                            selected.set(Vec::new());
+                            anchor.set_value(Some(url.get_value()));
+                            details.set(Some(url.get_value()))
+                        }
                         Some((it, Some((parent, index)))) => crate::insert::insert_item(ui, ed, &it, parent, index),
-                        Some((_, None)) => if let Some(f) = over { sh.put(&url.get_value(), &f) },
+                        // Vignette d'une sélection glissée sur un dossier : toute la sélection.
+                        Some((_, None)) => if let Some(f) = over {
+                            sh.put_many(&targets(&url.get_value()), &f);
+                            selected.set(Vec::new());
+                        },
                     }
                 }
                 on:pointercancel=move |_| { drag.finish(None); sh.dragging.set(None); sh.drop_on.set(None); }>
@@ -914,6 +1042,7 @@ pub fn Media() -> impl IntoView {
                     }.into_any(),
                 }}
                 <figcaption>{name}</figcaption>
+                {move || is_sel(&url.get_value()).then(|| view! { <span class="asset-check" aria-hidden="true">{icons::check()}</span> })}
             </figure>
         }
     };
@@ -1168,24 +1297,50 @@ pub fn Media() -> impl IntoView {
                     }.into_any()
                 }}
             </div>
-            <footer class="panel-foot">
-                <span class="panel-foot-text muted">{move || ui.tx("media-count", &[("count", shown.with(Vec::len).to_string())])}</span>
-                <input class="range range--plain thumb-size" type="range" min=THUMB_MIN max=THUMB_MAX step="1"
-                    title=ui.t("media-thumb-size") aria-label=ui.t("media-thumb-size")
-                    prop:value=move || thumb.get().to_string()
-                    on:input=move |e| {
-                        if let Ok(v) = event_target_value(&e).parse::<u32>() {
-                            thumb.set(v.clamp(THUMB_MIN, THUMB_MAX));
-                            crate::pref_set("media.thumb", &v.to_string());
-                        }
-                    }/>
-                <button class="icon-btn icon-btn--small" title=ui.t("library-new-folder") aria-label=ui.t("library-new-folder")
-                    on:click=move |_| { q.set(String::new()); sh.creating.set(Some(folder.get_untracked())) }>{icons::folder_plus()}</button>
-                <button class="icon-btn icon-btn--small" title=ui.t("assets-import") aria-label=ui.t("assets-import")
-                    on:click=move |_| crate::files::pick(crate::files::MEDIA_ACCEPT, true, import)>{icons::upload()}</button>
-            </footer>
+            {move || {
+                let n = selected.with(Vec::len);
+                if n > 0 {
+                    // Sélection (D-227) : nombre, ranger, supprimer, vider.
+                    let move_menu = move |e: leptos::ev::MouseEvent| {
+                        let items = sh.move_items_for(selected.get_untracked(), move || selected.set(Vec::new()));
+                        crate::ctxmenu::open(ui, &e, items);
+                    };
+                    return view! {
+                        <footer class="panel-foot media-selection" data-role="media-selection">
+                            <span class="panel-foot-text">{ui.tx("media-selected", &[("count", n.to_string())])}</span>
+                            <span class="toolbar-spacer"></span>
+                            <button class="icon-btn icon-btn--small" data-action="media-move" title=ui.t("media-move") aria-label=ui.t("media-move")
+                                disabled=move || sh.shelf.with(|s| s.folders.is_empty())
+                                on:click=move_menu>{icons::folder()}</button>
+                            <button class="icon-btn icon-btn--small icon-btn--danger" data-action="media-delete" title=ui.t("media-delete") aria-label=ui.t("media-delete")
+                                on:click=move |_| delete(selected.get_untracked())>{icons::trash()}</button>
+                            <button class="icon-btn icon-btn--small" data-action="media-unselect" title=ui.t("media-unselect") aria-label=ui.t("media-unselect")
+                                on:click=move |_| selected.set(Vec::new())>{icons::close()}</button>
+                        </footer>
+                    }.into_any();
+                }
+                view! {
+                    <footer class="panel-foot">
+                        <span class="panel-foot-text muted">{move || ui.tx("media-count", &[("count", shown.with(Vec::len).to_string())])}</span>
+                        <input class="range range--plain thumb-size" type="range" min=THUMB_MIN max=THUMB_MAX step="1"
+                            title=ui.t("media-thumb-size") aria-label=ui.t("media-thumb-size")
+                            prop:value=move || thumb.get().to_string()
+                            on:input=move |e| {
+                                if let Ok(v) = event_target_value(&e).parse::<u32>() {
+                                    thumb.set(v.clamp(THUMB_MIN, THUMB_MAX));
+                                    crate::pref_set("media.thumb", &v.to_string());
+                                }
+                            }/>
+                        <button class="icon-btn icon-btn--small" title=ui.t("library-new-folder") aria-label=ui.t("library-new-folder")
+                            on:click=move |_| { q.set(String::new()); sh.creating.set(Some(folder.get_untracked())) }>{icons::folder_plus()}</button>
+                        <button class="icon-btn icon-btn--small" title=ui.t("assets-import") aria-label=ui.t("assets-import")
+                            on:click=move |_| crate::files::pick(crate::files::MEDIA_ACCEPT, true, import)>{icons::upload()}</button>
+                    </footer>
+                }.into_any()
+            }}
             {move || details.get().map(|u| view! {
                 <MediaDetails url=u files=files on_close=Callback::new(move |_| details.set(None))
+                    on_delete=Callback::new(move |u: String| delete(vec![u]))
                     on_replaced=Callback::new(move |_| { refresh.update(|n| *n += 1); ed.load.update(|n| *n += 1); })/>
             })}
         </div>
@@ -1293,6 +1448,118 @@ fn media_drag_item(ed: Ed, url: &str, kind: MediaKind) -> crate::editor::DragIte
     }
 }
 
+/// Supprime des médias après confirmation (D-227) : fichiers déplacés dans la corbeille du site
+/// (`.revel/corbeille`), puis leurs réglages retirés du site (texte alternatif par défaut, « Do not
+/// optimize », dossier ; une étape d'annulation). Avertit des médias encore utilisés.
+fn delete_media(
+    ui: Ui,
+    ed: Ed,
+    urls: Vec<String>,
+    selected: RwSignal<Vec<String>>,
+    details: RwSignal<Option<String>>,
+    refresh: RwSignal<u32>,
+) {
+    if urls.is_empty() {
+        return;
+    }
+    let mut used_text = ed
+        .doc
+        .with_untracked(|d| d.as_ref().and_then(|d| serde_json::to_string(d).ok()))
+        .unwrap_or_default();
+    for c in crate::textfield::cached_cols() {
+        for e in &c.entries {
+            used_text.push_str(&e.data.to_string());
+            used_text.push_str(&e.body);
+        }
+    }
+    // Réglages de la bibliothèque retirés du texte cherché (ils ne sont pas des utilisations).
+    let lib = ed
+        .doc
+        .with_untracked(|d| d.as_ref().map(|d| d.library.clone()))
+        .unwrap_or_default();
+    let used = urls
+        .iter()
+        .filter(|u| {
+            let n = used_text.matches(u.as_str()).count();
+            let own = usize::from(lib.alt.contains_key(*u))
+                + usize::from(lib.native.contains(*u))
+                + usize::from(lib.media.items.contains_key(*u))
+                + lib.media.order.iter().filter(|o| o == u).count();
+            n > own
+        })
+        .count();
+    let n = urls.len();
+    let title = if n == 1 {
+        ui.now("media-delete-one", &[("name", file_name(&urls[0]))])
+    } else {
+        ui.now("media-delete-many", &[("count", n.to_string())])
+    };
+    let body = (used > 0).then(|| {
+        if n == 1 {
+            ui.now("media-delete-used-one", &[])
+        } else {
+            ui.now("media-delete-used", &[("count", used.to_string())])
+        }
+    });
+    let ask = crate::dialog::Ask::confirm(title, body, ui.now("media-delete", &[]), move || {
+        let urls = urls.clone();
+        let path = ed.path.get_value();
+        spawn_local(async move {
+            match api::edit_delete_media(&path, &urls).await {
+                Ok(_) => {
+                    let mut commands = Vec::new();
+                    let lib = ed
+                        .doc
+                        .with_untracked(|d| d.as_ref().map(|d| d.library.clone()))
+                        .unwrap_or_default();
+                    for u in &urls {
+                        if lib.alt.contains_key(u) {
+                            commands.push(Command::SetMediaAlt {
+                                url: u.clone(),
+                                alt: None,
+                            });
+                        }
+                        if lib.native.contains(u) {
+                            commands.push(Command::SetMediaNative {
+                                url: u.clone(),
+                                native: false,
+                            });
+                        }
+                    }
+                    let mut shelf = lib.media.clone();
+                    for u in &urls {
+                        shelf.items.remove(u);
+                    }
+                    shelf.order.retain(|o| !urls.contains(o));
+                    if shelf != lib.media {
+                        commands.push(Command::SetShelf {
+                            kind: ShelfKind::Media,
+                            shelf,
+                        });
+                    }
+                    if !commands.is_empty() {
+                        ed.apply(ui, Command::Batch { commands }, false);
+                    }
+                    let _ = selected.try_set(Vec::new());
+                    if details
+                        .try_get_untracked()
+                        .flatten()
+                        .is_some_and(|d| urls.contains(&d))
+                    {
+                        let _ = details.try_set(None);
+                    }
+                    let _ = refresh.try_update(|n| *n += 1);
+                    ui.media_rev.update(|n| *n += 1);
+                }
+                Err(e) => ui.fail(e),
+            }
+        });
+    })
+    .danger()
+    .with_help(ui.now("media-delete-help", &[]));
+    ui.ask.set(Some(ask));
+}
+
 /// Image que la publication optimise (plusieurs tailles, AVIF et WebP) : mêmes extensions que
 /// `revel-assets` (les SVG et AVIF sont publiés tels quels).
 pub(crate) fn optimizable(url: &str) -> bool {
@@ -1322,6 +1589,7 @@ fn MediaDetails(
     files: RwSignal<Vec<MediaFile>>,
     on_close: Callback<()>,
     on_replaced: Callback<()>,
+    on_delete: Callback<String>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     crate::pagesettings::close_on_escape(on_close);
@@ -1492,6 +1760,8 @@ fn MediaDetails(
                         </div>
                         <footer class="panel-foot page-settings-foot">
                             <button class="btn btn--small" on:click=move |_| replace()>{icons::upload()}{ui.t("media-replace")}</button>
+                            <button class="icon-btn icon-btn--small icon-btn--danger" data-action="media-delete" title=ui.t("media-delete") aria-label=ui.t("media-delete")
+                                on:click=move |_| on_delete.run(url.get_value())>{icons::trash()}</button>
                             <span class="toolbar-spacer"></span>
                             <button class="btn btn--small" title=ui.t("media-insert") on:click=move |_| insert_media(ui, ed, &url.get_value(), f.kind)>{icons::plus()}{ui.t("media-insert-short")}</button>
                         </footer>

@@ -145,6 +145,10 @@ impl Core {
                     .map_err(f)?,
                 )
             }
+            "edit_delete_media" => json(
+                self.edit_delete_media(site, &arg::<Vec<String>>(args, "urls")?)
+                    .map_err(f)?,
+            ),
             "edit_stamp" => json(self.edit_stamp(site).map_err(f)?),
             "publish_state" => json(self.publish_state(site).map_err(f)?),
             "edit_undo" => json(self.edit_undo(site).map_err(f)?),

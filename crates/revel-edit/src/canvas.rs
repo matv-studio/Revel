@@ -43,6 +43,14 @@ pub enum Slot {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         component: Option<String>,
     },
+    /// Attribut dont la valeur entière est une donnée (`src="{{ item.data.cover }}"`, adresse
+    /// d'une image optimisée) : son origine, pour montrer la valeur en clair et l'écrire là où elle
+    /// est rangée (D-229). Repéré par `data-rv-a="N,…"` sur l'élément (jamais de commentaire).
+    Attr {
+        name: String,
+        expr: String,
+        binding: Binding,
+    },
 }
 
 /// Origine d'une valeur affichée.

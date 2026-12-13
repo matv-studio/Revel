@@ -1169,6 +1169,15 @@ pub async fn edit_replace_media(
     .await
 }
 
+/// Supprime des médias du site (fichiers déplacés dans sa corbeille) ; rend leur nombre.
+pub async fn edit_delete_media(path: &str, urls: &[String]) -> Res<usize> {
+    call(
+        "edit_delete_media",
+        &serde_json::json!({ "path": path, "urls": urls }),
+    )
+    .await
+}
+
 /// Commande d'une opération faite par lots (traduction automatique) : les commandes d'un même
 /// `group` envoyées à la suite forment une seule étape d'annulation.
 pub async fn edit_apply_group(

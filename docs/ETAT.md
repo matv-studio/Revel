@@ -9,34 +9,22 @@ Produite par `tools/etat-public.py`, mise à jour en même temps que la note (r�
 Mis à jour le 12/12/2026 (version 1.0.3 : liens vers une section dans une colonne qui défile, visionneuse, rien de nouveau dans les décisions ; fichiers d'une version allégés, SHA256SUMS.txt, D-224 ; images optimisées au niveau des autres images, essai de parité, version 1.0.2, D-223 ; vignette de l'accueil reprise à la publication et à la synchronisation, vidéos dans Médias, média au clic, version 1.0.1, D-222 ; publication dans `docs/` de la branche des sources, compte gardé, corrections de la 1.0.1, D-221 ; accordéon de MATV, volets ouverts par la sélection, D-220 ; essais de l'éditeur sur Eyecandy et défauts corrigés, D-219 ; relecture MATV, noms des icônes traduits, outil Previous / Next, import des collections, détails mineurs, D-218 ; outils d'Eyecandy refaits, aperçus du référencement, suppression définitive, D-217 ; suppression d'un site sous Windows, titre partagé, maquettes D-216 ; modèles par calque, D-214 ; Eyecandy Demo et site de démonstration, D-215 ; version 0.9.0). Section « Reprise » ajoutée le 21/10/2026 pour continuer
 dans un nouveau chat du projet « Sites Webs » sans perdre la façon de travailler.
 
-## 13/12/2026 : 1.0.3 en cours (version non construite avant accord), D-225, D-226
+## 13/12/2026 : 1.0.3 terminée (D-225 à D-230)
 
-- **Consigne** : la 1.0.3 n'est ni étiquetée ni construite tant que l'utilisateur ne l'a pas demandé.
-- **Fait (D-225)** : maçonnerie refaite après une mise à jour sur place (liste des projets qui disparaissait) ;
-  cadre gardé au changement de fonction d'un outil (Image ⇄ Révéler, Vidéo ⇄ Lecteur ⇄ Survol) ; visionneuse
-  (flèches cachées, galerie d'une carte à une image) ; position gardée au changement de langue ; faux
-  conflits de synchronisation ; WebView2 sans MSAA (icônes) ; calques : actions au survol, repli à deux modes ;
-  double-clic sur les poignées ; Insertion dépliée ; « Show in Media » dans un dossier.
-- **Fait (D-226)** : « Do not optimize » par fichier (fiche du média, ligne « Published », repère sur la
-  vignette) et par image (éclair sur la ligne Image des styles) ; publication du fichier d'origine.
-- **Reste** (maquettes validées) :
-  1. Valeurs reliées en clair (`docs/maquettes/2026-12-13`, `valeurs-*`) : vrai média de la fiche, pastille
-     violette du champ ; **modifiables depuis les réglages, écrites dans le CMS** (demande du 13/12) ; liens et
-     attributs reliés en pastilles. Il faut savoir quelle fiche montre chaque élément d'une liste dans le
-     canevas (repère par itération à ajouter au rendu de l'éditeur).
-  2. Lecteur vidéo : allures Natif, Minimal, Cinéma + « Advanced » (`docs/maquettes/2026-12-12`, `lecteur-*`).
-  3. Médias : **sélection multiple** (demande du 13/12) pour ranger plusieurs fichiers d'un coup dans un
-     dossier (maquette à faire et valider avant le code).
-  4. Médias : **suppression d'un fichier** impossible depuis l'onglet Médias (demande du 13/12).
-  5. Publication : un fichier de plus de 100 Mo dans un enregistrement non envoyé bloque tout envoi (GitHub,
-     GH001, « pre-receive hook declined ») ; le 13/12 sur MATV : `media/projects/cartier-az/film.mp4`
-     (228 Mo) remplacé ensuite, mais resté dans l'historique local. À faire : contrôle avant l'envoi
-     (regrouper les enregistrements non envoyés si le fichier n'est plus là, sinon arrêt nommant le
-     fichier) et message distant de GitHub affiché (`sideband_progress`).
+- **Consigne** : les cinq derniers points faits en autonomie, CI lancée seulement à la fin, puis
+  construction de la 1.0.3 (brouillon publié par l'utilisateur).
+- **Fait** : D-225 (canevas, visionneuse, langue, synchronisation, calques, panneaux) ; D-226 (« Do not
+  optimize », images écrites optimisées) ; D-227 (sélection multiple et suppression dans Médias) ; D-228
+  (fichiers de plus de 100 Mo à l'envoi, message de GitHub) ; D-229 (valeurs reliées en clair, écrites là
+  où elles sont rangées) ; D-230 (allure du lecteur vidéo).
+- **Essais** : `tools/values-e2e.mjs` ajouté (site Blog neuf, pont à part) ; `run-e2e.sh` du bloc-notes de
+  session à compléter de la même façon ; `tools/fixtures/essai.webm` sert au lecteur (`runtime-e2e.mjs`).
+- **Site de l'utilisateur** : publication de MATV bloquée par `film.mp4` (228 Mo) dans 4 versions locales ;
+  commandes données le 13/12 (`git reset --soft origin/main` puis une version) ; la 1.0.3 le fait seule.
 - **Pièges** : mémoire (6 Go par commande) : `trunk build` avec `CARGO_INCREMENTAL=0
   CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_DEV_STRIP=true CARGO_PROFILE_DEV_OPT_LEVEL=1`, seul ; disque : retirer
   `target/debug/incremental`, `target/debug/examples`, `apps/revel-ui/target/wasm32-unknown-unknown/debug/incremental`.
-  Le conteneur a redémarré une fois (processus de fond perdus).
+  Copier une feuille modifiée dans `dist` casse l'empreinte SRI (`index.html`) : reconstruire.
 
 ## 12/12/2026 (fin) : version 1.0.3 — liens dans une colonne qui défile, visionneuse
 

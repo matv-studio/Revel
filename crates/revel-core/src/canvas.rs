@@ -614,6 +614,48 @@ impl Core {
             .ok_or_else(|| CoreError::Media(format!("remplacement impossible : {url}")))
     }
 
+    /// Supprime des médias du site : chaque fichier est déplacé dans `.revel/corbeille/`
+    /// (récupérable), sous un nom préfixé de l'heure. Rend le nombre de fichiers déplacés ; une
+    /// adresse introuvable (déjà supprimée, extérieure) est ignorée.
+    pub fn edit_delete_media(&self, path: &Path, urls: &[String]) -> Result<usize> {
+        let files: Vec<PathBuf> = self.with_project(path, |p| {
+            Ok(urls
+                .iter()
+                .filter_map(|u| p.source_of_url(u))
+                .filter(|f| f.is_file())
+                .collect())
+        })?;
+        if files.is_empty() {
+            return Ok(0);
+        }
+        let trash = path.join(".revel").join("corbeille");
+        std::fs::create_dir_all(&trash)?;
+        let stamp = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_secs())
+            .unwrap_or(0);
+        let mut moved = 0;
+        for file in files {
+            let fname = file
+                .file_name()
+                .map(|n| n.to_string_lossy().to_string())
+                .unwrap_or_default();
+            let mut dest = trash.join(format!("{stamp}-{fname}"));
+            let mut n = 2;
+            while dest.exists() {
+                dest = trash.join(format!("{stamp}-{n}-{fname}"));
+                n += 1;
+            }
+            // Même volume : déplacement ; sinon copie puis retrait.
+            if std::fs::rename(&file, &dest).is_err() {
+                std::fs::copy(&file, &dest)?;
+                std::fs::remove_file(&file)?;
+            }
+            moved += 1;
+        }
+        Ok(moved)
+    }
+
     /// Réglages du canevas ouvert.
     pub fn canvas_options(&self) -> Option<CanvasOptions> {
         let c = self.canvas.lock().unwrap_or_else(|e| e.into_inner());

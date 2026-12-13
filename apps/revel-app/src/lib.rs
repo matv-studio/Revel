@@ -1703,6 +1703,14 @@ fn edit_replace_media(
         .map_err(err)
 }
 
+/// Supprime des médias (fichiers déplacés dans la corbeille du site).
+#[tauri::command]
+fn edit_delete_media(s: State<AppState>, path: String, urls: Vec<String>) -> Res<usize> {
+    s.core
+        .edit_delete_media(std::path::Path::new(&path), &urls)
+        .map_err(err)
+}
+
 fn decode_b64(data: &str) -> Res<Vec<u8>> {
     use base64::Engine;
     base64::engine::general_purpose::STANDARD
@@ -1978,6 +1986,7 @@ pub fn run() {
             template_publish,
             template_catalog_create,
             edit_replace_media,
+            edit_delete_media,
             canvas_open,
             startup_site,
             drops::dropped_paths,

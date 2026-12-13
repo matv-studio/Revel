@@ -1830,6 +1830,26 @@ fn medias_importes_et_remplaces() {
         c.edit_replace_media(&site, "/media/photo-ete.jpg", "autre.png", b"z")
             .is_err()
     );
+    // Suppression : fichiers déplacés dans la corbeille du site, adresse inconnue ignorée.
+    let n = c
+        .edit_delete_media(
+            &site,
+            &[
+                "/media/photo-ete.jpg".into(),
+                "/media/scene.mview".into(),
+                "/media/absent.png".into(),
+            ],
+        )
+        .unwrap();
+    assert_eq!(n, 2);
+    assert!(!site.join("media/photo-ete.jpg").exists() && !site.join("media/scene.mview").exists());
+    assert_eq!(
+        std::fs::read_dir(site.join(".revel/corbeille"))
+            .unwrap()
+            .count(),
+        3
+    );
+    assert_eq!(c.edit_media(&site).unwrap().len(), 3);
     // Site sans dossier copié : `media/` créé et déclaré.
     let site2 = sample_site(d.path(), &c);
     c.edit_open(&site2).unwrap();

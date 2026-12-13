@@ -549,6 +549,28 @@ fn element_content(
                 {(!href.contains("{{") || is_neighbor(&href)).then(|| view! {
                     <LinkTarget ed href=href.clone() on_commit=move |v: String| set_href("href", v)/>
                 })}
+                // Adresse reliée : en clair (donnée, page d'un contenu ou valeur calculée), la
+                // valeur réelle dessous (D-229).
+                {(href.contains("{{") && !is_neighbor(&href)).then(|| {
+                    let at_h = at.clone();
+                    let at_r = at.clone();
+                    let whole = href.trim().strip_prefix("{{").and_then(|r| r.strip_suffix("}}"))
+                        .map(|e| e.trim().to_string()).filter(|e| !e.contains("{{"));
+                    let page = whole.as_deref().is_some_and(|e| e.ends_with(".url"));
+                    view! {
+                        <div class="field" data-role="bound-href">
+                            <span class="label">{ui.t("inspector-href")}</span>
+                            <div class="bound-line">
+                                {move || match crate::boundval::bound_of(ed, &at_h, "href") {
+                                    Some(b) => crate::boundval::pill(ed, &b.binding),
+                                    None if page => crate::boundval::entry_page_pill(ui),
+                                    None => crate::boundval::computed_pill(ui),
+                                }}
+                                {crate::boundval::resolved(ed, at_r, "href".into())}
+                            </div>
+                        </div>
+                    }
+                })}
                 <label class="row-switch">
                     <span class="switch">
                         <input type="checkbox" id="insp-new-tab" prop:checked=blank on:change=move |e| toggle_blank(event_target_checked(&e))/>
@@ -618,6 +640,18 @@ fn element_content(
                     // Image d'un `<picture>` écrit : ses sources sont celles de l'auteur, publiée telle quelle.
                     let optim = (!in_picture).then(|| optim_button(ui, ed, apply, crop_at.clone(), &attrs, Some(src.clone()))).flatten();
                     image_tile(ui, ed, src.clone(), pick, move |v| set_src2("src", v), bind, optim).into_any()
+                } else if is_img {
+                    // Adresse reliée à une donnée (D-229) : le média réel du contenu affiché, en
+                    // clair ; changé ici, écrit dans la donnée.
+                    let (set_e, set_l) = (set_src.clone(), set_src.clone());
+                    let whole = src.trim().strip_prefix("{{").and_then(|r| r.strip_suffix("}}"))
+                        .map(|e| e.trim().to_string()).filter(|e| !e.contains("{{"));
+                    let expr = whole.clone().unwrap_or_else(|| src.clone());
+                    let bind = crate::components::bind_button(ui, ed, &crop_at, crate::components::Bind::Src);
+                    let optim = (!in_picture).then(|| optim_button(ui, ed, apply, crop_at.clone(), &attrs, None)).flatten();
+                    crate::boundval::image(ui, ed, crop_at.clone(), expr,
+                        move |e: String| set_e("src", if e.contains("{{") || e.contains("{%") { e } else { format!("{{{{ {e} }}}}") }),
+                        move |v: String| set_l("src", v), optim, bind)
                 } else {
                     let set_src = set_src.clone();
                     view! {
@@ -1228,6 +1262,7 @@ fn element_advanced(
                         revel_edit::locale::TEXT_ATTRS.contains(&a.name.as_str())
                             && revel_edit::locale::translatable(&source)
                     });
+                    let translate_none = translate.is_none();
                     let input = match translate {
                         Some(code) => {
                             let at_tr = at.clone();
@@ -1266,6 +1301,10 @@ fn element_advanced(
                         None
                     };
                     let has_bound = bound.is_some();
+                    let templated = value.contains("{{") || value.contains("{%");
+                    let computed = templated && !has_bound && conditional.is_none() && translate_none;
+                    let (at_res, name_res) = (StoredValue::new(at.clone()), StoredValue::new(a.name.clone()));
+                    let (at_res2, name_res2) = (at.clone(), a.name.clone());
                     // Attribut posé selon une condition (D-179) : condition réglée par les menus.
                     let when_editor = conditional.clone().and_then(|w| {
                         let fields = crate::blocks::condition_fields(ed, &at)?;
@@ -1308,7 +1347,22 @@ fn element_advanced(
                                     None => tech,
                                 }
                             }>{attr_label(ui, &a.name)}{conditional.is_some().then_some(" ?")}</span>
-                            {(!has_bound).then_some(input)}
+                            {if computed {
+                                // Valeur calculée (expression) : en clair, l'expression derrière
+                                // le bouton de code (avancé, D-229).
+                                let editing = RwSignal::new(false);
+                                view! {
+                                    <span class="attr-expr-input" class:is-hidden=move || !editing.get()>{input}</span>
+                                    <span class="attr-computed" class:is-hidden=move || editing.get()>
+                                        {crate::boundval::computed_pill(ui)}
+                                        {crate::boundval::resolved(ed, at_res.get_value(), name_res.get_value())}
+                                    </span>
+                                    <button class="icon-btn icon-btn--small" data-action="attr-expr" title=ui.t("bound-edit-expr") aria-label=ui.t("bound-edit-expr")
+                                        on:click=move |_| editing.update(|e| *e = !*e)>{icons::code()}</button>
+                                }.into_any()
+                            } else {
+                                (!has_bound).then_some(input).into_any()
+                            }}
                             <span class="attr-actions">
                                 {link}
                                 <button class="icon-btn" title=ui.t("inspector-attr-remove") aria-label=ui.t("inspector-attr-remove")
@@ -1316,6 +1370,8 @@ fn element_advanced(
                             </span>
                         </div>
                         {bound}
+                        // Valeur reliée : la valeur affichée dans la page, en clair (D-229).
+                        {(has_bound && templated).then(|| crate::boundval::resolved(ed, at_res2.clone(), name_res2.clone()))}
                     }
                 }).collect_view()}
                 <input class="input input--mono" placeholder=ui.t("inspector-attr-add")
@@ -1398,18 +1454,20 @@ pub(crate) fn image(
             // Même présentation qu'une image écrite (D-223) : vignette, nom, dimensions,
             // « Remplacer » et son menu ; une adresse calculée (champ d'un contenu) reste un champ.
             {if src_expr {
-                view! {
-                    <Field label=Signal::derive(move || ui.tx("inspector-src-expr", &[]))
-                        value=src.clone() mono=true
-                        on_commit=move |v| {
-                            let mut i = img1.clone();
-                            i.src = v;
-                            apply(Command::SetImage { at: at1.clone(), image: i });
-                        }>
-                        {optim}
-                        {bind}
-                    </Field>
-                }.into_any()
+                // Adresse reliée à une donnée (D-229) : le média réel, en clair.
+                let (img_l, at_l) = (img1.clone(), at1.clone());
+                crate::boundval::image(ui, ed, at.clone(), src.clone(),
+                    move |e: String| {
+                        let mut i = img1.clone();
+                        i.src = e;
+                        apply(Command::SetImage { at: at1.clone(), image: i });
+                    },
+                    move |v: String| {
+                        let mut i = img_l.clone();
+                        i.src = quote(&v);
+                        apply(Command::SetImage { at: at_l.clone(), image: i });
+                    },
+                    optim, bind)
             } else {
                 let set = move |v: String| {
                     let mut i = img4.clone();

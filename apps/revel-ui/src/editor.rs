@@ -220,6 +220,10 @@ enum FromCanvas {
         id: Option<String>,
         #[serde(default)]
         items: Vec<TextItem>,
+        #[serde(default)]
+        bound: Vec<BoundAttr>,
+        #[serde(default)]
+        vals: Vec<(String, String)>,
     },
     /// Texte de la page mis en forme sur place (gras, italique, lien, span) : HTML à écrire en
     /// texte et éléments.
@@ -289,6 +293,17 @@ pub struct TextItem {
     /// Texte mis en forme modifié d'un bloc : identifiant de l'élément (`text` : son HTML).
     #[serde(default)]
     pub host: Option<String>,
+}
+
+/// Attribut de l'élément sélectionné relié à une donnée (D-229) : nom, expression, origine
+/// (contenu, données, variable, propriété) et valeur affichée dans le canevas.
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+pub struct BoundAttr {
+    pub name: String,
+    pub expr: String,
+    pub binding: revel_edit::canvas::Binding,
+    #[serde(default)]
+    pub value: String,
 }
 
 /// Emplacement de dépôt : avant ou après l'élément `at`, ou dedans (à la fin).
@@ -556,6 +571,10 @@ pub struct Ed {
     pub hovered: RwSignal<Option<String>>,
     /// Textes modifiables de l'élément sélectionné (identifiant, textes), envoyés par le canevas.
     pub texts: RwSignal<(Option<String>, Vec<TextItem>)>,
+    /// Attributs reliés de l'élément sélectionné, avec leur valeur affichée, et valeurs de tous
+    /// ses attributs dans le canevas (D-229).
+    #[allow(clippy::type_complexity)]
+    pub bound: RwSignal<(Option<String>, Vec<BoundAttr>, Vec<(String, String)>)>,
     /// Texte rendu des éléments liés à des données (identifiant, ou « utilisation/identifiant »
     /// dans un composant), envoyé par le canevas à chaque chargement.
     pub previews: RwSignal<std::collections::HashMap<String, String>>,
@@ -3211,6 +3230,7 @@ pub fn Editor(site: SiteSummary) -> impl IntoView {
         style_state: RwSignal::new(String::new()),
         hovered: RwSignal::new(None),
         texts: RwSignal::new((None, Vec::new())),
+        bound: RwSignal::new((None, Vec::new(), Vec::new())),
         previews: RwSignal::new(std::collections::HashMap::new()),
         col_labels: RwSignal::new(std::collections::HashMap::new()),
         load: RwSignal::new(0),
@@ -3753,7 +3773,20 @@ pub fn Editor(site: SiteSummary) -> impl IntoView {
                     None => ed.refresh(),
                 }
             }
-            FromCanvas::Texts { id, items } => ed.texts.set((id, items)),
+            FromCanvas::Texts {
+                id,
+                items,
+                bound,
+                vals,
+            } => {
+                if ed
+                    .bound
+                    .with_untracked(|(i, b, v)| *i != id || *b != bound || *v != vals)
+                {
+                    ed.bound.set((id.clone(), bound, vals));
+                }
+                ed.texts.set((id, items))
+            }
             FromCanvas::Crop { id } => {
                 let at = ed
                     .doc

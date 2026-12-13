@@ -669,6 +669,8 @@ error-github-denied = Autorización rechazada en github.com.
 error-github-app = La aplicación Revel no está bien configurada en GitHub ({ $detail }).
 error-github-api = GitHub ha devuelto un error ({ $status }): { $detail }
 error-git-rejected = El repositorio ha rechazado el envío: { $detail }. Puede que la rama se haya modificado en otro lugar; vuelve a publicar.
+error-git-hook = El repositorio rechazó el envío: { $detail }
+error-git-too-large = «{ $path }» ({ $size } MB) supera los 100 MB que acepta el repositorio. Sustitúyelo por un archivo más ligero (un vídeo comprimido, por ejemplo) y vuelve a publicar.
 error-git = Error de Git: { $detail }
 error-network = No se puede conectar. Comprueba tu conexión a internet. ({ $detail })
 error-edit-not-found = No se ha encontrado el elemento: puede que se haya eliminado entretanto. ({ $detail })
@@ -1423,6 +1425,26 @@ media-published-native = Tal cual · { $size }
 media-published-optimized = Optimizado · AVIF, WebP, varios tamaños
 media-native = No optimizar
 media-native-help = Publicado tal cual, con su calidad original: sin tamaños reducidos, sin AVIF ni WebP. Todas las páginas que usan este archivo lo siguen.
+media-delete = Eliminar
+media-delete-count = { $count ->
+       *[other] Eliminar { $count } archivos
+    }
+media-delete-one = ¿Eliminar «{ $name }»?
+media-delete-many = { $count ->
+       *[other] ¿Eliminar { $count } archivos?
+    }
+media-delete-used-one = Este archivo se usa en el sitio: esos lugares quedarán vacíos.
+media-delete-used = { $count ->
+        [one] 1 de estos archivos se usa en el sitio: esos lugares quedarán vacíos.
+       *[other] { $count } de estos archivos se usan en el sitio: esos lugares quedarán vacíos.
+    }
+media-delete-help = Los archivos van a la papelera del sitio (.revel/corbeille), donde se pueden recuperar.
+media-selected = { $count ->
+        [one] { $count } seleccionado
+       *[other] { $count } seleccionados
+    }
+media-move = Mover a una carpeta
+media-unselect = Quitar la selección (Esc)
 media-replace = Reemplazar
 media-replace-help = Al reemplazar se conserva la dirección: todas las páginas que usan este archivo lo siguen. El archivo anterior se guarda en .revel/corbeille.
 media-copy-url = Copiar dirección
@@ -2954,6 +2976,38 @@ navbar-collapse-small = Teléfono pequeño (479 px)
 navbar-collapse-always = Siempre
 navbar-collapse-never = Nunca
 player-label-help = Nombre del botón de reproducción, leído por los lectores de pantalla
+player-title = Reproductor
+player-style = Estilo
+player-style-help = Aspecto de los controles durante la reproducción (YouTube y Vimeo mantienen su reproductor)
+player-native = Nativo
+player-native-help = Los controles del navegador
+player-minimal = Mínimo
+player-minimal-help = Barra fina y pocos iconos
+player-cinema = Cine
+player-cinema-help = Botón de reproducción central y barra flotante
+player-advanced = Avanzado
+player-advanced-help = Colores, botones y controles visibles
+player-advanced-native = Los controles del navegador no se pueden ajustar
+player-accent = Acento
+player-bar = Barra
+player-icons = Iconos
+player-icon-style = Estilo de iconos
+player-line = Línea
+player-solid = Relleno
+player-play = Botón de reproducción
+player-round = Redondo
+player-square = Cuadrado
+player-none = Ninguno
+player-size = Tamaño del botón
+player-shape = Forma de la barra
+player-pill = Píldora
+player-wide = Ancha
+player-shown = Visible
+player-time = Tiempo
+player-volume = Volumen
+player-fullscreen = Pantalla completa
+player-speed = Velocidad
+player-hide = Ocultar tras
 tooltext-accept = Aceptar
 tooltext-refuse = Rechazar
 navbar-open = Mostrar el menú
@@ -4364,6 +4418,16 @@ image-more = Más
 image-optimized = Optimizada al publicar: tamaños reducidos, formatos más ligeros. Clic: publicar tal cual
 image-native = Publicada tal cual, con su calidad original. Clic: optimizar
 image-native-file = «No optimizar» está activado para este archivo. Clic: mostrar en Medios
+bound-computed = Calculado
+bound-computed-help = Valor calculado por una expresión: se muestra tal como aparece en la página
+bound-field = Campo
+bound-unlink-keep = Desvincular, conservar esta imagen
+bound-edit-expr = Editar la expresión
+bound-expr = Expresión
+bound-linked-to = Vinculado a «{ $label }»
+bound-image-tile-help = Clic: elegir otra imagen, guardada en su contenido
+bound-entry-page = Página del contenido
+bound-entry-page-help = Dirección de la página del contenido mostrado
 image-tile-help = Clic: reemplazar por un archivo de medios. Clic derecho: dirección, mostrar en Medios, quitar
 image-use-address = Usar una dirección…
 image-use-address-ok = Usar

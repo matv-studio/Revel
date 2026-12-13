@@ -4172,3 +4172,94 @@ fichier, texte et interrupteur.
 - Pas de « forcer l'optimisation » d'une image dont le fichier est marqué (confirmé le 13/12).
 - Essai de parité : seul écart admis, l'image d'un `<picture>` écrit.
 
+
+## D-227 — Médias : sélection de plusieurs fichiers, suppression (13/12/2026)
+
+Demandes de l'utilisateur : « sélection multiple de médias pour déplacement facile dans les dossiers » et
+« impossible de supprimer un média depuis la tab médias ». Réalisées en autonomie (consigne du 13/12 : les
+cinq points sans attendre ; maquette remplacée par les captures du compte rendu).
+
+- **Sélection** : Ctrl ou Cmd + clic (ajoute ou retire), Maj + clic (de la dernière vignette choisie à
+  celle-ci, dans l'ordre de l'écran), Ctrl ou Cmd + A sur une vignette (toutes celles affichées), Échap
+  (vide) ; vidée au changement de dossier ou de recherche ; un simple clic ouvre la fiche comme avant.
+  Repère du choix de plusieurs médias (contour et coche à l'accent, comme la fenêtre « Choose an image »).
+  Sans couleur d'accent, le repère prend la couleur de l'action principale (`--primary`) : `var(--accent)`
+  seul n'a pas de valeur quand l'utilisateur n'a pas choisi d'accent (contour et coche invisibles) ; même
+  correction pour le choix d'images, les lignes de dépôt des listes à réordonner, les poignées de largeur
+  de colonne et les zones de dépôt du CMS, qui avaient le même défaut.
+- **Barre de sélection** à la place du pied du panneau : nombre, « Move to a folder » (menu des dossiers,
+  « Retirer du dossier »), « Delete », « Clear selection ». Une vignette choisie glissée sur un dossier
+  y range toute la sélection ; menu d'une vignette choisie : actions sur toute la sélection.
+- **Suppression** (menu de la vignette, fiche du fichier, barre, touche Suppr) : confirmation (rouge),
+  avertissement quand des fichiers sont encore utilisés (site et contenus du CMS ; les réglages de la
+  bibliothèque ne comptent pas) ; fichiers déplacés dans `.revel/corbeille/` (récupérables, comme un
+  fichier remplacé), puis texte alternatif par défaut, « Do not optimize » et dossier retirés de la
+  bibliothèque en une étape d'annulation. `Core::edit_delete_media` (pont, application, simulateur).
+- Bouton-icône destructeur : rouge au survol (`.icon-btn--danger`, charte § 3).
+- Essais : `revel-core` (suppression), `editor-e2e.mjs` (Ctrl + clic, rangement, Ctrl + A, Échap, Suppr).
+
+## D-228 — Publication : fichiers de plus de 100 Mo, message du dépôt (13/12/2026)
+
+Constat du 13/12 sur MATV : chaque publication refusée (« pre-receive hook declined ») depuis qu'une vidéo
+de 228 Mo (`media/projects/cartier-az/film.mp4`) avait été enregistrée puis remplacée : GitHub refuse tout
+fichier de plus de 100 Mio dans n'importe quelle version envoyée (GH001), et Revel n'affichait pas son
+explication.
+
+- **Avant l'envoi des versions** (`revel_git::limits::squash_big`) : si une version pas encore envoyée a un
+  fichier de plus de 100 Mio que la dernière n'a plus, les versions sont regroupées en une seule (état actuel
+  du site) à la suite des versions sans fichier trop gros ; la version distante reste une ancêtre (envoi en
+  avance rapide). Si la dernière version l'a encore : arrêt avant l'envoi, fichier et taille nommés
+  (`error-git-too-large`). Même contrôle pour la publication du site (`publish_dir`).
+- **Message du dépôt** : le canal « remote: » est lu (`sideband_progress`) et ses lignes d'erreur jointes
+  au refus ; un refus par une règle du dépôt n'affiche plus « la branche a peut-être été modifiée ailleurs »
+  (`error-git-hook`).
+- Tailles lues dans l'en-tête des objets (sans lire les fichiers). Essais `revel-git` (regroupement, refus,
+  lignes du dépôt).
+- Le site de l'utilisateur, bloqué avec la 1.0.2 : commandes données (regrouper les 4 versions locales).
+
+## D-229 — Valeurs reliées montrées en clair, modifiables, écrites là où elles sont rangées (13/12/2026)
+
+Demande : « je ne veux pas voir de codes […] affiche le lien réel du média. Identique pour tout autre outil »
+puis « valeurs reliées montrées en clair, éditables sans passer par le CMS, et changent aussi dans le CMS ».
+Maquettes `docs/maquettes/2026-12-13` (`valeurs-*`) validées.
+
+- **Rendu de l'éditeur** : un attribut dont la valeur entière est une donnée qu'on peut écrire (`src="{{
+  item.data.cover }}"`, adresse d'une image optimisée) a un repère `Slot::Attr { name, expr, binding }` et
+  l'élément porte `data-rv-a="N,…"` (retiré par `strip_editor_marks` : page générée inchangée). Chaque
+  élément d'une boucle a ses propres repères : la donnée est celle du contenu de cette itération.
+- **Canevas** : avec les textes de la sélection, il envoie ses attributs reliés (origine, valeur affichée) et
+  les valeurs de tous ses attributs (`bound`, `vals`).
+- **Panneau** (`boundval.rs`) : image : vignette du vrai média, nom du fichier, pastille violette du champ
+  (libellé du schéma du CMS, de la propriété, ou clé), « Replace » qui écrit le média par `SetBound` (fiche
+  du CMS, données, variable, utilisation ; Ctrl+Z la remet), menu de la liaison (autres champs image du
+  contenu avec leur fichier, montrer dans les médias, ouvrir le contenu dans le CMS, détacher en gardant
+  l'image, expression en avancé) ; valeur calculée : pastille « Computed », pas d'écriture. Lien :
+  pastille « Entry page » (ou du champ) et adresse réelle. Attributs : valeur réelle sous un attribut
+  relié ; attribut calculé : pastille et valeur, expression derrière le bouton de code.
+- Outil « Champ CMS » : une image écrite reliée est montrée « Image » (elle l'était « Text ») ; son champ
+  se change sur son attribut `src`.
+- Menus : titre d'un groupe de lignes (`CtxItem::heading`).
+- Essais : `revel-render` (repères dans une boucle et sur une image optimisée, page générée inchangée),
+  `tools/values-e2e.mjs` (site Blog : image, remplacement écrit dans la fiche et annulé, menu, lien).
+- En suspens : écriture d'un attribut mêlé de texte (`/m/{{ x }}.json`) : montré en clair, modifiable
+  par l'expression seulement.
+
+## D-230 — Allure du lecteur vidéo (13/12/2026)
+
+Maquettes `docs/maquettes/2026-12-12` (`lecteur-*`) validées « tel quel ».
+
+- Rangée sur le bloc du lecteur : `data-revel-skin="minimal|cinema"` (absente : « Native ») et réglages
+  avancés `data-revel-skin-opts` (`clé:valeur;…`, `revel_model::player::Skin` : écriture relue à
+  l'identique, couleurs filtrées). Réglage écrit par `SetAttr` (règle D-223), à partir des réglages du
+  document (deux changements de suite s'ajoutent).
+- **Panneau** : « Player › Style » en trois vignettes (couverture et commandes dessinées) ; « Advanced »
+  (grisé pour « Native ») : accent, barre, icônes, style des icônes, bouton de lecture, taille, forme de la
+  barre, commandes montrées, masquage.
+- **Site** (`actions.js`) : fichier vidéo lu sans les commandes du navigateur ; bouton central, barre
+  (lecture, avancement ou ligne pour « Minimal », temps, son, vitesse, plein écran du bloc), cachée après le
+  délai sans mouvement ; clavier (Espace ou K, flèches ±5 s, M, F) ; libellés anglais ou français selon la
+  langue de la page. YouTube et Vimeo gardent leur lecteur.
+- **Couverture** (avant la lecture, sans script, et dans le canevas) : variables `--rv-pl-*` écrites au
+  rendu et recalculées sur place dans le canevas (`applySkin`).
+- Essais : `revel-model` (allures, relecture, bornes), `runtime-e2e.mjs` (Cinema réglé, Minimal, Native,
+  vitesse, masquage, clavier), `values-e2e.mjs` (vignettes, « Advanced », réglages, canevas).

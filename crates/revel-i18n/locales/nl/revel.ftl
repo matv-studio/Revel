@@ -669,6 +669,8 @@ error-github-denied = Autorisatie geweigerd op github.com.
 error-github-app = De Revel-applicatie is niet correct ingesteld op GitHub ({ $detail }).
 error-github-api = GitHub gaf een fout ({ $status }): { $detail }
 error-git-rejected = De repository heeft de push geweigerd: { $detail }. De branch is mogelijk elders gewijzigd; publiceer opnieuw.
+error-git-hook = De repository heeft het verzenden geweigerd: { $detail }
+error-git-too-large = ‘{ $path }’ ({ $size } MB) is groter dan de 100 MB die de repository accepteert. Vervang het door een lichter bestand (bijvoorbeeld een gecomprimeerde video) en publiceer opnieuw.
 error-git = Git-fout: { $detail }
 error-network = Verbinden is niet mogelijk. Controleer je internetverbinding. ({ $detail })
 error-edit-not-found = Element niet gevonden: het is mogelijk intussen verwijderd. ({ $detail })
@@ -1423,6 +1425,25 @@ media-published-native = Ongewijzigd · { $size }
 media-published-optimized = Geoptimaliseerd · AVIF, WebP, meerdere formaten
 media-native = Niet optimaliseren
 media-native-help = Ongewijzigd gepubliceerd in originele kwaliteit: geen kleinere formaten, geen AVIF of WebP. Alle pagina's met dit bestand volgen.
+media-delete = Verwijderen
+media-delete-count = { $count ->
+       *[other] { $count } bestanden verwijderen
+    }
+media-delete-one = ‘{ $name }’ verwijderen?
+media-delete-many = { $count ->
+       *[other] { $count } bestanden verwijderen?
+    }
+media-delete-used-one = Dit bestand wordt op de site gebruikt: die plekken blijven leeg.
+media-delete-used = { $count ->
+        [one] 1 van deze bestanden wordt op de site gebruikt: die plekken blijven leeg.
+       *[other] { $count } van deze bestanden worden op de site gebruikt: die plekken blijven leeg.
+    }
+media-delete-help = De bestanden gaan naar de prullenbak van de site (.revel/corbeille), waar ze terug te halen zijn.
+media-selected = { $count ->
+       *[other] { $count } geselecteerd
+    }
+media-move = Naar een map verplaatsen
+media-unselect = Selectie opheffen (Esc)
 media-replace = Vervangen
 media-replace-help = Bij vervangen blijft het adres behouden: elke pagina die dit medium gebruikt volgt mee. Het oude bestand wordt bewaard in .revel/corbeille.
 media-copy-url = Adres kopiëren
@@ -2954,6 +2975,38 @@ navbar-collapse-small = Kleine telefoon (479 px)
 navbar-collapse-always = Altijd
 navbar-collapse-never = Nooit
 player-label-help = Naam van de afspeelknop, voorgelezen door schermlezers
+player-title = Speler
+player-style = Stijl
+player-style-help = Uiterlijk van de bediening tijdens het afspelen (YouTube en Vimeo houden hun eigen speler)
+player-native = Standaard
+player-native-help = De bediening van de browser
+player-minimal = Minimaal
+player-minimal-help = Smalle balk en weinig pictogrammen
+player-cinema = Bioscoop
+player-cinema-help = Afspeelknop in het midden en zwevende balk
+player-advanced = Geavanceerd
+player-advanced-help = Kleuren, knoppen en getoonde bediening
+player-advanced-native = De bediening van de browser is niet aan te passen
+player-accent = Accent
+player-bar = Balk
+player-icons = Pictogrammen
+player-icon-style = Stijl van pictogrammen
+player-line = Lijn
+player-solid = Gevuld
+player-play = Afspeelknop
+player-round = Rond
+player-square = Vierkant
+player-none = Geen
+player-size = Knopgrootte
+player-shape = Vorm van de balk
+player-pill = Pil
+player-wide = Breed
+player-shown = Getoond
+player-time = Tijd
+player-volume = Volume
+player-fullscreen = Volledig scherm
+player-speed = Snelheid
+player-hide = Verbergen na
 tooltext-accept = Accepteren
 tooltext-refuse = Weigeren
 navbar-open = Menu tonen
@@ -4364,6 +4417,16 @@ image-more = Meer
 image-optimized = Geoptimaliseerd bij publicatie: kleinere formaten, lichtere bestandstypen. Klik: ongewijzigd publiceren
 image-native = Ongewijzigd gepubliceerd in originele kwaliteit. Klik: optimaliseren
 image-native-file = ‘Niet optimaliseren’ staat aan voor dit bestand. Klik: tonen in Media
+bound-computed = Berekend
+bound-computed-help = Waarde berekend door een expressie: getoond zoals op de pagina
+bound-field = Veld
+bound-unlink-keep = Ontkoppelen, deze afbeelding houden
+bound-edit-expr = Expressie bewerken
+bound-expr = Expressie
+bound-linked-to = Gekoppeld aan ‘{ $label }’
+bound-image-tile-help = Klik: andere afbeelding kiezen, bewaard in de inhoud
+bound-entry-page = Inhoudspagina
+bound-entry-page-help = Adres van de pagina van de getoonde inhoud
 image-tile-help = Klik: vervangen door een mediabestand. Rechtsklik: adres, tonen in Media, verwijderen
 image-use-address = Een adres gebruiken…
 image-use-address-ok = Gebruiken

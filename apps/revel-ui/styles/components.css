@@ -61,6 +61,8 @@
   background: none; color: var(--text-muted);
 }
 .icon-btn:hover:not(:disabled) { background: var(--surface-hover); color: var(--text); }
+/* Action destructrice en bouton-icône (supprimer) : rouge au survol (charte § 3). */
+.icon-btn--danger:hover:not(:disabled) { background: var(--danger-bg); color: var(--danger-text); }
 .icon-btn:disabled { opacity: .4; }
 
 .toolbar { display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; }
@@ -565,7 +567,7 @@ tr.is-archived .cms-thumb, tr.is-archived img { opacity: .55; }
   cursor: col-resize; touch-action: none; }
 .cms.has-item .cms-resize { display: block; }
 .cms-resize::after { content: ""; position: absolute; top: 0; bottom: 0; left: 3px; width: 2px; border-radius: 1px; transition: background var(--fast) var(--ease); }
-.cms-resize:hover::after, .cms-resize:focus-visible::after { background: var(--accent); }
+.cms-resize:hover::after, .cms-resize:focus-visible::after { background: var(--primary); }
 .cms-resize:focus-visible { outline: none; }
 .cms-cols {
   display: flex; flex-direction: column; min-height: 0;
@@ -608,7 +610,7 @@ tr.is-archived .cms-thumb, tr.is-archived img { opacity: .55; }
 .th-resize { position: absolute; top: 4px; bottom: 4px; right: 0; width: 7px; z-index: 2; cursor: col-resize; touch-action: none; }
 .th-resize::after { content: ""; position: absolute; top: 2px; bottom: 2px; left: 3px; width: 2px; border-radius: 1px; background: var(--line); opacity: 0; transition: opacity var(--fast) var(--ease); }
 .cms-table thead:hover .th-resize::after { opacity: 1; }
-.th-resize:hover::after { background: var(--accent); }
+.th-resize:hover::after { background: var(--primary); }
 .cms-table .col-actions { text-align: right; }
 .cms-cols-btn { color: var(--text-muted); }
 /* Épingle d'un champ de la fiche : montrée au survol, toujours quand le champ est en colonne. */

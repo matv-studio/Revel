@@ -669,6 +669,8 @@ error-github-denied = Authorization declined on github.com.
 error-github-app = The Revel application is not set up correctly on GitHub ({ $detail }).
 error-github-api = GitHub returned an error ({ $status }): { $detail }
 error-git-rejected = The repository refused the push: { $detail }. The branch may have been changed elsewhere; publish again.
+error-git-hook = The repository refused the push: { $detail }
+error-git-too-large = “{ $path }” ({ $size } MB) is larger than the 100 MB the repository accepts. Replace it with a lighter file (a compressed video, for example), then publish again.
 error-git = Git error: { $detail }
 error-network = Cannot connect. Check your internet connection. ({ $detail })
 error-edit-not-found = Element not found: it may have been deleted in the meantime. ({ $detail })
@@ -1423,6 +1425,25 @@ media-published-native = As it is · { $size }
 media-published-optimized = Optimized · AVIF, WebP, several sizes
 media-native = Do not optimize
 media-native-help = Published as it is, at its native quality: no smaller sizes, no AVIF or WebP. Every page using this file follows.
+media-delete = Delete
+media-delete-count = { $count ->
+       *[other] Delete { $count } files
+    }
+media-delete-one = Delete “{ $name }”?
+media-delete-many = { $count ->
+       *[other] Delete { $count } files?
+    }
+media-delete-used-one = This file is used on the site: those places will be left empty.
+media-delete-used = { $count ->
+        [one] 1 of these files is used on the site: those places will be left empty.
+       *[other] { $count } of these files are used on the site: those places will be left empty.
+    }
+media-delete-help = Files go to the site’s trash folder (.revel/corbeille), where they can be recovered.
+media-selected = { $count ->
+       *[other] { $count } selected
+    }
+media-move = Move to a folder
+media-unselect = Clear selection (Esc)
 media-replace = Replace
 media-replace-help = Replacing keeps the address: every page using this media follows. The old file is kept in .revel/corbeille.
 media-copy-url = Copy address
@@ -2954,6 +2975,38 @@ navbar-collapse-small = Small phone (479 px)
 navbar-collapse-always = Always
 navbar-collapse-never = Never
 player-label-help = Name of the play button, read by screen readers
+player-title = Player
+player-style = Style
+player-style-help = Look of the controls while the video plays (YouTube and Vimeo keep their own player)
+player-native = Native
+player-native-help = The browser’s own controls
+player-minimal = Minimal
+player-minimal-help = Thin bar and a few icons
+player-cinema = Cinema
+player-cinema-help = Central play button and a floating bar
+player-advanced = Advanced
+player-advanced-help = Colors, buttons and controls shown
+player-advanced-native = The browser’s controls can’t be customized
+player-accent = Accent
+player-bar = Bar
+player-icons = Icons
+player-icon-style = Icon style
+player-line = Line
+player-solid = Solid
+player-play = Play button
+player-round = Round
+player-square = Square
+player-none = None
+player-size = Button size
+player-shape = Bar shape
+player-pill = Pill
+player-wide = Wide
+player-shown = Shown
+player-time = Time
+player-volume = Volume
+player-fullscreen = Full screen
+player-speed = Speed
+player-hide = Hide after
 tooltext-accept = Accept
 tooltext-refuse = Refuse
 navbar-open = Show the menu
@@ -4364,6 +4417,16 @@ image-more = More
 image-optimized = Optimized when published: smaller sizes, lighter formats. Click: publish as it is
 image-native = Published as it is, at its native quality. Click: optimize
 image-native-file = “Do not optimize” is on for this file. Click: show in Media
+bound-computed = Computed
+bound-computed-help = Value computed by an expression: shown as it appears on the page
+bound-field = Field
+bound-unlink-keep = Unlink, keep this image
+bound-edit-expr = Edit the expression
+bound-expr = Expression
+bound-linked-to = Linked to “{ $label }”
+bound-image-tile-help = Click: choose another image, saved in its content
+bound-entry-page = Entry page
+bound-entry-page-help = Address of the page of the content shown
 image-tile-help = Click: replace with a media file. Right-click: address, show in Media, remove
 image-use-address = Use an address…
 image-use-address-ok = Use

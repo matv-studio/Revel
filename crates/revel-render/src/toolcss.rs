@@ -215,7 +215,12 @@ color:inherit;font:inherit;cursor:pointer}B [data-revel-part=filter].is-active{b
 B [data-revel-part=cover]{display:block;position:relative;width:100%;height:100%;padding:0;border:0;background:none;\
 color:#fff;cursor:pointer}B [data-revel-part=cover] img{display:block;width:100%;height:100%;object-fit:cover}\
 B [data-revel-part=play]{position:absolute;top:50%;left:50%;display:grid;place-items:center;width:72px;height:72px;\
-border-radius:50%;background-color:rgba(0,0,0,.6);transform:translate(-50%,-50%)}B [data-revel-part=play] svg{width:32px;height:32px}",
+border-radius:50%;background-color:rgba(0,0,0,.6);transform:translate(-50%,-50%)}B [data-revel-part=play] svg{width:32px;height:32px}\
+B[data-revel-skin] [data-revel-part=play]{display:var(--rv-pl-play,grid);width:var(--rv-pl-size,64px);height:var(--rv-pl-size,64px);\
+border-radius:var(--rv-pl-radius,50%);background-color:var(--rv-pl-bar,rgba(16,16,16,.6));color:var(--rv-pl-icons,#fff);\
+-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}B[data-revel-skin] [data-revel-part=play] svg{width:40%;height:40%}\
+B[data-revel-skin=minimal] [data-revel-part=cover]::after{content:\"\";position:absolute;left:0;right:0;bottom:0;height:3px;\
+background-color:color-mix(in srgb,var(--rv-pl-icons,#fff) 25%,transparent)}",
     ),
     (
         "ticker",

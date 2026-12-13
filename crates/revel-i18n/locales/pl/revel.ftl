@@ -685,6 +685,8 @@ error-github-denied = Autoryzacja odrzucona na github.com.
 error-github-app = Aplikacja Revel nie jest poprawnie skonfigurowana w GitHub ({ $detail }).
 error-github-api = GitHub zwrócił błąd ({ $status }): { $detail }
 error-git-rejected = Repozytorium odrzuciło wysłanie zmian: { $detail }. Gałąź mogła zostać zmieniona gdzie indziej; opublikuj ponownie.
+error-git-hook = Repozytorium odrzuciło wysyłkę: { $detail }
+error-git-too-large = „{ $path }” ({ $size } MB) przekracza 100 MB akceptowane przez repozytorium. Zastąp go lżejszym plikiem (np. skompresowanym filmem) i opublikuj ponownie.
 error-git = Błąd Git: { $detail }
 error-network = Nie można się połączyć. Sprawdź połączenie z internetem. ({ $detail })
 error-edit-not-found = Nie znaleziono elementu: mógł zostać w międzyczasie usunięty. ({ $detail })
@@ -1471,6 +1473,31 @@ media-published-native = Bez zmian · { $size }
 media-published-optimized = Zoptymalizowany · AVIF, WebP, kilka rozmiarów
 media-native = Nie optymalizuj
 media-native-help = Publikowany bez zmian, w oryginalnej jakości: bez mniejszych rozmiarów, bez AVIF i WebP. Wszystkie strony z tym plikiem to uwzględniają.
+media-delete = Usuń
+media-delete-count = { $count ->
+        [few] Usuń { $count } pliki
+        [many] Usuń { $count } plików
+       *[other] Usuń { $count } pliku
+    }
+media-delete-one = Usunąć „{ $name }”?
+media-delete-many = { $count ->
+        [few] Usunąć { $count } pliki?
+        [many] Usunąć { $count } plików?
+       *[other] Usunąć { $count } pliku?
+    }
+media-delete-used-one = Ten plik jest używany w witrynie: te miejsca pozostaną puste.
+media-delete-used = { $count ->
+        [one] 1 z tych plików jest używany w witrynie: te miejsca pozostaną puste.
+        [few] { $count } z tych plików są używane w witrynie: te miejsca pozostaną puste.
+       *[other] { $count } z tych plików jest używanych w witrynie: te miejsca pozostaną puste.
+    }
+media-delete-help = Pliki trafiają do kosza witryny (.revel/corbeille), skąd można je odzyskać.
+media-selected = { $count ->
+        [one] Zaznaczono { $count }
+       *[other] Zaznaczono { $count }
+    }
+media-move = Przenieś do folderu
+media-unselect = Wyczyść zaznaczenie (Esc)
 media-replace = Zastąp
 media-replace-help = Zastąpienie zachowuje adres: każda strona używająca tego pliku zostanie zaktualizowana. Stary plik jest przechowywany w .revel/corbeille.
 media-copy-url = Kopiuj adres
@@ -3040,6 +3067,38 @@ navbar-collapse-small = Mały telefon (479 px)
 navbar-collapse-always = Zawsze
 navbar-collapse-never = Nigdy
 player-label-help = Nazwa przycisku odtwarzania, czytana przez czytniki ekranu
+player-title = Odtwarzacz
+player-style = Styl
+player-style-help = Wygląd elementów sterujących podczas odtwarzania (YouTube i Vimeo zachowują swój odtwarzacz)
+player-native = Natywny
+player-native-help = Elementy sterujące przeglądarki
+player-minimal = Minimalny
+player-minimal-help = Cienki pasek i kilka ikon
+player-cinema = Kino
+player-cinema-help = Przycisk odtwarzania na środku i pływający pasek
+player-advanced = Zaawansowane
+player-advanced-help = Kolory, przyciski i pokazane elementy
+player-advanced-native = Elementów sterujących przeglądarki nie można dostosować
+player-accent = Akcent
+player-bar = Pasek
+player-icons = Ikony
+player-icon-style = Styl ikon
+player-line = Linia
+player-solid = Wypełnione
+player-play = Przycisk odtwarzania
+player-round = Okrągły
+player-square = Kwadratowy
+player-none = Brak
+player-size = Rozmiar przycisku
+player-shape = Kształt paska
+player-pill = Pigułka
+player-wide = Szeroki
+player-shown = Pokazane
+player-time = Czas
+player-volume = Głośność
+player-fullscreen = Pełny ekran
+player-speed = Prędkość
+player-hide = Ukryj po
 tooltext-accept = Akceptuj
 tooltext-refuse = Odrzuć
 navbar-open = Pokaż menu
@@ -4492,6 +4551,16 @@ image-more = Więcej
 image-optimized = Optymalizowany przy publikacji: mniejsze rozmiary, lżejsze formaty. Kliknij: publikuj bez zmian
 image-native = Publikowany bez zmian, w oryginalnej jakości. Kliknij: optymalizuj
 image-native-file = „Nie optymalizuj” jest włączone dla tego pliku. Kliknij: pokaż w Multimediach
+bound-computed = Obliczona
+bound-computed-help = Wartość obliczona przez wyrażenie: pokazana tak, jak na stronie
+bound-field = Pole
+bound-unlink-keep = Odłącz, zachowaj ten obraz
+bound-edit-expr = Edytuj wyrażenie
+bound-expr = Wyrażenie
+bound-linked-to = Połączone z „{ $label }”
+bound-image-tile-help = Kliknij: wybierz inny obraz, zapisany w treści
+bound-entry-page = Strona treści
+bound-entry-page-help = Adres strony wyświetlanej treści
 image-tile-help = Kliknięcie: zastąp plikiem z multimediów. Prawy przycisk: adres, pokaż w multimediach, usuń
 image-use-address = Użyj adresu…
 image-use-address-ok = Użyj

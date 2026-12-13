@@ -767,6 +767,25 @@
     }
     return w.contains(c);
   };
+  // Attributs reliés à une donnée (D-229) : nom, expression, origine et valeur affichée (adresse
+  // réelle d'une image du contenu montré), pour les montrer en clair dans le panneau.
+  const boundOf = (el) => {
+    if (!el || !el.getAttribute) return [];
+    const host = el.hasAttribute("data-rv-a") ? el : el.querySelector(":scope > img[data-rv-a], :scope > picture > img[data-rv-a]");
+    if (!host) return [];
+    return host.getAttribute("data-rv-a").split(",").map(Number)
+      .map((n) => slots[n] && slots[n].slot === "attr"
+        ? { name: slots[n].name, expr: slots[n].expr, binding: slots[n].binding, value: host.getAttribute(slots[n].name) || "" }
+        : null)
+      .filter(Boolean);
+  };
+  // Valeurs affichées des attributs de l'élément (de son `<img>` pour une image optimisée), hors
+  // repères de Revel : une adresse calculée se montre en clair (D-229).
+  const valsOf = (el) => {
+    if (!el || !el.attributes) return [];
+    const host = el.tagName === "PICTURE" ? el.querySelector(":scope > img") || el : el;
+    return [...host.attributes].filter((a) => !/^data-rv/.test(a.name)).map((a) => [a.name, a.value]);
+  };
   const sendTexts = () => {
     const items = [];
     // Texte mis en forme modifié d'un bloc : un seul champ pour tout l'élément (D-72).
@@ -807,7 +826,8 @@
         if (items.length >= (selected.hasAttribute("data-revel-widget") ? 24 : 8)) break;
       }
     }
-    post({ type: "texts", id: selected ? idOf(selected, selectedInst) : null, items });
+    post({ type: "texts", id: selected ? idOf(selected, selectedInst) : null, items,
+      bound: selectedInst ? [] : boundOf(selected), vals: selectedInst ? [] : valsOf(selected) });
   };
   // Texte rendu des éléments qui affichent une expression (calques : le texte, pas l'expression).
   // Clé : identifiant de l'élément, ou « utilisation/identifiant » dans un composant.
@@ -1822,6 +1842,28 @@
   };
   // Cadrage sans perte (D-180), comme `revel_model::Crop::style` : `x y zoom [arrondi]`.
   const CROP_PROPS = ["object-fit", "object-position", "scale", "transform-origin", "clip-path"];
+  const SKIN_VARS = ["--rv-pl-accent", "--rv-pl-bar", "--rv-pl-icons", "--rv-pl-size", "--rv-pl-radius", "--rv-pl-play"];
+  const applySkin = (el) => {
+    for (const p of SKIN_VARS) el.style.removeProperty(p);
+    const name = (el.getAttribute("data-revel-skin") || "").trim();
+    if (name !== "minimal" && name !== "cinema") return;
+    const c = name === "cinema";
+    const o = { accent: "#ffffff", bar: c ? "#10101099" : "#00000000", icons: "#ffffff", play: c ? "round" : "none", size: c ? 64 : 56 };
+    for (const p of (el.getAttribute("data-revel-skin-opts") || "").split(";")) {
+      const i = p.indexOf(":");
+      if (i < 0) continue;
+      const k = p.slice(0, i).trim(), v = p.slice(i + 1).trim();
+      if (["accent", "bar", "icons"].includes(k) && /^[#(),.%\w -]{1,64}$/.test(v)) o[k] = v;
+      else if (k === "play") o.play = v === "square" || v === "none" ? v : "round";
+      else if (k === "size" && isFinite(parseInt(v, 10))) o.size = Math.min(160, Math.max(24, parseInt(v, 10)));
+    }
+    el.style.setProperty("--rv-pl-accent", o.accent);
+    el.style.setProperty("--rv-pl-bar", o.bar);
+    el.style.setProperty("--rv-pl-icons", o.icons);
+    el.style.setProperty("--rv-pl-size", o.size + "px");
+    el.style.setProperty("--rv-pl-radius", o.play === "square" ? "14px" : "50%");
+    el.style.setProperty("--rv-pl-play", o.play === "none" ? "none" : "grid");
+  };
   const applyCrop = (el, v) => {
     for (const p of CROP_PROPS) el.style.removeProperty(p);
     const n = (v || "").trim().split(/\s+/).map((x) => parseFloat(x));
@@ -2565,6 +2607,8 @@
             const names = [...Object.keys(c.set || {}), ...(c.remove || [])];
             // Cadrage d'une image (D-180) : style recalculé sur place (même calcul que le site).
             if (names.includes("data-revel-crop")) applyCrop(el, el.getAttribute("data-revel-crop"));
+            // Allure du lecteur vidéo (D-230) : variables recalculées sur place (même calcul que le site).
+            if (names.some((n) => n.startsWith("data-revel-skin"))) applySkin(el);
             if (el.__rvModel && window.RevelModel && names.some((n) => n.startsWith("data-model"))) window.RevelModel.update(el);
             // Animation Lottie : relue avec ses nouveaux réglages (fichier, lecture, boucle).
             const lottie = names.some((n) => n.startsWith("data-lottie"));

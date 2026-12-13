@@ -285,6 +285,12 @@ pub fn publish_dir(
         None => site_tree,
     };
     let tree = repo.find_tree(tree_id)?;
+    // Fichier de plus de 100 Mio : refusé par le dépôt, signalé avant l'envoi (D-228).
+    if let Some(b) =
+        crate::limits::Sizes::default().first_big(&repo, &tree, crate::limits::MAX_FILE)
+    {
+        return Err(GitError::TooLarge(b.path, b.size));
+    }
 
     let mut report = Report {
         created: parent.is_none(),
@@ -332,9 +338,14 @@ pub fn publish_dir(
     repo.reference(&local, commit, true, "revel: publication")?;
 
     let rejected: RefCell<Option<String>> = RefCell::new(None);
+    let said = RefCell::new(String::new());
     {
         let mut remote = repo.remote_anonymous(target.url)?;
         let mut cb = callbacks(target.token);
+        cb.sideband_progress(|data| {
+            said.borrow_mut().push_str(&String::from_utf8_lossy(data));
+            true
+        });
         cb.push_transfer_progress(|done, total, bytes| {
             on_event(Event::Pushing { done, total, bytes })
         });
@@ -352,7 +363,10 @@ pub fn publish_dir(
         remote.push(&[spec.as_str()], Some(&mut po))?;
     }
     if let Some(reason) = rejected.into_inner() {
-        return Err(GitError::Rejected(reason));
+        return Err(GitError::Rejected(crate::versions::with_remote(
+            reason,
+            &said.into_inner(),
+        )));
     }
     report.commit = commit.to_string();
     Ok(report)

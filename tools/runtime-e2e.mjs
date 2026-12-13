@@ -279,6 +279,105 @@ body{margin:0}.l{display:grid;grid-template-columns:1fr 1fr;height:100vh;overflo
   await page.close();
 }
 
+// Visionneuse : galerie d'une carte qui ne contient qu'une image (fonction en `article`) prise dans le
+// bloc qui la contient ; flèches d'une image seule cachées (elles s'affichaient sans rien faire :
+// `display:grid` l'emportait sur `hidden`).
+{
+  const page = await browser.newPage({ viewport: { width: 1200, height: 800 } });
+  const svg = (c) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500"><rect width="800" height="500" fill="${c}"/></svg>`);
+  const z = 'data-revel-on="click zoom:zoom:gallery:count:0b0b0c@92 self"';
+  await page.route('http://revel.test/cards', (r) => r.fulfill({ contentType: 'text/html', body: `<!doctype html><html><head></head><body style="margin:0">
+<main><img id="b" src="${svg('#333')}" alt="Bannière" style="width:300px" ${z}>
+<article><h2>Un</h2><img id="c1" src="${svg('#a33')}" alt="Un" style="width:200px" ${z}></article>
+<article><h2>Deux</h2><img id="c2" src="${svg('#3a3')}" alt="Deux" style="width:200px" ${z}></article>
+<article><h2>Trois</h2><img id="c3" src="${svg('#33a')}" alt="Trois" style="width:200px" ${z}></article></main>
+<script src="/assets/revel-actions.js" defer></script></body></html>` }));
+  await page.route('http://revel.test/assets/revel-actions.js', (r) => r.fulfill({ contentType: 'text/javascript', body: actions }));
+  await page.goto('http://revel.test/cards');
+  await page.waitForFunction(() => document.querySelectorAll('[data-rv-zoom]').length === 4);
+  const state = () => page.evaluate(() => { const z = document.querySelector('.rv-zm.rv-zm-open'); if (!z) return null; const vis = (s) => { const b = z.querySelector(s); return !!b && getComputedStyle(b).display !== 'none' && b.getBoundingClientRect().width > 0; };
+    return { count: z.querySelector('.rv-zm-count').textContent.trim(), alt: z.querySelector('.rv-zm-stage img').getAttribute('alt'), prev: vis('.rv-zm-prev'), next: vis('.rv-zm-next') }; });
+  await page.click('#c2'); await wait(page, 500);
+  let s = await state();
+  check('visionneuse : image d\'une carte, galerie du bloc (4 images)', s && s.count === '3 / 4' && s.prev && s.next, JSON.stringify(s));
+  await page.click('.rv-zm-next'); await wait(page, 500);
+  s = await state();
+  check('visionneuse : flèche suivante, carte suivante', s && s.count === '4 / 4' && s.alt === 'Trois', JSON.stringify(s));
+  await page.keyboard.press('Escape'); await wait(page, 500);
+  // Page à une seule image.
+  await page.route('http://revel.test/one', (r) => r.fulfill({ contentType: 'text/html', body: `<!doctype html><html><head></head><body><section><img id="seule" src="${svg('#aa3')}" alt="Seule" style="width:100px" ${z}></section><script src="/assets/revel-actions.js" defer></script></body></html>` }));
+  await page.goto('http://revel.test/one');
+  await page.waitForFunction(() => document.querySelector('[data-rv-zoom]'));
+  await page.click('#seule'); await wait(page, 500);
+  s = await state();
+  check('visionneuse : image seule, flèches cachées', s && !s.prev && !s.next, JSON.stringify(s));
+  await page.close();
+}
+
+// Sélecteur de langue (scroll.rs, `KEEP`) : en changeant de langue, la page et ses colonnes reprennent
+// au même élément, textes traduits plus hauts compris ; rien vers une ancre (#section).
+{
+  const scrollRs = fs.readFileSync(path.join(dir, 'scroll.rs'), 'utf8');
+  const src = scrollRs.slice(scrollRs.indexOf('const KEEP: &str = concat!('), scrollRs.indexOf('\n);', scrollRs.indexOf('const KEEP')));
+  const keep = [...src.matchAll(/^\s*"((?:[^"\\]|\\.)*)",?$/gm)].map((m) => m[1].replace(/\\"/g, '"').replace(/\\\\/g, '\\')).join('');
+  const doc = (lang, h, cols) => `<!doctype html><html lang="${lang}"><head>${keep}<style>body{margin:0;font:16px system-ui}
+.l{display:grid;grid-template-columns:1fr 1fr;height:100vh}.c{overflow:auto}p{margin:0;padding:10px}.t{height:${h}px}nav{position:sticky;top:0;background:#fff}</style></head><body>
+${cols ? '<div class="l"><aside class="c">' : '<div>'}<nav><a id="en" href="/en/" hreflang="en">EN</a> <a id="fr" href="/fr/" hreflang="fr">FR</a> <a id="frs" href="/fr/#s9" hreflang="fr">FR §9</a></nav>
+${Array.from({ length: 12 }, (_, i) => `<p class="t" id="s${i}">${lang} ${i}</p>`).join('')}${cols ? '</aside><main class="c">' + Array.from({ length: 12 }, (_, i) => `<p class="t">${lang} droite ${i}</p>`).join('') + '</main></div>' : '</div>'}</body></html>`;
+  for (const cols of [true, false]) {
+    const page = await browser.newPage({ viewport: { width: 1000, height: 700 } });
+    const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+    await page.route('http://revel.test/**', (r) => { const u = new globalThis.URL(r.request().url()); r.fulfill({ contentType: 'text/html', body: u.pathname.startsWith('/fr/') ? doc('fr', 260, cols) : doc('en', 200, cols) }); });
+    await page.goto('http://revel.test/en/');
+    // Élément de chaque zone sous la ligne du haut, et part de sa hauteur déjà passée.
+    const where = () => page.evaluate((c) => (c ? [...document.querySelectorAll('.c')] : [document.documentElement]).map((z) => {
+      const top = c ? z.getBoundingClientRect().top + 1 : 1; const ps = [...(c ? z : document.body).querySelectorAll('.t')];
+      const i = ps.findIndex((p) => { const r = p.getBoundingClientRect(); return r.top <= top && r.bottom > top; }); const r = ps[i].getBoundingClientRect();
+      return [i, +((top - r.top) / r.height).toFixed(2)]; }), cols);
+    await page.evaluate((c) => { if (c) { document.querySelector('aside').scrollTop = 5 * 200 + 60; document.querySelector('main').scrollTop = 7 * 200 + 100; } else scrollTo(0, 5 * 200 + 90); }, cols);
+    await wait(page, 200);
+    const before = await where();
+    await Promise.all([page.waitForURL('**/fr/'), page.click('#fr')]);
+    await page.waitForLoadState('load'); await wait(page, 500);
+    const after = await where();
+    check(`langue : même élément, même part, après le changement (${cols ? 'deux colonnes' : 'page'})`, after.every((v, i) => v[0] === before[i][0] && Math.abs(v[1] - before[i][1]) <= 0.03), JSON.stringify([before, after]));
+    // Lien vers une section de l'autre langue : l'ancre l'emporte.
+    await page.goto('http://revel.test/en/');
+    await page.evaluate((c) => { if (c) document.querySelector('aside').scrollTop = 600; else scrollTo(0, 600); }, cols);
+    await Promise.all([page.waitForURL('**/fr/#s9'), page.click('#frs')]);
+    await wait(page, 500);
+    const top = await page.evaluate(() => Math.round(document.getElementById('s9').getBoundingClientRect().top));
+    check(`langue : lien vers une section, l'ancre l'emporte (${cols ? 'deux colonnes' : 'page'})`, Math.abs(top) <= 40, `${top}`);
+    check('langue : aucune erreur', errors.length === 0, errors.join(' | '));
+    await page.close();
+  }
+}
+
+// Maçonnerie (masonry.rs) : attribut `style` de la grille réécrit (mise à jour sur place du canevas) :
+// grille refaite, hauteur inchangée (elle passait à plusieurs milliers de pixels).
+{
+  const ms = fs.readFileSync(path.join(dir, 'masonry.rs'), 'utf8');
+  const src = ms.slice(ms.indexOf('const SCRIPT: &str = concat!('), ms.indexOf('\n);', ms.indexOf('const SCRIPT')));
+  const script = [...src.matchAll(/^\s*"((?:[^"\\]|\\.)*)",?$/gm)].map((m) => m[1].replace(/\\"/g, '"').replace(/\\\\/g, '\\')).join('');
+  const page = await browser.newPage({ viewport: { width: 1000, height: 800 } });
+  const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.route('http://revel.test/masonry', (r) => r.fulfill({ contentType: 'text/html', body: `<!doctype html><html><head>${script}<style>body{margin:0}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g div{background:#36c}</style></head><body><div class="g" id="g" data-revel-masonry="order">
+${[300, 180, 240, 120, 200, 260].map((h) => `<div style="height:${h}px"></div>`).join('')}</div></body></html>` }));
+  await page.goto('http://revel.test/masonry'); await wait(page, 400);
+  const h0 = await page.evaluate(() => Math.round(document.getElementById('g').getBoundingClientRect().height));
+  await page.evaluate(() => { document.getElementById('g').setAttribute('style', ''); document.body.appendChild(document.createElement('p')); });
+  await wait(page, 400);
+  const h1 = await page.evaluate(() => Math.round(document.getElementById('g').getBoundingClientRect().height));
+  check('maçonnerie : style de la grille réécrit, grille refaite', h0 > 600 && h0 < 900 && Math.abs(h1 - h0) <= 1, `${h0} -> ${h1}`);
+  // Style réécrit sans autre changement de la page : refaite aussi.
+  await page.evaluate(() => document.getElementById('g').removeAttribute('style')); await wait(page, 400);
+  const h2 = await page.evaluate(() => Math.round(document.getElementById('g').getBoundingClientRect().height));
+  check('maçonnerie : style retiré seul, grille refaite', Math.abs(h2 - h0) <= 1, `${h0} -> ${h2}`);
+  check('maçonnerie : aucune erreur', errors.length === 0, errors.join(' | '));
+  await page.close();
+}
+
 await browser.close();
 const bad = results.filter((x) => !x).length;
 console.log(`\n${results.length - bad}/${results.length} essais réussis`);

@@ -3223,6 +3223,248 @@ fn fonction_d_un_outil_garde_le_media() {
 }
 
 #[test]
+fn fonction_d_un_outil_garde_le_cadre() {
+    // Demande du 12/12/2026 : image passée en image révélée puis revenue en image. Taille (classe),
+    // texte alternatif, action au clic, nom du calque et réglages de l'image gardés ; classes des
+    // outils (`revele`…) laissées à l'outil ; l'annulation rend le site d'origine.
+    let mut s = sample();
+    let parent = Parent::of(&at(&s, "main"), Branch::Children);
+    apply(
+        &mut s,
+        &Command::Insert {
+            parent: parent.clone(),
+            index: 0,
+            node: Node::Image(revel_model::ImageNode {
+                id: Some("av".into()),
+                src: "\"/media/portrait.png\"".into(),
+                alt: Some("\"Portrait\"".into()),
+                class: Some("\"profile-avatar round\"".into()),
+                loading: Some("\"eager\"".into()),
+                widths: Some("\"112\"".into()),
+                name: Some("Avatar".into()),
+                attrs: vec![revel_model::Attr {
+                    name: "data-revel-on".into(),
+                    value: Some("click zoom:zoom:one:caption+count:0b0b0c@92 self".into()),
+                    when: None,
+                }],
+                ..Default::default()
+            }),
+        },
+    )
+    .unwrap();
+    let before = json(&s);
+    let convert = |s: &mut Site, preset| {
+        apply(
+            s,
+            &Command::ConvertPreset {
+                parent: parent.clone(),
+                index: 0,
+                preset,
+                text: String::new(),
+            },
+        )
+        .unwrap()
+    };
+    let inv1 = convert(&mut s, make::Preset::Reveal);
+    let n = address::list(&s, &parent).unwrap()[0].clone();
+    let Node::Element {
+        attrs, children, ..
+    } = &n
+    else {
+        panic!("{n:?}")
+    };
+    let get = |name: &str| {
+        attrs
+            .iter()
+            .find(|a| a.name == name)
+            .and_then(|a| a.value.clone())
+    };
+    // Site sans classes (mode par défaut) : allure de l'outil par `data-revel-base`.
+    assert_eq!(get("class").as_deref(), Some("profile-avatar round"));
+    assert_eq!(get("data-revel-base").as_deref(), Some("reveal"));
+    assert!(get("data-revel-on").is_some_and(|v| v.starts_with("click zoom")));
+    assert_eq!(get(revel_model::LAYER_NAME_ATTR).as_deref(), Some("Avatar"));
+    let Node::Image(under) = &children[0] else {
+        panic!("{children:?}")
+    };
+    assert_eq!(under.src, "\"/media/portrait.png\"");
+    assert_eq!(under.alt.as_deref(), Some("\"Portrait\""));
+    assert!(
+        under
+            .class
+            .as_deref()
+            .is_none_or(|c| !c.contains("profile"))
+    );
+    assert_eq!(under.widths.as_deref(), Some("\"112\""));
+    let inv2 = convert(&mut s, make::Preset::Image);
+    let Node::Image(img) = &address::list(&s, &parent).unwrap()[0] else {
+        panic!()
+    };
+    assert_eq!(img.src, "\"/media/portrait.png\"");
+    assert_eq!(img.alt.as_deref(), Some("\"Portrait\""));
+    assert_eq!(img.class.as_deref(), Some("\"profile-avatar round\""));
+    assert_eq!(img.loading.as_deref(), Some("\"eager\""));
+    assert_eq!(img.widths.as_deref(), Some("\"112\""));
+    assert_eq!(img.name.as_deref(), Some("Avatar"));
+    let names: Vec<&str> = img.attrs.iter().map(|a| a.name.as_str()).collect();
+    assert_eq!(names, ["data-revel-on"]);
+    apply(&mut s, &inv2).unwrap();
+    apply(&mut s, &inv1).unwrap();
+    assert_eq!(json(&s), before);
+    // Vidéo -> lecteur -> média au survol -> vidéo : classe (style du calque), animation et nom
+    // gardés à chaque changement (demande du 13/12/2026 : tous les outils concernés).
+    let vid = Node::Element {
+        id: Some("vd".into()),
+        tag: "video".into(),
+        attrs: vec![
+            revel_model::Attr {
+                name: "class".into(),
+                value: Some("film-7x2k".into()),
+                when: None,
+            },
+            revel_model::Attr {
+                name: "src".into(),
+                value: Some("/media/film.mp4".into()),
+                when: None,
+            },
+            revel_model::Attr {
+                name: "data-revel-appear".into(),
+                value: Some("fade dur=1".into()),
+                when: None,
+            },
+            revel_model::Attr {
+                name: revel_model::LAYER_NAME_ATTR.into(),
+                value: Some("Film".into()),
+                when: None,
+            },
+        ],
+        children: vec![],
+    };
+    apply(
+        &mut s,
+        &Command::Insert {
+            parent: parent.clone(),
+            index: 0,
+            node: vid,
+        },
+    )
+    .unwrap();
+    for preset in [
+        make::Preset::VideoPlayer,
+        make::Preset::HoverMedia,
+        make::Preset::Video,
+    ] {
+        convert(&mut s, preset);
+        let n = address::list(&s, &parent).unwrap()[0].clone();
+        let Node::Element { attrs, .. } = &n else {
+            panic!("{n:?}")
+        };
+        let get = |name: &str| {
+            attrs
+                .iter()
+                .find(|a| a.name == name)
+                .and_then(|a| a.value.clone())
+        };
+        assert!(
+            get("class").is_some_and(|c| c.split_whitespace().any(|x| x == "film-7x2k")),
+            "{preset:?} {n:?}"
+        );
+        assert_eq!(
+            get("data-revel-appear").as_deref(),
+            Some("fade dur=1"),
+            "{preset:?}"
+        );
+        assert_eq!(
+            get(revel_model::LAYER_NAME_ATTR).as_deref(),
+            Some("Film"),
+            "{preset:?}"
+        );
+        assert_eq!(
+            make::media_of(&n).video.as_deref(),
+            Some("/media/film.mp4"),
+            "{preset:?}"
+        );
+    }
+}
+
+#[test]
+fn fonction_d_un_outil_garde_le_cadre_video() {
+    // Même règle pour la vidéo, le lecteur et le média au survol : classes, animation, nom du
+    // calque gardés d'une forme à l'autre (aller-retour compris).
+    let mut s = sample();
+    let parent = Parent::of(&at(&s, "main"), Branch::Children);
+    apply(
+        &mut s,
+        &Command::InsertPreset {
+            parent: parent.clone(),
+            index: 0,
+            preset: make::Preset::Video,
+            text: String::new(),
+            per_layer: false,
+        },
+    )
+    .unwrap();
+    let id = match &address::list(&s, &parent).unwrap()[0] {
+        Node::Element { id, .. } => id.clone().unwrap(),
+        n => panic!("{n:?}"),
+    };
+    let t = Target {
+        owner: parent.owner.clone(),
+        node: id,
+    };
+    for (name, value) in [
+        ("class", "film-hero wide"),
+        ("data-revel-appear", "fade dur=1"),
+        (revel_model::LAYER_NAME_ATTR, "Film"),
+        ("src", "/media/film.mp4"),
+    ] {
+        apply(
+            &mut s,
+            &Command::SetAttr {
+                at: t.clone(),
+                name: name.into(),
+                value: Some(value.into()),
+            },
+        )
+        .unwrap();
+    }
+    let keep = |n: &Node| {
+        let Node::Element { attrs, .. } = n else {
+            panic!("{n:?}")
+        };
+        let get = |k: &str| {
+            attrs
+                .iter()
+                .find(|a| a.name == k)
+                .and_then(|a| a.value.clone())
+        };
+        assert!(
+            get("class").is_some_and(|c| c.contains("film-hero") && c.contains("wide")),
+            "{attrs:?}"
+        );
+        assert_eq!(get("data-revel-appear").as_deref(), Some("fade dur=1"));
+        assert_eq!(get(revel_model::LAYER_NAME_ATTR).as_deref(), Some("Film"));
+    };
+    for p in [
+        make::Preset::VideoPlayer,
+        make::Preset::HoverMedia,
+        make::Preset::Video,
+    ] {
+        apply(
+            &mut s,
+            &Command::ConvertPreset {
+                parent: parent.clone(),
+                index: 0,
+                preset: p,
+                text: String::new(),
+            },
+        )
+        .unwrap();
+        keep(&address::list(&s, &parent).unwrap()[0]);
+    }
+}
+
+#[test]
 fn composant_copie_et_composant_vide() {
     // D-196 : « Coller » un composant copié (nouveaux identifiants, nom « (copie) ») et
     // « Nouveau composant » (cadre vide).

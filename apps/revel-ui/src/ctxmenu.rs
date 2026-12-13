@@ -4,7 +4,7 @@
 //!
 //! Une ligne : icône, libellé, raccourci (à droite, sans le répéter dans le libellé).
 
-use crate::Ui;
+use crate::{Ui, icons};
 use leptos::ev;
 use leptos::prelude::*;
 use std::sync::Arc;
@@ -21,6 +21,8 @@ pub struct CtxItem {
     pub note: Option<String>,
     pub danger: bool,
     pub disabled: bool,
+    /// Choix en cours d'un menu de modes : coche à droite.
+    pub checked: bool,
     /// Trait de séparation au-dessus.
     pub sep: bool,
     pub run: Arc<dyn Fn() + Send + Sync>,
@@ -35,6 +37,7 @@ impl CtxItem {
             note: None,
             danger: false,
             disabled: false,
+            checked: false,
             sep: false,
             run: Arc::new(run),
         }
@@ -57,6 +60,10 @@ impl CtxItem {
     }
     pub fn disabled(mut self, d: bool) -> Self {
         self.disabled = d;
+        self
+    }
+    pub fn checked(mut self, on: bool) -> Self {
+        self.checked = on;
         self
     }
     pub fn sep(mut self) -> Self {
@@ -186,12 +193,13 @@ pub fn ContextLayer() -> impl IntoView {
                         view! {
                             {it.sep.then(|| view! { <hr class="menu-sep"/> })}
                             <button class="menu-item context-item" class:is-danger=it.danger role="menuitem"
-                                disabled=it.disabled
+                                disabled=it.disabled aria-checked=it.checked.then_some("true")
                                 on:click=move |_| { close(); run() }>
                                 <span class="menu-icon">{it.icon.map(|f| f())}</span>
                                 <span class="menu-label">{it.label}</span>
                                 {it.note.map(|n| view! { <span class="menu-note">{n}</span> })}
                                 {it.key.map(|k| view! { <kbd>{k}</kbd> })}
+                                {it.checked.then(|| view! { <span class="menu-checkmark" aria-hidden="true">{icons::check()}</span> })}
                             </button>
                         }
                     }).collect_view()}

@@ -1466,6 +1466,9 @@ dock-fold = Ciutkan kolom
 dock-unfold = Bentangkan kolom
 layers-search = Cari layer
 layers-collapse = Ciutkan semua
+layers-structure = Struktur saja
+layers-expand = Buka semua
+layers-fold-mode = Yang dilipat
 layers-parent = Pilih induk
 editor-zoom-help = Zoom (Alt+roda; Shift+1 sesuaikan, Shift+0 100%, Shift+2 pilihan)
 editor-zoom-fit-pct = Sesuaikan ({ $pct })
@@ -2136,6 +2139,7 @@ cms-gallery-count-files = { $count ->
 }
 cms-gallery-hint = seret untuk mengurutkan ulang
 cms-panel-resize = Seret untuk mengubah ukuran panel (klik dua kali: lebar default)
+dock-split-help = Seret untuk mengubah tinggi panel (klik dua kali: tinggi default)
 cms-template = Templat halaman
 cms-template-edit = Edit templat halaman
 cms-template-help = Tata letak yang dibagikan oleh setiap halaman koleksi: mengeditnya memperbarui semua halamannya, kecuali yang memiliki desain sendiri

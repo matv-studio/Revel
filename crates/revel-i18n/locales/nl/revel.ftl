@@ -1466,6 +1466,9 @@ dock-fold = De kolom invouwen
 dock-unfold = De kolom uitvouwen
 layers-search = Lagen zoeken
 layers-collapse = Alles samenvouwen
+layers-structure = Alleen structuur
+layers-expand = Alles uitklappen
+layers-fold-mode = Wat inklapt
 layers-parent = Bovenliggende selecteren
 editor-zoom-help = Zoom (Alt+wiel; Shift+1 passend, Shift+0 100%, Shift+2 selectie)
 editor-zoom-fit-pct = Passend ({ $pct })
@@ -2136,6 +2139,7 @@ cms-gallery-count-files = { $count ->
 }
 cms-gallery-hint = sleep om te herordenen
 cms-panel-resize = Sleep om het paneel te vergroten of verkleinen (dubbelklik: standaardbreedte)
+dock-split-help = Sleep om de hoogte van de panelen te wijzigen (dubbelklik: standaardhoogtes)
 cms-template = Paginatemplate
 cms-template-edit = Het paginatemplate bewerken
 cms-template-help = Layout gedeeld door elke pagina van de collectie: bewerken werkt al haar pagina’s bij, behalve die met een eigen ontwerp

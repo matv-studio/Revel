@@ -812,10 +812,72 @@ try {
   await page.click('.editor-toolbar .btn-undo');
   f = await waitFrame(() => getComputedStyle(document.querySelector('section.hero')).display !== 'none', 'calque montré');
 
+  // Actions au survol d'un calque (12/12/2026) : masquer, dupliquer, supprimer, à la place des
+  // repères ; un calque masqué garde l'œil barré, allumé au survol.
+  {
+    const row = '.layers .layer[data-tech*="section.hero"]';
+    await page.hover(row);
+    const shownActs = await page.$$eval(`${row} .layer-act`, (l) => l.map((b) => getComputedStyle(b).display !== 'none' && b.dataset.action));
+    await page.click(`${row} .layer-act[data-action="layer-hide"]`);
+    f = await waitFrame(() => getComputedStyle(document.querySelector('section.hero')).display === 'none', 'masqué au survol');
+    await page.mouse.move(5, 5);
+    const eyeKept = !!(await page.$(`${row} .layer-hidden`)) && await page.$eval(`${row} .layer-hidden`, (b) => getComputedStyle(b).display !== 'none');
+    await page.hover(row);
+    const eyeOn = await page.$eval(`${row} .layer-act[data-action="layer-hide"]`, (b) => b.classList.contains('is-on') && b.getAttribute('aria-label'));
+    await page.click(`${row} .layer-act[data-action="layer-hide"]`);
+    f = await waitFrame(() => getComputedStyle(document.querySelector('section.hero')).display !== 'none', 'montré au survol');
+    check('calques : actions au survol (masquer, dupliquer, supprimer), calque masqué : œil barré gardé puis allumé au survol',
+      shownActs.join(',') === 'layer-hide,layer-duplicate,layer-delete' && eyeKept && eyeOn === 'Afficher', `${shownActs} ${eyeKept} ${eyeOn}`);
+    // Dupliquer et supprimer une ligne survolée (sans la choisir d'abord), puis annuler.
+    const n0 = await f.evaluate(() => document.querySelectorAll('section.hero').length);
+    await page.hover(row);
+    await page.click(`${row} .layer-act[data-action="layer-duplicate"] >> nth=0`);
+    f = await waitFrame((n) => document.querySelectorAll('section.hero').length === n + 1, 'copie au survol', n0);
+    await page.click('.editor-toolbar .btn-undo');
+    f = await waitFrame((n) => document.querySelectorAll('section.hero').length === n, 'copie annulée', n0);
+    await page.hover(row);
+    await page.click(`${row} .layer-act[data-action="layer-delete"]`);
+    f = await waitFrame(() => !document.querySelector('section.hero'), 'suppression au survol');
+    await page.click('.editor-toolbar .btn-undo');
+    f = await waitFrame(() => !!document.querySelector('section.hero'), 'suppression annulée');
+    check('calques : dupliquer et supprimer au survol, annulés', true);
+  }
+  // Repli (12/12/2026) : mode choisi par la flèche (« Tout replier » ou « Structure seulement »),
+  // gardé ; le bouton replie selon le mode puis déplie tout au clic suivant.
+  {
+    const visible = () => page.$$eval('.layers .layer', (rs) => rs.map((e) => [e.dataset.tech || '', parseInt(e.dataset.depth, 10) || 0, e.querySelector('.layer-toggle:not(.is-hidden)') ? 1 : 0]));
+    const all0 = await visible();
+    await page.click('.layers .layers-foot [data-action="layers-fold"]'); await page.waitForTimeout(300);
+    const foldedAll = await visible();
+    const tip1 = await page.getAttribute('.layers .layers-foot [data-action="layers-fold"]', 'aria-label');
+    await page.click('.layers .layers-foot [data-action="layers-fold"]'); await page.waitForTimeout(300);
+    const reopened = await visible();
+    await page.click('.layers .layers-foot [data-action="layers-fold-mode"]');
+    const modes = await page.$$eval('.context-item', (l) => l.map((e) => e.textContent.trim() + (e.getAttribute('aria-checked') === 'true' ? '✓' : '')));
+    await page.click('.context-item:has-text("Structure seulement")');
+    await page.click('.layers .layers-foot [data-action="layers-fold"]'); await page.waitForTimeout(300);
+    const struct = await visible();
+    // Parent de chaque ligne visible (ligne précédente de profondeur inférieure) : un bloc de mise en page.
+    // Contenu de la page (emplacement du gabarit) compris.
+    const box = /^(body|div|section|header|footer|main|aside|article)\b|^Contenu de la page$/;
+    const okStruct = struct.every(([, d], i) => d <= 1 || (() => { for (let j = i - 1; j >= 0; j--) if (struct[j][1] < d) return box.test(struct[j][0]) || struct[j][0] === ''; return true; })());
+    await page.click('.layers .layers-foot [data-action="layers-fold-mode"]');
+    const kept = await page.$$eval('.context-item[aria-checked="true"]', (l) => l.map((e) => e.textContent.trim()));
+    await page.keyboard.press('Escape');
+    await page.click('.layers .layers-foot [data-action="layers-fold"]'); await page.waitForTimeout(300);
+    check('calques : repli « Tout replier » puis déplier ; mode « Structure seulement » (blocs de mise en page ouverts) gardé',
+      foldedAll.length < all0.length && tip1 === 'Tout déplier' && reopened.length >= all0.length && modes.join('|') === 'Tout replier✓|Structure seulement'
+      && struct.length > foldedAll.length && struct.length < reopened.length && okStruct && kept.join() === 'Structure seulement',
+      `${all0.length} → ${foldedAll.length} → ${reopened.length} ; structure ${struct.length} ; ${modes.join('|')}`);
+    // Mode remis à « Tout replier » pour les essais suivants.
+    await page.click('.layers .layers-foot [data-action="layers-fold-mode"]');
+    await page.click('.context-item:has-text("Tout replier")');
+  }
+
   const docBefore = await invoke('edit_open');
   const bodyOf = (site) => JSON.stringify(site.pages.find((p) => p.id === 'index').body);
   // Dupliquer (bouton), puis annuler.
-  await page.click('.layers .layers-foot .icon-btn >> nth=5');
+  await page.click('.layers .layers-foot .icon-btn >> nth=6');
   f = await waitFrame(() => document.querySelectorAll('section.hero').length === 2, 'section dupliquée');
   const dup = await invoke('edit_open');
   check('dupliquer : section copiée (nouveaux identifiants), sélectionnée', bodyOf(dup.site).length > bodyOf(docBefore.site).length
@@ -826,7 +888,7 @@ try {
   // Descendre (bouton) : la section passe après sa voisine.
   await page.click('.layers .layer[data-tech*="section.hero"]');
   const orderBefore = await f.evaluate(() => [...document.querySelector('main').children].map((e) => e.tagName + '.' + e.className.split(' ')[0]).join(','));
-  await page.click('.layers .layers-foot .icon-btn >> nth=3');
+  await page.click('.layers .layers-foot .icon-btn >> nth=4');
   f = await waitFrame((ob) => [...document.querySelector('main').children].map((e) => e.tagName + '.' + e.className.split(' ')[0]).join(',') !== ob, 'déplacement', orderBefore);
   check('descendre : ordre modifié dans le canevas', true);
   await page.click('.editor-toolbar .btn-undo');
@@ -2018,8 +2080,36 @@ try {
       await ch3.setFiles({ name: 'essai-choix.png', mimeType: 'image/png', buffer: PNG_A });
       const pickedNew = await until(async () => (await placed()).includes('"src":"\\"/media/essai-choix.png\\""'));
       check('choix d\'une image : fichier importé depuis la fenêtre et choisi', pickedNew && fs.existsSync(path.join(mediaDir, 'essai-choix.png')) && !(await page.$('.picker')));
+      // « Montrer dans les médias » d'un fichier rangé dans un dossier (13/12/2026 : rien ne se
+      // passait) : le panneau ouvre le dossier, retire la recherche, la vignette du fichier clignote.
+      {
+        const asset = '.media .asset[data-url="/media/essai-choix.png"]';
+        await assetsView(page, 'media');
+        await page.waitForSelector(asset);
+        await page.click('.media .panel-foot .icon-btn:not(.is-planned)');
+        await page.keyboard.type('Essais'); await page.keyboard.press('Enter');
+        await page.waitForSelector('.media .list-folder[data-folder="Essais"]');
+        await page.dragAndDrop(asset, '.media .list-folder[data-folder="Essais"]');
+        await page.waitForFunction((a) => !document.querySelector(a), asset);
+        await page.fill('.media .panel-search input', 'zzz');
+        await page.click('.dock-tab[data-panel="styles"]');
+        await page.click('.dock-panel[data-panel="styles"] .content-settings .image-tile-row .icon-btn[aria-label="Plus"]');
+        await page.click('.context-item:has-text("Montrer dans les médias")');
+        const shown = await until(async () => {
+          const crumbs = await page.$$eval('.media-crumb', (c) => c.map((x) => x.textContent.trim()));
+          return crumbs.join('|') === 'Médias|Essais' && !!(await page.$(`${asset}.is-flash`)) && (await page.inputValue('.media .panel-search input')) === '';
+        });
+        if (shots) await page.screenshot({ path: `${shots}/editeur-montrer-dans-les-medias.png` });
+        check('médias : « Montrer dans les médias » ouvre le dossier du fichier, sans recherche, fichier mis en évidence', shown);
+        await page.click('.media-crumb >> nth=0');
+        await page.click('.media .list-folder[data-folder="Essais"]', { button: 'right' });
+        await page.click('.ctx-menu .menu-item:has-text("Supprimer le dossier")');
+        await page.waitForSelector(asset);
+        await page.click('.dock-tab[data-panel="styles"]');
+      }
       await page.click('.canvas-area', { position: { x: 5, y: 5 } }).catch(() => {});
-      for (let i = 0; i < 4; i++) await page.keyboard.press('Control+z');
+      // Ctrl+Z jusqu'au document d'avant (choix, placement, texte alternatif, rangement des médias).
+      for (let i = 0; i < 12 && (await placed()) !== docM; i++) { await page.keyboard.press('Control+z'); await page.waitForTimeout(250); }
       const back = await until(async () => (await placed()) === docM);
       check('médias : Ctrl+Z (choix, placement, texte alternatif), document identique', back);
       for (const f of essais) fs.rmSync(path.join(mediaDir, f), { force: true });

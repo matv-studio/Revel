@@ -1469,6 +1469,9 @@ dock-fold = Replier la colonne
 dock-unfold = Rouvrir la colonne
 layers-search = Rechercher un calque
 layers-collapse = Tout replier
+layers-structure = Structure seulement
+layers-expand = Tout déplier
+layers-fold-mode = Ce qui se replie
 layers-parent = Sélectionner le parent
 editor-zoom-help = Zoom (Alt+molette ; Maj+1 ajusté, Maj+0 100 %, Maj+2 sélection)
 editor-zoom-fit-pct = Ajusté ({ $pct })
@@ -2139,6 +2142,7 @@ cms-gallery-count-files = { $count ->
 }
 cms-gallery-hint = glisser pour changer l'ordre
 cms-panel-resize = Glisser pour élargir le volet (double-clic : largeur par défaut)
+dock-split-help = Glisser pour changer la hauteur des volets (double-clic : hauteurs par défaut)
 cms-template = Modèle des pages
 cms-template-edit = Modifier le modèle des pages
 cms-template-help = Mise en page commune à toutes les pages de la collection : la modifier met à jour toutes ses pages, sauf celles qui ont un design propre

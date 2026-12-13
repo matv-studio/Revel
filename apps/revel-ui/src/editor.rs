@@ -3266,6 +3266,7 @@ pub fn Editor(site: SiteSummary) -> impl IntoView {
     });
     let dock = crate::dock::Dock::provide();
     crate::assets::AssetsView::provide();
+    crate::assets::MediaReveal::provide();
     // Classes affichées sur un site construit sans elles : regroupement proposé une fois, quand
     // le document est là (D-178).
     Effect::new(move |_| {

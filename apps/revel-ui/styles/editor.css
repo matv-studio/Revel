@@ -240,6 +240,23 @@
 .layer.is-hidden-layer .layer-preview { opacity: .45; }
 button.layer-mark { border: 0; background: none; padding: 1px; border-radius: 3px; cursor: default; }
 button.layer-mark:hover { color: var(--text); background: var(--surface-active); }
+/* Actions au survol d'un calque (masquer, dupliquer, supprimer) : à la place des repères. */
+.layer-acts { display: none; flex: none; align-items: center; gap: 1px; margin-left: auto; padding-left: 4px; }
+.layer:hover .layer-acts { display: flex; }
+.layer:hover .layer-marks:has(+ .layer-acts) { display: none; }
+.layer-act {
+  display: grid; place-items: center; width: 20px; height: 20px; padding: 0;
+  border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-muted); cursor: default;
+}
+.layer-act svg.icon { width: 13px; height: 13px; }
+.layer-act:hover { background: var(--surface-active); color: var(--text); }
+.layer-act.is-on { color: var(--text); }
+.layer-act--danger:hover { color: var(--danger-text); }
+/* Repli des calques : bouton et flèche de son mode. */
+.layers-fold { display: inline-flex; align-items: center; }
+.layers-fold .icon-btn:first-child { border-radius: var(--radius-md) 0 0 var(--radius-md); }
+.layers-fold .layers-fold-mode { width: 16px; border-radius: 0 var(--radius-md) var(--radius-md) 0; }
+.layers-fold .layers-fold-mode svg.icon { width: 10px; height: 10px; }
 /* Nom saisi sur place (double-clic sur le nom, F2). */
 .layer-rename {
   flex: 1 1 auto; min-width: 0; height: 20px; margin: 0; padding: 0 4px;
@@ -494,6 +511,9 @@ kbd {
 /* D-196 — précision à droite d'une entrée de menu (valeur d'un champ, collection) */
 .context-item .menu-note { margin-left: auto; padding-left: var(--s-3); max-width: 150px; overflow: hidden; text-overflow: ellipsis;
   white-space: nowrap; color: var(--text-muted); font-size: var(--text-xs); }
+/* Choix en cours d'un menu de modes (repli des calques) : coche à droite. */
+.context-item .menu-checkmark { display: grid; place-items: center; margin-left: auto; padding-left: var(--s-3); color: var(--text-muted); }
+.context-item .menu-checkmark svg.icon { width: 13px; height: 13px; }
 
 /* Thème montré dans le canevas (D-207) : menu des thèmes quand le site en a ajouté. */
 .scheme-switch { position: relative; display: inline-flex; }

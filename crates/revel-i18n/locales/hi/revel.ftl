@@ -1466,6 +1466,9 @@ dock-fold = कॉलम समेटें
 dock-unfold = कॉलम फैलाएँ
 layers-search = लेयर खोजें
 layers-collapse = सभी समेटें
+layers-structure = केवल संरचना
+layers-expand = सभी खोलें
+layers-fold-mode = क्या समेटें
 layers-parent = पैरेंट चुनें
 editor-zoom-help = ज़ूम (Alt+व्हील; Shift+1 फ़िट, Shift+0 100%, Shift+2 चयन)
 editor-zoom-fit-pct = फ़िट ({ $pct })
@@ -2136,6 +2139,7 @@ cms-gallery-count-files = { $count ->
 }
 cms-gallery-hint = क्रम बदलने के लिए खींचें
 cms-panel-resize = पैनल का आकार बदलने के लिए खींचें (डबल-क्लिक: डिफ़ॉल्ट चौड़ाई)
+dock-split-help = पैनलों की ऊँचाई बदलने के लिए खींचें (डबल-क्लिक: डिफ़ॉल्ट ऊँचाई)
 cms-template = पेज टेम्पलेट
 cms-template-edit = पेज टेम्पलेट संपादित करें
 cms-template-help = कलेक्शन के हर पेज का साझा लेआउट: इसे संपादित करने पर उसके सभी पेज अपडेट होते हैं, उन्हें छोड़कर जिनका अपना डिज़ाइन है

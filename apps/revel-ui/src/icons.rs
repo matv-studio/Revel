@@ -523,6 +523,18 @@ pub fn collapse() -> AnyView {
     svg(r#"<path d="m4.5 6 3.5-3 3.5 3M4.5 10l3.5 3 3.5-3"/>"#)
 }
 
+/// Tout déplier (après un repli des calques) : flèches qui s'écartent d'un trait.
+pub fn unfold() -> AnyView {
+    svg(r#"<path d="M8 3v10M5 5.5 8 2.5l3 3M5 10.5l3 3 3-3"/>"#)
+}
+
+/// Structure seulement (calques) : cadre partagé en blocs.
+pub fn structure() -> AnyView {
+    svg(
+        r#"<rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M2.5 6.5h11M6.5 6.5v7"/>"#,
+    )
+}
+
 /// Vue en liste.
 pub fn list() -> AnyView {
     svg(r#"<path d="M5.5 4h8M5.5 8h8M5.5 12h8M2.5 4h.01M2.5 8h.01M2.5 12h.01"/>"#)

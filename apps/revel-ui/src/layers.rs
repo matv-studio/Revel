@@ -1197,6 +1197,22 @@ fn icon(k: &Kind, textual: bool, has_children: bool) -> AnyView {
     }
 }
 
+/// Bloc de mise en page (cadre, pile, grille, section…) : reste ouvert au repli « Structure ».
+/// Les éléments construits par un outil (navigation, onglets…) se replient comme les textes.
+fn layout_box(r: &Row) -> bool {
+    match &r.kind {
+        Kind::Element { tag, .. } => {
+            r.tool.is_none()
+                && matches!(
+                    tag.to_ascii_lowercase().as_str(),
+                    "body" | "div" | "section" | "header" | "footer" | "main" | "aside" | "article"
+                )
+        }
+        Kind::Slot { .. } => true,
+        _ => false,
+    }
+}
+
 /// Le calque peut être renommé ou masqué (élément, utilisation de composant, image).
 fn nameable(r: &Row) -> bool {
     r.id.is_some()
@@ -1607,15 +1623,65 @@ pub fn Layers() -> impl IntoView {
             }
         }
     };
-    let collapse_all = move |_| {
-        let keys: HashSet<String> = all.with_untracked(|rows| {
-            rows.iter()
-                .filter(|r| r.has_children && r.depth > 0)
-                .map(|r| r.key.clone())
-                .collect()
+    // Repli (demande du 12/12/2026, maquette calques-4) : mode choisi par la flèche du bouton,
+    // gardé d'une session à l'autre ; le bouton replie selon le mode, puis déplie tout au clic
+    // suivant. « Structure » : cadres, piles, grilles et blocs de mise en page restent ouverts,
+    // tout le reste (textes, liens, boutons, listes, composants, outils) est replié.
+    let fold_mode = RwSignal::new(
+        crate::pref_get("layers.fold")
+            .filter(|m| m == "structure")
+            .unwrap_or_else(|| "all".into()),
+    );
+    let folded = RwSignal::new(false);
+    let fold = move |_| {
+        if folded.get_untracked() {
+            let keys: HashSet<String> = all.with_untracked(|rows| {
+                rows.iter()
+                    .filter(|r| r.has_children)
+                    .map(|r| r.key.clone())
+                    .collect()
+            });
+            closed.set(HashSet::new());
+            opened.set(keys);
+            folded.set(false);
+            return;
+        }
+        let structure = fold_mode.get_untracked() == "structure";
+        let (shut, open): (HashSet<String>, HashSet<String>) = all.with_untracked(|rows| {
+            let mut shut = HashSet::new();
+            let mut open = HashSet::new();
+            for r in rows.iter().filter(|r| r.has_children) {
+                if r.depth == 0 || (structure && layout_box(r)) {
+                    open.insert(r.key.clone());
+                } else {
+                    shut.insert(r.key.clone());
+                }
+            }
+            (shut, open)
         });
-        opened.set(HashSet::new());
-        closed.set(keys);
+        opened.set(open);
+        closed.set(shut);
+        folded.set(true);
+    };
+    let fold_menu = move |e: leptos::ev::MouseEvent| {
+        use crate::ctxmenu::{CtxItem, open};
+        let item = |key: &'static str, mode: &'static str, icon: fn() -> AnyView| {
+            CtxItem::new(ui.now(key, &[]), move || {
+                fold_mode.set(mode.to_string());
+                crate::pref_set("layers.fold", mode);
+                folded.set(false);
+            })
+            .icon(icon)
+            .checked(fold_mode.get_untracked() == mode)
+        };
+        open(
+            ui,
+            &e,
+            vec![
+                item("layers-collapse", "all", icons::collapse),
+                item("layers-structure", "structure", icons::structure),
+            ],
+        );
     };
     // Info-bulle : action et raccourci.
     let tip = move |label: &str, key: &str| format!("{} ({})", ui.tx(label, &[]), ui.tx(key, &[]));
@@ -2061,14 +2127,57 @@ pub fn Layers() -> impl IntoView {
                                             }>{icons::eye_off()}</button>
                                     })}
                                 </span>
+                                // Au survol (demande du 12/12/2026, maquettes calques-1 et 2) : masquer,
+                                // dupliquer, supprimer, à la place des repères. Calque choisi parmi
+                                // plusieurs : l'action vaut pour toute la sélection.
+                                {r.with_value(|r| r.depth > 0 && nameable(r)).then(|| {
+                                    let at = move || r.with_value(|r| r.id.clone().map(|id| Target { owner: r.owner.clone(), node: id }));
+                                    let many = move |t: &Target| { let ts = ed.targets(); ts.len() > 1 && ts.contains(t) };
+                                    let hide_key = if hidden { "layers-show" } else { "layers-hide" };
+                                    view! {
+                                        <span class="layer-acts" on:dblclick=|e: leptos::ev::MouseEvent| e.stop_propagation()>
+                                            <button class="layer-act" class:is-on=hidden data-action="layer-hide"
+                                                title=tip(hide_key, "key-hide") aria-label=ui.t(hide_key)
+                                                on:click=move |e: leptos::ev::MouseEvent| {
+                                                    e.stop_propagation();
+                                                    if let Some(t) = at() {
+                                                        if many(&t) { for x in ed.targets() { toggle_hidden(ui, ed, x) } } else { toggle_hidden(ui, ed, t) }
+                                                    }
+                                                }>{if hidden { icons::eye_off() } else { icons::eye() }}</button>
+                                            <button class="layer-act" data-action="layer-duplicate"
+                                                title=tip("layers-duplicate", "key-duplicate") aria-label=ui.t("layers-duplicate")
+                                                on:click=move |e: leptos::ev::MouseEvent| {
+                                                    e.stop_propagation();
+                                                    if let Some(t) = at() {
+                                                        if many(&t) { ed.duplicate_selection(ui); } else { ed.apply(ui, Command::Duplicate { at: t }, false); }
+                                                    }
+                                                }>{icons::copy()}</button>
+                                            <button class="layer-act layer-act--danger" data-action="layer-delete"
+                                                title=tip("layers-delete", "key-delete") aria-label=ui.t("layers-delete")
+                                                on:click=move |e: leptos::ev::MouseEvent| {
+                                                    e.stop_propagation();
+                                                    if let Some(t) = at() {
+                                                        if many(&t) { ed.remove_selection(ui); } else { ed.apply(ui, Command::Remove { at: t }, false); }
+                                                    }
+                                                }>{icons::trash()}</button>
+                                        </span>
+                                    }
+                                })}
                             </div>
                         }
                     }
                 </For>
             </div>
             <footer class="panel-foot layers-foot">
-                <button class="icon-btn icon-btn--small" title=ui.t("layers-collapse") aria-label=ui.t("layers-collapse")
-                    on:click=collapse_all>{icons::collapse()}</button>
+                <span class="layers-fold">
+                    <button class="icon-btn icon-btn--small" data-action="layers-fold"
+                        title=move || ui.tx(if folded.get() { "layers-expand" } else if fold_mode.get() == "structure" { "layers-structure" } else { "layers-collapse" }, &[])
+                        aria-label=move || ui.tx(if folded.get() { "layers-expand" } else if fold_mode.get() == "structure" { "layers-structure" } else { "layers-collapse" }, &[])
+                        on:click=fold>{move || if folded.get() { icons::unfold() } else if fold_mode.get() == "structure" { icons::structure() } else { icons::collapse() }}</button>
+                    <button class="icon-btn icon-btn--small layers-fold-mode" data-action="layers-fold-mode"
+                        title=ui.t("layers-fold-mode") aria-label=ui.t("layers-fold-mode")
+                        on:click=fold_menu>{icons::chevron_down()}</button>
+                </span>
                 <span class="toolbar-spacer"></span>
                 <button class="icon-btn icon-btn--small" title=move || tip("layers-parent", "key-parent") aria-label=ui.t("layers-parent")
                     prop:disabled=move || parent_row().is_none()

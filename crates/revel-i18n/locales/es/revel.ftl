@@ -1466,6 +1466,9 @@ dock-fold = Plegar la columna
 dock-unfold = Desplegar la columna
 layers-search = Buscar capas
 layers-collapse = Contraer todo
+layers-structure = Solo estructura
+layers-expand = Desplegar todo
+layers-fold-mode = Qué se pliega
 layers-parent = Seleccionar el elemento padre
 editor-zoom-help = Zoom (Alt+rueda; Shift+1 ajustar, Shift+0 100%, Shift+2 selección)
 editor-zoom-fit-pct = Ajustar ({ $pct })
@@ -2136,6 +2139,7 @@ cms-gallery-count-files = { $count ->
 }
 cms-gallery-hint = arrastra para reordenar
 cms-panel-resize = Arrastra para cambiar el tamaño del panel (doble clic: ancho predeterminado)
+dock-split-help = Arrastra para cambiar la altura de los paneles (doble clic: alturas predeterminadas)
 cms-template = Plantilla de página
 cms-template-edit = Editar la plantilla de página
 cms-template-help = Diseño común a todas las páginas de la colección: al editarlo se actualizan todas sus páginas, salvo las que tienen un diseño propio

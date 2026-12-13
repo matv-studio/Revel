@@ -8,14 +8,18 @@
 //! page reste celui des lecteurs d'écran et du clavier.
 //! Refait quand un élément change de taille (image chargée, largeur de la fenêtre). Sans script,
 //! ou quand l'élément n'est plus une grille (autre point de rupture), grille ordinaire.
-//! Écrit aussi dans le canevas : c'est une mise en page, pas une animation.
+//! Écrit aussi dans le canevas : c'est une mise en page, pas une animation. Dans le canevas, une mise à
+//! jour sur place réécrit l'attribut `style` de la grille (lignes de 1 px perdues, éléments gardant leur
+//! nombre de lignes : grille de plusieurs milliers de pixels) : la grille est refaite dès que ses lignes
+//! de 1 px manquent (styles retirés, observés).
 
 const SCRIPT: &str = concat!(
     "<script>(function(w,d){var Q=new Set(),q=false,G=new Set(),R=w.ResizeObserver?new ResizeObserver(function(es){es.forEach(function(e){var g=e.target.hasAttribute(\"data-revel-masonry\")?e.target:e.target.parentElement;if(g)ask(g)})}):null;",
     "function reset(g,kids){g.style.gridAutoRows=g.style.rowGap=\"\";kids.forEach(function(c){c.style.gridRow=c.style.gridColumn=c.style.alignSelf=\"\"});delete g.__rvm}",
     "function lay(g){var s=getComputedStyle(g),kids=[].filter.call(g.children,function(c){return c.nodeType===1&&getComputedStyle(c).display!==\"none\"});",
     "if(!g.hasAttribute(\"data-revel-masonry\")||s.display.indexOf(\"grid\")<0){if(g.__rvm!==undefined)reset(g,kids);return}",
-    "if(g.__rvm===undefined){g.__rvm=parseFloat(s.rowGap)||0;g.style.gridAutoRows=\"1px\";g.style.rowGap=\"0px\"}",
+    // Lignes de 1 px posées une fois ; reposées si l'attribut `style` a été réécrit (écart relu alors).
+    "if(g.__rvm===undefined||g.style.gridAutoRows!==\"1px\"){g.__rvm=parseFloat(s.rowGap)||0;g.style.gridAutoRows=\"1px\";g.style.rowGap=\"0px\"}",
     "var n=Math.max(1,s.gridTemplateColumns.split(\" \").filter(Boolean).length),H=[],i,o=g.getAttribute(\"data-revel-masonry\")===\"order\";",
     "var L=[];for(i=0;i<n;i++)H.push(0);",
     "kids.forEach(function(c){c.style.alignSelf=\"start\"});",
@@ -30,7 +34,9 @@ const SCRIPT: &str = concat!(
     "[].forEach.call(d.querySelectorAll(\"[data-revel-masonry]\"),function(g){G.add(g);",
     "if(R){R.observe(g);[].forEach.call(g.children,function(c){R.observe(c)})}ask(g)})}",
     "function init(){scan();if(!R)w.addEventListener(\"resize\",function(){G.forEach(ask)});",
-    "if(w.MutationObserver)new MutationObserver(scan).observe(d.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:[\"data-revel-masonry\"]})}",
+    // `style` : seulement une grille dont les lignes de 1 px ont été retirées (pas de boucle avec `lay`).
+    "if(w.MutationObserver)new MutationObserver(function(rs){if(rs.some(function(r){var t=r.target;return r.attributeName!==\"style\"||(t.__rvm!==undefined&&t.style.gridAutoRows!==\"1px\")}))scan()})",
+    ".observe(d.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:[\"data-revel-masonry\",\"style\"]})}",
     "if(d.readyState===\"loading\")d.addEventListener(\"DOMContentLoaded\",init);else init()})(window,document)</script>",
 );
 

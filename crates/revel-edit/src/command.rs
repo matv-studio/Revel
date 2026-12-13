@@ -795,6 +795,16 @@ pub fn expand(site: &Site, cmd: &Command) -> Result<Command, EditError> {
                 .cloned()
                 .ok_or(EditError::Index(*index))?;
             let media = crate::make::media_of(&old);
+            // Classes, texte alternatif, attributs et réglages de l'élément repris (sans ceux des
+            // outils : classes de l'ancienne et de la nouvelle forme).
+            let own = crate::make::tool_classes(
+                site,
+                &crate::make::tool_preset(&old)
+                    .into_iter()
+                    .chain([*preset])
+                    .collect::<Vec<_>>(),
+            );
+            let frame = crate::make::frame_of(&old, &own);
             let mut ins = expand(
                 site,
                 &Command::InsertPreset {
@@ -805,18 +815,21 @@ pub fn expand(site: &Site, cmd: &Command) -> Result<Command, EditError> {
                     per_layer: false,
                 },
             )?;
-            fn patch(c: &mut Command, media: &crate::make::Media) {
+            fn patch(c: &mut Command, media: &crate::make::Media, frame: &crate::make::Frame) {
                 match c {
-                    Command::Insert { node, .. } => crate::make::carry_media(node, media),
+                    Command::Insert { node, .. } => {
+                        crate::make::carry_media(node, media);
+                        crate::make::carry_frame(node, frame);
+                    }
                     Command::Batch { commands } => {
                         if let Some(first) = commands.first_mut() {
-                            patch(first, media);
+                            patch(first, media, frame);
                         }
                     }
                     _ => {}
                 }
             }
-            patch(&mut ins, &media);
+            patch(&mut ins, &media, &frame);
             Command::Batch {
                 commands: vec![
                     Command::RemoveAt {

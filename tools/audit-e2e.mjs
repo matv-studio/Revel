@@ -78,22 +78,24 @@ try {
     const want = ['Layout', 'Text', 'Media', 'Navigation', 'Interactive', 'CMS', 'Forms', 'Shop', 'Sections', 'Code'];
     check('insert: tab "Insert", ten groups in the 10.3 order', tabLabel === 'Insert' && JSON.stringify(groups) === JSON.stringify(want), `${tabLabel} · ${groups.join(', ')}`);
     const items = await page.$$eval('.insert-item', (l) => l.map((e) => e.dataset.item));
-    check('insert: Columns removed, less used tools folded (Lottie, Clock, HTML code hidden)', !items.includes('insert-columns') && !items.includes('insert-lottie') && !items.includes('insert-clock') && !items.includes('insert-embed') && items.includes('insert-cart-badge'), items.length + ' tiles');
+    check('insert: Columns removed, less used tools shown by default (Lottie, Clock, HTML code)', !items.includes('insert-columns') && items.includes('insert-lottie') && items.includes('insert-clock') && items.includes('insert-embed') && items.includes('insert-cart-badge'), items.length + ' tiles');
     const labels = await page.$$eval('.insert-item span', (l) => l.map((e) => e.textContent.trim()));
     check('insert: Framer vocabulary (Stack, Text, Navigation, Slideshow, Hero, FAQ, Filters)', ['Stack', 'Text', 'Navigation', 'Slideshow', 'Hero', 'FAQ', 'Filters', 'Cart badge'].every((x) => labels.includes(x)), labels.join(', '));
+    // Demande du 12/12/2026 : liste dépliée par défaut ; un groupe replié le reste après un rechargement.
     const more = page.locator('.insert-group[data-group="insert-group-media"] .insert-more');
-    const moreText = (await more.textContent()).trim();
+    const lessText = (await more.textContent()).trim();
     await more.click(); await w(300);
-    const opened = await page.$('.insert-item[data-item="insert-lottie"]');
-    await shot('insert-more-open');
+    const folded = !(await page.$('.insert-item[data-item="insert-lottie"]'));
+    const moreText = (await more.textContent()).trim();
+    await shot('insert-more-folded');
     await open();
     await tab('insert');
-    const kept = await page.$('.insert-item[data-item="insert-lottie"]');
-    const clockHidden = !(await page.$('.insert-item[data-item="insert-clock"]'));
-    check('insert: "2 more" opens the group, state kept after a reload, other groups still folded', moreText === '2 more' && !!opened && !!kept && clockHidden, moreText);
-    await page.fill('.insert-search-input', 'clock'); await w(300);
+    const kept = !(await page.$('.insert-item[data-item="insert-lottie"]'));
+    const clockShown = !!(await page.$('.insert-item[data-item="insert-clock"]'));
+    check('insert: "Less" folds the group, state kept after a reload, other groups still open', lessText === 'Less' && moreText === '2 more' && folded && kept && clockShown, `${lessText} / ${moreText}`);
+    await page.fill('.insert-search-input', 'lottie'); await w(300);
     const found = await page.$$eval('.insert-item', (l) => l.map((e) => e.dataset.item));
-    check('insert: search shows folded tools', found.length === 1 && found[0] === 'insert-clock', found.join(','));
+    check('insert: search shows folded tools', found.length === 1 && found[0] === 'insert-lottie', found.join(','));
     await page.fill('.insert-search-input', ''); await w(200);
     await page.locator('.insert-group[data-group="insert-group-media"] .insert-more').click(); await w(200);
   }

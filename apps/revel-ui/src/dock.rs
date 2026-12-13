@@ -437,6 +437,53 @@ impl Layout {
     }
 
     /// Ressources en trois panneaux séparés (`true`) ou en un panneau à trois vues (D-209).
+    /// Largeur par défaut d'une colonne (double-clic sur sa poignée) : celle de la disposition par
+    /// défaut ; colonne de gauche avec les ressources en un seul panneau : celle de droite.
+    pub fn reset_width(&mut self, side: Side) {
+        let d = Layout::default();
+        match side {
+            Side::Left => {
+                self.left_w = if self.individual_assets {
+                    d.left_w
+                } else {
+                    d.right_w
+                }
+            }
+            Side::Right => self.right_w = d.right_w,
+        }
+    }
+
+    /// Hauteurs par défaut du groupe `id` et de celui qui le précède (double-clic sur la poignée
+    /// entre eux) : parts de la disposition par défaut quand la colonne a les mêmes groupes
+    /// (mêmes onglets, même ordre), moitié-moitié sinon ; les autres groupes ne bougent pas.
+    pub fn reset_split(&mut self, side: Side, id: u32) {
+        let d = Layout::default();
+        let def = match side {
+            Side::Left => d.left,
+            Side::Right => d.right,
+        };
+        let col = self.column_mut(side);
+        let Some(i) = col.iter().position(|g| g.id == id).filter(|i| *i > 0) else {
+            return;
+        };
+        let same = col.len() == def.len()
+            && col.iter().zip(&def).all(|(a, b)| {
+                let mut x = a.tabs.clone();
+                let mut y = b.tabs.clone();
+                x.sort_by_key(|p| format!("{p:?}"));
+                y.sort_by_key(|p| format!("{p:?}"));
+                x == y
+            });
+        let (dp, dc) = if same {
+            (def[i - 1].size, def[i].size)
+        } else {
+            (1.0, 1.0)
+        };
+        let weight = col[i - 1].size + col[i].size;
+        col[i - 1].size = weight * dp / (dp + dc);
+        col[i].size = weight * dc / (dp + dc);
+    }
+
     /// Séparés : Composants avant Ressources et Styles après, dans le groupe des ressources.
     pub fn set_individual(&mut self, on: bool) {
         if self.individual_assets == on {
@@ -1022,7 +1069,10 @@ fn GroupView(
                             }
                         });
                     }
-                    on:pointerup=move |_| { split.set_value(None); dragging_cursor(None); }></div>
+                    on:pointerup=move |_| { split.set_value(None); dragging_cursor(None); }
+                    // Double-clic : hauteurs par défaut (demande du 12/12/2026).
+                    on:dblclick=move |_| dock.layout.update(|l| l.reset_split(side.unwrap_or(Side::Right), id))
+                    title=ui.t("dock-split-help")></div>
             })}
             <header class="dock-head" on:contextmenu=move |e: ev::MouseEvent| {
                 if let Some(p) = active() { tab_menu(dock, ui, p, &e) }
@@ -1108,6 +1158,7 @@ fn GroupView(
 /// Colonne de groupes ; poignée de largeur côté canevas.
 #[component]
 fn Column(dock: Dock, side: Side, panel: fn(PanelId) -> AnyView) -> impl IntoView {
+    let ui = expect_context::<Ui>();
     let groups = move || {
         dock.layout.with(|l| {
             match side {
@@ -1149,7 +1200,10 @@ fn Column(dock: Dock, side: Side, panel: fn(PanelId) -> AnyView) -> impl IntoVie
                     let w = (if side == Side::Left { w0 + dx } else { w0 - dx }).clamp(MIN_COL, MAX_COL);
                     dock.layout.update(|l| match side { Side::Left => l.left_w = w, Side::Right => l.right_w = w });
                 }
-                on:pointerup=move |_| { resize.set_value(None); dragging_cursor(None); }></div>
+                on:pointerup=move |_| { resize.set_value(None); dragging_cursor(None); }
+                // Double-clic : largeur par défaut (demande du 12/12/2026).
+                on:dblclick=move |_| dock.layout.update(|l| l.reset_width(side))
+                title=ui.t("cms-panel-resize")></div>
         </div>
     }
 }
@@ -1492,6 +1546,47 @@ mod tests {
             l.groups().filter(|g| g.tabs.contains(p)).count() + usize::from(l.closed.contains(p))
                 == 1
         })
+    }
+
+    #[test]
+    fn double_clic_tailles_par_defaut() {
+        // Demande du 12/12/2026 : double-clic sur une poignée, taille par défaut.
+        let mut l = Layout::default();
+        l.left_w = 450.0;
+        l.right_w = 210.0;
+        l.reset_width(Side::Left);
+        l.reset_width(Side::Right);
+        assert_eq!((l.left_w, l.right_w), (INDIVIDUAL_W, 284.0));
+        // Hauteurs : parts par défaut (0,32 / 0,68), poids total gardé.
+        l.left[0].size = 0.9;
+        l.left[1].size = 0.1;
+        l.reset_split(Side::Left, 2);
+        assert!((l.left[0].size - 0.32).abs() < 1e-9 && (l.left[1].size - 0.68).abs() < 1e-9);
+        // Colonne d'une autre forme : moitié-moitié entre les deux groupes, le troisième intact.
+        l.put(
+            PanelId::Insert,
+            Drop::Split {
+                group: 2,
+                after: true,
+            },
+        );
+        let ids: Vec<u32> = l.left.iter().map(|g| g.id).collect();
+        assert_eq!(ids.len(), 3);
+        l.left[1].size = 0.6;
+        l.left[2].size = 0.2;
+        let third = l.left[0].size;
+        l.reset_split(Side::Left, ids[2]);
+        assert!((l.left[1].size - 0.4).abs() < 1e-9 && (l.left[2].size - 0.4).abs() < 1e-9);
+        assert_eq!(l.left[0].size, third);
+        // Premier groupe : pas de poignée au-dessus, rien.
+        let before = l.clone();
+        l.reset_split(Side::Left, ids[0]);
+        assert_eq!(l, before);
+        // Ressources en un seul panneau : largeur de gauche par défaut = celle de droite.
+        l.set_individual(false);
+        l.left_w = 400.0;
+        l.reset_width(Side::Left);
+        assert_eq!(l.left_w, 284.0);
     }
 
     #[test]

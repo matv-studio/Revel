@@ -373,11 +373,20 @@
   }
   function zGroup(el, spec) {
     if (!spec.gallery) return [el];
-    var box = el.closest("section,article,main") || document.body;
-    var all = Array.prototype.filter.call(box.querySelectorAll("[data-revel-on]"), function (x) {
-      // `<picture>` peut être en `display: contents` : la visibilité se lit sur son média.
-      return zRule(x) && zMediaOf(x).getClientRects().length > 0;
-    });
+    function list(box) {
+      return Array.prototype.filter.call(box.querySelectorAll("[data-revel-on]"), function (x) {
+        // `<picture>` peut être en `display: contents` : la visibilité se lit sur son média.
+        return zRule(x) && zMediaOf(x).getClientRects().length > 0;
+      });
+    }
+    // Galerie : les images du bloc (section, article, main) ; une carte qui n'en contient qu'une (une
+    // fonction présentée en article, par exemple) prend celles du bloc qui la contient.
+    var box = el.closest("section,article,main"), all;
+    for (;;) {
+      all = list(box || document.body);
+      if (all.length > 1 || !box) break;
+      box = box.parentElement && box.parentElement.closest("section,article,main");
+    }
     return all.indexOf(el) >= 0 ? all : [el];
   }
   // Plus grande largeur proposée par `srcset` (image d'origine sinon).
@@ -455,6 +464,8 @@
       + ".rv-zm-top{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 12px 0 20px}"
       + ".rv-zm-count{opacity:.72;font-variant-numeric:tabular-nums}"
       + ".rv-zm-btn{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:color-mix(in srgb,var(--rv-zm-ink) 10%,transparent);color:inherit;cursor:pointer;transition:background .15s}"
+      // Flèches d'une image seule : cachées (sans cette règle, `display:grid` l'emporte sur `hidden`).
+      + ".rv-zm-btn[hidden]{display:none}"
       + ".rv-zm-btn:hover{background:color-mix(in srgb,var(--rv-zm-ink) 18%,transparent)}"
       + ".rv-zm-btn:focus-visible{outline:2px solid currentColor;outline-offset:2px}"
       + ".rv-zm-stage{position:relative;display:flex;align-items:center;justify-content:center;margin:0 72px;min-height:0;min-width:0;touch-action:pan-y}"

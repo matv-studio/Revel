@@ -1466,6 +1466,9 @@ dock-fold = 列を折りたたむ
 dock-unfold = 列を展開
 layers-search = レイヤーを検索
 layers-collapse = すべて折りたたむ
+layers-structure = 構造のみ
+layers-expand = すべて展開
+layers-fold-mode = 折りたたむ対象
 layers-parent = 親を選択
 editor-zoom-help = ズーム（Alt+ホイール、Shift+1で全体表示、Shift+0で100%、Shift+2で選択範囲）
 editor-zoom-fit-pct = 全体表示（{ $pct }）
@@ -2136,6 +2139,7 @@ cms-gallery-count-files = { $count ->
 }
 cms-gallery-hint = ドラッグで並べ替え
 cms-panel-resize = ドラッグでパネルの幅を変更（ダブルクリック：既定の幅）
+dock-split-help = ドラッグでパネルの高さを変更（ダブルクリック：既定の高さ）
 cms-template = ページテンプレート
 cms-template-edit = ページテンプレートを編集
 cms-template-help = コレクションのすべてのページで共有されるレイアウト：編集すると、独自のデザインを持つページを除くすべてのページが更新されます

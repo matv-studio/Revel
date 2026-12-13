@@ -1522,6 +1522,9 @@ dock-fold = Zwiń kolumnę
 dock-unfold = Rozwiń kolumnę
 layers-search = Szukaj warstw
 layers-collapse = Zwiń wszystko
+layers-structure = Tylko struktura
+layers-expand = Rozwiń wszystko
+layers-fold-mode = Co zwijać
 layers-parent = Zaznacz element nadrzędny
 editor-zoom-help = Powiększenie (Alt+kółko; Shift+1 dopasuj, Shift+0 100%, Shift+2 zaznaczenie)
 editor-zoom-fit-pct = Dopasuj ({ $pct })
@@ -2210,6 +2213,7 @@ cms-gallery-count-files = { $count ->
 }
 cms-gallery-hint = przeciągnij, aby zmienić kolejność
 cms-panel-resize = Przeciągnij, aby zmienić rozmiar panelu (dwukrotne kliknięcie: szerokość domyślna)
+dock-split-help = Przeciągnij, aby zmienić wysokość paneli (dwukrotne kliknięcie: wysokości domyślne)
 cms-template = Szablon strony
 cms-template-edit = Edytuj szablon strony
 cms-template-help = Układ wspólny dla każdej strony kolekcji: jego edycja aktualizuje wszystkie jej strony, poza tymi z własnym projektem

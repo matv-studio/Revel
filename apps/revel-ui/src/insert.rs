@@ -924,9 +924,11 @@ pub fn Insert() -> impl IntoView {
             || fold(&ui.now(it.key, &[])).contains(&q)
             || (!it.help.is_empty() && fold(&ui.now(it.help, &[])).contains(&q))
     };
-    // Groupes dont les outils moins courants sont dépliés, gardés d'une session à l'autre.
-    let open_groups = RwSignal::new(
-        crate::pref_get("insert.more")
+    // Outils moins courants dépliés par défaut (demande du 12/12/2026) ; groupes repliés par
+    // l'utilisateur gardés d'une session à l'autre (`insert.folded` ; l'ancien `insert.more`, liste
+    // des groupes dépliés quand tout était replié par défaut, n'est plus lu).
+    let folded = RwSignal::new(
+        crate::pref_get("insert.folded")
             .map(|v| {
                 v.split(',')
                     .filter(|x| !x.is_empty())
@@ -936,14 +938,14 @@ pub fn Insert() -> impl IntoView {
             .unwrap_or_default(),
     );
     let toggle_group = move |g: &'static str| {
-        open_groups.update(|l| {
+        folded.update(|l| {
             if let Some(i) = l.iter().position(|x| x == g) {
                 l.remove(i);
             } else {
                 l.push(g.to_string());
             }
         });
-        crate::pref_set("insert.more", &open_groups.with_untracked(|l| l.join(",")));
+        crate::pref_set("insert.folded", &folded.with_untracked(|l| l.join(",")));
     };
     let tile = move |it: Item| match it.preset {
         None => {
@@ -1001,7 +1003,7 @@ pub fn Insert() -> impl IntoView {
                     // Outils moins courants : sous « N de plus », état gardé par groupe ; une
                     // recherche les montre tous.
                     let extra = items.iter().filter(|it| it.more).count();
-                    let open = Memo::new(move |_| open_groups.with(|g| g.iter().any(|x| x == title)));
+                    let open = Memo::new(move |_| folded.with(|g| !g.iter().any(|x| x == title)));
                     let base: Vec<Item> = items.iter().filter(|it| !it.more).map(Item::copy).collect();
                     let more: Vec<Item> = items.into_iter().filter(|it| it.more).collect();
                     let more = StoredValue::new_local(more);

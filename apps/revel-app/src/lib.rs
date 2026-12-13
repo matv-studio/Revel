@@ -793,6 +793,9 @@ async fn open_preview(
         let opener = app.clone();
         WebviewWindowBuilder::new(&app, "preview", target)
             .title("Revel — aperçu")
+            // Mêmes arguments que la fenêtre principale (WebView2 : un seul jeu par dossier de
+            // données) : voir `BROWSER_ARGS`.
+            .additional_browser_args(BROWSER_ARGS)
             .inner_size(1280.0, 860.0)
             // Lien vers un autre site en nouvel onglet : navigateur du système (les liens ouverts
             // dans la fenêtre même s'y chargent).
@@ -808,6 +811,13 @@ async fn open_preview(
     }
     Ok(url)
 }
+
+/// Arguments de WebView2 (Windows), ceux de `tauri.conf.json` pour la fenêtre principale : ceux que
+/// wry pose par défaut, plus `--gpu-rasterization-msaa-sample-count=0`. Le tramage par la carte
+/// graphique dessine les SVG détaillés vus en petit (icônes, logos) avec un anticrénelage MSAA à
+/// 2 ou 4 échantillons : bords en escalier dans le canevas et l'aperçu (signalé le 12/12/2026 ;
+/// défaut connu de Chromium, issue 40827297) ; à 0, Skia garde son anticrénelage par couverture.
+const BROWSER_ARGS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --gpu-rasterization-msaa-sample-count=0";
 
 /// Adresse de l'aperçu du site, affiché dans l'espace de travail (cadre de l'interface) ; rien à
 /// générer avant.
@@ -1981,6 +1991,19 @@ pub fn run() {
 mod tests {
     use super::open_arg;
     use revel_core::canvas::byte_range;
+
+    #[test]
+    fn memes_arguments_pour_toutes_les_fenetres() {
+        // WebView2 refuse une seconde fenêtre dont les arguments diffèrent (même dossier de
+        // données) : l'aperçu et la fenêtre principale ont les mêmes.
+        let conf: serde_json::Value =
+            serde_json::from_str(include_str!("../tauri.conf.json")).unwrap();
+        assert_eq!(
+            conf["app"]["windows"][0]["additionalBrowserArgs"].as_str(),
+            Some(super::BROWSER_ARGS)
+        );
+        assert!(super::BROWSER_ARGS.contains("msWebOOUI,msPdfOOUI,msSmartScreenProtection"));
+    }
 
     /// Lecture des vidéos dans l'aperçu : morceaux demandés par le lecteur.
     #[test]

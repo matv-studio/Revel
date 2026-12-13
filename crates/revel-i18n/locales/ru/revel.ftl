@@ -1514,6 +1514,9 @@ dock-fold = Свернуть колонку
 dock-unfold = Развернуть колонку
 layers-search = Поиск слоёв
 layers-collapse = Свернуть все
+layers-structure = Только структура
+layers-expand = Развернуть всё
+layers-fold-mode = Что сворачивать
 layers-parent = Выбрать родителя
 editor-zoom-help = Масштаб (Alt+колесо; Shift+1 по размеру окна, Shift+0 100%, Shift+2 по выделению)
 editor-zoom-fit-pct = По размеру окна ({ $pct })
@@ -2202,6 +2205,7 @@ cms-gallery-count-files = { $count ->
 }
 cms-gallery-hint = перетащите, чтобы изменить порядок
 cms-panel-resize = Перетащите, чтобы изменить размер панели (двойной щелчок: ширина по умолчанию)
+dock-split-help = Перетащите, чтобы изменить высоту панелей (двойной щелчок: высота по умолчанию)
 cms-template = Шаблон страницы
 cms-template-edit = Изменить шаблон страницы
 cms-template-help = Макет, общий для всех страниц коллекции: его изменение обновляет все эти страницы, кроме тех, у которых собственный дизайн

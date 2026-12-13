@@ -4093,3 +4093,42 @@ D-87, annulée en octobre pour cette raison), « Retirer msi, deb, rpm ».
 - La session ne peut pas modifier une version (refus du proxy, HTTP 403) : le brouillon 1.0.2 est allégé par
   `assets.yml` lancé par l'API.
 - En suspens : rien.
+
+## D-225 — Retours du 12–13/12/2026 sur la 1.0.3 : défauts du canevas, du site publié et de la synchronisation ; calques (12–13/12/2026)
+
+Demandes de l'utilisateur (vidéo de la liste des projets qui disparaît, flèches de la visionneuse, faux
+conflits de synchronisation, position au changement de langue, icônes crénelées, calques, panneaux).
+
+- **Maçonnerie** (`masonry.rs`) : une mise à jour sur place du canevas réécrit l'attribut `style` de la
+  grille ; les lignes de 1 px partaient, les éléments gardaient leur nombre de lignes (grille de 15 800 px,
+  « liste qui disparaît, défilement infini »). La grille est refaite dès que ses lignes de 1 px manquent
+  (`lay` relit `style`, observateur sur `style` sans boucle). Essai : `runtime-e2e.mjs` (échoue sans).
+- **Changement de fonction d'un outil** (`ConvertPreset`) : la nouvelle forme reprend le « cadre » de
+  l'ancienne (`make::frame_of` / `carry_frame`) : classes de l'utilisateur (donc ses styles), attributs
+  (interactions, animations, identifiant, nom et masquage du calque), texte alternatif, réglages de l'image
+  optimisée ; les classes, rôles (`data-revel-base`, `-part`, `-widget`) et attributs propres aux outils
+  restent ceux de la nouvelle forme. Image ⇄ Révéler, Vidéo ⇄ Lecteur ⇄ Survol. Une image passée en image
+  révélée puis revenue perdait sa taille (l'avatar de MATV faisait 800 px). Essais `revel-edit`.
+- **Visionneuse** (`actions.js`) : `.rv-zm-btn[hidden]{display:none}` (les flèches d'une image seule
+  s'affichaient sans rien faire) ; galerie : une carte (`article`, `section`) qui ne contient qu'une image
+  prend les images du bloc qui la contient. Essais `runtime-e2e.mjs`.
+- **Sélecteur de langue** (`scroll.rs`, `KEEP`) : ajouté aux pages qui ont un lien `a[hreflang]` ; au clic,
+  chaque zone qui défile note l'élément en haut et la part de sa hauteur passée (`sessionStorage`) ; la page
+  de l'autre langue le remet au même endroit (textes traduits de hauteurs différentes) ; rien vers une ancre,
+  après 15 s, ni si le visiteur a déjà défilé. Essai `runtime-e2e.mjs`.
+- **Synchronisation** (`revel-git/merge.rs`) : comparaisons à la forme écrite près (liste vide = clé
+  absente) ; un document réenregistré sans ses `attrs: []` ne compte plus comme modifié (6 faux conflits sur
+  MATV le 12/12, rejoués : 0). Essai `merge`.
+- **Icônes crénelées** (canevas et aperçu sous Windows) : défaut connu du tramage MSAA de Chromium (SVG
+  détaillés vus en petit) ; WebView2 lancé avec `--gpu-rasterization-msaa-sample-count=0` (arguments de wry
+  gardés, mêmes pour toutes les fenêtres). Site publié : dépend de la carte graphique du visiteur, rien à
+  faire dans le site ; vérification sous Windows par l'utilisateur.
+- **Calques** (maquettes `docs/maquettes/2026-12-12`, validées) : masquer, dupliquer, supprimer au survol, à
+  la place des repères (œil barré gardé sur un calque masqué) ; repli à deux modes (« Tout replier »,
+  « Structure seulement » : cadres, piles, grilles, blocs de mise en page et contenu de la page ouverts) choisi
+  par la flèche du bouton et gardé ; le bouton replie puis déplie.
+- **Panneaux** : double-clic sur une poignée = largeur ou hauteurs par défaut ; Insertion : outils moins
+  courants dépliés par défaut (pref `insert.folded`). **Médias** : « Show in Media » ouvre le dossier du
+  fichier, retire la recherche et les filtres.
+- En suspens : valeurs reliées en clair (modifiables, écrites dans le CMS), « Do not optimize », allure du
+  lecteur vidéo (maquettes validées le 12–13/12).

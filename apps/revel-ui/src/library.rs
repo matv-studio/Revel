@@ -718,6 +718,38 @@ pub fn Media() -> impl IntoView {
     // « Inutilisés seulement » (D-196) : médias dont l'adresse n'apparaît ni dans le site ni dans
     // les contenus du CMS.
     let unused = RwSignal::new(false);
+    // « Show in media » : dossier du fichier ouvert, recherche et filtres qui le cachent retirés,
+    // puis la grille défile jusqu'à lui.
+    if let Some(ask) = use_context::<crate::assets::MediaReveal>() {
+        Effect::new(move |_| {
+            let Some((url, _)) = ask.0.get() else { return };
+            let dir = sh.shelf.with_untracked(|s| folder_of(s, &url).to_string());
+            q.set(String::new());
+            if kind.get_untracked().is_some() {
+                kind.set(None);
+            }
+            unused.set(false);
+            folder.set(dir.clone());
+            // Dossiers parents dépliés dans l'arbre (comme une ouverture à la main).
+            let mut p = dir.as_str();
+            let mut open = Vec::new();
+            while !p.is_empty() {
+                open.push(p.to_string());
+                p = parent_of(p);
+            }
+            if !open.is_empty() {
+                expanded.update(|e| {
+                    for f in open {
+                        if !e.contains(&f) {
+                            e.push(f);
+                        }
+                    }
+                });
+            }
+            crate::assets::flash_media(url, 0);
+        });
+    }
+
     let used_text = Memo::new(move |_| {
         if !unused.get() {
             return String::new();

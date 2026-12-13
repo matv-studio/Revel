@@ -3618,6 +3618,254 @@ pub fn carry_media(n: &mut Node, m: &Media) {
     walk(n, m, &image_url, &mut image_done, &set);
 }
 
+/// Outil d'un élément à plusieurs fonctions (image, image révélée, vidéo, lecteur, média au
+/// survol), comme le choix « Fonction » de l'interface.
+pub fn tool_preset(n: &Node) -> Option<Preset> {
+    match n {
+        Node::Image(_) => Some(Preset::Image),
+        Node::Element { tag, attrs, .. } => {
+            let has = |name: &str| attrs.iter().any(|a| a.name == name);
+            if has("data-revel-reveal") {
+                Some(Preset::Reveal)
+            } else if has("data-revel-video") {
+                Some(Preset::VideoPlayer)
+            } else if tag.eq_ignore_ascii_case("img") && !has(crate::hover::DISPLAY) {
+                Some(Preset::Image)
+            } else if tag.eq_ignore_ascii_case("video") {
+                Some(if has(crate::hover::DISPLAY) {
+                    Preset::HoverMedia
+                } else {
+                    Preset::Video
+                })
+            } else {
+                None
+            }
+        }
+        _ => None,
+    }
+}
+
+/// Ce que l'élément garde quand son outil change de fonction (demande du 12/12/2026 : une image
+/// passée en image révélée puis revenue perdait sa taille, son texte alternatif et son action au
+/// clic) : classes posées par l'utilisateur, texte alternatif, attributs (interactions, animations,
+/// identifiant, nom et masquage du calque…) et réglages de l'image optimisée. Les classes et
+/// attributs propres à l'outil restent ceux de la nouvelle forme.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Frame {
+    pub classes: Vec<String>,
+    /// Texte alternatif, en expression.
+    pub alt: Option<String>,
+    pub attrs: Vec<Attr>,
+    /// Réglages de l'image optimisée (chargement, largeurs, tailles, proportions).
+    pub image: Option<ImageNode>,
+}
+
+/// Attributs tenus par les outils eux-mêmes (pas repris d'une forme à l'autre).
+const TOOL_ATTRS: &[&str] = &[
+    "class",
+    "src",
+    "srcset",
+    "alt",
+    "sizes",
+    "loading",
+    "width",
+    "height",
+    "decoding",
+    "poster",
+    "muted",
+    "playsinline",
+    "loop",
+    "autoplay",
+    "preload",
+    "controls",
+    "data-revel-reveal",
+    "data-revel-video",
+    "data-revel-base",
+    "data-revel-part",
+    "data-revel-widget",
+    crate::hover::DISPLAY,
+];
+
+/// Classes de toutes les formes d'un outil (racine et parties), pour ne reprendre que celles de
+/// l'utilisateur.
+pub fn tool_classes(site: &Site, presets: &[Preset]) -> HashSet<String> {
+    let mut out = HashSet::new();
+    fn walk(n: &Node, out: &mut HashSet<String>) {
+        match n {
+            Node::Image(img) => {
+                if let Some(c) = img.class.as_deref().and_then(literal) {
+                    out.extend(c.split_whitespace().map(String::from));
+                }
+            }
+            Node::Element {
+                attrs, children, ..
+            } => {
+                if let Some(c) = attrs.iter().find(|a| a.name == "class") {
+                    out.extend(
+                        c.value
+                            .as_deref()
+                            .unwrap_or("")
+                            .split_whitespace()
+                            .map(String::from),
+                    );
+                }
+                for c in children {
+                    walk(c, out);
+                }
+            }
+            _ => {}
+        }
+    }
+    for p in presets {
+        walk(&p.node(site, ""), &mut out);
+    }
+    out
+}
+
+/// Cadre d'un élément ; `own` : classes des outils, laissées de côté.
+pub fn frame_of(n: &Node, own: &HashSet<String>) -> Frame {
+    let user = |list: &str| {
+        list.split_whitespace()
+            .filter(|c| !own.contains(*c) && role_of(c).is_none())
+            .map(String::from)
+            .collect::<Vec<_>>()
+    };
+    let keep = |a: &&Attr| !TOOL_ATTRS.contains(&a.name.as_str());
+    match n {
+        Node::Image(img) => {
+            let mut attrs: Vec<Attr> = img.attrs.iter().filter(keep).cloned().collect();
+            if let Some(name) = &img.name {
+                attrs.push(Attr {
+                    name: revel_model::LAYER_NAME_ATTR.into(),
+                    value: Some(name.clone()),
+                    when: None,
+                });
+            }
+            if img.hidden {
+                attrs.push(Attr {
+                    name: revel_model::HIDDEN_ATTR.into(),
+                    value: None,
+                    when: None,
+                });
+            }
+            Frame {
+                classes: img
+                    .class
+                    .as_deref()
+                    .and_then(literal)
+                    .map(|c| user(&c))
+                    .unwrap_or_default(),
+                alt: img.alt.clone().filter(|a| !matches!(a.trim(), "" | "\"\"")),
+                attrs,
+                image: Some(img.clone()),
+            }
+        }
+        Node::Element { tag, attrs, .. } => {
+            let inner = first_image(n);
+            let alt = if tag.eq_ignore_ascii_case("img") {
+                attr_value(attrs, "alt").map(|a| crate::canvas::quote(&a))
+            } else {
+                inner
+                    .and_then(|i| i.alt.clone())
+                    .filter(|a| !matches!(a.trim(), "" | "\"\""))
+            };
+            Frame {
+                classes: attr_value(attrs, "class")
+                    .map(|c| user(&c))
+                    .unwrap_or_default(),
+                alt,
+                attrs: attrs.iter().filter(keep).cloned().collect(),
+                image: inner.cloned(),
+            }
+        }
+        _ => Frame::default(),
+    }
+}
+
+/// Cadre reporté sur la nouvelle forme de l'outil : classes ajoutées à celles de l'outil,
+/// attributs posés, texte alternatif et réglages sur son image (racine ou image du dessous).
+pub fn carry_frame(n: &mut Node, f: &Frame) {
+    let join = |base: &str, extra: &[String]| {
+        let mut l: Vec<String> = base.split_whitespace().map(String::from).collect();
+        for c in extra {
+            if !l.contains(c) {
+                l.push(c.clone());
+            }
+        }
+        l.join(" ")
+    };
+    let settings = |img: &mut ImageNode, f: &Frame| {
+        if let Some(a) = &f.alt {
+            img.alt = Some(a.clone());
+        }
+        if let Some(o) = &f.image {
+            img.loading = img.loading.take().or_else(|| o.loading.clone());
+            img.widths = img.widths.take().or_else(|| o.widths.clone());
+            img.sizes = img.sizes.take().or_else(|| o.sizes.clone());
+            img.ratio = img.ratio.take().or_else(|| o.ratio.clone());
+            img.optional |= o.optional;
+        }
+    };
+    match n {
+        Node::Image(img) => {
+            let base = img.class.as_deref().and_then(literal).unwrap_or_default();
+            let c = join(&base, &f.classes);
+            img.class = (!c.is_empty()).then(|| crate::canvas::quote(&c));
+            settings(img, f);
+            for a in &f.attrs {
+                if a.name == revel_model::LAYER_NAME_ATTR {
+                    img.name = a.value.clone();
+                } else if a.name == revel_model::HIDDEN_ATTR {
+                    img.hidden = true;
+                } else if let Some(x) = img.attrs.iter_mut().find(|x| x.name == a.name) {
+                    *x = a.clone();
+                } else {
+                    img.attrs.push(a.clone());
+                }
+            }
+        }
+        Node::Element { tag, attrs, .. } => {
+            let base = attr_value(attrs, "class").unwrap_or_default();
+            let c = join(&base, &f.classes);
+            if !c.is_empty() {
+                match attrs.iter_mut().find(|a| a.name == "class") {
+                    Some(a) => a.value = Some(c),
+                    None => attrs.insert(
+                        0,
+                        Attr {
+                            name: "class".into(),
+                            value: Some(c),
+                            when: None,
+                        },
+                    ),
+                }
+            }
+            for a in &f.attrs {
+                if let Some(x) = attrs.iter_mut().find(|x| x.name == a.name) {
+                    *x = a.clone();
+                } else {
+                    attrs.push(a.clone());
+                }
+            }
+            if tag.eq_ignore_ascii_case("img") {
+                if let Some(alt) = f.alt.as_deref().and_then(literal) {
+                    match attrs.iter_mut().find(|a| a.name == "alt") {
+                        Some(a) => a.value = Some(alt),
+                        None => attrs.push(Attr {
+                            name: "alt".into(),
+                            value: Some(alt),
+                            when: None,
+                        }),
+                    }
+                }
+            } else if let Some(img) = first_image_mut(n) {
+                settings(img, f);
+            }
+        }
+        _ => {}
+    }
+}
+
 // ------------------------------------------------------------------ carrousel (D-174)
 
 /// Fonction d'un carrousel : images seules, contenu libre par diapositive, mosaïque d'images.

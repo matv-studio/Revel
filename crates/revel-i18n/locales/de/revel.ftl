@@ -1466,6 +1466,9 @@ dock-fold = Spalte einklappen
 dock-unfold = Spalte ausklappen
 layers-search = Ebenen suchen
 layers-collapse = Alle einklappen
+layers-structure = Nur Struktur
+layers-expand = Alle aufklappen
+layers-fold-mode = Was eingeklappt wird
 layers-parent = Übergeordnetes Element auswählen
 editor-zoom-help = Zoom (Alt+Mausrad; Shift+1 anpassen, Shift+0 100 %, Shift+2 Auswahl)
 editor-zoom-fit-pct = Anpassen ({ $pct })
@@ -2136,6 +2139,7 @@ cms-gallery-count-files = { $count ->
 }
 cms-gallery-hint = zum Neuordnen ziehen
 cms-panel-resize = Ziehen, um die Größe des Panels zu ändern (Doppelklick: Standardbreite)
+dock-split-help = Ziehen, um die Höhe der Panels zu ändern (Doppelklick: Standardhöhen)
 cms-template = Seiten-Template
 cms-template-edit = Das Seiten-Template bearbeiten
 cms-template-help = Von allen Seiten der Collection gemeinsam genutztes Layout: Seine Bearbeitung aktualisiert alle Seiten, außer denen mit eigenem Design

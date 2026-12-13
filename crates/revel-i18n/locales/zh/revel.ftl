@@ -1466,6 +1466,9 @@ dock-fold = 折叠此列
 dock-unfold = 展开此列
 layers-search = 搜索图层
 layers-collapse = 全部折叠
+layers-structure = 仅结构
+layers-expand = 全部展开
+layers-fold-mode = 折叠范围
 layers-parent = 选择父级
 editor-zoom-help = 缩放（Alt+滚轮；Shift+1 适应，Shift+0 100%，Shift+2 所选内容）
 editor-zoom-fit-pct = 适应（{ $pct }）
@@ -2136,6 +2139,7 @@ cms-gallery-count-files = { $count ->
 }
 cms-gallery-hint = 拖动以重新排序
 cms-panel-resize = 拖动以调整面板大小（双击：默认宽度）
+dock-split-help = 拖动以调整面板高度（双击：默认高度）
 cms-template = 页面模板
 cms-template-edit = 编辑页面模板
 cms-template-help = 集合中每个页面共用的布局：编辑后会更新其所有页面，具有自有设计的页面除外

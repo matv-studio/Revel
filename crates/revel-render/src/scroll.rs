@@ -92,6 +92,51 @@ const SPY: &str = concat!(
     "if(d.readyState===\"loading\")d.addEventListener(\"DOMContentLoaded\",init);else init()})(window,document)</script>",
 );
 
+/// Script du sélecteur de langue (outil « Sélecteur de langue », liens `hreflang`) : en changeant de
+/// langue, la page reprend au même endroit (demande du 12/12/2026). Au clic, chaque zone qui défile (la
+/// page, une colonne à défilement propre) note l'élément visible en haut — chemin d'éléments depuis la zone,
+/// même gabarit dans toutes les langues — et la part de sa hauteur déjà passée ; la page de l'autre langue
+/// remet cet élément au même endroit (textes traduits de hauteurs différentes), à défaut la même
+/// proportion. Rien si le visiteur a déjà défilé, après 15 s, ou vers une autre page. `sessionStorage` :
+/// rien ne quitte le navigateur. Un seul exemplaire par page (`__rvLangKeep`).
+const KEEP: &str = concat!(
+    "<script>(function(w,d){if(w.__rvLangKeep)return;w.__rvLangKeep=1;var K=\"rv-lang-keep\",ss;try{ss=w.sessionStorage;ss.getItem(K)}catch(e){return}",
+    "function R(){return d.scrollingElement||d.documentElement}",
+    "function scr(e){var o=getComputedStyle(e).overflowY;return(o===\"auto\"||o===\"scroll\")&&e.scrollHeight-e.clientHeight>1}",
+    "function top0(s){return s===R()?0:s.getBoundingClientRect().top+s.clientTop}",
+    "function path(e,root){var p=[];while(e&&e!==root){var i=0,s=e;while((s=s.previousElementSibling))i++;p.unshift(i);e=e.parentElement}return e===root?p:null}",
+    "function at(root,p){var e=root;for(var i=0;i<p.length&&e;i++)e=e.children[p[i]];return e||null}",
+    "function base(s){return s===R()?d.body:s}",
+    // Élément en haut de la zone visible (descente dans les enfants qui couvrent la ligne du haut ;
+    // éléments fixés ou collés ignorés).
+    "function anchor(s){var y=top0(s)+1,e=base(s),best=null;for(var g=0;g<64&&e;g++){var n=null;",
+    "for(var c=e.firstElementChild;c;c=c.nextElementSibling){var q=getComputedStyle(c).position;if(q===\"fixed\"||q===\"sticky\")continue;",
+    "var r=c.getBoundingClientRect();if(r.height>0&&r.top<=y&&r.bottom>y){n=c;break}}if(!n)break;best=n;e=n}return best}",
+    "function save(){var Z=[R()].concat([].filter.call(d.querySelectorAll(\"body *\"),function(e){return e.scrollTop>0&&scr(e)}));",
+    "return Z.map(function(s){var a=anchor(s),r=a&&a.getBoundingClientRect(),m=s.scrollHeight-s.clientHeight;",
+    "return{s:s===R()?null:path(s,d.documentElement),a:a?path(a,base(s)):null,f:a&&r.height?(top0(s)+1-r.top)/r.height:0,m:m>0?s.scrollTop/m:0}})}",
+    "d.addEventListener(\"click\",function(v){if(v.button||v.metaKey||v.ctrlKey||v.shiftKey||v.altKey)return;",
+    "var a=v.target.closest&&v.target.closest(\"a[hreflang]\");if(!a||a.target===\"_blank\")return;var u=new URL(a.href,location.href);",
+    "if(u.origin!==location.origin||u.pathname===location.pathname)return;try{ss.setItem(K,JSON.stringify({to:u.pathname,at:Date.now(),L:save()}))}catch(e){}},true);",
+    "var st=null;try{st=JSON.parse(ss.getItem(K)||\"null\")}catch(e){}if(!st)return;ss.removeItem(K);",
+    "if(st.to!==location.pathname||Date.now()-st.at>15000||location.hash.length>1)return;if(\"scrollRestoration\"in history)history.scrollRestoration=\"manual\";",
+    "var moved=false;[\"wheel\",\"touchstart\",\"keydown\",\"mousedown\"].forEach(function(t){w.addEventListener(t,function(){moved=true},{passive:true,capture:true})});",
+    "function put(){if(moved)return;st.L.forEach(function(x){var s=x.s?at(d.documentElement,x.s):R();if(!s)return;",
+    "var a=x.a&&at(base(s),x.a),m=s.scrollHeight-s.clientHeight,v;if(a){var r=a.getBoundingClientRect();v=s.scrollTop+r.top+x.f*r.height-top0(s)-1}else v=x.m*m;",
+    "v=Math.max(0,Math.min(m,Math.round(v)));if(s.scrollTo)s.scrollTo({top:v,behavior:\"instant\"});else s.scrollTop=v})}",
+    "if(d.readyState===\"loading\")d.addEventListener(\"DOMContentLoaded\",put);else put();",
+    "w.addEventListener(\"load\",function(){put();setTimeout(put,250)})})(window,document)</script>",
+);
+
+/// La page contient un sélecteur de langue (lien `hreflang` vers la même page dans une autre langue).
+pub fn uses_locale_switch(html: &str) -> bool {
+    static LINK: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+        regex::Regex::new(r#"(?i)<a\b[^>]*\shreflang\s*="#).expect("regex")
+    });
+    let body = html.find("<body").map_or(html, |i| &html[i..]);
+    LINK.is_match(body)
+}
+
 /// La page contient une navigation qui suit la section affichée.
 pub fn uses_spy(html: &str) -> bool {
     html.contains(" data-revel-spy")
@@ -102,7 +147,8 @@ pub fn uses_progress(html: &str) -> bool {
     html.contains(" data-revel-progress")
 }
 
-/// Page du site : scripts du défilement doux (`smooth`) et des barres de progression ajoutés
+/// Page du site : scripts du défilement doux (`smooth`), des barres de progression, des navigations
+/// qui suivent la section et du sélecteur de langue (position gardée) ajoutés
 /// avant `</head>` (pas dans le canevas : `scripts` faux).
 pub fn wire(html: String, smooth: bool, scripts: bool) -> String {
     if !scripts {
@@ -117,6 +163,9 @@ pub fn wire(html: String, smooth: bool, scripts: bool) -> String {
     }
     if uses_spy(&html) {
         code.push_str(SPY);
+    }
+    if uses_locale_switch(&html) {
+        code.push_str(KEEP);
     }
     if code.is_empty() {
         html
@@ -154,5 +203,19 @@ mod tests {
                 && !out.contains("--revel-progress")
         );
         assert_eq!(wire(nav.clone(), false, false), nav);
+        // Sélecteur de langue : position gardée ; les liens `hreflang` de l'en-tête n'y suffisent pas.
+        let langs = "<html><head><link rel=\"alternate\" hreflang=\"fr\" href=\"/fr/\"></head><body><nav><a href=\"/fr/\" hreflang=\"fr\">FR</a></nav></body></html>"
+            .to_string();
+        let out = wire(langs.clone(), false, true);
+        assert!(
+            out.contains("__rvLangKeep")
+                && out.contains("a[hreflang]")
+                && out.contains("sessionStorage")
+        );
+        assert_eq!(out.matches("__rvLangKeep=1").count(), 1);
+        let head_only = "<html><head><link rel=\"alternate\" hreflang=\"fr\" href=\"/fr/\"></head><body><p>a</p></body></html>"
+            .to_string();
+        assert_eq!(wire(head_only.clone(), false, true), head_only);
+        assert_eq!(wire(langs.clone(), false, false), langs);
     }
 }

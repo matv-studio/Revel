@@ -1466,6 +1466,9 @@ dock-fold = 열 접기
 dock-unfold = 열 펼치기
 layers-search = 레이어 검색
 layers-collapse = 모두 접기
+layers-structure = 구조만
+layers-expand = 모두 펼치기
+layers-fold-mode = 접을 대상
 layers-parent = 부모 선택
 editor-zoom-help = 확대/축소 (Alt+휠, Shift+1 화면에 맞춤, Shift+0 100%, Shift+2 선택 영역)
 editor-zoom-fit-pct = 화면에 맞춤 ({ $pct })
@@ -2136,6 +2139,7 @@ cms-gallery-count-files = { $count ->
 }
 cms-gallery-hint = 드래그하여 순서 변경
 cms-panel-resize = 드래그하여 패널 크기 조정 (더블 클릭: 기본 너비)
+dock-split-help = 드래그하여 패널 높이 조정 (더블 클릭: 기본 높이)
 cms-template = 페이지 템플릿
 cms-template-edit = 페이지 템플릿 편집
 cms-template-help = 컬렉션의 모든 페이지가 공유하는 레이아웃입니다. 편집하면 고유 디자인이 있는 페이지를 제외한 모든 페이지가 업데이트됩니다

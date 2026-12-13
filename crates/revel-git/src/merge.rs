@@ -10,6 +10,9 @@
 //!   ajouts des deux côtés au même endroit gardés tous les deux ; plage modifiée des deux côtés :
 //!   élément par élément si sa longueur n'a pas changé, sinon point à choisir.
 //! - Valeurs simples modifiées des deux côtés : point à choisir.
+//! - Comparaisons faites sur la forme écrite indifférente : une liste vide équivaut à une clé
+//!   absente (Revel n'écrit pas `attrs: []` ni `children: []` ; un document enregistré par une autre
+//!   version ne compte pas comme modifié et ne crée pas de conflit contre une suppression reçue).
 
 use serde_json::{Map, Value};
 
@@ -78,6 +81,32 @@ pub fn merge3(
     (v, conflicts)
 }
 
+/// Égalité de deux valeurs à la forme écrite près : clé absente = liste vide, à toute profondeur.
+fn same_v(a: &Value, b: &Value) -> bool {
+    match (a, b) {
+        (Value::Object(x), Value::Object(y)) => {
+            x.iter().all(|(k, v)| same(Some(v), y.get(k)))
+                && y.iter()
+                    .all(|(k, v)| x.contains_key(k) || same(Some(v), None))
+        }
+        (Value::Array(x), Value::Array(y)) => same_s(x, y),
+        _ => a == b,
+    }
+}
+
+/// Même chose pour une valeur peut-être absente : absente = liste vide.
+fn same(a: Option<&Value>, b: Option<&Value>) -> bool {
+    match (a, b) {
+        (Some(x), Some(y)) => same_v(x, y),
+        (None, None) => true,
+        (Some(v), None) | (None, Some(v)) => v.as_array().is_some_and(Vec::is_empty),
+    }
+}
+
+fn same_s(a: &[Value], b: &[Value]) -> bool {
+    a.len() == b.len() && a.iter().zip(b).all(|(x, y)| same_v(x, y))
+}
+
 fn id_of(v: &Value) -> Option<&str> {
     v.get("id").and_then(Value::as_str)
 }
@@ -122,7 +151,7 @@ fn common(a: &[Value], b: &[Value]) -> Option<Vec<(usize, usize)>> {
     let at = |i: usize, j: usize| i * (m + 1) + j;
     for i in (0..n).rev() {
         for j in (0..m).rev() {
-            t[at(i, j)] = if a[i] == b[j] {
+            t[at(i, j)] = if same_v(&a[i], &b[j]) {
                 t[at(i + 1, j + 1)] + 1
             } else {
                 t[at(i + 1, j)].max(t[at(i, j + 1)])
@@ -131,7 +160,7 @@ fn common(a: &[Value], b: &[Value]) -> Option<Vec<(usize, usize)>> {
     }
     let (mut i, mut j, mut out) = (0, 0, Vec::new());
     while i < n && j < m {
-        if a[i] == b[j] {
+        if same_v(&a[i], &b[j]) {
             out.push((i, j));
             i += 1;
             j += 1;
@@ -165,9 +194,9 @@ fn merge_ranges(
         });
         let (bx, oj, tk) = anchor.unwrap_or((b.len(), o.len(), t.len()));
         let (bc, oc, tc) = (&b[i..bx], &o[j..oj], &t[k..tk]);
-        if oc == tc || tc == bc {
+        if same_s(oc, tc) || same_s(tc, bc) {
             out.extend_from_slice(oc);
-        } else if oc == bc {
+        } else if same_s(oc, bc) {
             out.extend_from_slice(tc);
         } else if bc.is_empty() {
             // Ajouts des deux côtés au même endroit : tous gardés.
@@ -243,13 +272,13 @@ fn merge(
     choice: &dyn Fn(&str) -> Option<bool>,
     conflicts: &mut Vec<Conflict>,
 ) -> Option<Value> {
-    if ours == theirs {
+    if same(ours, theirs) {
         return ours.cloned();
     }
-    if ours == base {
+    if same(ours, base) {
         return theirs.cloned();
     }
-    if theirs == base {
+    if same(theirs, base) {
         return ours.cloned();
     }
     match (base, ours, theirs) {
@@ -438,5 +467,39 @@ mod tests {
             m,
             json!([{"id": "a"}, {"text": "  "}, {"id": "b", "x": 1}, {"id": "c"}])
         );
+    }
+
+    #[test]
+    fn listes_vides_retirees_pas_de_conflit() {
+        // Version reçue : page et élément retirés. Version locale : même document réenregistré
+        // sans ses listes vides (`attrs: []`, `children: []`), plus une vraie modification ailleurs.
+        let base = json!({"pages": [
+            {"id": "index", "body": [{"node": "element", "id": "a", "tag": "a", "attrs": [], "children": [
+                {"node": "element", "id": "i", "tag": "img", "attrs": [{"name": "src", "value": "/x.svg"}], "children": []}]},
+                {"node": "element", "id": "p", "tag": "p", "attrs": [], "children": []}]},
+            {"id": "cleis", "body": [{"node": "element", "id": "h", "tag": "h1", "attrs": [], "children": []}]}
+        ]});
+        let ours = json!({"pages": [
+            {"id": "index", "body": [{"node": "element", "id": "a", "tag": "a", "children": [
+                {"node": "element", "id": "i", "tag": "img", "attrs": [{"name": "src", "value": "/x.svg"}]}]},
+                {"node": "element", "id": "p", "tag": "p", "attrs": [{"name": "data-revel-hidden"}]}]},
+            {"id": "cleis", "body": [{"node": "element", "id": "h", "tag": "h1"}]}
+        ]});
+        let theirs = json!({"pages": [
+            {"id": "index", "body": [{"node": "element", "id": "p", "tag": "p", "attrs": [], "children": []}]}
+        ]});
+        let (m, c) = merge3(&base, &ours, &theirs, &|_| None);
+        assert!(c.is_empty(), "{c:?}");
+        assert_eq!(
+            m,
+            json!({"pages": [{"id": "index", "body": [
+                {"node": "element", "id": "p", "tag": "p", "attrs": [{"name": "data-revel-hidden"}]}]}]})
+        );
+        // Une vraie modification d'un élément retiré en face reste un point à choisir.
+        let mut ours2 = ours.clone();
+        ours2["pages"][1]["body"][0]["tag"] = json!("h2");
+        let (_, c) = merge3(&base, &ours2, &theirs, &|_| None);
+        assert_eq!(c.len(), 1);
+        assert_eq!(path_id(&c[0].path), "/pages/@cleis");
     }
 }

@@ -1466,6 +1466,9 @@ dock-fold = Sütunu daralt
 dock-unfold = Sütunu genişlet
 layers-search = Katman ara
 layers-collapse = Tümünü daralt
+layers-structure = Yalnızca yapı
+layers-expand = Tümünü genişlet
+layers-fold-mode = Neyin daraltılacağı
 layers-parent = Üst öğeyi seç
 editor-zoom-help = Yakınlaştırma (Alt+tekerlek; Shift+1 sığdır, Shift+0 %100, Shift+2 seçim)
 editor-zoom-fit-pct = Sığdır ({ $pct })
@@ -2136,6 +2139,7 @@ cms-gallery-count-files = { $count ->
 }
 cms-gallery-hint = sıralamak için sürükleyin
 cms-panel-resize = Paneli yeniden boyutlandırmak için sürükleyin (çift tıklama: varsayılan genişlik)
+dock-split-help = Panellerin yüksekliğini değiştirmek için sürükleyin (çift tıklama: varsayılan yükseklikler)
 cms-template = Sayfa şablonu
 cms-template-edit = Sayfa şablonunu düzenle
 cms-template-help = Koleksiyonun her sayfası için ortak düzen: düzenlemek, kendi tasarımı olanlar hariç tüm sayfalarını günceller

@@ -53,10 +53,23 @@ impl View {
 pub fn media_revealer() -> impl Fn(&str) + Clone + Send + Sync + 'static {
     let dock = use_context::<Dock>();
     let view = use_context::<AssetsView>();
-    move |url: &str| reveal_media(dock, view, url)
+    let ask = use_context::<MediaReveal>();
+    move |url: &str| reveal_media(dock, view, ask, url)
 }
 
-fn reveal_media(dock: Option<Dock>, view: Option<AssetsView>, url: &str) {
+/// Média à montrer, demandé par « Show in media » (adresse, numéro de demande) : le panneau Médias
+/// ouvre son dossier, retire la recherche et les filtres qui le cachent, puis le fait défiler
+/// jusqu'à lui (demande du 13/12/2026 : rien ne se passait pour un fichier rangé dans un dossier).
+#[derive(Clone, Copy)]
+pub struct MediaReveal(pub RwSignal<Option<(String, u32)>>);
+
+impl MediaReveal {
+    pub fn provide() {
+        provide_context(MediaReveal(RwSignal::new(None)));
+    }
+}
+
+fn reveal_media(dock: Option<Dock>, view: Option<AssetsView>, ask: Option<MediaReveal>, url: &str) {
     if let Some(dock) = dock {
         dock.layout.update(|l| l.open(crate::dock::PanelId::Assets));
     }
@@ -64,6 +77,18 @@ fn reveal_media(dock: Option<Dock>, view: Option<AssetsView>, url: &str) {
         v.0.set(View::Media);
         crate::pref_set("assets.view", View::Media.id());
     }
+    if let Some(a) = ask {
+        let n = a.0.with_untracked(|r| r.as_ref().map_or(0, |r| r.1)) + 1;
+        a.0.set(Some((url.to_string(), n)));
+    } else {
+        flash_media(url.to_string(), 0);
+    }
+}
+
+/// Ligne du média dans la grille des médias : défilement jusqu'à elle, éclair ; la grille peut
+/// n'être pas encore à jour (panneau ouvert, dossier changé, liste en lecture) : nouvel essai toutes
+/// les 100 ms, 2 s au plus.
+pub fn flash_media(url: String, tries: u32) {
     let sel = format!(
         ".assets-view[data-zone=\"assets\"] [data-url=\"{}\"]",
         url.replace('"', "\\\"")
@@ -81,9 +106,11 @@ fn reveal_media(dock: Option<Dock>, view: Option<AssetsView>, url: &str) {
                     },
                     std::time::Duration::from_millis(1200),
                 );
+            } else if tries < 20 {
+                flash_media(url, tries + 1);
             }
         },
-        std::time::Duration::from_millis(350),
+        std::time::Duration::from_millis(100),
     );
 }
 

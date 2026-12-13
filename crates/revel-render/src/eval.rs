@@ -1320,6 +1320,12 @@ impl<'a> Builder<'a> {
                         .split(',')
                         .filter_map(|w| w.trim().parse().ok())
                         .collect(),
+                    native: false,
+                };
+                // « Do not optimize » (D-226) : réglé sur l'image, ou sur le fichier dans les médias.
+                let args = ImageArgs {
+                    native: img.native || self.site.library.native.contains(args.src.trim()),
+                    ..args
                 };
                 if img.optional && args.src.is_empty() {
                     return Ok(());

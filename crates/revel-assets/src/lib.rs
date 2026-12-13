@@ -521,12 +521,18 @@ fn percent_decode(s: &str) -> String {
     String::from_utf8_lossy(&out).into_owned()
 }
 
-/// `encodeURI` : encode tout sauf les caractères réservés et non réservés d'une URL.
+/// `encodeURI` : encode tout sauf les caractères réservés et non réservés d'une URL ; une adresse
+/// déjà encodée (`%20`) le reste, sans double encodage (`%2520`).
 fn encode_uri(s: &str) -> String {
     let mut out = String::new();
-    for b in s.as_bytes() {
+    let bytes = s.as_bytes();
+    for (i, b) in bytes.iter().enumerate() {
         let c = *b as char;
-        if c.is_ascii_alphanumeric() || ";,/?:@&=+$-_.!~*'()#".contains(c) {
+        let escape = c == '%'
+            && bytes.len() > i + 2
+            && bytes[i + 1].is_ascii_hexdigit()
+            && bytes[i + 2].is_ascii_hexdigit();
+        if escape || c.is_ascii_alphanumeric() || ";,/?:@&=+$-_.!~*'()#".contains(c) {
             out.push(c);
         } else {
             out.push_str(&format!("%{b:02X}"));
@@ -553,6 +559,19 @@ impl AssetHooks for Pipeline {
         } else {
             format!(" class=\"{}\"", escape(&a.class))
         };
+        // Qualité d'origine (« Do not optimize », D-226) : le fichier tel quel, avec ses
+        // dimensions (pas de décalage au chargement).
+        if a.native && Self::is_raster(&path) {
+            let size = self
+                .info(&path)
+                .map(|i| format!(" width=\"{}\" height=\"{}\"", i.width, i.height))
+                .unwrap_or_default();
+            return Some(format!(
+                "<img src=\"{}\" alt=\"{}\"{class} loading=\"{loading}\" decoding=\"async\"{style}{size}>",
+                encode_uri(&a.src),
+                escape(&a.alt)
+            ));
+        }
         if !Self::is_raster(&path) || animated_gif(&path) {
             return Some(format!(
                 "<img src=\"{}\" alt=\"{}\"{class} loading=\"{loading}\" decoding=\"async\"{style}>",

@@ -896,7 +896,11 @@ pub fn Media() -> impl IntoView {
                 on:pointercancel=move |_| { drag.finish(None); sh.dragging.set(None); sh.drop_on.set(None); }>
                 {match f.kind {
                     MediaKind::Image => view! {
-                        <div class="asset-thumb"><img src=src alt="" loading="lazy" decoding="async" draggable="false"/></div>
+                        <div class="asset-thumb"><img src=src alt="" loading="lazy" decoding="async" draggable="false"/>
+                            // « Do not optimize » (D-226) : repère sur la vignette.
+                            {move || ed.doc.with(|d| d.as_ref().is_some_and(|d| url.with_value(|u| d.library.native.contains(u))))
+                                .then(|| view! { <span class="asset-native" title=ui.t("media-native")>{icons::bolt_off()}</span> })}
+                        </div>
                     }.into_any(),
                     // Vidéo : image tirée du film, durée, lecture sur place (D-222).
                     // Adresse du canevas pas encore connue : icône en attendant.
@@ -1289,6 +1293,18 @@ fn media_drag_item(ed: Ed, url: &str, kind: MediaKind) -> crate::editor::DragIte
     }
 }
 
+/// Image que la publication optimise (plusieurs tailles, AVIF et WebP) : mêmes extensions que
+/// `revel-assets` (les SVG et AVIF sont publiés tels quels).
+fn optimizable(url: &str) -> bool {
+    let name = url.split(['?', '#']).next().unwrap_or(url);
+    name.rsplit_once('.').is_some_and(|(_, e)| {
+        matches!(
+            e.to_ascii_lowercase().as_str(),
+            "jpg" | "jpeg" | "png" | "webp" | "gif"
+        )
+    })
+}
+
 /// Place un média dans la page, à l'emplacement de la sélection.
 fn insert_media(ui: Ui, ed: Ed, url: &str, kind: MediaKind) {
     let Some((parent, index)) = crate::insert::insertion_point(ed) else {
@@ -1315,6 +1331,13 @@ fn MediaDetails(
         files.with(|fs| fs.iter().find(|f| url.with_value(|u| f.url == *u)).cloned())
     });
     let dims = RwSignal::new(None::<(u32, u32)>);
+    // « Do not optimize » (D-226) : publié tel quel partout où il sert.
+    let native = Signal::derive(move || {
+        ed.doc.with(|d| {
+            d.as_ref()
+                .is_some_and(|d| url.with_value(|u| d.library.native.contains(u)))
+        })
+    });
     // Vidéos et sons (D-222) : durée lue par le lecteur, format lu dans l'en-tête du fichier.
     let duration = RwSignal::new(None::<f64>);
     let format = RwSignal::new(None::<revel_protocol::MediaFormat>);
@@ -1396,6 +1419,9 @@ fn MediaDetails(
                 </header>
                 {move || file.get().map(|f| {
                     let image = f.kind == MediaKind::Image;
+                    // Images publiées en plusieurs tailles, AVIF et WebP (`revel-assets`, RASTER).
+                    let optimizable = image && !f.url.starts_with("http") && optimizable(&f.url);
+                    let size = f.size;
                     let playable = matches!(f.kind, MediaKind::Video | MediaKind::Audio);
                     let video = f.kind == MediaKind::Video;
                     view! {
@@ -1435,11 +1461,32 @@ fn MediaDetails(
                                     let parts = std::iter::once(m.container).chain(m.video).chain(m.audio).collect::<Vec<_>>();
                                     view! { <dt>{ui.t("media-format")}</dt><dd>{parts.join(" · ")}</dd> }
                                 })}
+                                {optimizable.then(|| view! {
+                                    <dt>{ui.t("media-published")}</dt>
+                                    <dd data-fact="published">{move || if native.get() {
+                                        ui.now("media-published-native", &[("size", human_size(ui, size))])
+                                    } else {
+                                        ui.now("media-published-optimized", &[])
+                                    }}</dd>
+                                })}
                             </dl>
                             {image.then(|| view! {
                                 <crate::inspector::Field label=ui.t("media-alt") value=alt
                                     placeholder=ui.now("media-alt-help", &[])
                                     on_commit=move |v: String| ed.apply(ui, revel_edit::Command::SetMediaAlt { url: url.get_value(), alt: Some(v) }, false)/>
+                            })}
+                            {optimizable.then(|| view! {
+                                <label class="view-line media-native" title=ui.t("media-native-help")>
+                                    <span>{ui.t("media-native")}</span>
+                                    <span class="switch">
+                                        <input type="checkbox" data-action="media-native" prop:checked=native
+                                            on:change=move |e| ed.apply(ui, revel_edit::Command::SetMediaNative {
+                                                url: url.get_value(),
+                                                native: event_target_checked(&e),
+                                            }, false)/>
+                                        <span class="switch-track"></span>
+                                    </span>
+                                </label>
                             })}
                             {icons::note_tip(ui.tx("media-replace-help", &[]))}
                         </div>

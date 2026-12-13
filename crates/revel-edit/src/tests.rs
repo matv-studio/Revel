@@ -1040,6 +1040,26 @@ fn rangement_des_medias_et_composants() {
     assert_eq!(serde_json::to_string(&s).unwrap(), before);
 }
 
+/// « Do not optimize » d'un fichier des médias (D-226) : réglé, annulé ; rien d'écrit par défaut.
+#[test]
+fn media_publie_tel_quel() {
+    let mut s = sample();
+    let before = serde_json::to_string(&s).unwrap();
+    let on = Command::SetMediaNative {
+        url: "/media/a.png".into(),
+        native: true,
+    };
+    let inv = apply(&mut s, &on).unwrap();
+    assert!(s.library.native.contains("/media/a.png"));
+    assert!(serde_json::to_string(&s).unwrap().contains("\"native\""));
+    // Déjà réglé : l'inverse le garde.
+    let inv2 = apply(&mut s, &on).unwrap();
+    apply(&mut s, &inv2).unwrap();
+    assert!(s.library.native.contains("/media/a.png"));
+    apply(&mut s, &inv).unwrap();
+    assert_eq!(serde_json::to_string(&s).unwrap(), before);
+}
+
 #[test]
 fn gabarit_copie_puis_retire() {
     let mut s = sample();

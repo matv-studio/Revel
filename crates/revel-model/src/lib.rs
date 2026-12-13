@@ -91,6 +91,10 @@ pub struct Library {
     /// Texte alternatif par défaut d'un média (adresse -> texte), repris quand l'image est placée.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub alt: BTreeMap<String, String>,
+    /// Médias publiés tels quels partout où ils servent (adresses ; « Do not optimize » de la
+    /// fiche du fichier, D-226).
+    #[serde(default, skip_serializing_if = "std::collections::BTreeSet::is_empty")]
+    pub native: std::collections::BTreeSet<String>,
     /// Plan du site (D-103) : position choisie de chaque nœud déplacé (clé du nœud -> `[x, y]`) ;
     /// les autres sont rangés d'après les adresses.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
@@ -103,6 +107,7 @@ impl Library {
             && self.components.is_empty()
             && self.pages.is_empty()
             && self.alt.is_empty()
+            && self.native.is_empty()
             && self.map.is_empty()
     }
 }
@@ -1312,6 +1317,10 @@ pub struct ImageNode {
     /// Calque masqué : absent du site publié, invisible dans le canevas.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub hidden: bool,
+    /// Publiée telle quelle, qualité d'origine : ni tailles, ni AVIF, ni WebP (« Do not optimize »,
+    /// D-226). Un fichier marqué dans les médias (`Library::native`) l'est partout où il sert.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub native: bool,
     /// Attributs posés sur le `<img>` produit (interactions, animations, cadrage, identifiant…),
     /// comme ceux d'un élément : valeurs en texte, `{{ … }}` permis (D-223, comme les utilisations
     /// de composant, D-69). Les attributs tenus par le raccourci (`src`, `srcset`, `alt`, `sizes`,

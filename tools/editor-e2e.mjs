@@ -2107,9 +2107,41 @@ try {
         await page.waitForSelector(asset);
         await page.click('.dock-tab[data-panel="styles"]');
       }
+      // « Do not optimize » (D-226) : éclair sur la ligne du titre Image, près de la chaîne (allumé
+      // par défaut), interrupteur et ligne « Publié » dans la fiche du fichier, repère sur la vignette.
+      {
+        const url = '/media/essai-choix.png';
+        const bolt = '.dock-panel[data-panel="styles"] .content-settings .image-tile-field .optim-btn';
+        await page.waitForSelector(bolt);
+        const lit = await page.$eval(bolt, (b) => b.classList.contains('is-on') && b.getAttribute('aria-pressed') === 'true');
+        await page.click(bolt);
+        const offImg = await until(async () => (await placed()).includes('"native":true')
+          && !!(await page.$(`${bolt}:not(.is-on)`)));
+        if (shots) await page.screenshot({ path: `${shots}/editeur-image-telle-quelle.png` });
+        await page.click(bolt);
+        const backImg = await until(async () => !(await placed()).includes('"native":true') && !!(await page.$(`${bolt}.is-on`)));
+        check('image : éclair « optimisée » allumé par défaut, éteint = publiée telle quelle, rallumé', lit && offImg && backImg);
+        await assetsView(page, 'media');
+        await page.click(`.media .asset[data-url="${url}"]`);
+        await page.waitForSelector('.media-details .media-native');
+        const fact = () => page.$eval('.media-details [data-fact="published"]', (d) => d.textContent.trim());
+        const before = await fact();
+        await page.click('.media-details .media-native .switch');
+        const fileOn = await until(async () => ((await lib()).native || []).includes(url)
+          && /^Tel quel/.test(await fact()) && !!(await page.$(`.media .asset[data-url="${url}"] .asset-native`)));
+        if (shots) await page.screenshot({ path: `${shots}/editeur-media-tel-quel.png` });
+        check('médias : « Ne pas optimiser » du fichier (ligne Publié, repère sur la vignette)', /^Optimisé/.test(before) && fileOn);
+        await page.click('.media-details .page-settings-head .icon-btn');
+        await page.click('.dock-tab[data-panel="styles"]');
+        await page.waitForSelector(`${bolt}.is-file:not(.is-on)`);
+        await page.click(bolt);
+        const revealed = await until(async () => !!(await page.$(`.media .asset[data-url="${url}"].is-flash`)));
+        check('image d\'un fichier « Ne pas optimiser » : éclair éteint, clic : fichier montré dans les médias', revealed && !(await placed()).includes('"native":true'));
+        await page.click('.dock-tab[data-panel="styles"]');
+      }
       await page.click('.canvas-area', { position: { x: 5, y: 5 } }).catch(() => {});
       // Ctrl+Z jusqu'au document d'avant (choix, placement, texte alternatif, rangement des médias).
-      for (let i = 0; i < 12 && (await placed()) !== docM; i++) { await page.keyboard.press('Control+z'); await page.waitForTimeout(250); }
+      for (let i = 0; i < 20 && (await placed()) !== docM; i++) { await page.keyboard.press('Control+z'); await page.waitForTimeout(250); }
       const back = await until(async () => (await placed()) === docM);
       check('médias : Ctrl+Z (choix, placement, texte alternatif), document identique', back);
       for (const f of essais) fs.rmSync(path.join(mediaDir, f), { force: true });

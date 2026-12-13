@@ -394,6 +394,8 @@ pub enum Command {
     RemoveLayout { id: String },
     /// Texte alternatif par défaut d'un média (`None` ou vide : retiré).
     SetMediaAlt { url: String, alt: Option<String> },
+    /// « Do not optimize » d'un fichier des médias (D-226) : publié tel quel partout où il sert.
+    SetMediaNative { url: String, native: bool },
     /// Nouveau composant, inséré à la position `index` de la liste (à la fin si elle est plus
     /// courte). Refusé si l'identifiant est pris ou si un nœud reprend un identifiant existant.
     AddComponent {
@@ -1939,6 +1941,17 @@ pub fn apply(site: &mut Site, cmd: &Command) -> Result<Command, EditError> {
             Ok(Command::SetMediaAlt {
                 url: url.clone(),
                 alt: old,
+            })
+        }
+        Command::SetMediaNative { url, native } => {
+            let was = if *native {
+                !site.library.native.insert(url.clone())
+            } else {
+                site.library.native.remove(url)
+            };
+            Ok(Command::SetMediaNative {
+                url: url.clone(),
+                native: was,
             })
         }
         Command::SetShelf { kind, shelf } => {

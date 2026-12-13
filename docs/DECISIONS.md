@@ -4132,3 +4132,34 @@ conflits de synchronisation, position au changement de langue, icônes crénelé
   fichier, retire la recherche et les filtres.
 - En suspens : valeurs reliées en clair (modifiables, écrites dans le CMS), « Do not optimize », allure du
   lecteur vidéo (maquettes validées le 12–13/12).
+
+## D-226 — « Do not optimize » : médias publiés tels quels, par fichier ou par image (13/12/2026)
+
+Demande de l'utilisateur : laisser le choix de publier un média en qualité native. Maquettes
+`docs/maquettes/2026-12-13` (`optim-*`) validées avec ses précisions : « Les deux » (fichier et image) ;
+dans Styles, un **éclair** à côté de l'icône chaîne de la ligne Image, allumé par défaut ; dans la fiche du
+fichier, texte et interrupteur.
+
+- **Principe gardé** : l'optimisation reste faite à la publication seulement (plus de raccourcis ni de
+  dossier de médias optimisés ; demande « Garder ce principe »).
+- **Modèle** : `ImageNode::native` (image) et `Library::native` (adresses des fichiers), absents du fichier
+  du site quand ils valent leur défaut. Commande `SetMediaNative { url, native }` (annulable) ; l'image se
+  règle par `SetImage`.
+- **Rendu** : `ImageArgs::native` = réglage de l'image OU fichier marqué ; `revel-assets` publie alors le
+  fichier d'origine (`<img>` avec sa largeur et sa hauteur, sans variantes, rien à traiter). Les images
+  écrites (`<img>`) étaient déjà publiées telles quelles : pas d'éclair pour elles.
+- **Interface** : éclair bleu (optimisée ; bascule active, charte § 3) ou barré gris (telle quelle) sur la ligne du titre « Image », à gauche
+  de la chaîne des informations du site ; fichier marqué dans les médias : éclair barré atténué, le clic
+  montre le fichier dans les médias (le réglage du fichier vaut pour toutes ses images). Fiche du fichier :
+  ligne « Published » (« As it is · taille » ou « Optimized · AVIF, WebP, several sizes ») et interrupteur
+  « Do not optimize » (images JPEG, PNG, WebP, GIF ; SVG et AVIF sont déjà publiés tels quels). Repère éclair
+  barré sur la vignette du fichier dans Médias. 15 langues, explications en info-bulles.
+- **Détails corrigés au passage** : bouton « Replace » centré sur la ligne de la vignette (il était calé en
+  haut, `.btn--small`) ; une adresse déjà encodée (`%20`) n'est plus encodée deux fois pour un SVG ou un GIF
+  animé (`encode_uri`).
+- **Essais** : `revel-assets` (image telle quelle, encodage), `revel-render` (réglage de l'image ou du fichier
+  jusqu'aux médias), `revel-edit` (commande et annulation), `editor-e2e.mjs` (éclair, fiche, vignette, clic
+  sur l'éclair d'un fichier marqué, Ctrl+Z jusqu'au document d'origine).
+- En suspens : rien pour cette fonction ; un « forcer l'optimisation » d'une image dont le fichier est marqué
+  n'a pas été demandé.
+

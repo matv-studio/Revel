@@ -614,7 +614,7 @@ fn element_content(
                 } else if is_img && !dynamic_src {
                     let set_src2 = set_src.clone();
                     let bind = crate::components::bind_button(ui, ed, &crop_at, crate::components::Bind::Src);
-                    image_tile(ui, ed, src.clone(), pick, move |v| set_src2("src", v), bind).into_any()
+                    image_tile(ui, ed, src.clone(), pick, move |v| set_src2("src", v), bind, None).into_any()
                 } else {
                     let set_src = set_src.clone();
                     view! {
@@ -645,6 +645,7 @@ fn image_tile(
     pick: impl Fn() + Send + Sync + 'static,
     set: impl Fn(String) + Clone + Send + Sync + 'static,
     bind: Option<AnyView>,
+    optim: Option<AnyView>,
 ) -> impl IntoView {
     let pick = std::sync::Arc::new(pick);
     let (pick1, pick2, pick3) = (pick.clone(), pick.clone(), pick.clone());
@@ -695,7 +696,12 @@ fn image_tile(
     let menu2 = menu.clone();
     view! {
         <div class="field image-tile-field">
-            <span class="label">{ui.t("image-label")}</span>
+            // Éclair « optimisée » (D-226) sur la ligne du titre, à côté de la chaîne des
+            // informations du site.
+            <div class="image-tile-head">
+                <span class="label">{ui.t("image-label")}</span>
+                {optim}
+            </div>
             <div class="image-tile-row">
                 <button type="button" class="image-tile" title=ui.t("image-tile-help") aria-label=ui.t("picker-choose-image")
                     on:click=move |_| pick2() on:contextmenu=move |e| { e.prevent_default(); menu2(e) }>
@@ -721,6 +727,59 @@ fn image_tile(
             </div>
         </div>
     }
+}
+
+/// « Do not optimize » d'une image optimisée (D-226) : éclair allumé = publiée en plusieurs tailles,
+/// AVIF et WebP (par défaut) ; éteint = le fichier tel quel. Fichier marqué « Do not optimize » dans
+/// les médias : éclair éteint pour toutes ses images, le clic montre le fichier dans les médias.
+fn optim_button(
+    ui: Ui,
+    ed: Ed,
+    apply: impl Fn(Command) + Copy + Send + Sync + 'static,
+    at: Target,
+    img: ImageNode,
+) -> AnyView {
+    let file = literal(&img.src)
+        .map(|s| s.trim().to_string())
+        .unwrap_or_default();
+    let by_file = {
+        let file = file.clone();
+        move || {
+            !file.is_empty()
+                && ed
+                    .doc
+                    .with(|d| d.as_ref().is_some_and(|d| d.library.native.contains(&file)))
+        }
+    };
+    let native = img.native;
+    let reveal = crate::assets::media_revealer();
+    let file2 = file.clone();
+    view! {
+        {move || {
+            let by_file = by_file();
+            let on = !native && !by_file;
+            let key = if by_file { "image-native-file" } else if on { "image-optimized" } else { "image-native" };
+            let tip = ui.now(key, &[]);
+            let (img, at, reveal, file) = (img.clone(), at.clone(), reveal.clone(), file2.clone());
+            view! {
+                <button type="button" class="icon-btn icon-btn--small optim-btn" class:is-on=on
+                    class:is-file=by_file data-action="image-optimize"
+                    aria-pressed=if on { "true" } else { "false" } title=tip.clone() aria-label=tip
+                    on:click=move |_| {
+                        if by_file {
+                            reveal(&file);
+                            return;
+                        }
+                        let mut i = img.clone();
+                        i.native = on;
+                        apply(Command::SetImage { at: at.clone(), image: i });
+                    }>
+                    {if on { icons::bolt() } else { icons::bolt_off() }}
+                </button>
+            }
+        }}
+    }
+    .into_any()
 }
 
 /// Adresse hors du site (image en ligne) : absente des médias.
@@ -1297,6 +1356,7 @@ pub(crate) fn image(
     let img4 = img.clone();
     let at4 = at.clone();
     let bind = crate::components::bind_button(ui, ed, &at, crate::components::Bind::Src);
+    let optim = optim_button(ui, ed, apply, at.clone(), img.clone());
     view! {
         <div class="stack">
             // Même présentation qu'une image écrite (D-223) : vignette, nom, dimensions,
@@ -1310,6 +1370,7 @@ pub(crate) fn image(
                             i.src = v;
                             apply(Command::SetImage { at: at1.clone(), image: i });
                         }>
+                        {optim}
                         {bind}
                     </Field>
                 }.into_any()
@@ -1319,7 +1380,7 @@ pub(crate) fn image(
                     i.src = quote(&v);
                     apply(Command::SetImage { at: at4.clone(), image: i });
                 };
-                image_tile(ui, ed, src.clone(), choose, set, bind).into_any()
+                image_tile(ui, ed, src.clone(), choose, set, bind, Some(optim)).into_any()
             }}
             {match lang.filter(|_| !alt_expr && revel_edit::locale::translatable(&alt)) {
                 // Autre langue : texte alternatif traduit.

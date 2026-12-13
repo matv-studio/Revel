@@ -1003,6 +1003,10 @@
 
 /* D-196 — bouton de liaison à côté d'un champ, variables nombre / choix / icône, champ CMS hors liste */
 .bind-btn.is-on { background: color-mix(in srgb, var(--comp) 18%, transparent); }
+/* « Do not optimize » (D-226) : éclair allumé en bleu (bascule active, charte § 3) = optimisée, par défaut ; barré, gris = telle quelle. */
+.optim-btn { color: var(--text-faint); }
+.optim-btn.is-on, .optim-btn.is-on:hover:not(:disabled) { color: var(--set-text); }
+.optim-btn.is-file { opacity: .7; }
 .bind-value { display: inline-flex; align-items: center; gap: var(--s-1); min-width: 0; justify-content: flex-end; }
 .bind-value .prop-chip { max-width: 100%; padding-right: 8px; }
 .link-target-label { display: flex; align-items: center; justify-content: space-between; gap: var(--s-1); }
@@ -1092,6 +1096,10 @@
 
 /* --- Image : vignette, nom, dimensions (audit § 6, D-209) ---------------------------------- */
 .image-tile-row { display: flex; align-items: center; gap: var(--s-2); min-width: 0; }
+.image-tile-row > .btn { align-self: center; }
+/* Titre « Image » et éclair « optimisée » (D-226), à gauche de la chaîne des informations du site. */
+.image-tile-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-1); min-height: var(--control-sm); }
+.content-settings:has(> .siteinfo-toggle) > .stack:first-child > .image-tile-field:first-child > .image-tile-head { padding-right: calc(var(--control-sm) + var(--s-1)); }
 .image-tile {
   flex: none; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; overflow: hidden;
   border: 0; border-radius: var(--radius-md); background: var(--surface-hover); color: var(--text-faint);

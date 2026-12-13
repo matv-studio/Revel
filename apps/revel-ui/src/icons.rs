@@ -395,6 +395,13 @@ pub fn bolt() -> AnyView {
     svg(r#"<path d="M9 1.5 3.5 9H8l-1 5.5L12.5 7H8z"/>"#)
 }
 
+/// Éclair barré : média publié tel quel, sans optimisation (D-226).
+pub fn bolt_off() -> AnyView {
+    svg(
+        r#"<path d="M9 1.5 6.6 4.8M5.1 6.9 3.5 9H8l-1 5.5 2.4-3.3M10.9 9.1 12.5 7H8l1-5.5"/><path d="m2.5 2.5 11 11"/>"#,
+    )
+}
+
 /// Pointeur de la souris (déclencheur « au clic »).
 pub fn pointer() -> AnyView {
     svg(r#"<path d="M4 2.5v10l2.8-2.6 1.9 4.1 1.8-.8-1.9-4.1H12.5z"/>"#)

@@ -148,3 +148,31 @@ fn gif_anime_servi_tel_quel() {
         .unwrap();
     assert!(html.starts_with("<img src=\"/media/anim.gif\""), "{html}");
 }
+
+/// « Do not optimize » (D-226) : le fichier tel quel, avec ses dimensions, sans variante.
+#[test]
+fn image_telle_quelle() {
+    let (_d, p) = project();
+    let html = p
+        .image(&ImageArgs {
+            src: "/media/photo%20test.jpg".into(),
+            alt: "a".into(),
+            class: "c".into(),
+            ratio: "2/1".into(),
+            native: true,
+            ..Default::default()
+        })
+        .unwrap();
+    assert_eq!(
+        html,
+        "<img src=\"/media/photo%20test.jpg\" alt=\"a\" class=\"c\" loading=\"lazy\" decoding=\"async\" style=\"aspect-ratio:2/1\" width=\"1000\" height=\"500\">"
+    );
+    assert!(p.pending().is_empty());
+}
+
+/// Adresse déjà encodée : pas de double encodage ; espaces encodés.
+#[test]
+fn adresse_encodee_une_fois() {
+    assert_eq!(encode_uri("/media/a%20b c.svg"), "/media/a%20b%20c.svg");
+    assert_eq!(encode_uri("/media/100%.svg"), "/media/100%25.svg");
+}

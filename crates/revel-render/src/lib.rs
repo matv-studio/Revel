@@ -64,6 +64,8 @@ pub struct ImageArgs {
     pub ratio: String,
     pub loading: String,
     pub widths: Vec<u32>,
+    /// Publiée telle quelle (« Do not optimize », D-226) : le fichier d'origine, ses dimensions.
+    pub native: bool,
 }
 
 /// Accès aux médias pendant la génération.

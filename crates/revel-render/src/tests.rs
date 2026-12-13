@@ -2616,3 +2616,59 @@ fn canevas_d_une_image_optimisee_identique() {
     assert!(ed.html.contains("data-rv-image"), "{}", ed.html);
     assert_eq!(strip_editor_marks(&ed.html), file(&built, "index.html"));
 }
+
+/// « Do not optimize » (D-226) : réglé sur l'image ou sur le fichier dans les médias, il arrive
+/// jusqu'au traitement des médias (`ImageArgs::native`) ; les autres images restent optimisées.
+#[test]
+fn image_publiee_telle_quelle() {
+    #[derive(Default)]
+    struct Spy;
+    impl AssetHooks for Spy {
+        fn image(&self, a: &ImageArgs) -> Option<String> {
+            Some(format!(
+                "<img src=\"{}\" data-native=\"{}\">",
+                a.src, a.native
+            ))
+        }
+        fn media_exists(&self, _: &str) -> bool {
+            true
+        }
+        fn share_image(&self, src: &str, _: &str) -> String {
+            src.into()
+        }
+    }
+    let img = |id: &str, src: &str, native: bool| {
+        Node::Image(revel_model::ImageNode {
+            id: Some(id.into()),
+            src: format!("\"{src}\""),
+            native,
+            ..Default::default()
+        })
+    };
+    let mut s = site();
+    s.pages[0].body = vec![
+        img("a", "/media/a.jpg", false),
+        img("b", "/media/b.jpg", true),
+        img("c", "/media/c.jpg", false),
+    ];
+    s.library.native.insert("/media/c.jpg".into());
+    let mut inp = input(&s, vec![]);
+    inp.hooks = Arc::new(Spy);
+    let out = build(&inp).unwrap();
+    let home = file(&out, "index.html");
+    assert!(
+        home.contains(r#"<img src="/media/a.jpg" data-native="false">"#),
+        "{home}"
+    );
+    assert!(
+        home.contains(r#"<img src="/media/b.jpg" data-native="true">"#),
+        "{home}"
+    );
+    assert!(
+        home.contains(r#"<img src="/media/c.jpg" data-native="true">"#),
+        "{home}"
+    );
+    // Valeur par défaut absente du fichier du site.
+    let json = serde_json::to_string(&s.pages[0].body[0]).unwrap();
+    assert!(!json.contains("native"), "{json}");
+}

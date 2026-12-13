@@ -27,6 +27,12 @@ dans un nouveau chat du projet « Sites Webs » sans perdre la façon de travail
   2. Lecteur vidéo : allures Natif, Minimal, Cinéma + « Advanced » (`docs/maquettes/2026-12-12`, `lecteur-*`).
   3. Médias : **sélection multiple** (demande du 13/12) pour ranger plusieurs fichiers d'un coup dans un
      dossier (maquette à faire et valider avant le code).
+  4. Médias : **suppression d'un fichier** impossible depuis l'onglet Médias (demande du 13/12).
+  5. Publication : un fichier de plus de 100 Mo dans un enregistrement non envoyé bloque tout envoi (GitHub,
+     GH001, « pre-receive hook declined ») ; le 13/12 sur MATV : `media/projects/cartier-az/film.mp4`
+     (228 Mo) remplacé ensuite, mais resté dans l'historique local. À faire : contrôle avant l'envoi
+     (regrouper les enregistrements non envoyés si le fichier n'est plus là, sinon arrêt nommant le
+     fichier) et message distant de GitHub affiché (`sideband_progress`).
 - **Pièges** : mémoire (6 Go par commande) : `trunk build` avec `CARGO_INCREMENTAL=0
   CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_DEV_STRIP=true CARGO_PROFILE_DEV_OPT_LEVEL=1`, seul ; disque : retirer
   `target/debug/incremental`, `target/debug/examples`, `apps/revel-ui/target/wasm32-unknown-unknown/debug/incremental`.

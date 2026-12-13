@@ -456,6 +456,7 @@ fn element_content(
         .and_then(|a| a.value.clone())
         .unwrap_or_default();
     let dynamic_src = src.contains("{{") || src.contains("{%");
+    let in_picture = is_img && in_written_picture(ed, &at);
     let alt = attr(&attrs, "alt")
         .and_then(|a| a.value.clone())
         .unwrap_or_default();
@@ -614,7 +615,9 @@ fn element_content(
                 } else if is_img && !dynamic_src {
                     let set_src2 = set_src.clone();
                     let bind = crate::components::bind_button(ui, ed, &crop_at, crate::components::Bind::Src);
-                    image_tile(ui, ed, src.clone(), pick, move |v| set_src2("src", v), bind, None).into_any()
+                    // Image d'un `<picture>` écrit : ses sources sont celles de l'auteur, publiée telle quelle.
+                    let optim = (!in_picture).then(|| optim_button(ui, ed, apply, crop_at.clone(), &attrs, Some(src.clone()))).flatten();
+                    image_tile(ui, ed, src.clone(), pick, move |v| set_src2("src", v), bind, optim).into_any()
                 } else {
                     let set_src = set_src.clone();
                     view! {
@@ -729,19 +732,30 @@ fn image_tile(
     }
 }
 
-/// « Do not optimize » d'une image optimisée (D-226) : éclair allumé = publiée en plusieurs tailles,
-/// AVIF et WebP (par défaut) ; éteint = le fichier tel quel. Fichier marqué « Do not optimize » dans
-/// les médias : éclair éteint pour toutes ses images, le clic montre le fichier dans les médias.
+/// « Do not optimize » d'une image, écrite ou optimisée (D-226) : éclair allumé = publiée en
+/// plusieurs tailles (et formats), par défaut ; éteint = le fichier tel quel (attribut de l'outil
+/// [`revel_model::NATIVE_ATTR`], même commande pour les deux sortes). Fichier marqué « Do not
+/// optimize » dans les médias : éclair éteint pour toutes ses images, le clic montre le fichier dans
+/// les médias. Rien pour un fichier que la publication ne traite pas (SVG, AVIF, adresse
+/// extérieure) ; `src` absent : adresse calculée (champ d'un contenu), réglage de l'image seul.
 fn optim_button(
     ui: Ui,
     ed: Ed,
     apply: impl Fn(Command) + Copy + Send + Sync + 'static,
     at: Target,
-    img: ImageNode,
-) -> AnyView {
-    let file = literal(&img.src)
-        .map(|s| s.trim().to_string())
-        .unwrap_or_default();
+    attrs: &[Attr],
+    src: Option<String>,
+) -> Option<AnyView> {
+    let file = src.map(|s| s.trim().to_string());
+    if let Some(f) = &file
+        && (f.is_empty() || cur2_external(f) || !crate::library::optimizable(f))
+    {
+        return None;
+    }
+    let file = file.unwrap_or_default();
+    let native = attrs
+        .iter()
+        .any(|a| a.name == revel_model::NATIVE_ATTR && a.when.is_none());
     let by_file = {
         let file = file.clone();
         move || {
@@ -751,35 +765,50 @@ fn optim_button(
                     .with(|d| d.as_ref().is_some_and(|d| d.library.native.contains(&file)))
         }
     };
-    let native = img.native;
     let reveal = crate::assets::media_revealer();
-    let file2 = file.clone();
-    view! {
-        {move || {
-            let by_file = by_file();
-            let on = !native && !by_file;
-            let key = if by_file { "image-native-file" } else if on { "image-optimized" } else { "image-native" };
-            let tip = ui.now(key, &[]);
-            let (img, at, reveal, file) = (img.clone(), at.clone(), reveal.clone(), file2.clone());
-            view! {
-                <button type="button" class="icon-btn icon-btn--small optim-btn" class:is-on=on
-                    class:is-file=by_file data-action="image-optimize"
-                    aria-pressed=if on { "true" } else { "false" } title=tip.clone() aria-label=tip
-                    on:click=move |_| {
-                        if by_file {
-                            reveal(&file);
-                            return;
-                        }
-                        let mut i = img.clone();
-                        i.native = on;
-                        apply(Command::SetImage { at: at.clone(), image: i });
-                    }>
-                    {if on { icons::bolt() } else { icons::bolt_off() }}
-                </button>
-            }
-        }}
-    }
-    .into_any()
+    Some(
+        view! {
+            {move || {
+                let by_file = by_file();
+                let on = !native && !by_file;
+                let key = if by_file { "image-native-file" } else if on { "image-optimized" } else { "image-native" };
+                let tip = ui.now(key, &[]);
+                let (at, reveal, file) = (at.clone(), reveal.clone(), file.clone());
+                view! {
+                    <button type="button" class="icon-btn icon-btn--small optim-btn" class:is-on=on
+                        class:is-file=by_file data-action="image-optimize"
+                        aria-pressed=if on { "true" } else { "false" } title=tip.clone() aria-label=tip
+                        on:click=move |_| {
+                            if by_file {
+                                reveal(&file);
+                            } else if on {
+                                apply(Command::SetAttr { at: at.clone(), name: revel_model::NATIVE_ATTR.into(), value: None });
+                            } else {
+                                apply(Command::RemoveAttr { at: at.clone(), name: revel_model::NATIVE_ATTR.into() });
+                            }
+                        }>
+                        {if on { icons::bolt() } else { icons::bolt_off() }}
+                    </button>
+                }
+            }}
+        }
+        .into_any(),
+    )
+}
+
+/// Élément placé dans un `<picture>` écrit.
+fn in_written_picture(ed: Ed, at: &Target) -> bool {
+    ed.doc.with_untracked(|d| {
+        d.as_ref().is_some_and(|d| {
+            revel_edit::address::locate(d, at)
+                .ok()
+                .and_then(|(p, _)| {
+                    let node = p.node?;
+                    revel_edit::address::node(d, &Target { owner: p.owner, node }).ok().cloned()
+                })
+                .is_some_and(|n| matches!(n, Node::Element { tag, .. } if tag.eq_ignore_ascii_case("picture")))
+        })
+    })
 }
 
 /// Adresse hors du site (image en ligne) : absente des médias.
@@ -1356,7 +1385,14 @@ pub(crate) fn image(
     let img4 = img.clone();
     let at4 = at.clone();
     let bind = crate::components::bind_button(ui, ed, &at, crate::components::Bind::Src);
-    let optim = optim_button(ui, ed, apply, at.clone(), img.clone());
+    let optim = optim_button(
+        ui,
+        ed,
+        apply,
+        at.clone(),
+        &img.attrs,
+        (!src_expr).then(|| src.clone()),
+    );
     view! {
         <div class="stack">
             // Même présentation qu'une image écrite (D-223) : vignette, nom, dimensions,
@@ -1380,7 +1416,7 @@ pub(crate) fn image(
                     i.src = quote(&v);
                     apply(Command::SetImage { at: at4.clone(), image: i });
                 };
-                image_tile(ui, ed, src.clone(), choose, set, bind, Some(optim)).into_any()
+                image_tile(ui, ed, src.clone(), choose, set, bind, optim).into_any()
             }}
             {match lang.filter(|_| !alt_expr && revel_edit::locale::translatable(&alt)) {
                 // Autre langue : texte alternatif traduit.

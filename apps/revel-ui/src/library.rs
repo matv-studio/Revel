@@ -1295,7 +1295,7 @@ fn media_drag_item(ed: Ed, url: &str, kind: MediaKind) -> crate::editor::DragIte
 
 /// Image que la publication optimise (plusieurs tailles, AVIF et WebP) : mêmes extensions que
 /// `revel-assets` (les SVG et AVIF sont publiés tels quels).
-fn optimizable(url: &str) -> bool {
+pub(crate) fn optimizable(url: &str) -> bool {
     let name = url.split(['?', '#']).next().unwrap_or(url);
     name.rsplit_once('.').is_some_and(|(_, e)| {
         matches!(

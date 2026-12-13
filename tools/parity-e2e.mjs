@@ -56,14 +56,10 @@ const ALLOWED = {
   // ignorerait (ses `<source>` AVIF/WebP) ; réservé aux images écrites et aux vidéos (D-223).
   'image|styles|label:Media on hover|optimised {% image %}': 'hover media swaps src, which a <picture> ignores',
   'image in a link|styles|label:Media on hover|optimised {% image %}': 'hover media swaps src, which a <picture> ignores',
-  // « Do not optimize » (D-226) : seule une image optimisée est traitée à la publication ; une image
-  // écrite (`<img>`, `<picture>` et ses sources) est toujours publiée telle quelle, sans éclair.
-  'image|styles|action:image-optimize|written <img>': 'a written image is always published as written',
-  'image|styles|control:Optimized when published: several sizes, AVIF and WebP. Click: publish as it is|written <img>': 'a written image is always published as written',
-  'image|styles|action:image-optimize|written <picture>': 'a written image is always published as written',
-  'image|styles|control:Optimized when published: several sizes, AVIF and WebP. Click: publish as it is|written <picture>': 'a written image is always published as written',
-  'image in a link|styles|action:image-optimize|written <img>': 'a written image is always published as written',
-  'image in a link|styles|control:Optimized when published: several sizes, AVIF and WebP. Click: publish as it is|written <img>': 'a written image is always published as written',
+  // « Do not optimize » (D-226) : l'image d'un `<picture>` écrit garde les sources de l'auteur,
+  // publiée telle quelle, sans éclair.
+  'image|styles|action:image-optimize|written <picture>': 'a written <picture> keeps its own sources',
+  'image|styles|control:Optimized when published: smaller sizes, lighter formats. Click: publish as it is|written <picture>': 'a written <picture> keeps its own sources',
   // Image d'un `<picture>` écrit : pas de changement de fonction (ses sources resteraient seules).
   'image|styles|label:Function|written <picture>': 'image of a written <picture> keeps its function',
   'image|styles|control:Function|written <picture>': 'image of a written <picture> keeps its function',

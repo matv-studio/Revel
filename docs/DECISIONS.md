@@ -4142,13 +4142,22 @@ fichier, texte et interrupteur.
 
 - **Principe gardé** : l'optimisation reste faite à la publication seulement (plus de raccourcis ni de
   dossier de médias optimisés ; demande « Garder ce principe »).
-- **Modèle** : `ImageNode::native` (image) et `Library::native` (adresses des fichiers), absents du fichier
-  du site quand ils valent leur défaut. Commande `SetMediaNative { url, native }` (annulable) ; l'image se
-  règle par `SetImage`.
-- **Rendu** : `ImageArgs::native` = réglage de l'image OU fichier marqué ; `revel-assets` publie alors le
-  fichier d'origine (`<img>` avec sa largeur et sa hauteur, sans variantes, rien à traiter). Les images
-  écrites (`<img>`) étaient déjà publiées telles quelles : pas d'éclair pour elles.
-- **Interface** : éclair bleu (optimisée ; bascule active, charte § 3) ou barré gris (telle quelle) sur la ligne du titre « Image », à gauche
+- **Modèle** : attribut d'outil `data-revel-native` (`NATIVE_ATTR`, jamais écrit dans la page) sur les deux
+  sortes d'image, réglé par `SetAttr` / `RemoveAttr` (règle D-223) ; `Library::native` (adresses des fichiers),
+  absent du fichier du site quand il est vide. Commande `SetMediaNative { url, native }` (annulable).
+- **Rendu** : image optimisée : `ImageArgs::native` = attribut OU fichier marqué ; `revel-assets` publie alors
+  le fichier d'origine (`<img>` avec sa largeur et sa hauteur, sans variantes). **Images écrites** (`<img>`,
+  retour de l'utilisateur du 13/12 : « tout passe par les outils et tout a la même logique ; sauf si décidé
+  dans le panneau Styles tout est optimisé ») : optimisées elles aussi à la publication, sans changer
+  l'élément écrit (pas de `<picture>`, sélecteurs et styles intacts) : `srcset` ajouté (variantes WebP plus
+  étroites que le fichier, puis le fichier d'origine à sa largeur, donc rien de perdu sur un grand écran) et
+  `sizes` = largeur du fichier au plus (`(max-width: Wpx) 100vw, Wpx`) quand l'auteur n'en a pas écrit, pour
+  que la taille affichée d'une image sans largeur réglée ne change pas. Pas de `width`/`height` ajoutés
+  (une feuille qui ne règle que la largeur déformerait l'image). Laissées telles quelles : image d'un
+  `<picture>` écrit (sources de l'auteur), `srcset` déjà écrit, média au survol (le script change `src`),
+  canevas, « Do not optimize ».
+- **Interface** : même éclair pour une image écrite et une image optimisée (pas pour l'image d'un
+  `<picture>` écrit, ni pour un SVG, un AVIF ou une adresse extérieure) ; éclair bleu (optimisée ; bascule active, charte § 3) ou barré gris (telle quelle) sur la ligne du titre « Image », à gauche
   de la chaîne des informations du site ; fichier marqué dans les médias : éclair barré atténué, le clic
   montre le fichier dans les médias (le réglage du fichier vaut pour toutes ses images). Fiche du fichier :
   ligne « Published » (« As it is · taille » ou « Optimized · AVIF, WebP, several sizes ») et interrupteur
@@ -4157,9 +4166,9 @@ fichier, texte et interrupteur.
 - **Détails corrigés au passage** : bouton « Replace » centré sur la ligne de la vignette (il était calé en
   haut, `.btn--small`) ; une adresse déjà encodée (`%20`) n'est plus encodée deux fois pour un SVG ou un GIF
   animé (`encode_uri`).
-- **Essais** : `revel-assets` (image telle quelle, encodage), `revel-render` (réglage de l'image ou du fichier
+- **Essais** : `revel-assets` (image telle quelle, encodage, `srcset` d'une image écrite), `revel-render` (réglage de l'image ou du fichier, images écrites et leurs exceptions
   jusqu'aux médias), `revel-edit` (commande et annulation), `editor-e2e.mjs` (éclair, fiche, vignette, clic
   sur l'éclair d'un fichier marqué, Ctrl+Z jusqu'au document d'origine).
-- En suspens : rien pour cette fonction ; un « forcer l'optimisation » d'une image dont le fichier est marqué
-  n'a pas été demandé.
+- Pas de « forcer l'optimisation » d'une image dont le fichier est marqué (confirmé le 13/12).
+- Essai de parité : seul écart admis, l'image d'un `<picture>` écrit.
 

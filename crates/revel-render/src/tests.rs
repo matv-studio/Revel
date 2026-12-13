@@ -2618,7 +2618,9 @@ fn canevas_d_une_image_optimisee_identique() {
 }
 
 /// « Do not optimize » (D-226) : réglé sur l'image ou sur le fichier dans les médias, il arrive
-/// jusqu'au traitement des médias (`ImageArgs::native`) ; les autres images restent optimisées.
+/// jusqu'au traitement des médias (`ImageArgs::native`) ; les autres images restent optimisées. Images
+/// écrites : `srcset` ajouté à la publication, sauf réglage, `<picture>` écrit, `srcset` déjà écrit ou
+/// média au survol ; jamais dans le canevas ; l'attribut de l'outil n'est jamais écrit.
 #[test]
 fn image_publiee_telle_quelle() {
     #[derive(Default)]
@@ -2630,6 +2632,9 @@ fn image_publiee_telle_quelle() {
                 a.src, a.native
             ))
         }
+        fn srcset(&self, src: &str) -> Option<(String, u32)> {
+            Some((format!("/img/x-480.webp 480w, {src} 1000w"), 1000))
+        }
         fn media_exists(&self, _: &str) -> bool {
             true
         }
@@ -2637,21 +2642,31 @@ fn image_publiee_telle_quelle() {
             src.into()
         }
     }
-    let img = |id: &str, src: &str, native: bool| {
+    let native = || revel_model::Attr {
+        name: revel_model::NATIVE_ATTR.into(),
+        value: Some(String::new()),
+        when: None,
+    };
+    let img = |id: &str, src: &str, native: Option<revel_model::Attr>| {
         Node::Image(revel_model::ImageNode {
             id: Some(id.into()),
             src: format!("\"{src}\""),
-            native,
+            attrs: native.into_iter().collect(),
             ..Default::default()
         })
     };
     let mut s = site();
     s.pages[0].body = vec![
-        img("a", "/media/a.jpg", false),
-        img("b", "/media/b.jpg", true),
-        img("c", "/media/c.jpg", false),
+        img("a", "/media/a.jpg", None),
+        img("b", "/media/b.jpg", Some(native())),
+        img("c", "/media/c.jpg", None),
     ];
+    s.pages[0].body.extend(parse(&format!(
+        "<img src=\"/media/w1.jpg\" class=\"w\"><img src=\"/media/w2.jpg\" {}><img src=\"/media/c.jpg\" alt=\"c\"><picture><source srcset=\"/media/p.avif\"><img src=\"/media/p.jpg\"></picture><img src=\"/media/s.jpg\" srcset=\"/media/s2.jpg 2x\"><img src=\"/media/h.jpg\" data-revel-hover-media><img src=\"/media/z.jpg\" sizes=\"50vw\">",
+        revel_model::NATIVE_ATTR
+    )));
     s.library.native.insert("/media/c.jpg".into());
+    s.ensure_ids();
     let mut inp = input(&s, vec![]);
     inp.hooks = Arc::new(Spy);
     let out = build(&inp).unwrap();
@@ -2668,7 +2683,31 @@ fn image_publiee_telle_quelle() {
         home.contains(r#"<img src="/media/c.jpg" data-native="true">"#),
         "{home}"
     );
-    // Valeur par défaut absente du fichier du site.
-    let json = serde_json::to_string(&s.pages[0].body[0]).unwrap();
-    assert!(!json.contains("native"), "{json}");
+    assert!(home.contains(r#"<img src="/media/w1.jpg" class="w" srcset="/img/x-480.webp 480w, /media/w1.jpg 1000w" sizes="(max-width: 1000px) 100vw, 1000px">"#), "{home}");
+    assert!(home.contains(r#"<img src="/media/w2.jpg">"#), "{home}");
+    assert!(
+        home.contains(r#"<img src="/media/c.jpg" alt="c">"#),
+        "{home}"
+    );
+    assert!(
+        home.contains(
+            r#"<picture><source srcset="/media/p.avif"><img src="/media/p.jpg"></picture>"#
+        ),
+        "{home}"
+    );
+    assert!(
+        home.contains(r#"<img src="/media/s.jpg" srcset="/media/s2.jpg 2x">"#),
+        "{home}"
+    );
+    assert!(
+        home.contains(r#"<img src="/media/h.jpg" data-revel-hover-media>"#),
+        "{home}"
+    );
+    assert!(home.contains(r#"<img src="/media/z.jpg" sizes="50vw" srcset="/img/x-480.webp 480w, /media/z.jpg 1000w">"#), "{home}");
+    assert!(!home.contains(revel_model::NATIVE_ATTR), "{home}");
+    // Canevas : images écrites telles quelles.
+    let ed = render_editor(&inp, "/", &EditorOptions::default())
+        .unwrap()
+        .unwrap();
+    assert!(!ed.html.contains("srcset=\"/img/"), "{}", ed.html);
 }

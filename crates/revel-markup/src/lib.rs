@@ -354,7 +354,6 @@ impl<'a> Parser<'a> {
                     optional: kw == "imageOptional",
                     name: None,
                     hidden: false,
-                    native: false,
                     attrs: parts.get(7).map(|a| image_attrs(a)).unwrap_or_default(),
                 })
             }

@@ -246,6 +246,8 @@ pub(crate) struct Builder<'a> {
     /// Contenu propre des utilisations en cours de rendu (D-118) : nœuds et adresse dans la page,
     /// placés dans l'emplacement (`data-revel-slot`) du composant.
     slots_in: RefCell<Vec<(Vec<Node>, At)>>,
+    /// Profondeur dans un `<picture>` écrit (images publiées telles qu'écrites, D-226).
+    in_picture: std::cell::Cell<u32>,
     pub(crate) editor: Option<Editor>,
 }
 
@@ -281,6 +283,7 @@ impl<'a> Builder<'a> {
             attr_cache: RefCell::new(HashMap::new()),
             using: RefCell::new(Vec::new()),
             slots_in: RefCell::new(Vec::new()),
+            in_picture: std::cell::Cell::new(0),
             editor: None,
             lang: Lang::default(),
         }
@@ -607,6 +610,59 @@ impl<'a> Builder<'a> {
         Ok(parsed.nodes)
     }
 
+    /// « Do not optimize » (D-226) : réglé sur l'image (attribut de l'outil) ou sur son fichier dans
+    /// les médias.
+    fn native(&self, attrs: &[revel_model::Attr], src: &str) -> bool {
+        attrs
+            .iter()
+            .any(|a| a.name == revel_model::NATIVE_ATTR && a.when.is_none())
+            || self.site.library.native.contains(src.trim())
+    }
+
+    /// Image écrite (`<img>`) optimisée à la publication (D-226) : `srcset` (WebP en tailles réduites
+    /// et fichier d'origine) et `sizes` à ajouter, ou `None` : canevas, image d'un `<picture>` écrit
+    /// (ses sources sont celles de l'auteur), `srcset` déjà écrit, média au survol (le script change
+    /// `src`), « Do not optimize », fichier que la publication ne traite pas.
+    fn written_srcset(
+        &self,
+        attrs: &[revel_model::Attr],
+        scope: &mut Scope,
+        ctx: &str,
+    ) -> Result<Option<(String, Option<String>)>, RenderError> {
+        if self.editor.is_some() || self.in_picture.get() > 0 {
+            return Ok(None);
+        }
+        let has = |n: &str| attrs.iter().any(|a| a.name.eq_ignore_ascii_case(n));
+        if has("srcset") || has("data-revel-hover-media") {
+            return Ok(None);
+        }
+        let Some(v) = attrs
+            .iter()
+            .find(|a| a.name.eq_ignore_ascii_case("src") && a.when.is_none())
+            .and_then(|a| a.value.as_deref())
+        else {
+            return Ok(None);
+        };
+        let src = if v.contains("{{") || v.contains("{%") {
+            let nodes = self.template_nodes(v)?;
+            let mut buf = String::new();
+            self.nodes(&nodes, scope, &mut buf, Mode::Text, ctx, &At::NONE)?;
+            buf
+        } else {
+            v.to_string()
+        };
+        let src = src.trim();
+        if src.is_empty() || self.native(attrs, src) {
+            return Ok(None);
+        }
+        Ok(self.input.hooks.srcset(src).map(|(set, w)| {
+            // Sans `sizes` écrit : largeur du fichier au plus, comme l'image d'origine (pas
+            // d'agrandissement d'une image sans largeur réglée).
+            let sizes = (!has("sizes")).then(|| format!("(max-width: {w}px) 100vw, {w}px"));
+            (set, sizes)
+        }))
+    }
+
     /// Attributs d'une image optimisée évalués (valeurs échappées), comme ceux d'un élément : nom
     /// de calque jamais écrit, cadrage changé en style hors du canevas (D-180), conditions
     /// respectées ; ceux que tient le raccourci (`src`, `alt`…) sont laissés de côté (D-223).
@@ -621,7 +677,11 @@ impl<'a> Builder<'a> {
             let own = revel_model::IMAGE_OWN_ATTRS
                 .iter()
                 .any(|n| n.eq_ignore_ascii_case(&a.name));
-            if own || a.name == revel_model::LAYER_NAME_ATTR || a.name == revel_model::HIDDEN_ATTR {
+            if own
+                || a.name == revel_model::LAYER_NAME_ATTR
+                || a.name == revel_model::HIDDEN_ATTR
+                || a.name == revel_model::NATIVE_ATTR
+            {
                 continue;
             }
             if let Some(w) = &a.when
@@ -864,6 +924,12 @@ impl<'a> Builder<'a> {
                 if neutralize {
                     out.push_str(" type=\"text/plain\" data-rv-script");
                 }
+                // Image écrite optimisée à la publication (D-226).
+                let srcset = if lower == "img" {
+                    self.written_srcset(attrs, scope, ctx)?
+                } else {
+                    None
+                };
                 // Cadrage sans perte d'une image (D-180) : style ajouté à celui de l'élément.
                 let mut crop_left = attrs
                     .iter()
@@ -873,6 +939,7 @@ impl<'a> Builder<'a> {
                     .map(|c| c.style());
                 for a in attrs {
                     if a.name == revel_model::LAYER_NAME_ATTR
+                        || a.name == revel_model::NATIVE_ATTR
                         || ((a.name == revel_model::SLOT_ATTR
                             || a.name == revel_model::WIDGET_ATTR
                             || a.name == revel_model::CROP_ATTR)
@@ -926,6 +993,16 @@ impl<'a> Builder<'a> {
                     out.push_str(&escape_attr(&c));
                     out.push('"');
                 }
+                if let Some((set, sizes)) = srcset {
+                    out.push_str(" srcset=\"");
+                    out.push_str(&escape_attr(&set));
+                    out.push('"');
+                    if let Some(z) = sizes {
+                        out.push_str(" sizes=\"");
+                        out.push_str(&escape_attr(&z));
+                        out.push('"');
+                    }
+                }
                 // XML : élément vide écrit `<x/>`.
                 if mode == Mode::Xml && children.is_empty() {
                     out.push_str("/>");
@@ -946,6 +1023,11 @@ impl<'a> Builder<'a> {
                     } else {
                         None
                     };
+                    // Image d'un `<picture>` écrit : ses sources sont celles de l'auteur (D-226).
+                    let picture = lower == "picture";
+                    if picture {
+                        self.in_picture.set(self.in_picture.get() + 1);
+                    }
                     match own {
                         Some((nodes, own_at)) => {
                             let r = if nodes.is_empty() {
@@ -980,6 +1062,9 @@ impl<'a> Builder<'a> {
                             }
                             None => self.nodes(children, scope, out, mode, ctx, &inner)?,
                         },
+                    }
+                    if picture {
+                        self.in_picture.set(self.in_picture.get() - 1);
                     }
                     out.push_str("</");
                     out.push_str(tag);
@@ -1324,7 +1409,7 @@ impl<'a> Builder<'a> {
                 };
                 // « Do not optimize » (D-226) : réglé sur l'image, ou sur le fichier dans les médias.
                 let args = ImageArgs {
-                    native: img.native || self.site.library.native.contains(args.src.trim()),
+                    native: self.native(&img.attrs, &args.src),
                     ..args
                 };
                 if img.optional && args.src.is_empty() {

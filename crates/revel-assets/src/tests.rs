@@ -176,3 +176,20 @@ fn adresse_encodee_une_fois() {
     assert_eq!(encode_uri("/media/a%20b c.svg"), "/media/a%20b%20c.svg");
     assert_eq!(encode_uri("/media/100%.svg"), "/media/100%25.svg");
 }
+
+/// Image écrite optimisée (D-226) : variantes WebP plus étroites, puis le fichier d'origine ; rien
+/// pour un SVG ou un fichier absent.
+#[test]
+fn srcset_d_une_image_ecrite() {
+    let (_d, p) = project();
+    let (set, w) = p.srcset("/media/photo%20test.jpg").unwrap();
+    assert_eq!(w, 1000);
+    assert!(
+        set.contains("-480.webp 480w, ") && set.contains("-800.webp 800w, "),
+        "{set}"
+    );
+    assert!(set.ends_with(", /media/photo%20test.jpg 1000w"), "{set}");
+    assert_eq!(p.pending().len(), 2);
+    assert!(p.srcset("/media/logo.svg").is_none());
+    assert!(p.srcset("/media/absent.jpg").is_none());
+}

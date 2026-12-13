@@ -647,6 +647,38 @@ impl AssetHooks for Pipeline {
         Some(html)
     }
 
+    fn srcset(&self, src: &str) -> Option<(String, u32)> {
+        let path = self.source_of(src)?;
+        if !Self::is_raster(&path) || animated_gif(&path) {
+            return None;
+        }
+        let info = self.info(&path)?;
+        // Variantes WebP plus étroites que le fichier, puis le fichier lui-même : rien n'est perdu
+        // sur un grand écran, l'élément écrit et ses styles restent tels quels (pas de `<picture>`).
+        let vs: Vec<Variant> = self
+            .plan(
+                &path,
+                &info,
+                &self.widths,
+                &[Format::Webp],
+                DEFAULT_QUALITY,
+                "",
+            )
+            .into_iter()
+            .filter(|v| v.width < info.width)
+            .collect();
+        if vs.is_empty() {
+            return None;
+        }
+        self.register(&vs);
+        let mut set: Vec<String> = vs
+            .iter()
+            .map(|v| format!("{}{} {}w", self.url_prefix, v.name, v.width))
+            .collect();
+        set.push(format!("{} {}w", encode_uri(src), info.width));
+        Some((set.join(", "), info.width))
+    }
+
     fn media_exists(&self, src: &str) -> bool {
         self.source_of(src).is_some()
     }

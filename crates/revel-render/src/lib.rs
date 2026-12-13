@@ -74,6 +74,12 @@ pub trait AssetHooks: Send + Sync {
     /// `image-placeholder` est alors utilisé s'il existe).
     fn image(&self, args: &ImageArgs) -> Option<String>;
     fn media_exists(&self, src: &str) -> bool;
+    /// Image écrite (`<img>`) optimisée à la publication (D-226) : `srcset` (variantes WebP plus
+    /// petites, puis le fichier d'origine) et largeur du fichier ; `None` : fichier absent ou non
+    /// traité (SVG, GIF animé, adresse extérieure), ou pas de traitement des médias.
+    fn srcset(&self, _src: &str) -> Option<(String, u32)> {
+        None
+    }
     /// URL absolue d'une image de partage (réseaux sociaux).
     fn share_image(&self, src: &str, base: &str) -> String;
 }

@@ -1490,8 +1490,28 @@ try {
       await page.locator('[data-role="crop-zoom-panel"]').dispatchEvent('change');
       const zoom2 = await until(async () => /^30 50 2( \d+)?$/.test((await attrOf()) || ''));
       check('recadrage : zoom réglé dans Styles', zoom2, String(await attrOf()));
+      // « Do not optimize » d'une image écrite (D-226) : même éclair, même réglage (attribut de
+      // l'outil) que pour une image optimisée.
+      const nativeOf = async () => {
+        let v = false;
+        const walk = (nodes) => { for (const n of nodes || []) { if (n.id === id) v = (n.attrs || []).some((a) => a.name === 'data-revel-native'); for (const k of ['children', 'then', 'otherwise', 'empty']) walk(n[k]); } };
+        const site = (await invoke('edit_open')).site;
+        for (const o of [...site.pages, ...site.layouts, ...site.components]) walk(o.body);
+        return v;
+      };
+      const wbolt = '.dock-panel[data-panel="styles"] .image-tile-field .optim-btn';
+      const hasBolt = await until(async () => !!(await page.$(`${wbolt}.is-on`)), 4000);
+      if (hasBolt) {
+        await page.click(wbolt);
+        const off = await until(async () => (await nativeOf()) && !!(await page.$(`${wbolt}:not(.is-on)`)));
+        await page.click(wbolt);
+        const on = await until(async () => !(await nativeOf()) && !!(await page.$(`${wbolt}.is-on`)));
+        check('image écrite : éclair « optimisée » allumé par défaut, éteint puis rallumé (attribut de l\'outil)', off && on);
+      } else {
+        check('image écrite : éclair « optimisée » allumé par défaut', /\.svg$|^http/i.test(srcImg || ''), srcImg);
+      }
     }
-    for (let i = 0; i < 6 && JSON.stringify((await invoke('edit_open')).site) !== doc0; i++) await invoke('edit_undo');
+    for (let i = 0; i < 10 && JSON.stringify((await invoke('edit_open')).site) !== doc0; i++) await invoke('edit_undo');
     check('recadrage : annulé, document identique', JSON.stringify((await invoke('edit_open')).site) === doc0);
     // Haut de la page (en-tête de nouveau affiché) pour la suite.
     await frameOf().evaluate(() => window.scrollTo(0, 0));
@@ -2115,11 +2135,11 @@ try {
         await page.waitForSelector(bolt);
         const lit = await page.$eval(bolt, (b) => b.classList.contains('is-on') && b.getAttribute('aria-pressed') === 'true');
         await page.click(bolt);
-        const offImg = await until(async () => (await placed()).includes('"native":true')
+        const offImg = await until(async () => (await placed()).includes('data-revel-native')
           && !!(await page.$(`${bolt}:not(.is-on)`)));
         if (shots) await page.screenshot({ path: `${shots}/editeur-image-telle-quelle.png` });
         await page.click(bolt);
-        const backImg = await until(async () => !(await placed()).includes('"native":true') && !!(await page.$(`${bolt}.is-on`)));
+        const backImg = await until(async () => !(await placed()).includes('data-revel-native') && !!(await page.$(`${bolt}.is-on`)));
         check('image : éclair « optimisée » allumé par défaut, éteint = publiée telle quelle, rallumé', lit && offImg && backImg);
         await assetsView(page, 'media');
         await page.click(`.media .asset[data-url="${url}"]`);
@@ -2136,7 +2156,7 @@ try {
         await page.waitForSelector(`${bolt}.is-file:not(.is-on)`);
         await page.click(bolt);
         const revealed = await until(async () => !!(await page.$(`.media .asset[data-url="${url}"].is-flash`)));
-        check('image d\'un fichier « Ne pas optimiser » : éclair éteint, clic : fichier montré dans les médias', revealed && !(await placed()).includes('"native":true'));
+        check('image d\'un fichier « Ne pas optimiser » : éclair éteint, clic : fichier montré dans les médias', revealed && !(await placed()).includes('data-revel-native'));
         await page.click('.dock-tab[data-panel="styles"]');
       }
       await page.click('.canvas-area', { position: { x: 5, y: 5 } }).catch(() => {});

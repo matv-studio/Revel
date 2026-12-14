@@ -267,8 +267,10 @@ try {
   await p.keyboard.type('mise en');
   const got = await until(() => p.$$eval(`${S} [data-revel-part="result"]`, (r) => r.length), 4000);
   check('site : résultats pendant la frappe', got >= 1, `${got} résultat(s)`);
-  const first = await p.$eval(`${S} [data-revel-part="result"]`, (a) => ({ href: a.getAttribute('href'), mark: !!a.querySelector('mark') }));
+  const first = await p.$eval(`${S} [data-revel-part="result"]`, (a) => ({ href: a.getAttribute('href'), mark: !!a.querySelector('mark'),
+    ex: (a.querySelector('[data-revel-part="result-excerpt"]') || {}).textContent || '' }));
   check('site : premier résultat = la page « Mise en ligne », mots surlignés', /\/docs\/mise-en-ligne\//.test(first.href) && first.mark, JSON.stringify(first));
+  check('site : extrait pris après le titre de la page (pas répété)', first.ex && !/Mise en ligne/.test(first.ex.slice(0, 30)), first.ex);
   check('site : mots gardés dans l\'adresse (?q=)', /[?&]q=mise/.test(p.url()), p.url());
   // « etapes » sans accent : trouve l'intertitre « Étapes ».
   await p.keyboard.type(' etapes');

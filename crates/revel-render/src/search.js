@@ -137,13 +137,19 @@
         return rest.length ? rest.every(function (w) { return h[2].indexOf(w) >= 0; }) : ws.some(function (w) { return h[2].indexOf(w) >= 0; });
       }).slice(0, 3);
       var ex = "";
-      var src = want("text") && x.indexOf(ws[0]) >= 0 ? p.x : want("description") ? p.d : "";
+      // Extrait pris après le titre de la page (déjà montré au-dessus), sinon dans la description.
+      var fx = want("text") ? foldMap(p.x || "", false) : null, after = 0;
+      if (fx && tf) { var tp = fx.s.indexOf(tf); if (tp >= 0 && tp < 200) after = tp + tf.length; }
+      var inText = fx && fx.s.indexOf(ws[0], after) >= 0;
+      var src = inText ? p.x : want("description") && p.d ? p.d : want("text") ? p.x : "";
       if (src) {
-        var fm = foldMap(src, false), at = fm.s.indexOf(ws[0]);
+        var fm = foldMap(src, false), at = fm.s.indexOf(ws[0], src === p.x ? after : 0);
+        if (at < 0 && src === p.x) { at = -1; src = src.slice(after < fm.map.length ? fm.map[after] : src.length).trim(); fm = foldMap(src, false); }
         if (at < 0) ex = src.slice(0, 140);
         else {
-          var i0 = fm.map[at], st = Math.max(0, i0 - 50), en = Math.min(src.length, i0 + 110);
-          var sp = src.lastIndexOf(" ", st); if (st > 0 && sp > st - 20) st = sp + 1;
+          var base = src === p.x ? (after < fm.map.length ? fm.map[after] : src.length) : 0;
+          var i0 = fm.map[at], st = Math.max(base, i0 - 50), en = Math.min(src.length, i0 + 110);
+          var sp = src.lastIndexOf(" ", st); if (st > base && sp > st - 20) st = sp + 1;
           ex = (st > 0 ? "…" : "") + src.slice(st, en).trim() + (en < src.length ? "…" : "");
         }
       }

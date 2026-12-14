@@ -349,6 +349,11 @@ border-radius:0 8px 8px 0;color:inherit;text-decoration:none;font-size:.92em}\
 B [data-revel-part=empty]{display:none;margin:0;padding:12px 10px;opacity:.7}\
 B.is-empty [data-revel-part=empty]{display:block}\
 B [data-revel-search-count]{margin-left:6px;opacity:.6;font-variant-numeric:tabular-nums}\
+B [data-revel-filters]{gap:6px;margin-top:10px}\
+B [data-revel-filters] [data-revel-part=filter]{padding:4px 12px;font-size:13px;line-height:20px;\
+border-color:color-mix(in srgb,currentColor 22%,transparent)}\
+B [data-revel-filters] [data-revel-part=filter].is-active{border-color:currentColor;\
+background-color:color-mix(in srgb,currentColor 12%,transparent)}\
 B mark,mark[data-revel-search-mark]{background-color:color-mix(in srgb,var(--rv-search-mark,#facc15) 35%,transparent);color:inherit;border-radius:3px}\
 mark[data-revel-search-mark].is-current{background-color:var(--rv-search-mark,#facc15)}\
 B[data-revel-search-look=line] [data-revel-part=field]{padding:0 2px;border-width:0 0 1.5px;border-radius:0;box-shadow:none}\

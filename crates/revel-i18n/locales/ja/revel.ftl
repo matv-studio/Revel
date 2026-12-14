@@ -2515,6 +2515,8 @@ check-no-title = { $n ->
     [one] タイトルのないページが1ページ
    *[other] タイトルのないページが{ $n }ページ
 }
+check-search-icon = サイトアイコンが Google に表示されません
+check-search-icon-help = Google は正方形のアイコンを表示します：SVG、または 48 px か 48 の倍数（192 px）の画像
 publish-anyway = このまま公開
 
 # Back to the previous publish (5.5)

@@ -49,6 +49,8 @@ trash = "5.2.9"
 # Imports de pages et de composants (D-206) : fichiers HTML et de composants lus dans un dossier
 # temporaire, retiré à la fin.
 tempfile = "3"
+# Taille des icônes du site (contrôle avant publication, D-241).
+image = { version = "0.25.10", default-features = false, features = ["png", "jpeg", "gif", "webp", "ico"] }
 
 [dev-dependencies]
 tokio = { version = "1.53.2", features = ["rt-multi-thread", "macros", "io-util"] }

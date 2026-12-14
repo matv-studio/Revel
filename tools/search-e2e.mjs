@@ -111,6 +111,11 @@ await mcp('insert_preset', { preset: 'list_filters', page: '/' });
 const r3 = await mcp('set_search', { id: pageId, scope: 'page', look: 'pill' });
 check('assistants : set_search portée Page, allure Pastille', /scope page/.test(r3) && /look pill/.test(r3), r3);
 await mcp('set_attributes', { id: pageId, attributes: { 'data-revel-search-key': 'none', 'data-revel-search-area': 'body' } });
+// `null` retire l'attribut (il était écrit vide, D-242) ; un attribut absent est ignoré.
+await mcp('set_attributes', { id: pageId, attributes: { 'data-essai': 'x' } });
+const rm = await mcp('set_attributes', { id: pageId, attributes: { 'data-essai': null, 'data-absent': null } });
+const after = await mcp('get_node', { id: pageId });
+check('assistants : set_attributes, null retire l\'attribut, attribut absent ignoré', !/data-essai|data-absent/.test(after) && !/error|No /i.test(rm), rm);
 const audit = await mcp('check_site', {});
 check('assistants : check_site sans relevé sur les recherches', !/data-revel-search/.test(audit), audit.slice(0, 120).replace(/\s+/g, ' '));
 

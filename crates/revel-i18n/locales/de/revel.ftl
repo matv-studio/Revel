@@ -2516,6 +2516,8 @@ check-no-title = { $n ->
     [one] 1 Seite ohne Titel
    *[other] { $n } Seiten ohne Titel
 }
+check-search-icon = Website-Symbol wird von Google nicht angezeigt
+check-search-icon-help = Google zeigt ein quadratisches Symbol: ein SVG oder ein Bild mit 48 px oder einem Vielfachen von 48 (192 px)
 publish-anyway = Trotzdem veröffentlichen
 
 # Back to the previous publish (5.5)

@@ -641,11 +641,13 @@ pub fn ChecksView(
     #[prop(into)] on_page: Callback<String>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
-    const KINDS: [(CheckKind, &str, &str); 4] = [
+    const KINDS: [(CheckKind, &str, &str); 5] = [
         (CheckKind::BrokenLink, "check-broken-link", "broken-link"),
         (CheckKind::HeavyImage, "check-heavy-image", "heavy-image"),
         (CheckKind::MissingAlt, "check-missing-alt", "missing-alt"),
         (CheckKind::NoTitle, "check-no-title", "no-title"),
+        // Icône que Google n'affichera pas (D-241) : règle en info-bulle.
+        (CheckKind::SearchIcon, "check-search-icon", "search-icon"),
     ];
     view! {
         <div class="checks">
@@ -659,7 +661,7 @@ pub fn ChecksView(
                     let n = items.len();
                     view! {
                         <details class="check-group" data-check=*id>
-                            <summary>
+                            <summary title=(*kind == CheckKind::SearchIcon).then(|| ui.now("check-search-icon-help", &[]))>
                                 <span class="check-chevron">{icons::chevron_right()}</span>
                                 <span>{ui.tx(key, &[("n", n.to_string())])}</span>
                             </summary>

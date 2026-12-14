@@ -1451,6 +1451,10 @@ impl ProjectAssets {
     }
 
     fn exists(&self, url: &str) -> bool {
+        self.source(url).is_some()
+    }
+
+    fn source(&self, url: &str) -> Option<PathBuf> {
         let p = Project {
             dir: self.dir.clone(),
             site: {
@@ -1459,7 +1463,7 @@ impl ProjectAssets {
                 s
             },
         };
-        p.source_of_url(url).is_some()
+        p.source_of_url(url)
     }
 }
 
@@ -1477,6 +1481,10 @@ impl AssetHooks for ProjectAssets {
 
     fn share_image(&self, src: &str, base: &str) -> String {
         revel_render::PlainAssets.share_image(src, base)
+    }
+
+    fn read_media(&self, src: &str) -> Option<Vec<u8>> {
+        std::fs::read(self.source(src)?).ok()
     }
 }
 

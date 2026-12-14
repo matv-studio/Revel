@@ -683,6 +683,10 @@ impl AssetHooks for Pipeline {
         self.source_of(src).is_some()
     }
 
+    fn read_media(&self, src: &str) -> Option<Vec<u8>> {
+        std::fs::read(self.source_of(src)?).ok()
+    }
+
     fn share_image(&self, src: &str, base: &str) -> String {
         let absolute = |u: &str| -> String {
             url::Url::parse(base)

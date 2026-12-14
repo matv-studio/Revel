@@ -529,6 +529,7 @@
             { kind: "missing_alt", page: "/agence/", target: "/media/agence/bureau.jpg", size: 0 },
             { kind: "missing_alt", page: "/agence/", target: "/media/agence/plateau.jpg", size: 0 },
             { kind: "no_title", page: "/mentions-legales/", target: "", size: 0 },
+            { kind: "search_icon", page: "/", target: "/media/marque/logo.svg", size: 0 },
           ].filter((c) => !(params.get("noheavy") && c.kind === "heavy_image"));
           ch.onmessage({ event: "checks", checks: found });
           if (!args.dryRun) { const f = { key: "error-publish-checks", args: [["count", String(found.length)]] }; ch.onmessage({ event: "failed", ...f }); throw f; }

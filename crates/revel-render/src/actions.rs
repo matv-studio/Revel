@@ -121,21 +121,39 @@ pub fn wire(html: String, scripts: bool) -> (String, bool) {
     (crate::insert_before(&html, "</head>", &code, false), true)
 }
 
-/// Éléments ouverts en surimpression visés par un identifiant ou une classe (`#contact`, `.menu`).
+/// Éléments ouverts en surimpression visés par un identifiant ou une classe (`#contact`, `.menu`),
+/// ou l'élément qui suit le déclencheur (`next`, cible par défaut de l'interface : info-bulle,
+/// menu) : `[data-revel-on="…"]+*`, sans quoi il s'affichait le temps que le script arrive.
 fn overlay_targets(html: &str) -> Vec<String> {
     let re = regex::Regex::new(r#"\bdata-revel-on="([^"]*)""#).expect("regex");
-    let rule =
-        regex::Regex::new(r"(?:^|;)\s*\S+\s+overlay(?::\S*)?\s+([#.][A-Za-z0-9_-]+)\s*(?:;|$)")
-            .expect("regex");
+    let rule = regex::Regex::new(
+        r"(?:^|;)\s*\S+\s+overlay(?::\S*)?\s+([#.][A-Za-z0-9_-]+|next)\s*(?:;|$)",
+    )
+    .expect("regex");
     let mut out: Vec<String> = Vec::new();
     for c in re.captures_iter(html) {
         let v = c[1].to_string();
         // Règles une à une (un `;` les sépare).
         for part in v.split(';') {
-            if let Some(m) = rule.captures(part.trim())
-                && !out.iter().any(|x| x == &m[1])
-            {
-                out.push(m[1].to_string());
+            let Some(m) = rule.captures(part.trim()) else {
+                continue;
+            };
+            let sel = if &m[1] == "next" {
+                // Valeur de l'attribut telle que le navigateur la lit (entités décodées), puis
+                // écrite en chaîne CSS.
+                let raw = v
+                    .replace("&quot;", "\"")
+                    .replace("&#39;", "'")
+                    .replace("&lt;", "<")
+                    .replace("&gt;", ">")
+                    .replace("&amp;", "&");
+                let css = raw.replace('\\', "\\\\").replace('"', "\\\"");
+                format!("[data-revel-on=\"{css}\"]+*")
+            } else {
+                m[1].to_string()
+            };
+            if !out.contains(&sel) {
+                out.push(sel);
             }
         }
     }
@@ -277,7 +295,7 @@ mod tests {
         assert!(
             out.contains("classList.add(\"rv-js\")")
                 && out.contains(
-                    ".rv-js #contact:not(.rv-ov-open),.rv-js .aide:not(.rv-ov-open){display:none}"
+                    ".rv-js #contact:not(.rv-ov-open),.rv-js .aide:not(.rv-ov-open),.rv-js [data-revel-on=\"click overlay next\"]+*:not(.rv-ov-open){display:none}"
                 ),
             "{out}"
         );

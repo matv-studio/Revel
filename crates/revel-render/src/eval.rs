@@ -248,10 +248,19 @@ pub(crate) struct Builder<'a> {
     slots_in: RefCell<Vec<(Vec<Node>, At)>>,
     /// Profondeur dans un `<picture>` écrit (images publiées telles qu'écrites, D-226).
     in_picture: std::cell::Cell<u32>,
+    /// Icône carrée produite pour le site (D-241), décidée une fois par génération.
+    favicon: std::cell::OnceCell<bool>,
     pub(crate) editor: Option<Editor>,
 }
 
 impl<'a> Builder<'a> {
+    /// `/assets/favicon.svg` produit pour ce site (D-241).
+    pub(crate) fn adaptive_favicon(&self) -> bool {
+        *self
+            .favicon
+            .get_or_init(|| crate::favicon::adaptive(self.site, &*self.input.hooks).is_some())
+    }
+
     pub(crate) fn new(input: &'a BuildInput<'a>) -> Self {
         let mut env = Environment::new();
         env.set_undefined_behavior(UndefinedBehavior::Chainable);
@@ -284,6 +293,7 @@ impl<'a> Builder<'a> {
             using: RefCell::new(Vec::new()),
             slots_in: RefCell::new(Vec::new()),
             in_picture: std::cell::Cell::new(0),
+            favicon: std::cell::OnceCell::new(),
             editor: None,
             lang: Lang::default(),
         }

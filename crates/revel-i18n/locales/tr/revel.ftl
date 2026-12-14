@@ -2515,6 +2515,8 @@ check-no-title = { $n ->
     [one] Başlığı olmayan 1 sayfa
    *[other] Başlığı olmayan { $n } sayfa
 }
+check-search-icon = Site simgesi Google’da gösterilmiyor
+check-search-icon-help = Google kare bir simge gösterir: bir SVG ya da 48 px veya 48’in katı (192 px) bir görsel
 publish-anyway = Yine de yayınla
 
 # Back to the previous publish (5.5)

@@ -17,6 +17,7 @@ pub mod actions;
 pub mod animations;
 pub mod clock;
 mod eval;
+pub mod favicon;
 pub mod fit;
 pub mod flatten;
 mod forms;
@@ -83,6 +84,10 @@ pub trait AssetHooks: Send + Sync {
     }
     /// URL absolue d'une image de partage (réseaux sociaux).
     fn share_image(&self, src: &str, base: &str) -> String;
+    /// Contenu d'un fichier du site (icône du site, D-241) ; `None` : absent ou non lisible ici.
+    fn read_media(&self, _src: &str) -> Option<Vec<u8>> {
+        None
+    }
 }
 
 /// Médias sans traitement : `<img>` simple, fichiers supposés présents.
@@ -366,6 +371,13 @@ pub fn build(input: &BuildInput) -> Result<BuildOutput, RenderError> {
     }
     feeds(input, &mut files, &mut warnings)?;
     seo_files(site, &pages, &mut files, &mut warnings);
+    // Icône carrée du site (D-241), si les icônes réglées en demandent une.
+    if let Some(svg) = favicon::adaptive(site, &*input.hooks) {
+        files.push(OutputFile {
+            path: favicon::PATH.into(),
+            bytes: svg.into_bytes(),
+        });
+    }
     redirects::redirect_files(site, &mut files, &mut warnings);
     forms::handler_file(site, &forms, &mut files, &mut warnings);
     animations::script_file(used.animations, &mut files);
@@ -760,7 +772,7 @@ pub(crate) fn insert_before(html: &str, tag: &str, code: &str, at_end: bool) -> 
 /// Dernières retouches d'une page HTML : `noindex`, typographie, langues, code ajouté.
 fn finish_html(b: &eval::Builder, site: &Site, j: &Job, html: String) -> String {
     let html = page_look(site, j, html);
-    let html = seo_meta(site, j, html);
+    let html = seo_meta(site, j, b.adaptive_favicon(), html);
     let html = noindex_meta(site, j, html);
     let html = stylesheet_link(site, html);
     // Typographie française : pour la langue principale et les autres langues françaises.
@@ -1194,7 +1206,7 @@ fn escape_attr_value(v: &str) -> String {
 const LIGHT: &str = " media=\"(prefers-color-scheme: light)\"";
 const DARK: &str = " media=\"(prefers-color-scheme: dark)\"";
 
-fn seo_meta(site: &Site, j: &Job, html: String) -> String {
+fn seo_meta(site: &Site, j: &Job, adaptive_icon: bool, html: String) -> String {
     let lower = html.to_ascii_lowercase();
     let Some(head_end) = lower.find("</head") else {
         return html;
@@ -1388,55 +1400,57 @@ fn seo_meta(site: &Site, j: &Job, html: String) -> String {
     }
     if !has("rel=\"icon\"") {
         let kind = |i: &str| {
-            if i.ends_with(".svg") {
-                "image/svg+xml"
-            } else {
-                "image/png"
+            let path = i.split(['?', '#']).next().unwrap_or(i).to_ascii_lowercase();
+            match path.rsplit_once('.').map(|(_, x)| x) {
+                Some("svg") => "image/svg+xml",
+                Some("ico") => "image/x-icon",
+                Some("gif") => "image/gif",
+                Some("webp") => "image/webp",
+                Some("jpg" | "jpeg") => "image/jpeg",
+                _ => "image/png",
             }
         };
-        // Icône du thème sombre (D-180) : après celle du thème clair (la dernière qui convient
-        // l'emporte), réservée par `media` aux navigateurs en thème sombre.
-        let dark = opt(&cfg.favicon_dark);
-        if let Some(i) = opt(&cfg.favicon) {
-            let media = if dark.is_some() { LIGHT } else { "" };
-            add(
-                true,
-                format!(
-                    "<link rel=\"icon\" href=\"{}\" type=\"{}\"{media}>",
-                    e(&i),
-                    kind(&i)
-                ),
-            );
-        }
-        if let Some(i) = dark {
-            add(
-                true,
-                format!(
-                    "<link rel=\"icon\" href=\"{}\" type=\"{}\"{DARK}>",
-                    e(&i),
-                    kind(&i)
-                ),
-            );
-        }
+        let link = |href: &str, ty: &str, extra: &str| {
+            format!(
+                "<link rel=\"icon\" href=\"{}\" type=\"{ty}\"{extra}>",
+                e(href)
+            )
+        };
+        // Ordre (D-241) : images de repli d'abord, icône principale en dernier. Chrome choisit
+        // le SVG quel que soit l'ordre et respecte `media` ; Firefox ignore `media` et prend le
+        // dernier lien : la version claire (ou l'icône carrée qui porte les deux versions) y
+        // est donc toujours placée après la sombre.
         let png_dark = opt(&cfg.favicon_png_dark);
-        if let Some(i) = opt(&cfg.favicon_png) {
+        if let Some(i) = &png_dark {
             add(
                 true,
-                format!(
-                    "<link rel=\"icon\" href=\"{}\" type=\"image/png\" sizes=\"192x192\"{}>",
-                    e(&i),
-                    if png_dark.is_some() { LIGHT } else { "" }
-                ),
+                link(i, "image/png", &format!(" sizes=\"192x192\"{DARK}")),
             );
         }
-        if let Some(i) = png_dark {
+        if let Some(i) = opt(&cfg.favicon_png) {
+            let media = if png_dark.is_some() { LIGHT } else { "" };
             add(
                 true,
-                format!(
-                    "<link rel=\"icon\" href=\"{}\" type=\"image/png\" sizes=\"192x192\"{DARK}>",
-                    e(&i)
-                ),
+                link(&i, "image/png", &format!(" sizes=\"192x192\"{media}")),
             );
+        }
+        if adaptive_icon {
+            // Icône carrée produite (claire et sombre dans le même SVG) : lisible par Google.
+            add(
+                true,
+                link(&format!("/{}", favicon::PATH), "image/svg+xml", ""),
+            );
+        } else {
+            let dark = opt(&cfg.favicon_dark);
+            if let Some(i) = &dark {
+                add(true, link(i, kind(i), DARK));
+            }
+            if let Some(i) = opt(&cfg.favicon) {
+                add(
+                    true,
+                    link(&i, kind(&i), if dark.is_some() { LIGHT } else { "" }),
+                );
+            }
         }
     }
     let touch_dark = opt(&cfg.touch_icon_dark);

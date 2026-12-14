@@ -2515,6 +2515,8 @@ check-no-title = { $n ->
     [one] बिना शीर्षक का 1 पेज
    *[other] बिना शीर्षक के { $n } पेज
 }
+check-search-icon = साइट आइकन Google में नहीं दिखेगा
+check-search-icon-help = Google वर्गाकार आइकन दिखाता है: SVG, या 48 px या 48 के गुणज (192 px) वाली छवि
 publish-anyway = फिर भी पब्लिश करें
 
 # Back to the previous publish (5.5)

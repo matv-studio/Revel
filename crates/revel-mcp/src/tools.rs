@@ -212,7 +212,10 @@ Advanced: `accent` colors the progress line, its handle and the focus, `bar` the
 and its dark theme); Revel's controls replace the browser's on video files, YouTube and Vimeo keep their own player. A \
 file published to GitHub must stay under 100 MB (GitHub refuses larger files): compress long videos first.\n\
 - Page settings (title, description, share image, body class, theme, share type, publication date) and site settings (site name, \
-icons, organisation, RSS feeds, forms) are settings, not markup: Revel writes the `<head>`. Redirections \
+icons, organisation, RSS feeds, forms) are settings, not markup: Revel writes the `<head>`. Site icon: an SVG for the \
+light theme and one for the dark theme (any proportions) are enough; Revel publishes them as one square SVG \
+(`/assets/favicon.svg`) that switches with the browser theme and that Google can show in its results; a PNG \
+icon must be square and 48 px or a multiple of 48 (192 px) for Google. Redirections \
 (old address, with or without `?parameters`, to a new one) are a site setting: `apply_commands` with \
 `{\"cmd\": \"set_redirects\", \"redirects\": [{\"from\": \"/old/\", \"to\": \"/new/\"}]}` (the whole list); Revel writes the \
 `.htaccess` rules and a redirect page at the old address. A value that changes from page to page inside a \
@@ -726,6 +729,21 @@ fn fail(text: impl Into<String>) -> CallToolResult {
 }
 
 /// Adresse d'un nœud (son propriétaire est retrouvé dans le document).
+/// Noms des attributs de l'élément `id` (vide : élément introuvable).
+fn attr_names(d: &Site, id: &str) -> Vec<String> {
+    let mut names = Vec::new();
+    for (_, _, body) in d.owners() {
+        revel_model::ids::walk(body, &mut |n| {
+            if revel_model::ids::node_id(n) == Some(id)
+                && let Some(attrs) = n.attrs()
+            {
+                names = attrs.iter().map(|a| a.name.clone()).collect();
+            }
+        });
+    }
+    names
+}
+
 fn target_of(d: &Site, id: &str) -> Option<Target> {
     for (kind, owner, body) in d.owners() {
         let mut found = false;
@@ -1442,17 +1460,27 @@ impl Revel {
         let Some(t) = target_of(&d, &a.id) else {
             return fail(format!("No element #{}.", a.id));
         };
+        // `null` retire l'attribut (un `SetAttr` sans valeur l'écrirait vide : `tabindex`,
+        // `aria-hidden` sans valeur) ; absent : rien à retirer.
+        let present = attr_names(&d, &a.id);
         let mut commands: Vec<Command> = a
             .attributes
             .into_iter()
-            .map(|(name, value)| Command::SetAttr {
-                at: t.clone(),
-                name,
-                value,
+            .filter_map(|(name, value)| match value {
+                Some(v) => Some(Command::SetAttr {
+                    at: t.clone(),
+                    name,
+                    value: Some(v),
+                }),
+                None if present.contains(&name) => Some(Command::RemoveAttr {
+                    at: t.clone(),
+                    name,
+                }),
+                None => None,
             })
             .collect();
         if commands.is_empty() {
-            return ok("No attribute given.");
+            return ok("No attribute to change.");
         }
         let cmd = if commands.len() == 1 {
             commands.remove(0)

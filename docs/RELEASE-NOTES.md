@@ -45,6 +45,11 @@ published from Windows.
   stays.
 - **Video player colors** can use the site's colors, and its color settings are now named **Progress** and
   **Background**.
+- **Site icon in Google results.** Google only shows a square icon (an SVG, or an image of 48 px or a
+  multiple of 48). When the site icon is an SVG that is not square, or has a dark version, Revel now
+  publishes one square SVG holding both versions, which switches with the browser theme (Chrome and
+  Firefox) and which Google can show. Your files are not changed. A new check before publishing warns when
+  no icon of the home page can appear in Google. Publish your site again with 1.0.5 to update the icon.
 - **Previous / Next** links can follow a filtered list (items sharing a field value), and the tool keeps
   the filter when you change its settings.
 
@@ -55,6 +60,10 @@ published from Windows.
   with 1.0.5 to get the Revel player. macOS and Linux were not affected.
 - A site file changed outside Revel while it was open (by an assistant, a script or a sync) is no longer
   overwritten by the next edit in Revel: Revel reloads it first.
+- Assistants (MCP): `set_attributes` with `null` now removes the attribute, as described, instead of
+  writing it empty.
+- A tooltip or menu shown next to the element that opens it (Interactions › Overlay, target **Next
+  element**) no longer appears in the page while the site script loads.
 - A tooltip opened with the keyboard now closes when the focus leaves it, and closing it with the mouse no
   longer moves the focus.
 

@@ -1607,10 +1607,107 @@ fn partage_et_navigateur_du_site() {
     let out = build(&input(&s, vec![])).unwrap();
     let h = file(&out, "actu/index.html");
     assert!(
-        h.contains(r#"<link rel="icon" href="/media/icone.svg" type="image/svg+xml" media="(prefers-color-scheme: light)"><link rel="icon" href="/media/icone-sombre.png" type="image/png" media="(prefers-color-scheme: dark)">"#)
+        // Sombre d'abord, claire en dernier : Firefox ignore `media` et prend le dernier lien.
+        h.contains(r#"<link rel="icon" href="/media/icone-sombre.png" type="image/png" media="(prefers-color-scheme: dark)"><link rel="icon" href="/media/icone.svg" type="image/svg+xml" media="(prefers-color-scheme: light)">"#)
             && h.contains(r#"<link rel="apple-touch-icon" href="/media/ecran.png" media="(prefers-color-scheme: light)"><link rel="apple-touch-icon" href="/media/ecran-sombre.png" media="(prefers-color-scheme: dark)">"#),
         "{h}"
     );
+}
+
+/// Icône du site lisible par Google (D-241) : SVG non carré ou avec variante sombre en SVG →
+/// `/assets/favicon.svg` carré qui porte les deux versions, lien unique placé après les PNG ;
+/// canevas identique au site produit ; SVG déjà carré sans variante : servi tel quel.
+#[test]
+fn icone_carree_pour_google() {
+    struct Files(BTreeMap<String, String>);
+    impl AssetHooks for Files {
+        fn image(&self, a: &ImageArgs) -> Option<String> {
+            PlainAssets.image(a)
+        }
+        fn media_exists(&self, _: &str) -> bool {
+            true
+        }
+        fn share_image(&self, src: &str, base: &str) -> String {
+            PlainAssets.share_image(src, base)
+        }
+        fn read_media(&self, src: &str) -> Option<Vec<u8>> {
+            self.0.get(src).map(|s| s.clone().into_bytes())
+        }
+    }
+    let files = |list: &[(&str, &str)]| -> Arc<dyn AssetHooks> {
+        Arc::new(Files(
+            list.iter()
+                .map(|(k, v)| (k.to_string(), v.to_string()))
+                .collect(),
+        ))
+    };
+    let mono = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 281.2 219.5"><path d="M0 0h1v1z"/></svg>"#;
+    let mut s = site();
+    s.settings.seo.favicon = Some("/media/clair.svg".into());
+    s.settings.seo.favicon_dark = Some("/media/sombre.svg".into());
+    s.settings.seo.favicon_png = Some("/media/icone-192.png".into());
+    let hooks = files(&[
+        ("/media/clair.svg", mono),
+        (
+            "/media/sombre.svg",
+            &mono.replace("<path", "<path fill=\"#fff\""),
+        ),
+    ]);
+    let mut inp = input(&s, vec![]);
+    inp.hooks = hooks.clone();
+    let out = build(&inp).unwrap();
+    let svg = file(&out, "assets/favicon.svg");
+    assert!(favicon::svg_is_square(svg) == Some(true), "{svg}");
+    assert!(
+        svg.contains("prefers-color-scheme:dark") && svg.contains("fill=\"#fff\""),
+        "{svg}"
+    );
+    let h = file(&out, "index.html");
+    assert!(
+        h.contains(r#"<link rel="icon" href="/media/icone-192.png" type="image/png" sizes="192x192"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">"#),
+        "{h}"
+    );
+    assert!(
+        !h.contains("/media/clair.svg") && !h.contains("/media/sombre.svg"),
+        "{h}"
+    );
+    // Canevas : même en-tête que le site produit.
+    let ed = render_editor(
+        &inp,
+        "/",
+        &EditorOptions {
+            scripts: true,
+            ..Default::default()
+        },
+    )
+    .unwrap()
+    .unwrap();
+    assert_eq!(strip_editor_marks(&ed.html), h);
+    // SVG déjà carré, sans variante sombre : servi tel quel, rien de produit.
+    s.settings.seo.favicon_dark = None;
+    let mut inp = input(&s, vec![]);
+    inp.hooks = files(&[("/media/clair.svg", r#"<svg viewBox="0 0 10 10"></svg>"#)]);
+    let out = build(&inp).unwrap();
+    assert!(!out.files.iter().any(|f| f.path == favicon::PATH));
+    assert!(
+        file(&out, "index.html")
+            .contains(r#"<link rel="icon" href="/media/clair.svg" type="image/svg+xml">"#)
+    );
+    // SVG non carré seul : icône carrée produite.
+    let mut inp = input(&s, vec![]);
+    inp.hooks = files(&[("/media/clair.svg", mono)]);
+    let out = build(&inp).unwrap();
+    assert!(!file(&out, favicon::PATH).contains("<style"));
+    // Variante sombre en PNG : pas de SVG commun possible, liens d'origine gardés.
+    s.settings.seo.favicon_dark = Some("/media/sombre.png".into());
+    let mut inp = input(&s, vec![]);
+    inp.hooks = files(&[("/media/clair.svg", mono)]);
+    let out = build(&inp).unwrap();
+    assert!(!out.files.iter().any(|f| f.path == favicon::PATH));
+    assert!(file(&out, "index.html").contains(r#"<link rel="icon" href="/media/sombre.png" type="image/png" media="(prefers-color-scheme: dark)"><link rel="icon" href="/media/clair.svg""#));
+    // Fichiers illisibles (médias sans lecture) : comme avant.
+    let out = build(&input(&s, vec![])).unwrap();
+    assert!(!out.files.iter().any(|f| f.path == favicon::PATH));
 }
 
 /// En-tête écrit à la main (gabarit, code ajouté d'une page) : réglages du site et de la page,

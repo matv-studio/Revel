@@ -2515,6 +2515,8 @@ check-no-title = { $n ->
     [one] 1 个页面没有标题
    *[other] { $n } 个页面没有标题
 }
+check-search-icon = Google 不会显示网站图标
+check-search-icon-help = Google 显示正方形图标：SVG，或 48 px 或 48 的倍数（192 px）的图片
 publish-anyway = 仍然发布
 
 # Back to the previous publish (5.5)

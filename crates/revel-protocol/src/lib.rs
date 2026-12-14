@@ -1186,6 +1186,9 @@ pub enum CheckKind {
     HeavyImage,
     MissingAlt,
     NoTitle,
+    /// Icône du site qu'aucun moteur de recherche Google n'affichera (D-241) : ni SVG carré, ni
+    /// image carrée de 48 px ou d'un multiple de 48. `target` : première icône de l'accueil.
+    SearchIcon,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

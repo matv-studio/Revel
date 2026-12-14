@@ -2516,6 +2516,8 @@ check-no-title = { $n ->
     [one] 1 pagina zonder titel
    *[other] { $n } pagina’s zonder titel
 }
+check-search-icon = Site-icoon niet getoond door Google
+check-search-icon-help = Google toont een vierkant icoon: een SVG, of een afbeelding van 48 px of een veelvoud van 48 (192 px)
 publish-anyway = Toch publiceren
 
 # Back to the previous publish (5.5)

@@ -2608,6 +2608,8 @@ check-no-title = { $n ->
     [many] { $n } stron bez tytułu
    *[other] { $n } strony bez tytułu
 }
+check-search-icon = Ikona witryny nie jest wyświetlana przez Google
+check-search-icon-help = Google wyświetla kwadratową ikonę: SVG albo obraz o boku 48 px lub wielokrotności 48 (192 px)
 publish-anyway = Opublikuj mimo to
 
 # Back to the previous publish (5.5)

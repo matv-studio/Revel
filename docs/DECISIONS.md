@@ -4563,3 +4563,45 @@ l'ouverture, pendant une saisie ni sur une info-bulle ; réglage système respec
   de survol plus anciennes de l'interface restent à reprendre (en suspens, sans effet de bord).
 - Piège relevé : un choix exclusif observé sur ses propres classes relançait sa mise en place sans fin
   (onglet planté) ; seules les classes de ses options sont suivies.
+
+## D-241 — Icône du site lisible par Google, versions claire et sombre gardées (14/12/2026)
+
+Constat (site de l'utilisateur, 14/12) : globe générique à la place de l'icône dans les résultats de Google.
+Les deux SVG de l'icône (clair, sombre) font 281,2 × 219,5 ; Google n'affiche qu'une icône par site,
+carrée : SVG de rapport 1:1, ou image de 48 px ou d'un multiple de 48. Demande : regarder comment Framer
+et Webflow font, corriger en gardant les versions claire et sombre.
+
+- Relevé : Framer sert des PNG avec `media` clair/sombre (et l'icône tactile) ; Webflow convertit le SVG
+  en PNG, produit un 48 × 48 pour Google et sert le sombre par `media`. Firefox ignore `media` sur les
+  liens d'icône et prend le dernier (bugs Mozilla 1603885, 1790109) ; Chrome le respecte et prend le SVG
+  quel que soit l'ordre (vérifié sur Chrome 153 : seul le SVG est téléchargé). Méthode qui marche dans les
+  deux : un SVG unique qui change de couleur par `@media (prefers-color-scheme)` à l'intérieur.
+- `revel-render::favicon` : quand l'icône est un SVG non carré, ou qu'elle a une variante sombre en SVG,
+  la génération écrit `/assets/favicon.svg` (adresse stable) : carré 100 × 100, chaque version dans un
+  `<svg>` imbriqué avec son `viewBox` (centrée, proportions gardées), alternées par une règle de thème.
+  Identifiants, classes et sélecteurs des styles préfixés (`l-`, `d-`) pour que dégradés, masques et
+  styles des deux versions ne se mélangent pas. Fichiers du site non modifiés. Lus par
+  `AssetHooks::read_media` (projet, médias) ; sans lecture (essais, `PlainAssets`) : comme avant.
+- Liens : images de repli d'abord (PNG sombre, puis clair), icône principale en dernier ; une paire
+  claire/sombre sans SVG commun (variante en PNG) : sombre puis claire, pour que Firefox montre la claire.
+  Type annoncé d'après l'extension (`.ico`, `.gif`, `.webp`, `.jpg` n'étaient plus annoncés en PNG).
+- Contrôle avant publication `CheckKind::SearchIcon` : l'accueil n'a aucune icône que Google peut afficher
+  (SVG carré, image carrée multiple de 48 ; adresse extérieure supposée bonne ; pas d'icône : rien).
+  Règle en info-bulle du groupe. Instructions du MCP complétées.
+- En suspens : pas de PNG 48 px produit depuis le SVG (il faudrait un moteur de rendu SVG) ; Safari ne lit
+  pas les SVG d'icône et prend le PNG de repli.
+
+## D-242 — Surimpression sur l'élément suivant cachée avant le script (14/12/2026)
+
+Barre des langages du site MATV refaite en info-bulle par segment (demande du 14/12 : « que le hover
+réagisse à chaque section séparément, comme GitHub »), avec l'interaction de l'interface (survol ›
+surimpression près du déclencheur, cible « élément suivant », cible par défaut proposée par le panneau).
+Défaut relevé : une surimpression visée par un identifiant ou une classe est cachée dès l'affichage
+(`.rv-js #x:not(.rv-ov-open)`, D-212), pas une cible `next` : chaque info-bulle s'affichait dans la page
+le temps que le script arrive (et restait affichée si le style de l'élément pose un `display`, qui
+l'emporte sur celui des `popover`). `actions::overlay_targets` cache aussi `[data-revel-on="…"]+*` pour
+une règle dont la cible est `next` (valeur décodée des entités, écrite en chaîne CSS). Pas de nouvel outil :
+boucle de collection, styles reliés aux champs et interaction de survol suffisent pour ce genre de barre.
+- Relevé en faisant la barre par l'assistant (MCP) : `set_attributes` avec `null` écrivait l'attribut
+  vide (`tabindex`, `aria-hidden` sans valeur) au lieu de le retirer, comme le promet sa description.
+  `null` donne maintenant `RemoveAttr` (attribut absent : ignoré). Essai : `search-e2e.mjs`.

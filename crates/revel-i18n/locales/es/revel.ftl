@@ -2517,6 +2517,8 @@ check-no-title = { $n ->
     [one] 1 página sin título
    *[other] { $n } páginas sin título
 }
+check-search-icon = Icono del sitio no mostrado por Google
+check-search-icon-help = Google muestra un icono cuadrado: un SVG o una imagen de 48 px o un múltiplo de 48 (192 px)
 publish-anyway = Publicar de todos modos
 
 # Back to the previous publish (5.5)

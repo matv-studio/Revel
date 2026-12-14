@@ -311,7 +311,11 @@ try {
     await p.waitForSelector('.check-group');
     const groups = await p.$$eval('.check-group', (l) => l.map((e) => e.dataset.check));
     check('médias lourds : non signalés à la publication quand le réglage est coupé (ajouts du mode simple annulés)',
-      gone && groups.length === 3 && !groups.includes('heavy-image'), groups.join(','));
+      gone && groups.length === 4 && !groups.includes('heavy-image'), groups.join(','));
+    // Icône que Google n'affichera pas (D-241) : groupe à part, règle en info-bulle.
+    const icon = await p.$eval('.check-group[data-check="search-icon"] summary', (e) => [e.textContent.trim(), e.title]).catch(() => null);
+    check('avant de publier : icône du site non affichée par Google signalée, règle (carré, 48 px) en info-bulle',
+      icon && /Google/.test(icon[0]) && /48/.test(icon[1]), JSON.stringify(icon));
     await p.keyboard.press('Escape');
     await p.click('.view-tab--icon');
     await p.waitForSelector('.settings-classes');

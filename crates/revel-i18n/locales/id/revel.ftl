@@ -2515,6 +2515,8 @@ check-no-title = { $n ->
     [one] 1 halaman tanpa judul
    *[other] { $n } halaman tanpa judul
 }
+check-search-icon = Ikon situs tidak ditampilkan Google
+check-search-icon-help = Google menampilkan ikon persegi: SVG, atau gambar 48 px atau kelipatan 48 (192 px)
 publish-anyway = Tetap terbitkan
 
 # Back to the previous publish (5.5)

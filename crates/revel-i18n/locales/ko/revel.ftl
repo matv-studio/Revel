@@ -2515,6 +2515,8 @@ check-no-title = { $n ->
     [one] 제목이 없는 페이지 1개
    *[other] 제목이 없는 페이지 { $n }개
 }
+check-search-icon = 사이트 아이콘이 Google에 표시되지 않음
+check-search-icon-help = Google은 정사각형 아이콘을 표시합니다: SVG 또는 48px나 48의 배수(192px) 이미지
 publish-anyway = 그래도 게시
 
 # Back to the previous publish (5.5)

@@ -2600,6 +2600,8 @@ check-no-title = { $n ->
     [many] { $n } страниц без заголовка
    *[other] { $n } страницы без заголовка
 }
+check-search-icon = Значок сайта не показывается в Google
+check-search-icon-help = Google показывает квадратный значок: SVG или изображение 48 px либо кратное 48 (192 px)
 publish-anyway = Всё равно опубликовать
 
 # Back to the previous publish (5.5)

@@ -1,5 +1,6 @@
 //! Contrôles avant publication (5.4), sur le site généré : liens internes cassés, images trop
-//! lourdes, images sans texte alternatif, pages sans titre.
+//! lourdes, images sans texte alternatif, pages sans titre, icône du site que Google n'affichera
+//! pas (D-241).
 
 use revel_protocol::{CheckKind, SiteCheck};
 use std::collections::{BTreeSet, HashSet};
@@ -187,6 +188,22 @@ fn exists(all: &HashSet<String>, p: &str) -> bool {
         || all.contains(&format!("{p}.html"))
 }
 
+/// Icône que Google peut afficher dans ses résultats : SVG carré, ou image carrée de 48 px ou
+/// d'un multiple de 48. Adresse extérieure : non vérifiable, supposée bonne.
+fn search_icon(out: &Path, page_dir: &str, href: &str) -> bool {
+    let Some(t) = local_target(page_dir, href) else {
+        return !href.trim().is_empty() && !href.trim_start().starts_with('#');
+    };
+    let path = out.join(&t);
+    if t.to_ascii_lowercase().ends_with(".svg") {
+        return std::fs::read_to_string(&path)
+            .ok()
+            .and_then(|s| revel_render::favicon::svg_is_square(&s))
+            .unwrap_or(false);
+    }
+    image::image_dimensions(&path).is_ok_and(|(w, h)| w == h && w >= 48 && w % 48 == 0)
+}
+
 /// Contrôles du site généré dans `out`.
 pub(crate) fn check_site(out: &Path) -> Vec<SiteCheck> {
     let mut list = Vec::new();
@@ -228,8 +245,22 @@ pub(crate) fn check_site(out: &Path) -> Vec<SiteCheck> {
             title = Some(!content.is_empty());
         }
         let mut found = Vec::new();
+        // Icônes de l'accueil : Google lit celles de la page d'accueil du domaine.
+        let mut icons: Vec<String> = Vec::new();
         for (name, attrs) in tags(&html) {
             match name.as_str() {
+                "link" if rel.as_str() == "index.html" => {
+                    let r = attr(attrs, "rel").unwrap_or_default().to_ascii_lowercase();
+                    if r.split_whitespace().any(|t| {
+                        matches!(
+                            t,
+                            "icon" | "apple-touch-icon" | "apple-touch-icon-precomposed"
+                        )
+                    }) && let Some(href) = attr(attrs, "href")
+                    {
+                        icons.push(href);
+                    }
+                }
                 "meta" => {
                     if attr(attrs, "http-equiv").is_some_and(|v| v.eq_ignore_ascii_case("refresh"))
                     {
@@ -277,6 +308,14 @@ pub(crate) fn check_site(out: &Path) -> Vec<SiteCheck> {
         // Page de redirection : rien à contrôler.
         if redirect {
             continue;
+        }
+        if !icons.is_empty() && !icons.iter().any(|h| search_icon(out, &page_dir, h)) {
+            found.push(SiteCheck {
+                kind: CheckKind::SearchIcon,
+                page: url.clone(),
+                target: icons[0].clone(),
+                size: 0,
+            });
         }
         if title != Some(true) {
             push(
@@ -344,6 +383,65 @@ mod tests {
             "{c:?}"
         );
         assert_eq!(c[3].size, HEAVY + 1);
+    }
+
+    #[test]
+    fn icone_pour_google() {
+        let d = tempfile::tempdir().unwrap();
+        let w = |p: &str, c: &[u8]| {
+            let f = d.path().join(p);
+            std::fs::create_dir_all(f.parent().unwrap()).unwrap();
+            std::fs::write(f, c).unwrap();
+        };
+        let png = |side_w: u32, side_h: u32| {
+            let mut b = Vec::new();
+            image::RgbaImage::new(side_w, side_h)
+                .write_to(&mut std::io::Cursor::new(&mut b), image::ImageFormat::Png)
+                .unwrap();
+            b
+        };
+        let page = |links: &str| format!("<html><head><title>A</title>{links}</head></html>");
+        let icon_checks = |d: &std::path::Path| -> Vec<String> {
+            check_site(d)
+                .into_iter()
+                .filter(|c| c.kind == CheckKind::SearchIcon)
+                .map(|c| c.target)
+                .collect()
+        };
+        w("m/large.svg", br#"<svg viewBox="0 0 281.2 219.5"></svg>"#);
+        w("m/carre.svg", br#"<svg viewBox="0 0 10 10"></svg>"#);
+        w("m/i180.png", &png(180, 180));
+        w("m/i192.png", &png(192, 192));
+        w("m/i96x48.png", &png(96, 48));
+        // Aucune icône conforme : signalé, avec la première.
+        w(
+            "index.html",
+            page(r#"<link rel="icon" href="/m/large.svg" media="(prefers-color-scheme: light)"><link rel="apple-touch-icon" href="/m/i180.png"><link rel="icon" href="/m/i96x48.png">"#).as_bytes(),
+        );
+        assert_eq!(icon_checks(d.path()), ["/m/large.svg"]);
+        // Une seule conforme suffit (PNG 192, SVG carré, adresse extérieure).
+        for ok in [
+            r#"<link rel="icon" href="/m/large.svg"><link rel="icon" href="m/i192.png">"#,
+            r#"<link rel="shortcut icon" href="/m/carre.svg">"#,
+            r#"<link rel="icon" href="https://cdn.example/i.png">"#,
+        ] {
+            w("index.html", page(ok).as_bytes());
+            assert!(icon_checks(d.path()).is_empty(), "{ok}");
+        }
+        // Fichier absent : signalé. Sans icône : rien (pas d'icône réglée).
+        w(
+            "index.html",
+            page(r#"<link rel="icon" href="/m/absente.png">"#).as_bytes(),
+        );
+        assert_eq!(icon_checks(d.path()), ["/m/absente.png"]);
+        w("index.html", page("").as_bytes());
+        assert!(icon_checks(d.path()).is_empty());
+        // Seule la page d'accueil compte.
+        w(
+            "a/index.html",
+            page(r#"<link rel="icon" href="/m/large.svg">"#).as_bytes(),
+        );
+        assert!(icon_checks(d.path()).is_empty());
     }
 
     #[test]

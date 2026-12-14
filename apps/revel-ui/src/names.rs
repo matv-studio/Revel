@@ -213,8 +213,44 @@ const BASE_NAMES: &[(&str, &str)] = &[
     ("tabs-panel", "tabs-panel"),
     ("tabs-bar", "tabs-bar"),
     ("dragzone", "insert-dragzone"),
+    // Recherche (D-237) et ses parties, calques ordinaires.
+    ("search", "insert-search-tool"),
+    ("search-open", "search-part-open"),
+    ("search-panel", "search-part-panel"),
+    ("search-field", "search-part-field"),
+    ("search-input", "search-part-input"),
+    ("search-key", "search-part-key"),
+    ("search-count", "search-part-count"),
+    ("search-prev", "search-part-prev"),
+    ("search-next", "search-part-next"),
+    ("search-results", "search-part-results"),
+    ("search-group", "search-part-group"),
+    ("search-result", "search-part-result"),
+    ("search-result-title", "search-part-result-title"),
+    ("search-result-excerpt", "search-part-result-excerpt"),
+    ("search-section", "search-part-section"),
+    ("search-empty", "search-part-empty"),
     // Texte dans une ligne (D-217) : « Text », comme un paragraphe ; posé par les calques.
     ("text-span", "el-p"),
+];
+
+/// Parties de la recherche (`data-revel-part`), nommées dans les calques.
+const SEARCH_PARTS: &[&str] = &[
+    "open",
+    "panel",
+    "field",
+    "input",
+    "key",
+    "count",
+    "prev",
+    "next",
+    "results",
+    "group",
+    "result",
+    "result-title",
+    "result-excerpt",
+    "section",
+    "empty",
 ];
 
 /// Classes d'un élément pour son nom : sans classe, sa nature (`@switch`) s'il en a une.
@@ -227,6 +263,15 @@ pub fn with_base(class: String, attrs: &[revel_model::Attr]) -> String {
     }
     if !class.trim().is_empty() {
         return class;
+    }
+    // Partie de la recherche (D-237) : nommée par son rôle (champ, résultat…).
+    if let Some(p) = attrs
+        .iter()
+        .find(|a| a.name == revel_model::PART_ATTR)
+        .and_then(|a| a.value.as_deref())
+        .filter(|p| SEARCH_PARTS.contains(p))
+    {
+        return format!("@search-{p}");
     }
     attrs
         .iter()
@@ -358,6 +403,11 @@ pub fn canvas_labels(ui: Ui) -> serde_json::Value {
         "@cms-field".to_string(),
         ui.now("insert-cms-field", &[]).into(),
     );
+    // Recherche (D-237) : nommée par sa marque.
+    map.insert(
+        "@search".to_string(),
+        ui.now("insert-search-tool", &[]).into(),
+    );
     serde_json::json!({
         "type": "labels",
         "tags": map,
@@ -409,6 +459,7 @@ pub fn tool_icon(base: &str) -> Option<AnyView> {
         "prevnext" => icons::prevnext(),
         "hscroll" => icons::hscroll(),
         "dragzone" => icons::dragzone(),
+        "search" => icons::search(),
         _ => return None,
     })
 }

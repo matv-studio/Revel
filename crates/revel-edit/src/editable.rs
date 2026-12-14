@@ -291,6 +291,15 @@ impl Ctx {
         {
             return true;
         }
+        // Texte cherché d'un contenu de liste (outil « Search », D-237) : écrit par l'outil
+        // (`item | search_text('title,description')`).
+        if name == revel_model::search::TEXT
+            && let Some((h, t)) = e.split_once('|')
+            && t.trim().starts_with("search_text(")
+            && revel_model::valid_prop_name(h.trim())
+        {
+            return true;
+        }
         // Étiquettes d'un élément filtré : valeurs d'un champ liste (`x | join(' ')`).
         if name == "data-revel-tags"
             && let Some((h, t)) = e.split_once('|')

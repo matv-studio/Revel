@@ -32,7 +32,9 @@ pub(crate) const UI_LANGS: &[(&str, &str)] = &[
 pub(crate) const SITE_LANGS: &[(&str, &str)] = UI_LANGS;
 
 /// Couleurs proposées (une seule est utilisée à la fois).
-const PRESETS: &[&str] = &["#3D7EFF", "#7C5CFF", "#1F9D6B", "#E8890C", "#E5487A"];
+const PRESETS: &[&str] = &[
+    "#494A6A", "#3D7EFF", "#7C5CFF", "#1F9D6B", "#E8890C", "#E5487A",
+];
 
 /// Parties des réglages de Revel : (clé, titre, présentation).
 const PARTS: &[(&str, &str, &str)] = &[
@@ -329,7 +331,7 @@ fn General() -> impl IntoView {
                         {PRESETS.iter().map(|c| {
                             let c: &'static str = c;
                             view! {
-                                <button role="radio" class="swatch" class:is-on=move || accent().as_deref() == Some(c)
+                                <button role="radio" class="swatch" class:is-on=move || accent().is_some_and(|a| a.eq_ignore_ascii_case(c))
                                     style:background=c aria-label=c title=c
                                     on:click=move |_| update(ui, &|s| s.accent = Some(c.to_string()))></button>
                             }

@@ -100,11 +100,24 @@ pub fn Cms() -> impl IntoView {
 /// Panneau posé par-dessus sa colonne (paramètres d'une page, détails d'un média) : suit la
 /// place de la colonne ou de la fenêtre flottante qui le porte (largeur changée à la poignée,
 /// fenêtre redimensionnée), tant qu'il est ouvert (D-221). `rect` : gauche, haut, largeur, hauteur.
-pub(crate) fn follow_host(el: &web_sys::Element, rect: RwSignal<Option<(f64, f64, f64, f64)>>) {
+/// Posé sur une colonne, il en est un état (`kind`) : la colonne prend la largeur retenue pour lui
+/// et reprend la sienne à la fermeture, en glissant (D-239).
+pub(crate) fn follow_host(
+    el: &web_sys::Element,
+    rect: RwSignal<Option<(f64, f64, f64, f64)>>,
+    kind: &'static str,
+) {
     use wasm_bindgen::JsCast;
     let Some(host) = el.closest(".dock-col, .dock-float").ok().flatten() else {
         return;
     };
+    if let Some(dock) = use_context::<crate::dock::Dock>() {
+        match host.get_attribute("data-col").as_deref() {
+            Some("left") => dock.overlay(crate::dock::Side::Left, kind),
+            Some("right") => dock.overlay(crate::dock::Side::Right, kind),
+            _ => {}
+        }
+    }
     let measure = {
         let host = host.clone();
         move || {

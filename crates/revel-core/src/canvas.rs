@@ -30,8 +30,9 @@ fn canvas_script() -> &'static str {
     static S: std::sync::OnceLock<String> = std::sync::OnceLock::new();
     S.get_or_init(|| {
         format!(
-            "window.__revelPlayer=(function(){{\n{}\nreturn {{skinOf:skinOf,skinned:skinned,plCss:plCss}};}})();\n{CANVAS_JS}",
-            revel_render::actions::PLAYER
+            "window.__revelPlayer=(function(){{\n{}\nreturn {{skinOf:skinOf,skinned:skinned,plCss:plCss}};}})();\n{}{CANVAS_JS}",
+            revel_render::actions::PLAYER,
+            revel_render::search::canvas_script()
         )
     })
 }
@@ -772,6 +773,25 @@ impl Core {
                 c.environment.clone(),
             )
         };
+        // Recherche (D-237) : script de l'aperçu et index des pages (construit à la demande pour
+        // l'aperçu des résultats dans le canevas).
+        if path == revel_render::search::URL {
+            return Ok(Some(CanvasResponse::ok(
+                "text/javascript; charset=utf-8",
+                revel_render::search::script().into_bytes(),
+            )));
+        }
+        if let Some(rel) = path
+            .strip_prefix("/assets/search-")
+            .filter(|r| r.ends_with(".json"))
+            .map(|r| format!("assets/search-{r}"))
+        {
+            let file = self.with_project(&site, |p| Ok(p.built_file(&rel, &environment)?))?;
+            return Ok(Some(CanvasResponse::ok(
+                "application/json; charset=utf-8",
+                file.unwrap_or_else(|| b"{\"pages\":[]}".to_vec()),
+            )));
+        }
         // Feuille de style du modèle.
         let sheet = self.with_project(&site, |p| {
             Ok(p.site

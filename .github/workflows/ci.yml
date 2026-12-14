@@ -376,6 +376,22 @@ jobs:
           sleep 2
           echo "## Édition du texte" >> "$GITHUB_STEP_SUMMARY"
           node tools/text-e2e.mjs http://127.0.0.1:8170 http://127.0.0.1:8196 captures-ecarts/texte | tee -a "$GITHUB_STEP_SUMMARY"
+      # Outil Search (D-237) : assistant, panneau, site construit (index, clavier, filtres, liste, page) ;
+      # puis mouvement de l'interface (D-239, D-240) sur le même site.
+      - name: Recherche et mouvement, de bout en bout
+        shell: bash
+        env:
+          REVEL_NO_DEMO: "1"
+          REVEL_MCP_TOKEN: essai-e2e-0123456789abcdef0123456789abcdef
+        run: |
+          target/release/revel new recherche-essai --name "Docs essai" --template docs
+          export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
+          REVEL_MODELS=/nonexistent target/release/revel canvas-serve recherche-essai --port 8177 --bridge --mcp-port 8178 > pont-recherche.log 2>&1 &
+          sleep 2
+          echo "## Recherche" >> "$GITHUB_STEP_SUMMARY"
+          REVEL_E2E_MCP=http://127.0.0.1:8178/mcp node tools/search-e2e.mjs http://127.0.0.1:8170 http://127.0.0.1:8177 "$PWD/recherche-essai" "$PWD/target/release/revel$(test "$RUNNER_OS" = Windows && echo .exe)" captures-ecarts/recherche | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "## Mouvement" >> "$GITHUB_STEP_SUMMARY"
+          node tools/motion-e2e.mjs http://127.0.0.1:8170 http://127.0.0.1:8177 captures-ecarts/mouvement | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Captures en écart
         if: failure()
         uses: actions/upload-artifact@v7

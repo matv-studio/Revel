@@ -1270,7 +1270,7 @@ pub fn Pages() -> impl IntoView {
             {move || settings.get().map(|id| {
                 // Suit la colonne qui le porte (largeur réglée à sa poignée, D-221).
                 if let Some(el) = root.get_untracked() {
-                    crate::panels::follow_host(&el, rect);
+                    crate::panels::follow_host(&el, rect, "page-settings");
                 }
                 view! {
                 <div class="page-settings-overlay" style=move || rect.get().map(|(x, y, w, h)| format!("left:{x}px;top:{y}px;width:{w}px;height:{h}px")).unwrap_or_default()>

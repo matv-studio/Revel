@@ -267,7 +267,10 @@ fn filter_fields(c: &revel_protocol::CmsCollection) -> Vec<(String, String)> {
 }
 
 /// Boutons qu'un champ donne (clé, libellé), d'après les contenus de la collection.
-fn field_buttons(c: &revel_protocol::CmsCollection, field: &str) -> Vec<(String, String)> {
+pub(crate) fn field_buttons(
+    c: &revel_protocol::CmsCollection,
+    field: &str,
+) -> Vec<(String, String)> {
     let options = c
         .fields
         .iter()

@@ -317,7 +317,9 @@
   };
   const plainLabel = (el, inst) => {
     if (inst) return "\u25C6 " + instName(inst);
-    const cls = typeof el.className === "string" ? el.className.trim().split(/\s+/).filter(Boolean) : [];
+    // Classes d'état posées par les scripts du site ou le canevas (`is-open`, `is-searching`,
+    // `rv-hide`…) : pas un nom.
+    const cls = typeof el.className === "string" ? el.className.trim().split(/\s+/).filter((c) => c && !/^(is|rv)-/.test(c)) : [];
     if (cls.length) {
       const main = cls.filter((c) => c.startsWith(cls[0])).pop() || cls[0];
       const h = main.split(/[-_]+/).filter(Boolean).join(" ");
@@ -327,6 +329,8 @@
     // Outil « Champ CMS » (D-196) : nom de l'outil, pas celui de sa balise.
     const base = el.getAttribute && el.getAttribute("data-revel-base");
     if (base === "cms-field" && tagNames && tagNames["@cms-field"]) return tagNames["@cms-field"];
+    // Recherche (D-237) : nom de l'outil.
+    if (base === "search" && tagNames && tagNames["@search"]) return tagNames["@search"];
     return tagNames ? tagNames[t] || otherName || t : t;
   };
 
@@ -581,7 +585,20 @@
     });
   };
 
+  // Recherche (D-237) : résultats des mots d'aperçu (`data-revel-search-preview`) dessinés avec
+  // l'index du site, sans effet ; refaits quand l'élément ou ses réglages changent.
+  const SRCH = window.__revelSearch;
+  const drawSearch = () => {
+    if (!SRCH) return;
+    for (const el of document.querySelectorAll("[data-revel-search]")) {
+      const key = [...el.attributes].filter((a) => a.name.startsWith("data-revel-search")).map((a) => a.name + "=" + a.value).join("|");
+      if (el.__rvSearchKey === key) continue;
+      el.__rvSearchKey = key;
+      SRCH.preview(el).then(() => { showSearches(); redraw(); });
+    }
+  };
   const draw = () => {
+    drawSearch();
     drawSkins();
     drawDim();
     drawSpacing();
@@ -943,9 +960,21 @@
     // Contenu du volet qui apparaît en fondu (styles du site) : cadres redessinés après.
     if (moved) for (const t of [120, 500, 900]) setTimeout(redraw, t);
   };
+  // Recherche (D-237) : résultats (et fenêtre de l'allure « Window ») montrés dans le canevas quand
+  // l'outil ou une de ses parties est choisi, ou que des mots d'aperçu sont réglés ; sinon repliés,
+  // comme sur le site, pour ne pas couvrir les éléments au-dessous.
+  const showSearches = () => {
+    for (const r of document.querySelectorAll("[data-revel-search]")) {
+      const on = !!(selected && r.contains(selected)) || !!r.getAttribute("data-revel-search-preview");
+      const site = r.getAttribute("data-revel-search") === "site";
+      r.classList.toggle("is-searching", site && on);
+      r.classList.toggle("is-open", on && r.getAttribute("data-revel-search-look") === "window");
+    }
+  };
   const select = (el, notify, inst, add) => {
     openAround(el);
     selected = el;
+    showSearches();
     selectedInst = el ? inst || null : null;
     if (!add) extra = [];
     sendComputed();
@@ -2877,6 +2906,7 @@
       const again = findId(selId);
       selected = again.el;
       selectedInst = again.inst;
+      showSearches();
       redraw();
       sendPreviews();
       // Textes de la sélection relus après la mise à jour (champ CMS remplacé sur une utilisation :

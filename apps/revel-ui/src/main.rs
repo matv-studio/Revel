@@ -59,6 +59,7 @@ mod publish;
 mod publishbar;
 mod readable;
 mod richtext;
+mod search;
 mod seoview;
 mod settings;
 mod setup;
@@ -473,10 +474,19 @@ fn apply_settings(s: &AppSettings) {
             Some(c) if c.len() == 7 && c.starts_with('#') => {
                 let _ = style.set_property("--accent", c);
                 let _ = style.set_property("--accent-ink", accent_ink(c));
+                // Traits et textes relevés à 3,6:1 contre le fond de chaque thème (comme Cleis).
+                let _ = style.set_property("--accent-line-on-dark", &accent_line(c, BG_DARK));
+                let _ = style.set_property("--accent-line-on-light", &accent_line(c, BG_LIGHT));
             }
             _ => {
-                let _ = style.remove_property("--accent");
-                let _ = style.remove_property("--accent-ink");
+                for p in [
+                    "--accent",
+                    "--accent-ink",
+                    "--accent-line-on-dark",
+                    "--accent-line-on-light",
+                ] {
+                    let _ = style.remove_property(p);
+                }
             }
         }
     }
@@ -484,7 +494,31 @@ fn apply_settings(s: &AppSettings) {
 
 /// Texte lisible sur la couleur d'accent (noir ou blanc selon la luminance relative).
 fn accent_ink(hex: &str) -> &'static str {
-    let c = |i: usize| u8::from_str_radix(&hex[i..i + 2], 16).unwrap_or(0) as f32 / 255.0;
+    if luminance(rgb_of(hex)) > 0.4 {
+        "#111111"
+    } else {
+        "#ffffff"
+    }
+}
+
+/// Fonds de l'application (`--bg` de tokens.css : `--gray-900` sombre, `--gray-100` clair).
+const BG_DARK: &str = "#191919";
+const BG_LIGHT: &str = "#efefef";
+/// Contraste des traits et textes d'accent contre le fond (Cleis D-99 : au-dessus du plancher
+/// 3:1 de WCAG 1.4.11, pour que le mélange à 72 % et le focus sur les surfaces surélevées passent).
+const MIN_ACCENT_CONTRAST: f32 = 3.6;
+
+fn rgb_of(hex: &str) -> [f32; 3] {
+    let c = |i: usize| {
+        hex.get(i..i + 2)
+            .and_then(|h| u8::from_str_radix(h, 16).ok())
+            .unwrap_or(0) as f32
+            / 255.0
+    };
+    [c(1), c(3), c(5)]
+}
+
+fn luminance([r, g, b]: [f32; 3]) -> f32 {
     let lin = |v: f32| {
         if v <= 0.04045 {
             v / 12.92
@@ -492,8 +526,84 @@ fn accent_ink(hex: &str) -> &'static str {
             ((v + 0.055) / 1.055).powf(2.4)
         }
     };
-    let l = 0.2126 * lin(c(1)) + 0.7152 * lin(c(3)) + 0.0722 * lin(c(5));
-    if l > 0.4 { "#111111" } else { "#ffffff" }
+    0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+}
+
+fn contrast(a: [f32; 3], b: [f32; 3]) -> f32 {
+    let (x, y) = (luminance(a), luminance(b));
+    (x.max(y) + 0.05) / (x.min(y) + 0.05)
+}
+
+fn to_hsl([r, g, b]: [f32; 3]) -> [f32; 3] {
+    let (max, min) = (r.max(g).max(b), r.min(g).min(b));
+    let l = (max + min) / 2.0;
+    if max == min {
+        return [0.0, 0.0, l];
+    }
+    let d = max - min;
+    let s = if l > 0.5 {
+        d / (2.0 - max - min)
+    } else {
+        d / (max + min)
+    };
+    let h = if max == r {
+        (g - b) / d + if g < b { 6.0 } else { 0.0 }
+    } else if max == g {
+        (b - r) / d + 2.0
+    } else {
+        (r - g) / d + 4.0
+    };
+    [h / 6.0, s, l]
+}
+
+fn from_hsl([h, s, l]: [f32; 3]) -> [f32; 3] {
+    if s == 0.0 {
+        return [l, l, l];
+    }
+    let q = if l < 0.5 {
+        l * (1.0 + s)
+    } else {
+        l + s - l * s
+    };
+    let p = 2.0 * l - q;
+    let f = |mut t: f32| {
+        if t < 0.0 {
+            t += 1.0;
+        }
+        if t > 1.0 {
+            t -= 1.0;
+        }
+        if t < 1.0 / 6.0 {
+            p + (q - p) * 6.0 * t
+        } else if t < 0.5 {
+            q
+        } else if t < 2.0 / 3.0 {
+            p + (q - p) * (2.0 / 3.0 - t) * 6.0
+        } else {
+            p
+        }
+    };
+    [f(h + 1.0 / 3.0), f(h), f(h - 1.0 / 3.0)]
+}
+
+/// Accent des traits et textes : même teinte et saturation, clarté éloignée du fond jusqu'au
+/// contraste voulu (une couleur sombre et sourde reste lisible sur le thème sombre).
+fn accent_line(hex: &str, bg: &str) -> String {
+    let (c, bg) = (rgb_of(hex), rgb_of(bg));
+    let mut out = c;
+    if contrast(c, bg) < MIN_ACCENT_CONTRAST {
+        let darker = luminance(bg) > 0.18;
+        let mut h = to_hsl(c);
+        for _ in 0..200 {
+            h[2] = (h[2] + if darker { -0.005 } else { 0.005 }).clamp(0.0, 1.0);
+            out = from_hsl(h);
+            if contrast(out, bg) >= MIN_ACCENT_CONTRAST || h[2] <= 0.0 || h[2] >= 1.0 {
+                break;
+            }
+        }
+    }
+    let b = |v: f32| (v.clamp(0.0, 1.0) * 255.0).round() as u8;
+    format!("#{:02x}{:02x}{:02x}", b(out[0]), b(out[1]), b(out[2]))
 }
 
 #[component]
@@ -1039,5 +1149,22 @@ fn UndoButtons() -> impl IntoView {
                 prop:disabled=move || !state.with(|s| s.as_ref().is_some_and(|s| s.can_redo))
                 on:click=move |_| run(true)>{icons::redo()}</button>
         </div>
+    }
+}
+
+#[cfg(test)]
+mod accent_tests {
+    use super::*;
+
+    #[test]
+    fn accent_releve_sur_le_theme_sombre_seulement() {
+        // Accent par défaut (celui de Cleis) : relevé à 3,6:1 sur le fond sombre, gardé sur le clair.
+        let dark = accent_line("#494a6a", BG_DARK);
+        assert_ne!(dark, "#494a6a");
+        assert!(contrast(rgb_of(&dark), rgb_of(BG_DARK)) >= MIN_ACCENT_CONTRAST);
+        assert_eq!(accent_line("#494a6a", BG_LIGHT), "#494a6a");
+        // Un accent déjà lisible n'est pas touché.
+        assert_eq!(accent_line("#3d7eff", BG_DARK), "#3d7eff");
+        assert_eq!(accent_ink("#494a6a"), "#ffffff");
     }
 }

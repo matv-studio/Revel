@@ -173,6 +173,14 @@ pub struct Layout {
     /// Ressources à trois vues (D-209).
     #[serde(default)]
     pub individual_assets: bool,
+    /// Largeurs retenues par état d'une colonne (D-239) : panneaux montrés
+    /// (`"right:styles"`, `"left:layers+pages"`) ou volet ouvert par-dessus
+    /// (`"left:page-settings"`). Un état sans largeur retenue garde celle de la colonne.
+    #[serde(default)]
+    pub widths: std::collections::BTreeMap<String, f64>,
+    /// Taille retenue de la fenêtre flottante de chaque panneau (D-239).
+    #[serde(default)]
+    pub float_sizes: std::collections::BTreeMap<String, (f64, f64)>,
 }
 
 /// Révision actuelle : 1 = panneaux CMS et Variables fermés par défaut (0.5, la vue CMS
@@ -241,6 +249,22 @@ impl Default for Layout {
             next: 4,
             revision: REVISION,
             individual_assets: true,
+            widths: Default::default(),
+            float_sizes: Default::default(),
+        }
+    }
+}
+
+/// Taille par défaut d'une fenêtre flottante.
+pub const FLOAT_SIZE: (f64, f64) = (300.0, 420.0);
+/// États retenus au plus (au-delà, les premiers dans l’ordre des clés sont oubliés).
+const MAX_STATES: usize = 48;
+
+impl Side {
+    fn key(self) -> &'static str {
+        match self {
+            Side::Left => "left",
+            Side::Right => "right",
         }
     }
 }
@@ -408,12 +432,13 @@ impl Layout {
             }
             Drop::Float { x, y } => {
                 let g = self.new_group(p, 1.0);
+                let (w, h) = self.float_size(p);
                 self.floats.push(Float {
                     group: g,
                     x: x.max(0.0),
                     y: y.max(0.0),
-                    w: 300.0,
-                    h: 420.0,
+                    w,
+                    h,
                 });
             }
         }
@@ -437,19 +462,97 @@ impl Layout {
     }
 
     /// Ressources en trois panneaux séparés (`true`) ou en un panneau à trois vues (D-209).
-    /// Largeur par défaut d'une colonne (double-clic sur sa poignée) : celle de la disposition par
-    /// défaut ; colonne de gauche avec les ressources en un seul panneau : celle de droite.
-    pub fn reset_width(&mut self, side: Side) {
+    /// Largeur par défaut d'une colonne : celle de la disposition par défaut ; colonne de gauche
+    /// avec les ressources en un seul panneau : celle de droite.
+    pub fn default_width(&self, side: Side) -> f64 {
         let d = Layout::default();
         match side {
-            Side::Left => {
-                self.left_w = if self.individual_assets {
-                    d.left_w
-                } else {
-                    d.right_w
-                }
+            Side::Left if self.individual_assets => d.left_w,
+            _ => d.right_w,
+        }
+    }
+
+    /// État d'une colonne (D-239) : volet ouvert par-dessus (`overlay`), sinon panneaux montrés
+    /// (onglets actifs de ses groupes, dans l'ordre alphabétique).
+    pub fn state_key(&self, side: Side, overlay: Option<&str>) -> String {
+        match overlay {
+            Some(o) => format!("{}:{o}", side.key()),
+            None => {
+                let col = match side {
+                    Side::Left => &self.left,
+                    Side::Right => &self.right,
+                };
+                let mut tabs: Vec<&str> = col.iter().map(|g| g.active.name()).collect();
+                tabs.sort_unstable();
+                format!("{}:{}", side.key(), tabs.join("+"))
             }
-            Side::Right => self.right_w = d.right_w,
+        }
+    }
+
+    /// Largeur de la colonne dans son état : celle retenue pour cet état, sinon la dernière réglée.
+    pub fn width_of(&self, side: Side, overlay: Option<&str>) -> f64 {
+        let base = match side {
+            Side::Left => self.left_w,
+            Side::Right => self.right_w,
+        };
+        self.widths
+            .get(&self.state_key(side, overlay))
+            .copied()
+            .unwrap_or(base)
+            .clamp(MIN_COL, MAX_COL)
+    }
+
+    /// Largeur réglée à la poignée : retenue pour l'état ; sans volet, aussi largeur de la colonne
+    /// (reprise par les états qui n'ont pas la leur).
+    pub fn set_width(&mut self, side: Side, overlay: Option<&str>, w: f64) {
+        let w = w.clamp(MIN_COL, MAX_COL);
+        let key = self.state_key(side, overlay);
+        self.widths.remove(&key);
+        self.widths.insert(key, w);
+        if overlay.is_none() {
+            match side {
+                Side::Left => self.left_w = w,
+                Side::Right => self.right_w = w,
+            }
+        }
+        while self.widths.len() > MAX_STATES {
+            let Some(k) = self.widths.keys().next().cloned() else {
+                break;
+            };
+            self.widths.remove(&k);
+        }
+    }
+
+    /// Double-clic sur la poignée : largeur par défaut de la colonne pour l'état montré.
+    pub fn reset_width(&mut self, side: Side, overlay: Option<&str>) {
+        let d = self.default_width(side);
+        self.set_width(side, overlay, d);
+    }
+
+    /// Taille de la fenêtre flottante d'un panneau : retenue, sinon par défaut.
+    pub fn float_size(&self, p: PanelId) -> (f64, f64) {
+        self.float_sizes
+            .get(p.name())
+            .copied()
+            .unwrap_or(FLOAT_SIZE)
+    }
+
+    /// Fenêtre flottante redimensionnée : taille retenue pour son panneau montré.
+    pub fn set_float_size(&mut self, id: u32, w: f64, h: f64) {
+        let (w, h) = (w.max(220.0), h.max(160.0));
+        if let Some(f) = self.floats.iter_mut().find(|f| f.group.id == id) {
+            f.w = w;
+            f.h = h;
+            let k = f.group.active.name().to_string();
+            self.float_sizes.insert(k, (w, h));
+        }
+    }
+
+    /// Double-clic sur la poignée d'une fenêtre : taille par défaut, oubliée pour son panneau.
+    pub fn reset_float_size(&mut self, id: u32) {
+        if let Some(f) = self.floats.iter_mut().find(|f| f.group.id == id) {
+            (f.w, f.h) = FLOAT_SIZE;
+            self.float_sizes.remove(f.group.active.name());
         }
     }
 
@@ -670,6 +773,11 @@ impl Layout {
         self.hidden = false;
         self.left_w = self.left_w.clamp(MIN_COL, MAX_COL);
         self.right_w = self.right_w.clamp(MIN_COL, MAX_COL);
+        for w in self.widths.values_mut() {
+            *w = w.clamp(MIN_COL, MAX_COL);
+        }
+        self.widths
+            .retain(|k, w| w.is_finite() && (k.starts_with("left:") || k.starts_with("right:")));
         self
     }
 }
@@ -747,6 +855,11 @@ pub struct Dock {
     /// Menu de groupe ouvert.
     menu: RwSignal<Option<u32>>,
     root: NodeRef<leptos::html::Div>,
+    /// Volets ouverts par-dessus une colonne (réglages d'une page, détails d'un média) : état de
+    /// la colonne, qui a sa largeur retenue (D-239).
+    overlays: RwSignal<Vec<(Side, &'static str)>>,
+    /// Poignée tenue (colonne, séparation, fenêtre) : tailles suivies sans animation.
+    resizing: RwSignal<bool>,
 }
 
 impl Dock {
@@ -1053,6 +1166,7 @@ fn GroupView(
                             (col.get(i.wrapping_sub(1)).map(|g| g.size).unwrap_or(1.0), col.get(i).map(|g| g.size).unwrap_or(1.0))
                         });
                         split.set_value(Some((f64::from(e.client_y()), hp, hc, sp, sc)));
+                        dock.resizing.set(true);
                         dragging_cursor(Some("row-resize"));
                     }
                     on:pointermove=move |e: ev::PointerEvent| {
@@ -1069,8 +1183,9 @@ fn GroupView(
                             }
                         });
                     }
-                    on:pointerup=move |_| { split.set_value(None); dragging_cursor(None); }
-                    // Double-clic : hauteurs par défaut (demande du 12/12/2026).
+                    on:pointerup=move |_| { split.set_value(None); dock.resizing.set(false); dragging_cursor(None); }
+                    on:pointercancel=move |_| { split.set_value(None); dock.resizing.set(false); dragging_cursor(None); }
+                    // Double-clic : hauteurs par défaut, animées (demandes du 12/12 et du 14/12/2026).
                     on:dblclick=move |_| dock.layout.update(|l| l.reset_split(side.unwrap_or(Side::Right), id))
                     title=ui.t("dock-split-help")></div>
             })}
@@ -1171,19 +1286,46 @@ fn Column(dock: Dock, side: Side, panel: fn(PanelId) -> AnyView) -> impl IntoVie
         })
     };
     let width = move || {
+        let overlay = dock.overlay_on(side);
         dock.layout.with(|l| {
-            let (w, empty, folded) = match side {
-                Side::Left => (l.left_w, l.left.is_empty(), l.fold_left),
-                Side::Right => (l.right_w, l.right.is_empty(), l.fold_right),
+            let (empty, folded) = match side {
+                Side::Left => (l.left.is_empty(), l.fold_left),
+                Side::Right => (l.right.is_empty(), l.fold_right),
             };
-            if l.hidden || empty || folded { 0.0 } else { w }
+            if l.hidden || empty || folded {
+                0.0
+            } else {
+                l.width_of(side, overlay)
+            }
         })
     };
     let resize = StoredValue::new(None::<(f64, f64)>);
+    // Colonne masquée puis remontrée (Ctrl+\, languette) : son contenu garde sa largeur pendant
+    // qu'elle glisse, au lieu d'être tassé (charte 10.1, panneau qui se ferme ou s'ouvre).
+    let shown_w = StoredValue::new(0.0f64);
+    let opening = RwSignal::new(false);
+    Effect::new(move |prev: Option<f64>| {
+        let w = width();
+        if w > 0.0 {
+            shown_w.set_value(w);
+        }
+        if prev == Some(0.0) && w > 0.0 {
+            opening.set(true);
+            set_timeout(
+                move || {
+                    let _ = opening.try_set(false);
+                },
+                std::time::Duration::from_millis(240),
+            );
+        }
+        w
+    });
     view! {
         <div class=move || format!("dock-col dock-col--{}", if side == Side::Left { "left" } else { "right" })
             class:is-empty=move || width() == 0.0
+            class:is-opening=move || opening.get()
             data-col=if side == Side::Left { "left" } else { "right" }
+            style:--col-w=move || { width(); format!("{}px", shown_w.get_value()) }
             style:width=move || format!("{}px", width())>
             <For each=groups key=|(id, tabs)| (*id, tabs.clone()) let:g>
                 <GroupView dock id=g.0 tabs=g.1 side=side panel/>
@@ -1192,18 +1334,25 @@ fn Column(dock: Dock, side: Side, panel: fn(PanelId) -> AnyView) -> impl IntoVie
                 on:pointerdown=move |e: ev::PointerEvent| {
                     capture(&e);
                     resize.set_value(Some((f64::from(e.client_x()), width())));
+                    dock.resizing.set(true);
                     dragging_cursor(Some("col-resize"));
                 }
                 on:pointermove=move |e: ev::PointerEvent| {
                     let Some((x0, w0)) = resize.get_value() else { return };
                     let dx = f64::from(e.client_x()) - x0;
                     let w = (if side == Side::Left { w0 + dx } else { w0 - dx }).clamp(MIN_COL, MAX_COL);
-                    dock.layout.update(|l| match side { Side::Left => l.left_w = w, Side::Right => l.right_w = w });
+                    let overlay = dock.overlay_on(side);
+                    dock.layout.update(|l| l.set_width(side, overlay, w));
                 }
-                on:pointerup=move |_| { resize.set_value(None); dragging_cursor(None); }
-                // Double-clic : largeur par défaut (demande du 12/12/2026).
-                on:dblclick=move |_| dock.layout.update(|l| l.reset_width(side))
-                title=ui.t("cms-panel-resize")></div>
+                on:pointerup=move |_| { resize.set_value(None); dock.resizing.set(false); dragging_cursor(None); }
+                on:pointercancel=move |_| { resize.set_value(None); dock.resizing.set(false); dragging_cursor(None); }
+                // Double-clic : largeur par défaut de l'état montré, animée (demandes du 12/12 et
+                // du 14/12/2026).
+                on:dblclick=move |_| {
+                    let overlay = dock.overlay_on(side);
+                    dock.layout.update(|l| l.reset_width(side, overlay));
+                }
+                title=ui.t("dock-resize-help")></div>
         </div>
     }
 }
@@ -1331,24 +1480,47 @@ fn FloatView(
             on:pointercancel=move |_| { moving.set_value(None); dock.hint.set(None); dragging_cursor(None); }>
             <div class="dock-float-grip" title=ui.t("dock-move")></div>
             <GroupView dock id tabs floating=true panel/>
-            <div class="dock-float-size"
+            <div class="dock-float-size" title=ui.t("dock-float-size-help")
                 on:pointerdown=move |e: ev::PointerEvent| {
                     capture(&e);
                     let (_, _, w, h) = geom();
                     sizing.set_value(Some((f64::from(e.client_x()), f64::from(e.client_y()), w, h)));
+                    dock.resizing.set(true);
                     dragging_cursor(Some("nwse-resize"));
                 }
                 on:pointermove=move |e: ev::PointerEvent| {
                     let Some((x0, y0, w0, h0)) = sizing.get_value() else { return };
-                    let (nw, nh) = ((w0 + f64::from(e.client_x()) - x0).max(220.0), (h0 + f64::from(e.client_y()) - y0).max(160.0));
-                    update(&|f| { f.w = nw; f.h = nh; });
+                    let (nw, nh) = (w0 + f64::from(e.client_x()) - x0, h0 + f64::from(e.client_y()) - y0);
+                    dock.layout.update(|l| l.set_float_size(id, nw, nh));
                 }
-                on:pointerup=move |_| { sizing.set_value(None); dragging_cursor(None); }></div>
+                on:pointerup=move |_| { sizing.set_value(None); dock.resizing.set(false); dragging_cursor(None); }
+                on:pointercancel=move |_| { sizing.set_value(None); dock.resizing.set(false); dragging_cursor(None); }
+                // Double-clic : taille par défaut, animée ; celle retenue pour le panneau oubliée.
+                on:dblclick=move |e: ev::MouseEvent| { e.stop_propagation(); dock.layout.update(|l| l.reset_float_size(id)) }></div>
         </div>
     }
 }
 
 impl Dock {
+    /// Volet `kind` ouvert par-dessus la colonne `side` jusqu'à `on_cleanup` du composant appelant :
+    /// la colonne prend la largeur retenue pour lui, et la reprend à la fermeture (animée).
+    pub fn overlay(self, side: Side, kind: &'static str) {
+        self.overlays.update(|o| o.push((side, kind)));
+        on_cleanup(move || {
+            let _ = self.overlays.try_update(|o| {
+                if let Some(i) = o.iter().rposition(|x| *x == (side, kind)) {
+                    o.remove(i);
+                }
+            });
+        });
+    }
+
+    /// Volet ouvert par-dessus une colonne (le dernier ouvert).
+    fn overlay_on(self, side: Side) -> Option<&'static str> {
+        self.overlays
+            .with(|o| o.iter().rev().find(|(s, _)| *s == side).map(|(_, k)| *k))
+    }
+
     /// Espace de travail de l'éditeur (disposition relue), fourni comme contexte (barre d'outils
     /// et colonnes).
     pub fn provide() -> Self {
@@ -1358,6 +1530,8 @@ impl Dock {
             hint: RwSignal::new(None),
             menu: RwSignal::new(None),
             root: NodeRef::new(),
+            overlays: RwSignal::new(Vec::new()),
+            resizing: RwSignal::new(false),
         };
         provide_context(dock);
         Effect::new(move |_| dock.layout.with(save));
@@ -1408,7 +1582,8 @@ pub fn Workspace(panel: fn(PanelId) -> AnyView, children: Children) -> impl Into
         })
     };
     view! {
-        <div class="workspace" node_ref=dock.root class:is-dragging=move || dock.drag.with(|d| d.is_some_and(|d| d.active))>
+        <div class="workspace" node_ref=dock.root class:is-dragging=move || dock.drag.with(|d| d.is_some_and(|d| d.active))
+            class:is-resizing=move || dock.resizing.get()>
             <Column dock side=Side::Left panel/>
             {children()}
             <Column dock side=Side::Right panel/>
@@ -1439,8 +1614,16 @@ fn FoldTab(dock: Dock, side: Side) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let state = move || {
         dock.layout.with(|l| match side {
-            Side::Left => (l.fold_left, l.left.is_empty() || l.hidden, l.left_w),
-            Side::Right => (l.fold_right, l.right.is_empty() || l.hidden, l.right_w),
+            Side::Left => (
+                l.fold_left,
+                l.left.is_empty() || l.hidden,
+                l.width_of(side, dock.overlay_on(side)),
+            ),
+            Side::Right => (
+                l.fold_right,
+                l.right.is_empty() || l.hidden,
+                l.width_of(side, dock.overlay_on(side)),
+            ),
         })
     };
     let toggle = move |_| {
@@ -1554,8 +1737,8 @@ mod tests {
         let mut l = Layout::default();
         l.left_w = 450.0;
         l.right_w = 210.0;
-        l.reset_width(Side::Left);
-        l.reset_width(Side::Right);
+        l.reset_width(Side::Left, None);
+        l.reset_width(Side::Right, None);
         assert_eq!((l.left_w, l.right_w), (INDIVIDUAL_W, 284.0));
         // Hauteurs : parts par défaut (0,32 / 0,68), poids total gardé.
         l.left[0].size = 0.9;
@@ -1585,8 +1768,77 @@ mod tests {
         // Ressources en un seul panneau : largeur de gauche par défaut = celle de droite.
         l.set_individual(false);
         l.left_w = 400.0;
-        l.reset_width(Side::Left);
+        l.reset_width(Side::Left, None);
         assert_eq!(l.left_w, 284.0);
+    }
+
+    #[test]
+    fn largeurs_par_etat() {
+        // Demande du 14/12/2026 : taille retenue par sorte de panneau et par état (volet ouvert
+        // par-dessus la colonne), double-clic : taille par défaut de l'état montré.
+        let mut l = Layout::default();
+        assert_eq!(l.width_of(Side::Left, None), INDIVIDUAL_W);
+        // Réglage sans volet : largeur de la colonne et de son état.
+        l.set_width(Side::Left, None, 360.0);
+        assert_eq!(l.left_w, 360.0);
+        assert_eq!(l.width_of(Side::Left, None), 360.0);
+        // Volet sans largeur à lui : celle de la colonne ; réglée : la sienne, colonne intacte.
+        assert_eq!(l.width_of(Side::Left, Some("page-settings")), 360.0);
+        l.set_width(Side::Left, Some("page-settings"), 460.0);
+        assert_eq!(l.width_of(Side::Left, Some("page-settings")), 460.0);
+        assert_eq!(l.width_of(Side::Left, None), 360.0);
+        assert_eq!(l.left_w, 360.0);
+        // Autre panneau montré dans la colonne : état à part, repris de la colonne au départ.
+        l.activate(PanelId::Insert);
+        let key = l.state_key(Side::Left, None);
+        assert_eq!(key, "left:insert+pages");
+        assert_eq!(l.width_of(Side::Left, None), 360.0);
+        l.set_width(Side::Left, None, 400.0);
+        l.activate(PanelId::Layers);
+        assert_eq!(l.width_of(Side::Left, None), 360.0);
+        l.activate(PanelId::Insert);
+        assert_eq!(l.width_of(Side::Left, None), 400.0);
+        // Double-clic dans le volet : largeur par défaut pour lui seulement.
+        l.reset_width(Side::Left, Some("page-settings"));
+        assert_eq!(l.width_of(Side::Left, Some("page-settings")), INDIVIDUAL_W);
+        assert_eq!(l.width_of(Side::Left, None), 400.0);
+        // Bornes et nombre d'états retenus.
+        l.set_width(Side::Right, Some("x"), 9000.0);
+        assert_eq!(l.width_of(Side::Right, Some("x")), MAX_COL);
+        for i in 0..100 {
+            l.set_width(Side::Right, Some(&format!("e{i}")), 300.0);
+        }
+        assert!(l.widths.len() <= MAX_STATES);
+        // Relue d'un fichier : largeurs bornées, clés inconnues retirées.
+        let mut bad = Layout::default();
+        bad.widths.insert("left:a".into(), 5000.0);
+        bad.widths.insert("ailleurs".into(), 300.0);
+        let n = bad.normalize();
+        assert_eq!(n.widths.get("left:a"), Some(&MAX_COL));
+        assert!(!n.widths.contains_key("ailleurs"));
+    }
+
+    #[test]
+    fn fenetre_flottante_taille_par_panneau() {
+        let mut l = Layout::default();
+        assert!(l.put(PanelId::Classes, Drop::Float { x: 10.0, y: 10.0 }));
+        let id = l.floats[0].group.id;
+        assert_eq!((l.floats[0].w, l.floats[0].h), FLOAT_SIZE);
+        l.set_float_size(id, 520.0, 610.0);
+        assert_eq!(l.float_size(PanelId::Classes), (520.0, 610.0));
+        // Rangée puis détachée de nouveau : sa taille revient.
+        l.put(PanelId::Classes, Drop::Column { side: Side::Right });
+        assert!(l.floats.is_empty());
+        assert!(l.put(PanelId::Classes, Drop::Float { x: 0.0, y: 0.0 }));
+        assert_eq!((l.floats[0].w, l.floats[0].h), (520.0, 610.0));
+        // Double-clic : taille par défaut, oubliée pour ce panneau.
+        let id = l.floats[0].group.id;
+        l.reset_float_size(id);
+        assert_eq!((l.floats[0].w, l.floats[0].h), FLOAT_SIZE);
+        assert_eq!(l.float_size(PanelId::Classes), FLOAT_SIZE);
+        // Taille minimale.
+        l.set_float_size(id, 10.0, 10.0);
+        assert_eq!((l.floats[0].w, l.floats[0].h), (220.0, 160.0));
     }
 
     #[test]

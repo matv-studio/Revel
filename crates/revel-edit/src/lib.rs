@@ -34,6 +34,7 @@ pub mod merge;
 pub mod overrides;
 pub mod readable;
 pub mod ready;
+pub mod search;
 pub mod siteinfo;
 pub mod statefx;
 pub mod style;

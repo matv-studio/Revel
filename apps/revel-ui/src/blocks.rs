@@ -110,6 +110,10 @@ pub fn extra_settings(ui: Ui, ed: Ed, at: Target, node: Node) -> Option<AnyView>
     if let Some(v) = zone_settings(ui, ed, &at) {
         parts.push(v);
     }
+    // Recherche (D-237).
+    if let Some(v) = crate::search::settings(ui, ed, &at, &node) {
+        parts.push(v);
+    }
     // Outil à plusieurs fonctions (D-172) : la fonction se choisit ici, pas dans « Ajouter ».
     if let Some(v) = tool_function(ui, ed, &at, &node) {
         parts.push(v);

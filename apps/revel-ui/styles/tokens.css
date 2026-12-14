@@ -125,11 +125,17 @@
   --range-handle-h: 14px;
   --fast: 120ms;
   --normal: 200ms;
+  /* Charte des apps (10.1) : entrées de pages et menus, onglets de vue, panneaux et volets. */
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --page: 150ms;
+  --tab: 190ms;
+  --panel: 180ms;
 }
 
 /* --- Thème sombre (par défaut) -------------------------------------- */
 :root,
 :root[data-theme="dark"] {
+  --accent-line: var(--accent-line-on-dark, var(--accent));
   color-scheme: dark;
   --bg: var(--gray-900);            /* fond de l'application, canevas */
   --surface: var(--gray-850);       /* panneaux, barres d'outils */
@@ -165,6 +171,7 @@
 
 /* --- Thème clair ------------------------------------------------------ */
 :root[data-theme="light"] {
+  --accent-line: var(--accent-line-on-light, var(--accent));
   color-scheme: light;
   --bg: var(--gray-100);
   --surface: var(--gray-0);
@@ -200,6 +207,7 @@
 @media (prefers-color-scheme: light) {
   :root:not([data-theme]) {
     color-scheme: light;
+    --accent-line: var(--accent-line-on-light, var(--accent));
     --bg: var(--gray-100);
     --surface: var(--gray-0);
   --chrome: #e3e3e3;
@@ -241,10 +249,13 @@
   --danger-solid: var(--red-solid);
   --danger-solid-ink: #ffffff;
   --primary-ink: var(--accent-ink, var(--inverse-ink));
-  --focus: var(--accent, var(--text-muted));
+  /* Traits et textes d'accent (focus, contours, sélection, onglets) : l'accent relevé à 3,6:1
+     contre le fond du thème (--accent-line, calculé par l'application comme Cleis D-99) ; les
+     aplats (--primary) gardent la couleur choisie. */
+  --focus: var(--accent-line, var(--text-muted));
   /* Contour du plateau et de l'onglet actif : couleur d'accent si elle est réglée. */
-  --stage-line: var(--accent, var(--stage-line-base));
-  --selection: color-mix(in srgb, var(--accent, var(--text)) 14%, transparent);
+  --stage-line: var(--accent-line, var(--stage-line-base));
+  --selection: color-mix(in srgb, var(--accent-line, var(--text)) 14%, transparent);
 }
 /* Étendue de l'accent (Réglages > Étendue de l'accent), seulement avec une couleur d'accent :
    minimale — focus et contour du plan de travail ; standard — règles ci-dessus ; étendue — aussi les
@@ -255,6 +266,6 @@
   --selection: color-mix(in srgb, var(--text) 14%, transparent);
 }
 :root[data-accent-scope="full"] {
-  --accent-soft: color-mix(in srgb, var(--accent) 18%, transparent);
-  --accent-text: color-mix(in srgb, var(--accent) 72%, var(--text));
+  --accent-soft: color-mix(in srgb, var(--accent-line) 18%, transparent);
+  --accent-text: color-mix(in srgb, var(--accent-line) 72%, var(--text));
 }

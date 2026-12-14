@@ -2010,6 +2010,30 @@ fn register_filters(env: &mut Environment<'static>, input: &BuildInput) {
         }
         Value::from(keys.join(" "))
     });
+    // Texte cherché d'un contenu par l'outil « Search » de portée Liste (D-237) : champs choisis
+    // (`content` : texte de la page du contenu, sans balises), repliés comme dans le script
+    // (minuscules, sans accents), séparés par une espace.
+    env.add_filter("search_text", |v: Value, fields: String| {
+        static TAGS: std::sync::LazyLock<regex::Regex> =
+            std::sync::LazyLock::new(|| regex::Regex::new(r"(?s)<[^>]*>").expect("regex"));
+        let mut out: Vec<String> = Vec::new();
+        for f in fields.split(',').map(str::trim).filter(|f| !f.is_empty()) {
+            let raw = if f == "content" {
+                path(&v, "content")
+                    .as_str()
+                    .map(|h| TAGS.replace_all(h, " ").to_string())
+                    .unwrap_or_default()
+            } else {
+                let d = serde_json::to_value(path(&v, &format!("data.{f}"))).unwrap_or_default();
+                revel_model::field_strings(&d).join(" ")
+            };
+            let t = revel_model::search::fold(&raw, false);
+            if !t.is_empty() {
+                out.push(t);
+            }
+        }
+        Value::from(out.join(" "))
+    });
     // Contenus désignés mis en premier (dans l'ordre des adresses), puis les autres.
     env.add_filter(
         "pick_first",

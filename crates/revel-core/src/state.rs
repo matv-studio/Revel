@@ -70,6 +70,7 @@ impl State {
             Err(_) => State::default(),
         };
         s.path = path;
+        s.settings = std::mem::take(&mut s.settings).upgraded();
         s
     }
 

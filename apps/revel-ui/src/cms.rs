@@ -1308,20 +1308,59 @@ pub fn CmsView(site: SiteSummary) -> impl IntoView {
         ];
         open_menu(ui, e, items);
     };
-    // Largeur du volet de la fiche (ou du champ), réglée à la poignée, gardée d'une session à
-    // l'autre ; double-clic : largeur par défaut.
-    let item_w = RwSignal::new(
-        crate::pref_get("cms.item_w")
+    // Largeur du volet, réglée à la poignée et gardée d'une session à l'autre pour chacun de ses
+    // états (fiche d'un contenu, champ du schéma, D-239) : en passant de l'un à l'autre, le volet
+    // glisse vers la largeur retenue ; double-clic : largeur par défaut de l'état montré.
+    let width_key = move || {
+        if fields_mode.get_untracked() {
+            "cms.field_w"
+        } else {
+            "cms.item_w"
+        }
+    };
+    let read_w = |key: &str| {
+        crate::pref_get(key)
             .and_then(|v| v.parse::<f64>().ok())
             .unwrap_or(ITEM_W)
-            .clamp(ITEM_MIN, ITEM_MAX),
-    );
+            .clamp(ITEM_MIN, ITEM_MAX)
+    };
+    let item_w = RwSignal::new(read_w(width_key()));
+    Effect::new(move |prev: Option<bool>| {
+        let fields = fields_mode.get();
+        if prev.is_some_and(|p| p != fields) {
+            item_w.set(read_w(width_key()));
+        }
+        fields
+    });
     let set_item_w = move |w: f64| {
         let w = w.clamp(ITEM_MIN, ITEM_MAX).round();
         item_w.set(w);
-        crate::pref_set("cms.item_w", &w.to_string());
+        crate::pref_set(width_key(), &w.to_string());
     };
     let resizing = StoredValue::new(None::<(f64, f64)>);
+    let dragging = RwSignal::new(false);
+    // Fiche ouverte (pas à chaque contenu choisi) : le volet entre en glissant (D-240).
+    let has_item = move || {
+        if fields_mode.get() {
+            sel_field.with(Option::is_some)
+        } else {
+            open.with(Option::is_some)
+        }
+    };
+    let entering = RwSignal::new(false);
+    Effect::new(move |prev: Option<bool>| {
+        let now = has_item();
+        if prev == Some(false) && now {
+            entering.set(true);
+            set_timeout(
+                move || {
+                    let _ = entering.try_set(false);
+                },
+                std::time::Duration::from_millis(260),
+            );
+        }
+        now
+    });
     let drag_to = move |x: f64| {
         let Some((x0, w0)) = resizing.get_value() else {
             return;
@@ -1337,8 +1376,9 @@ pub fn CmsView(site: SiteSummary) -> impl IntoView {
         item_w.set((w0 - (x - x0)).clamp(ITEM_MIN, ITEM_MAX.min(room.max(ITEM_MIN))));
     };
     view! {
-        <div class="cms" class:has-item=move || if fields_mode.get() { sel_field.get().is_some() } else { open.get().is_some() }
+        <div class="cms" class:has-item=has_item class:is-entering=move || entering.get()
             class:is-fields=move || fields_mode.get()
+            class:is-resizing=move || dragging.get()
             style:--cms-item-w=move || format!("{}px", item_w.get())>
             <div class="cms-resize" role="separator" aria-orientation="vertical" tabindex="0"
                 aria-label=ui.t("cms-panel-resize") title=ui.t("cms-panel-resize")
@@ -1346,6 +1386,7 @@ pub fn CmsView(site: SiteSummary) -> impl IntoView {
                 on:pointerdown=move |e: ev::PointerEvent| {
                     crate::dock::capture(&e);
                     resizing.set_value(Some((f64::from(e.client_x()), item_w.get_untracked())));
+                    dragging.set(true);
                     crate::dock::dragging_cursor(Some("col-resize"));
                 }
                 on:pointermove=move |e: ev::PointerEvent| drag_to(f64::from(e.client_x()))
@@ -1354,10 +1395,12 @@ pub fn CmsView(site: SiteSummary) -> impl IntoView {
                         // Position finale appliquée même si des déplacements n'ont pas été reçus.
                         drag_to(f64::from(e.client_x()));
                         resizing.set_value(None);
+                        dragging.set(false);
                         crate::dock::dragging_cursor(None);
                         set_item_w(item_w.get_untracked());
                     }
                 }
+                on:pointercancel=move |_| { resizing.set_value(None); dragging.set(false); crate::dock::dragging_cursor(None); }
                 on:dblclick=move |_| set_item_w(ITEM_W)
                 on:keydown=move |e: ev::KeyboardEvent| {
                     let step = if e.shift_key() { 64.0 } else { 16.0 };

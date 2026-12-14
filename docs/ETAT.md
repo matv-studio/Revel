@@ -6,8 +6,24 @@ solutions, méthodes et pièges. Les emplacements propres à l'ordinateur de l'u
 `<dossier Revel du PC>` ; l'adresse du chat en cours est donnée par le rappel système de chaque nouveau chat.
 Produite par `tools/etat-public.py`, mise à jour en même temps que la note (règle de la section « Reprise »).
 
-Mis à jour le 13/12/2026 (version 1.0.5 : lecteur vidéo absent des sites construits sous Windows, D-235 ; version 1.0.4 : édition du texte par lettre, D-233 ; balayage des valeurs reliées, D-234 ; import par calque, D-232 ; vidéo de la page, D-231 ; version 1.0.3 : liens vers une section dans une colonne qui défile, visionneuse, rien de nouveau dans les décisions ; fichiers d'une version allégés, SHA256SUMS.txt, D-224 ; images optimisées au niveau des autres images, essai de parité, version 1.0.2, D-223 ; vignette de l'accueil reprise à la publication et à la synchronisation, vidéos dans Médias, média au clic, version 1.0.1, D-222 ; publication dans `docs/` de la branche des sources, compte gardé, corrections de la 1.0.1, D-221 ; accordéon de MATV, volets ouverts par la sélection, D-220 ; essais de l'éditeur sur Eyecandy et défauts corrigés, D-219 ; relecture MATV, noms des icônes traduits, outil Previous / Next, import des collections, détails mineurs, D-218 ; outils d'Eyecandy refaits, aperçus du référencement, suppression définitive, D-217 ; suppression d'un site sous Windows, titre partagé, maquettes D-216 ; modèles par calque, D-214 ; Eyecandy Demo et site de démonstration, D-215 ; version 0.9.0). Section « Reprise » ajoutée le 21/10/2026 pour continuer
+Mis à jour le 14/12/2026 (version 1.0.5 : outil Search, D-237 ; accent de Cleis, D-238 ; tailles des panneaux par état, D-239 ; passe d'animations, D-240 ; couleurs du site dans le lecteur, site modifié hors de Revel, D-236 ; lecteur vidéo absent des sites construits sous Windows, D-235 ; version 1.0.4 : édition du texte par lettre, D-233 ; balayage des valeurs reliées, D-234 ; import par calque, D-232 ; vidéo de la page, D-231 ; version 1.0.3 : liens vers une section dans une colonne qui défile, visionneuse, rien de nouveau dans les décisions ; fichiers d'une version allégés, SHA256SUMS.txt, D-224 ; images optimisées au niveau des autres images, essai de parité, version 1.0.2, D-223 ; vignette de l'accueil reprise à la publication et à la synchronisation, vidéos dans Médias, média au clic, version 1.0.1, D-222 ; publication dans `docs/` de la branche des sources, compte gardé, corrections de la 1.0.1, D-221 ; accordéon de MATV, volets ouverts par la sélection, D-220 ; essais de l'éditeur sur Eyecandy et défauts corrigés, D-219 ; relecture MATV, noms des icônes traduits, outil Previous / Next, import des collections, détails mineurs, D-218 ; outils d'Eyecandy refaits, aperçus du référencement, suppression définitive, D-217 ; suppression d'un site sous Windows, titre partagé, maquettes D-216 ; modèles par calque, D-214 ; Eyecandy Demo et site de démonstration, D-215 ; version 0.9.0). Section « Reprise » ajoutée le 21/10/2026 pour continuer
 dans un nouveau chat du projet « Sites Webs » sans perdre la façon de travailler.
+
+## 14/12/2026 : 1.0.5 — outil Search, accent de Cleis, panneaux par état, animations (D-236 à D-240)
+
+- **Demandes** : « continue la 1.0.5, ne lance pas de build avant d'être demandé » ; outil de recherche
+  (maquettes 1 à 4 validées, 5 écartée) ; tailles des panneaux mémorisées par type/état, animées,
+  double-clic animé ; passe globale d'animations ; couleur par défaut de Cleis, accent « Étendue ».
+- **Fait** : D-236 (couleurs du site dans le lecteur, Progress / Background ; fichier modifié hors de Revel
+  relu avant chaque commande ; `selectattr | neighbor` modifiable ; info-bulle au clavier) ; D-237 (outil
+  Search : modèle `revel-model::search`, construction `revel-edit::search`, script `search.js` et index par
+  langue `revel-render::search`, panneau `apps/revel-ui/src/search.rs`, MCP `set_search`) ; D-238 (accent
+  `#494a6a`, `--accent-line` relevé à 3,6:1) ; D-239 (largeurs par état `Layout::widths`, fenêtres par
+  panneau, volet du CMS par état, animées) ; D-240 (`styles/motion.css`, `motion.js`).
+- **Essais** : `tools/search-e2e.mjs` (46), `tools/motion-e2e.mjs` (17), ajoutés à `run-e2e.sh` (site
+  « docs » neuf, pont avec MCP sur 8177/8178).
+- **Reste** : transitions de survol anciennes à retirer (charte 10.2) ; filtre d'une liste Précédent / Suivant
+  à choisir dans le panneau (maquette) ; index de recherche découpé pour les très grands sites.
 
 ## 13/12/2026 (soir) : 1.0.5 — lecteur absent des sites construits sous Windows (D-235)
 
@@ -1550,6 +1566,14 @@ doit être ajoutée au simulateur (liste des commandes relayées au pont) et à 
 - Essais de l'éditeur : un nœud inséré par `invoke('edit_apply')` doit porter ses identifiants (sinon il
   ne se sélectionne pas) ; attendre que l'interface ait repris un retrait fait hors d'elle ; un
   interrupteur se clique par son conteneur `.switch` (la case est au-dessus de la poignée).
+- Mémoire de la session : 6 Gio par commande (cgroup `claude-code-bash`). Depuis la 1.0.5, `trunk build
+  --release` avec le profil du dépôt (LTO complet, une unité) y dépasse cette limite (tué dans « opt
+  cgu.0 ») ; vérifier en local avec `CARGO_PROFILE_RELEASE_LTO=thin CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16
+  trunk build --release --dist /tmp/dist-thin` (5,5 Go, wasm de 18 Mo) ; la CI construit avec le profil.
+- Leptos (tachys 0.2) : pas plus de 26 attributs sur un élément (`not yet implemented: adding more than 26
+  attributes`, panique au rendu) ; les `class:` comptent.
+- Essais de l'interface : l'API simulée coupe les animations (`window.__REVEL_NO_MOTION__`) ; `motion=1`
+  dans l'adresse les remet (`tools/motion-e2e.mjs`).
 
 ### 7. Adresses utiles
 - Dépôt : https://github.com/matv-studio/Revel ; cobaye : https://github.com/matv-studio/alunites-revel-lab.

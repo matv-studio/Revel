@@ -508,6 +508,34 @@ impl Project {
         Ok(out)
     }
 
+    /// Un fichier produit par la génération, sans rien écrire (index de la recherche du site
+    /// montré dans le canevas, D-237) ; `None` : fichier absent.
+    pub fn built_file(
+        &self,
+        rel: &str,
+        environment: &str,
+    ) -> Result<Option<Vec<u8>>, ProjectError> {
+        let mut site = self.site.clone();
+        for (k, v) in self.load_data()? {
+            site.data.entry(k).or_insert(v);
+        }
+        let input = BuildInput {
+            site: &site,
+            entries: self.load_entries()?,
+            locales: self.load_locales()?,
+            environment: environment.to_string(),
+            version: self.version_tag(&site),
+            hooks: Arc::new(ProjectAssets::new(self)),
+            now: chrono::Utc::now(),
+        };
+        let out = revel_render::build(&input)?;
+        Ok(out
+            .files
+            .into_iter()
+            .find(|f| f.path == rel)
+            .map(|f| f.bytes))
+    }
+
     /// Génère le site dans `out_dir` (vidé au préalable).
     pub fn build(&self, out_dir: &Path, opts: &BuildOptions) -> Result<BuildReport, ProjectError> {
         let mut site = self.site.clone();

@@ -2,6 +2,8 @@
 // Utilisée par tools/ui-shots.mjs (captures de contrôle). Jamais incluse dans l'application.
 (() => {
   const params = new URLSearchParams(location.hash.slice(1));
+  // Essais et captures sans animation (charte 9) ; `motion=1` : interface animée (motion-e2e).
+  if (!params.get("motion")) window.__REVEL_NO_MOTION__ = true;
   const state = {
     settings: { lang: params.get("lang") || "fr", theme: params.get("theme") || "dark", accent: params.get("accent") ? "#" + params.get("accent") : null, ...(params.get("scope") ? { accent_scope: params.get("scope") } : {}), reveal_inserted: !!params.get("reveal"), classes: !params.get("simple"), warn_heavy_media: !params.get("noheavy"), start_free: !params.get("fitted"), start_side: !!params.get("allscreens") },
     // `update=1` : une version plus récente est proposée (Réglages › Mises à jour).

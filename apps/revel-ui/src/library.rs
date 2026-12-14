@@ -1631,7 +1631,7 @@ fn MediaDetails(
         if let Some(el) = root.get()
             && let Some(p) = el.parent_element()
         {
-            crate::panels::follow_host(&p, rect);
+            crate::panels::follow_host(&p, rect, "media-details");
         }
     });
     let src = move || {

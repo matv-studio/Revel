@@ -1,0 +1,59 @@
+/* Mouvement de l'interface (D-240, charte des apps 10.1 ; passe du 14/12/2026).
+   Une animation accompagne un changement voulu par l'utilisateur et ne retarde jamais une action ;
+   survols immédiats ; rien à l'ouverture, pendant une saisie, sur une info-bulle. Le réglage
+   système « Animations » coupe tout (base.css). Les entrées après un geste et le fond glissant des
+   choix exclusifs sont posés par `motion.js`, qui ne les permet qu'une fois l'interface ouverte
+   (`:root.rv-motion`). */
+
+@keyframes rv-tab-in { from { opacity: .4; transform: translateX(calc(var(--view-dir, 1) * 24px)); } }
+@keyframes rv-page-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes rv-menu-in { from { opacity: 0; transform: translateY(-4px); } }
+@keyframes rv-fade-in { from { opacity: 0; } }
+@keyframes rv-enter { from { opacity: 0; transform: translateY(-4px); } }
+@keyframes rv-side-in-left { from { opacity: 0; transform: translateX(-12px); } }
+@keyframes rv-side-in-right { from { opacity: 0; transform: translateX(12px); } }
+
+/* Onglet de vue : glisse de 24 px dans le sens de l'onglet choisi, opacité 0,4 → 1 (190 ms). */
+:root.rv-motion .view-pane { animation: rv-tab-in var(--tab) var(--ease-out) backwards; }
+:root.rv-motion .view-pane.is-quiet { animation: none; }
+/* Rubrique des réglages du site affichée : monte de 8 px (150 ms). */
+:root.rv-motion .settings-page { animation: rv-page-in var(--page) var(--ease-out) backwards; }
+/* Menus, sous-menus, listes et fenêtres de choix : descendent de 4 px à leur place (120 ms). */
+:root.rv-motion :is(.menu, .pop, .context-menu) { animation: rv-menu-in var(--fast) var(--ease-out); }
+/* Boîtes de dialogue : fond 120 ms, boîte 200 ms. */
+:root.rv-motion .overlay { animation: rv-fade-in var(--fast) var(--ease-out); }
+:root.rv-motion .dialog { animation: dialog-in var(--normal) var(--ease-out); }
+/* Volet posé sur une colonne (réglages d'une page, fiche d'un média) : glisse depuis son bord. */
+:root.rv-motion .page-settings-overlay { animation: rv-side-in-left var(--panel) var(--ease-out); }
+:root.rv-motion .dock-col--right .page-settings-overlay { animation-name: rv-side-in-right; }
+/* Fiche du CMS ouverte (pas à chaque contenu choisi : la largeur seule suit, 10.1). */
+:root.rv-motion .cms.is-entering > :is(.cms-item, .cms-field-panel) { animation: rv-side-in-right var(--panel) var(--ease-out); }
+/* Panneau montré dans un groupe (autre onglet) : fondu court, sans déplacement. */
+:root.rv-motion .dock-panel.is-on { animation: rv-fade-in var(--fast) var(--ease-out); }
+/* Entrée après un geste (motion.js). */
+:root.rv-motion .rv-enter { animation: rv-enter var(--fast) var(--ease-out) backwards; }
+
+/* Choix exclusif : le fond de l'option choisie glisse vers la nouvelle (190 ms). */
+.segmented.rv-seg { position: relative; isolation: isolate; }
+.segmented.rv-seg::before {
+  content: ""; position: absolute; z-index: -1; left: 0; top: 0;
+  width: var(--seg-w, 0); height: var(--seg-h, 0); opacity: var(--seg-on, 0);
+  transform: translate(var(--seg-x, 0), var(--seg-y, 0));
+  border-radius: var(--radius-sm); background: var(--seg-bg, var(--surface-active)); pointer-events: none;
+}
+:root.rv-motion .segmented.rv-seg.rv-seg-ready::before {
+  transition: transform var(--tab) var(--ease-out), width var(--tab) var(--ease-out), height var(--tab) var(--ease-out);
+}
+.segmented.rv-seg > button.is-on, .segmented.rv-seg > [role=radio][aria-checked=true] { background: transparent; }
+:root[data-accent-scope="full"] .segmented.rv-seg { --seg-bg: var(--accent-soft); }
+:root.rv-motion .segmented.rv-seg > button { transition: color var(--tab) var(--ease-out); }
+.segmented.rv-seg > button:hover { transition: none; }
+
+/* Pli : le chevron tourne (120 ms). */
+.style-fold-icon { transition: transform var(--fast) var(--ease-out); }
+
+@media (prefers-reduced-motion: reduce) {
+  .rv-enter, .view-pane, .settings-page, .menu, .pop, .context-menu, .overlay, .dialog,
+  .page-settings-overlay, .dock-panel.is-on, .cms.is-entering > * { animation: none; }
+  .segmented.rv-seg::before { transition: none; }
+}

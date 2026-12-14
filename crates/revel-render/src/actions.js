@@ -1375,11 +1375,13 @@
       for (var s = 0; s < scopes.length && !scope; s++) if (scopes[s].getAttribute("data-revel-filter-scope") === param) scope = scopes[s];
     }
     var root = scope || document;
+    // Boutons d'une recherche du site (D-237) : ils affinent ses résultats, pas les listes de la page.
+    var ofSearch = !!(group.closest && group.closest('[data-revel-search="site"]'));
     var has = function (el, v) { return (" " + (el.getAttribute("data-revel-tags") || "") + " ").indexOf(" " + v + " ") >= 0; };
     var chosen = [];
     var apply = function (values, push) {
       chosen = values;
-      var items = root.querySelectorAll("[data-revel-tags]");
+      var items = ofSearch ? [] : root.querySelectorAll("[data-revel-tags]");
       var visible = 0;
       for (var i = 0; i < items.length; i++) {
         var ok = !values.length;
@@ -1393,16 +1395,18 @@
         buttons[b].classList.toggle("is-active", on);
         buttons[b].setAttribute("aria-pressed", String(on));
       }
-      var empty = document.querySelectorAll("[data-revel-filter-empty]");
+      var empty = ofSearch ? [] : document.querySelectorAll("[data-revel-filter-empty]");
       for (var e = 0; e < empty.length; e++) {
         empty[e].classList.toggle("rv-hide", visible > 0);
         empty[e].hidden = visible > 0;
       }
-      if (push && param && window.URL && history.replaceState) {
+      if (push && param && !ofSearch && window.URL && history.replaceState) {
         var url = new URL(location.href);
         if (values.length) url.searchParams.set(param, values.join(",")); else url.searchParams.delete(param);
         history.replaceState(null, "", url);
       }
+      // Recherche associée (D-237) : relancée avec les valeurs choisies.
+      try { group.dispatchEvent(new CustomEvent("revel:filter", { detail: values })); } catch (_) { /* navigateur ancien */ }
     };
     for (var i = 0; i < buttons.length; i++) {
       (function (btn) {
@@ -1417,17 +1421,17 @@
       })(buttons[i]);
     }
     // Bouton dont la valeur ne correspond à aucun élément de la liste : masqué.
-    var all = root.querySelectorAll("[data-revel-tags]");
+    var all = ofSearch ? null : root.querySelectorAll("[data-revel-tags]");
     for (var f = 0; f < buttons.length; f++) {
       var bv = buttons[f].getAttribute("data-revel-filter") || "";
-      if (!bv) continue;
+      if (!bv || !all) continue;
       var any = false;
       for (var j = 0; j < all.length && !any; j++) any = has(all[j], bv);
       if (!any) buttons[f].classList.add("rv-hide");
     }
     var empty0 = document.querySelectorAll("[data-revel-filter-empty]");
     for (var k = 0; k < empty0.length; k++) empty0[k].classList.add("rv-hide");
-    var initial = param && window.URL ? new URL(location.href).searchParams.get(param) : null;
+    var initial = param && !ofSearch && window.URL ? new URL(location.href).searchParams.get(param) : null;
     if (initial) apply(initial.split(",").filter(Boolean).slice(0, multi ? 50 : 1), false);
     else apply([], false);
   }

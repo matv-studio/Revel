@@ -561,6 +561,15 @@ fn groups() -> Vec<(&'static str, Vec<Item>)> {
             "insert-group-interactive",
             vec![
                 item(
+                    Preset::Search,
+                    "insert-search-tool",
+                    "insert-help-search",
+                    "insert-text-search",
+                    icons::search,
+                    "div",
+                    true,
+                ),
+                item(
                     Preset::Carousel,
                     "insert-carousel",
                     "insert-help-carousel",

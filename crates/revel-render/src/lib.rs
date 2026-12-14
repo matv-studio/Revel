@@ -30,6 +30,7 @@ pub mod pixels;
 pub mod rebase;
 mod redirects;
 pub mod scroll;
+pub mod search;
 pub mod theme;
 pub mod toolcss;
 pub mod transitions;
@@ -303,7 +304,10 @@ pub fn build(input: &BuildInput) -> Result<BuildOutput, RenderError> {
     let mut pages: Vec<SitemapPage> = Vec::new();
     // Formulaires reçus par l'hébergement (5.8) trouvés dans les pages ; pages animées (6.1).
     let mut forms: Vec<forms::FormSpec> = Vec::new();
-    let mut used = Scripts::default();
+    let mut used = Scripts {
+        index: search::site_search(site),
+        ..Default::default()
+    };
     {
         let mut b = eval::Builder::new(input);
         b.lang = eval::Lang {
@@ -368,6 +372,10 @@ pub fn build(input: &BuildInput) -> Result<BuildOutput, RenderError> {
     lottie::script_file(used.lottie, &mut files);
     model::script_files(used.model, &mut files);
     actions::script_file(used.actions, &mut files);
+    search::script_file(used.search, &mut files);
+    if used.index.is_some() {
+        search::index_files(site, &used.docs, &mut files);
+    }
     files.sort_by(|a, b| a.path.cmp(&b.path));
     Ok(BuildOutput { files, warnings })
 }
@@ -579,6 +587,11 @@ struct Scripts {
     lottie: bool,
     model: model::Used,
     actions: bool,
+    /// Outil « Search » sur une page au moins (D-237).
+    search: bool,
+    /// Recherche de portée Site : champs des filtres ; pages lues pour l'index.
+    index: Option<Vec<String>>,
+    docs: Vec<search::Doc>,
 }
 
 /// Page HTML pour le plan du site : adresse, `noindex`, date de publication (ISO 8601).
@@ -619,6 +632,8 @@ fn build_pages(
             used.model.mview |= m.mview;
             let (html, i) = actions::wire(html, scripts);
             used.actions |= i;
+            let (html, f) = search::wire(html, scripts);
+            used.search |= f;
             let html = transitions::wire(
                 html,
                 input.site.settings.page_transition.as_deref(),
@@ -640,6 +655,30 @@ fn build_pages(
         } else {
             html
         };
+        // Index de la recherche du site (D-237) : pages publiées seulement (pas le canevas).
+        if kind == DocKind::Html
+            && b.editor.is_none()
+            && !truthy(&j.data, "noindex")
+            && let Some(fields) = used.index.clone()
+            && !j.url.ends_with("404.html")
+            && let Some(mut d) = search::extract(&html, &j.url)
+        {
+            d.collection = j.collection.clone();
+            d.fields = fields
+                .iter()
+                .filter_map(|f| {
+                    let v = j.data.get(f)?;
+                    let json: serde_json::Value = serde_json::to_value(v).ok()?;
+                    let keys: Vec<String> = revel_model::field_strings(&json)
+                        .iter()
+                        .map(|x| revel_model::slugify(x))
+                        .filter(|x| !x.is_empty())
+                        .collect();
+                    (!keys.is_empty()).then(|| (f.clone(), keys))
+                })
+                .collect();
+            used.docs.push(d);
+        }
         files.push(OutputFile {
             path: output_path(&j.url)?,
             bytes: html.into_bytes(),
@@ -651,7 +690,7 @@ fn build_pages(
 
 /// Valeur (`content`) de la balise `<meta>` de nom ou propriété `key` dans `head` (en
 /// minuscules).
-fn meta_content(head: &str, key: &str) -> Option<String> {
+pub(crate) fn meta_content(head: &str, key: &str) -> Option<String> {
     let tag = regex::Regex::new(r"<meta\s[^>]*>").expect("regex");
     let content = regex::Regex::new(r#"\scontent\s*=\s*"([^"]*)""#).expect("regex");
     tag.find_iter(head)

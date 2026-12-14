@@ -159,7 +159,17 @@ data-revel-hover-media=\"<name>\">`), and on one element of each list item (its 
 item gets `is-active`, the started video `is-ready`; slider: `data-revel-slider` (`autoplay=5 loop`) with `data-revel-track`, `data-revel-prev`, `data-revel-next`, \
 `data-revel-count`; video player: `data-revel-video=\"<url>\"` with a `data-revel-play` cover; list filters: \
 `data-revel-filters=\"<url param>\"` group of `data-revel-filter=\"<value>\"` buttons, items `data-revel-tags`, \
-`data-revel-filter-empty`; cookie consent: `data-revel-consent=\"G-…\"` banner, `data-revel-consent-choice=accept|refuse`, \
+`data-revel-filter-empty`; search: preset `search`, set up with set_search (scope page|site|list, look \
+field|line|pill|window, list and fields, filter buttons); other settings are attributes of the element: \
+`data-revel-search-max` (results shown, 8), `-min` (letters before results, 2), `-key` (`k` = Ctrl K, `/`, \
+`none`), `-param` (`q`: words kept in the address), `-pages` (`collections:a,b` or `path:/docs/`), `-content` \
+(title,headings,text,description,alt), `-options` (sections, excerpt, group, highlight, counts, counter, open), \
+`-combine=or` (list: words or filter), `-area` (page: `main`, `body` or `#id`), `-match` (page: case,words,accents), \
+`-colors=\"mark:<color>;active:<color>\"` (site colors as `var(--x)` allowed), `-preview` (words searched on the \
+canvas only); parts are layers marked `data-revel-part` (field, input, results, group, result, result-title, \
+result-excerpt, section, empty, count, prev, next, open, panel) and keep their styles; the result, group and \
+section layers are templates repeated by the script; `data-revel-search-skip` keeps an element out of the index \
+and of page search; the site index is written per language at publish (`/assets/search-<lang>.json`); cookie consent: `data-revel-consent=\"G-…\"` banner, `data-revel-consent-choice=accept|refuse`, \
 `data-revel-consent-open`; forms: `<form data-revel-form=\"contact\">` (sent by e-mail, Settings › Forms). \
 Animations: `data-revel-appear|text|hover|press|loop|scroll|active` (e.g. `data-revel-appear=\"up dur=0.8\"`, \
 `data-revel-active=\"pop\"` plays when its tab, filter or switch becomes active), \
@@ -475,6 +485,39 @@ pub struct FindIconsArg {
     pub site: Option<String>,
 }
 
+/// Étape de set_search : commande calculée sur le site à jour.
+type SearchStep = Box<dyn Fn(&Site) -> Result<Command, String> + Send + Sync>;
+
+#[derive(Debug, Deserialize, schemars::JsonSchema)]
+pub struct SearchArg {
+    /// Element id of the search tool (inserted with insert_preset "search").
+    pub id: String,
+    /// Where words are searched: "page" (this page, like Ctrl F, previous / next), "site" (pages
+    /// indexed at publish, results under the field) or "list" (items of a CMS list of the same
+    /// page are hidden as the visitor types). Changing it rebuilds the tool's parts.
+    #[serde(default)]
+    pub scope: Option<String>,
+    /// "field", "line", "pill" or "window" (a button opens a centered window).
+    #[serde(default)]
+    pub look: Option<String>,
+    /// Scope "list": the CMS list searched, by its collection id (first list of the page showing it).
+    #[serde(default)]
+    pub list_collection: Option<String>,
+    /// Scope "list": fields of the items read (e.g. ["title", "summary", "content"]); default title.
+    #[serde(default)]
+    pub fields: Option<Vec<String>>,
+    /// Scope "site": front matter field whose values become filter buttons above the results
+    /// (e.g. "category"); "" removes them.
+    #[serde(default)]
+    pub filter_field: Option<String>,
+    /// Scope "list": url parameter of a List filters group of the page to combine with the search
+    /// (see list_filters); "" unlinks it.
+    #[serde(default)]
+    pub filter_group: Option<String>,
+    #[serde(default)]
+    pub site: Option<String>,
+}
+
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
 pub struct SetIconArg {
     /// Element id of the icon (`<svg>`).
@@ -568,7 +611,8 @@ pub struct InsertPresetArg {
     /// collection_list, prev_next (link to the next or previous item of the page's collection; its list `collections.<c> | neighbor(page, "next")` may be narrowed to the items sharing a field value: `collections.<c> | selectattr("data.<field>", "equalto", "<value>") | neighbor(page, "next")`), locale_switch, navbar, ticker, carousel, slideshow, block_hero,
     /// block_features, block_text_image, block_cta, block_testimonial, block_faq, block_contact,
     /// block_form, video_player, list_filters, consent, switch, theme_switch, scroll_progress,
-    /// model (3D, GLB/glTF), mview (Marmoset scene).
+    /// model (3D, GLB/glTF), mview (Marmoset scene), search (search field: this page, the site or a
+    /// CMS list; set up with set_search).
     /// Added elements carry no class: Revel's own look (`data-revel-base`, zero specificity)
     /// until classes are added. Built elements (switch, video_player, tabs, carousel…) are closed
     /// (`data-revel-widget`): one layer, parts marked `data-revel-part`, set from the element;
@@ -969,6 +1013,7 @@ fn preset_text(p: revel_edit::make::Preset, locale: &str) -> String {
         P::ListFilters => "insert-text-filters",
         P::Consent => "insert-text-consent",
         P::Switch => "insert-text-switch",
+        P::Search => "insert-text-search",
         _ => return String::new(),
     };
     revel_i18n::Localizer::new(locale).t(key, &[])
@@ -1020,6 +1065,7 @@ impl Revel {
                 "check_links" => go!(check_links),
                 "find_icons" => go!(find_icons),
                 "set_icon" => go!(set_icon),
+                "set_search" => go!(set_search),
                 "import_into_site" => go!(import_into_site),
                 "export_components" => go!(export_components),
                 "replace_link" => go!(replace_link),
@@ -1968,6 +2014,110 @@ impl Revel {
             Ok(v) => ok(format!("Written: {}", v.as_str().unwrap_or_default())),
             Err(e) => fail(e),
         }
+    }
+
+    #[tool(
+        description = "Set up a search tool (preset \"search\"): its scope (this page, the site's pages indexed at publish, or a CMS list of the page), its look, the list and fields searched, and its filter buttons. The parts (field, results, result, section, empty, filter buttons) are ordinary layers that keep their styles. Other settings are attributes of the element (see the instructions: data-revel-search-*). Each change is one undo step."
+    )]
+    async fn set_search(&self, Parameters(a): Parameters<SearchArg>) -> CallToolResult {
+        use revel_model::search::{Look, Scope};
+        let mut done = Vec::new();
+        let d = match self.doc(&a.site).await {
+            Ok(d) => d,
+            Err(e) => return fail(e),
+        };
+        let Some(t) = target_of(&d, &a.id) else {
+            return fail(format!("No element #{}.", a.id));
+        };
+        let text = preset_text(revel_edit::make::Preset::Search, &d.default_locale);
+        let all = revel_i18n::Localizer::new(&d.default_locale).t("filters-all", &[]);
+        let mut steps: Vec<(String, SearchStep)> = Vec::new();
+        if let Some(v) = a.scope.clone() {
+            let Some(sc) = Scope::parse(&v) else {
+                return fail(format!("Unknown scope {v} (page, site, list)."));
+            };
+            let (t, text) = (t.clone(), text.clone());
+            steps.push((
+                format!("scope {v}"),
+                Box::new(move |d| {
+                    revel_edit::search::set_scope(d, &t, sc, &text).map_err(|e| e.to_string())
+                }),
+            ));
+        }
+        if let Some(v) = a.look.clone() {
+            let l = Look::parse(&v);
+            let (t, text) = (t.clone(), text.clone());
+            steps.push((
+                format!("look {}", l.as_str()),
+                Box::new(move |d| {
+                    revel_edit::search::set_look(d, &t, l, &text).map_err(|e| e.to_string())
+                }),
+            ));
+        }
+        if a.list_collection.is_some() || a.fields.is_some() {
+            let (t, col, fields) = (t.clone(), a.list_collection.clone(), a.fields.clone());
+            steps.push((
+                "list".into(),
+                Box::new(move |d| {
+                    let cur = revel_edit::search::read(d, &t).map_err(|e| e.to_string())?;
+                    let lists = revel_edit::listfilters::lists(d, &t.owner);
+                    let each = match &col {
+                        Some(c) => lists
+                            .iter()
+                            .find(|l| l.collection == *c)
+                            .map(|l| l.each.clone()),
+                        None => lists.first().map(|l| l.each.clone()),
+                    }
+                    .ok_or_else(|| "No CMS list of that collection on this page.".to_string())?;
+                    let fields = fields.clone().unwrap_or(cur.fields);
+                    revel_edit::search::bind_list(d, &t, &each, &fields).map_err(|e| e.to_string())
+                }),
+            ));
+        }
+        if let Some(v) = a.filter_field.clone() {
+            let (t, all) = (t.clone(), all.clone());
+            steps.push((
+                "filter buttons".into(),
+                Box::new(move |d| {
+                    revel_edit::search::site_filters(
+                        d,
+                        &t,
+                        (!v.is_empty()).then_some(v.as_str()),
+                        &all,
+                    )
+                    .map_err(|e| e.to_string())
+                }),
+            ));
+        }
+        if let Some(v) = a.filter_group.clone() {
+            let t = t.clone();
+            steps.push((
+                "list filters".into(),
+                Box::new(move |d| {
+                    revel_edit::search::link_filters(d, &t, (!v.is_empty()).then_some(v.as_str()))
+                        .map_err(|e| e.to_string())
+                }),
+            ));
+        }
+        if steps.is_empty() {
+            return fail("Nothing to change.".to_string());
+        }
+        for (what, f) in steps {
+            let d = match self.doc(&a.site).await {
+                Ok(d) => d,
+                Err(e) => return fail(e),
+            };
+            let cmd = match f(&d) {
+                Ok(c) => c,
+                Err(e) => return fail(format!("{e} (done: {})", done.join(", "))),
+            };
+            let r = self.apply(&a.site, cmd, &what).await;
+            if r.is_error == Some(true) {
+                return r;
+            }
+            done.push(what);
+        }
+        ok(format!("Search #{}: {}", a.id, done.join(", ")))
     }
 
     #[tool(

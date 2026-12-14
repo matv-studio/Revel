@@ -366,13 +366,13 @@
 ) svg.icon { color: var(--accent-text); }
 :root[data-accent-scope="full"] :is(.cms-table tr.is-on td, .locales-table tr.is-on td) { background: var(--accent-soft); }
 :root[data-accent-scope="full"] :is(.view-tab.is-on, .dock-tab.is-on, .link-btn) { color: var(--accent-text); }
-:root[data-accent-scope="full"] .range:not(.is-here):not(.is-inherited) { --range-fill-color: var(--accent); }
-:root[data-accent-scope="full"] .meter-fill { background: var(--accent); }
-:root[data-accent-scope="full"] .editor-toolbar .tool-toggle.is-on { border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+:root[data-accent-scope="full"] .range:not(.is-here):not(.is-inherited) { --range-fill-color: var(--accent-line); }
+:root[data-accent-scope="full"] .meter-fill { background: var(--accent-line); }
+:root[data-accent-scope="full"] .editor-toolbar .tool-toggle.is-on { border-color: color-mix(in srgb, var(--accent-line) 45%, transparent); }
 /* Ajouts de D-120 : état choisi, classe proposée en évidence, barre de défilement tenue. */
 :root[data-accent-scope="full"] :is(.state-pop .menu-item.is-on, .class-suggest-item.is-hl) { background: var(--accent-soft); color: var(--accent-text); }
 :root[data-accent-scope="full"] .state-pop .menu-item.is-on svg.icon { color: var(--accent-text); }
-:root[data-accent-scope="full"] ::-webkit-scrollbar-thumb:active { background-color: var(--accent); }
+:root[data-accent-scope="full"] ::-webkit-scrollbar-thumb:active { background-color: var(--accent-line); }
 
 /* Dossier déposé sur l'accueil (D-122) : voile sur la fenêtre, cadre en pointillés. */
 .drop-veil {

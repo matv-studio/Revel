@@ -4443,3 +4443,123 @@ Relevés sur le site MATV (13/12) ; demande de l'utilisateur du 14/12 : « conti
   fermée à la souris, elle ne met plus le focus sur le déclencheur (il n'était dans l'info-bulle que pour
   une fenêtre ouverte au clic). Essais `runtime-e2e.mjs`.
 - **Lecteur absent des sites construits sous Windows** : voir D-235.
+
+## D-237 — Outil « Search » : recherche dans la page, le site ou une liste du CMS (14/12/2026)
+
+Demande de l'utilisateur (13/12) : « la barre de recherche fait en un outil pour la prochaine version de
+revel avec les settings qu'il lui faut (recherche dans la page, dans le site, dans une collection,
+boutons de filtres pouvant être associés et changement de style) ». Maquettes 1 à 4 validées le 14/12
+(`docs/maquettes/2026-12-14`), la 5 écartée : « si on choisit dans le style l'option site, on choisit ce
+qui peut être affiché dans le menu déroulant. Pas besoin de rajouter un setting en plus dans page
+setting ».
+
+- **Un outil, trois portées** (`data-revel-search="page|site|list"`, réglages en attributs
+  `data-revel-search-*`, lus et écrits par `Node::attr` et `SetAttr`, D-223) :
+  - *Site* : pages indexées à chaque publication, un fichier par langue (`/assets/search-<lang>.json` :
+    titre, description, intertitres avec ancres, texte du contenu principal, textes de remplacement des
+    images, collection, champs de filtre), chargé à la première saisie. En-tête, pied, navigation,
+    scripts, éléments cachés, zones et la recherche elle-même sont laissés de côté ; une page `noindex`
+    aussi ; `data-revel-search-skip` exclut un élément. Les pages proposées se choisissent dans la liste
+    déroulante « Pages » (tout le site, une collection, les pages sous une adresse) : pas de réglage de
+    page en plus (maquette 5 écartée). Score : titre, intertitres, description, texte ; sections (les
+    intertitres qui contiennent les mots, liens vers leur ancre), extrait surligné, regroupement par
+    collection.
+  - *Liste* : contenus d'une liste du CMS de la même page masqués pendant la frappe ; texte cherché
+    calculé à la publication (`data-revel-search-text="{{ item | search_text('title,…') }}"`, mots
+    repliés sans accents) ; combinable avec les filtres de liste existants (D-202) par l'événement
+    `revel:filter` (mots **et** filtre, ou mots **ou** filtre), nombres sur les boutons.
+  - *Page* : comme Ctrl F, occurrences surlignées dans la zone choisie (contenu principal, toute la page
+    ou un élément), compteur « n / total », précédent / suivant (Entrée, Maj Entrée), accordéons et
+    onglets fermés ouverts sur l'occurrence, casse, mots entiers, accents.
+- **Parties en calques ordinaires** (pas un outil fermé) : boîte, champ, saisie, raccourci, résultats,
+  titre de rubrique, résultat (titre, extrait), section, « aucun résultat », compteur, précédent,
+  suivant, bouton d'ouverture. Les calques résultat, rubrique et section sont des gabarits répétés par le
+  script : leurs styles s'appliquent à chaque résultat. Les puces « Parties » du panneau choisissent le
+  calque. Allures en vignettes (Champ, Ligne, Pastille, Fenêtre : bouton qui ouvre une fenêtre au centre,
+  verrouillant la page) ; couleurs du surlignage et du résultat actif, couleurs du site acceptées
+  (`var(--x)`).
+- **Clavier et adresse** : raccourci Ctrl K (⌘K), `/` ou aucun ; flèches, Entrée, Échap ; mots gardés dans
+  l'adresse (`?q=`) pour partager une recherche ; `aria` de liste de choix (combobox, option, activedescendant).
+- **Canevas** : même script que le site ; « Aperçu » (`data-revel-search-preview`) cherche des mots dans
+  le canevas pour régler les résultats, index construit à la demande par le pont.
+- **Assistants** : préréglage `search` et outil `set_search` (portée, allure, liste et champs, boutons de
+  filtres), attributs décrits dans les instructions du MCP.
+- Essais : `revel-model` (lecture et écriture des réglages), `revel-render` (extraction de la page,
+  index par langue), `revel-edit` (construction des parties, portée, liste reliée), `tools/search-e2e.mjs`
+  (assistant, panneau, site construit : clavier, résultats, sections, filtres, liste, page).
+- **Panneau** : disposition des maquettes validées (libellés au-dessus, portée en segments à icônes,
+  invite et « aucun résultat » côte à côte, aperçu suivi de la langue montrée). Boutons de filtres : ligne
+  reliée à croix (« Rubrique · 3 boutons »), sinon « + Add filter buttons » qui propose les champs des
+  pages cherchées dont des contenus partagent une valeur ; portée Liste : « + Link list filters » (groupes
+  de la page, pas ceux d'une recherche du site). Dans le canevas, les résultats ne s'ouvrent que si
+  l'outil ou une de ses parties est choisi, ou si des mots d'aperçu sont réglés (sinon ils couvraient les
+  éléments au-dessous) ; les classes d'état (`is-*`) ne nomment plus un calque dans le canevas.
+- Sur le site, les boutons de filtres d'une recherche du site n'agissent pas sur les listes de la page
+  (`actions.js`).
+- En suspens : index découpé par collection pour les très grands sites (au-delà de quelques milliers de
+  pages, le fichier unique par langue devient lourd) ; recherche approchée (fautes de frappe).
+
+## D-238 — Couleur d'accent par défaut de Cleis, traits relevés à 3,6:1 (14/12/2026)
+
+Demande de l'utilisateur (14/12) : « changer la couleur par défaut de revel pour la même que cleis, thème
+advanced par défaut ».
+
+- Accent par défaut `#494a6a` (Cleis D-178) au lieu de `#3D7EFF` ; étendue « Étendue » (`full`, déjà la
+  valeur par défaut, nommée Advanced par l'utilisateur).
+- Comme Cleis (D-99) : les aplats (bouton principal) gardent la couleur choisie et son encre noire ou
+  blanche ; les traits et textes d'accent (focus, contour du plateau, sélection, onglet actif, textes et
+  fonds teintés de l'étendue, barres de progression, cases) utilisent `--accent-line`, l'accent dont la
+  clarté est éloignée du fond jusqu'à 3,6:1 de contraste, calculé pour chaque thème
+  (`--accent-line-on-dark`, `--accent-line-on-light`). Sans ce relevé, `#494a6a` sur le fond sombre
+  (`#191919`) n'atteint pas 2:1 et le focus disparaît.
+- Réglages enregistrés par une version antérieure : l'ancien bleu par défaut devient le nouvel accent
+  une seule fois (`accent_revision`) ; un bleu choisi ensuite reste choisi (il reste dans les couleurs
+  proposées, après la nouvelle).
+- Le contour de sélection du canevas garde son bleu (outil de mise en page, indépendant de l'accent).
+
+## D-239 — Tailles des panneaux retenues par état, animées (14/12/2026)
+
+Demande de l'utilisateur (14/12) : « Le resize des side panels/window est mémorisé par type/états et s'anime
+entre deux positions (ex : site setting est un panneau qui s'ajoute par-dessus le reste, il peut avoir sa
+taille mémorisée) et double clic sur la poignée qui réinitialise la taille avec la taille par défaut. Doit
+aussi être animé ».
+
+- **Colonnes** : largeur retenue par état (`Layout::widths`, gardée avec la disposition) : panneaux montrés
+  (`left:layers+pages`, `right:styles`) ou volet posé par-dessus (`left:page-settings`,
+  `left:media-details`, déclaré par `panels::follow_host`). Un état sans largeur à lui prend la dernière
+  réglée pour la colonne. Régler la poignée volet ouvert ne change que la largeur du volet ; à la
+  fermeture, la colonne reprend la sienne. Double-clic : largeur par défaut de l'état montré.
+- **Fenêtres flottantes** : taille retenue par panneau (`float_sizes`), reprise quand il est de nouveau
+  détaché ; double-clic sur la poignée : 300 × 420, taille oubliée.
+- **Volet du CMS** : une largeur pour la fiche d'un contenu, une pour un champ du schéma (`cms.item_w`,
+  `cms.field_w`).
+- **Animation** (charte 10.1, « fenêtre de côté qui change de contenu ») : la largeur glisse en 180 ms
+  (`--panel`, ease out quint) ; pendant le glisser d'une poignée, la taille suit le pointeur sans délai
+  (`.workspace.is-resizing`) ; colonne masquée ou remontrée (Ctrl+\, languette) : son contenu garde sa
+  largeur et glisse, il n'est pas tassé. Volet du CMS animé par `@property --cms-item-w`.
+- Essais : `dock.rs` (`largeurs_par_etat`, `fenetre_flottante_taille_par_panneau`), `tools/motion-e2e.mjs`.
+
+## D-240 — Passe d'animations de l'interface (14/12/2026)
+
+Demande de l'utilisateur (14/12) : « tout ce qui peut logiquement être animé doit l'être… fluides et
+dynamiques, pour qu'on sente que ça reste un logiciel réactif ». Cadre : charte des apps 10.1 (une
+animation accompagne un changement voulu, ne retarde jamais une action, survols immédiats, rien à
+l'ouverture, pendant une saisie ni sur une info-bulle ; réglage système respecté).
+
+- Jetons de la charte ajoutés à Revel : `--ease-out`, `--page` (150 ms), `--tab` (190 ms) ; nouveau
+  `--panel` (180 ms) reporté dans la charte.
+- `styles/motion.css` : onglet de vue (glisse de 24 px dans le sens de l'onglet, opacité 0,4 → 1),
+  rubrique des réglages (monte de 8 px), menus et fenêtres de choix (descendent de 4 px), boîtes de
+  dialogue, volet posé sur une colonne (depuis son bord), fiche du CMS ouverte (pas à chaque contenu
+  choisi), panneau montré dans un groupe (fondu court), chevron des plis.
+- `motion.js` (chargé par l'interface) : le fond de l'option choisie d'un choix exclusif glisse vers la
+  nouvelle ; éléments qui apparaissent après un geste (pli ouvert, réglages ajoutés par un choix, élément
+  ajouté) entrent en fondu ; un élément refait à l'identique (panneau mis à jour après une modification)
+  ne bouge pas (signature : balise, classes, clé), un panneau refait en entier non plus (plus de 24
+  entrées) ; rien pendant une saisie.
+- Animations permises une fois l'interface ouverte (`:root.rv-motion`, après 0,9 s). Essais et captures
+  (API simulée) sans animation, comme le veut la charte (9) ; `motion=1` les remet (motion-e2e).
+- Survols : transitions retirées des éléments nouveaux (charte 10.2, changement immédiat). Les transitions
+  de survol plus anciennes de l'interface restent à reprendre (en suspens, sans effet de bord).
+- Piège relevé : un choix exclusif observé sur ses propres classes relançait sa mise en place sans fin
+  (onglet planté) ; seules les classes de ses options sont suivies.

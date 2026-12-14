@@ -228,7 +228,7 @@ try {
     const swatch = await page.$eval('[data-row="player-accent"] .color-swatch', (e) => e.getAttribute('style') || '');
     const labels = await page.$$eval('[data-role="player-advanced"] .style-label-text', (l) => l.slice(0, 2).map((x) => x.textContent.trim()).join(','));
     check('lecteur : couleur du site pour l\'avancement (variable gardée, pastille), libellés « Progress » et « Background »',
-      siteColor && /background/.test(swatch) && labels === 'Progress,Background', JSON.stringify({ opts: await attrOf('data-revel-skin-opts'), swatch, labels }));
+      siteColor && /--swatch: (?!transparent)\S/.test(swatch) && labels === 'Progress,Background', JSON.stringify({ opts: await attrOf('data-revel-skin-opts'), swatch, labels }));
     await page.click('.skin-tile[data-skin="native"]');
     const native = await until(async () => (await attrOf('data-revel-skin')) === null && (await attrOf('data-revel-skin-opts')) === null);
     check('lecteur : retour à Native, réglages avancés retirés', native);

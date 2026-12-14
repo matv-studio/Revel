@@ -8,7 +8,7 @@
   --map-dot: color-mix(in srgb, var(--text) 13%, transparent);
   --map-node: var(--surface-raised);
   --map-edge: color-mix(in srgb, var(--text) 38%, transparent);
-  --map-lit: var(--accent, var(--blue-text-dark));
+  --map-lit: var(--accent-line, var(--blue-text-dark));
 }
 .map.has-panel { grid-template-columns: minmax(0, 1fr) 340px; }
 .map-toolbar {

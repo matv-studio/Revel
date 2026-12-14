@@ -688,6 +688,9 @@ pub enum Preset {
     /// Zone de glisser (D-217) : ses éléments se lancent et se poussent, réglés tous ensemble
     /// (`data-revel-dragzone`).
     DragZone,
+    /// Recherche (D-237) : dans la page, dans le site ou dans une liste du CMS, boutons de filtres
+    /// associés, quatre allures (voir [`crate::search`]).
+    Search,
 }
 
 impl Preset {
@@ -708,7 +711,7 @@ impl Preset {
         })
     }
 
-    pub const ALL: [Preset; 53] = [
+    pub const ALL: [Preset; 54] = [
         Preset::Section,
         Preset::Container,
         Preset::Heading,
@@ -762,6 +765,7 @@ impl Preset {
         Preset::Toc,
         Preset::HScroll,
         Preset::DragZone,
+        Preset::Search,
     ];
 
     /// Règles de style pour tablette et téléphone (point de rupture le plus large du site) :
@@ -785,6 +789,10 @@ impl Preset {
     pub fn node(self, site: &Site, text: &str) -> Node {
         if let Some(b) = self.block() {
             return b.node(site);
+        }
+        // Parties déjà marquées, sans classe : calques ordinaires (D-237).
+        if self == Preset::Search {
+            return crate::search::node(site, text);
         }
         let n = self.raw_node(site, text);
         self.finish(n)
@@ -938,6 +946,8 @@ impl Preset {
             | Preset::BlockContact
             | Preset::BlockForm
             | Preset::BlockCart => el(id(), "section", vec![], vec![]),
+            // Recherche : traitée plus haut.
+            Preset::Search => crate::search::node(site, text),
             // Produit et prix : textes écrits, ou reliés aux champs d'un contenu (page d'un
             // produit, liste de produits).
             Preset::CartAdd => el(

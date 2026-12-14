@@ -1223,6 +1223,11 @@ pub struct AppSettings {
     /// Couleur d'accent (`#rrggbb`) ; `None` : interface neutre, sans accent.
     #[serde(default)]
     pub accent: Option<String>,
+    /// Version des couleurs par défaut des réglages enregistrés (D-238) : 0 avant la 1.0.5 (accent
+    /// par défaut `#3D7EFF`), [`ACCENT_REVISION`] ensuite. Sert à ne remplacer l'ancien accent par
+    /// défaut qu'une fois : un bleu choisi ensuite reste choisi.
+    #[serde(default)]
+    pub accent_revision: u32,
     /// Éléments qui prennent la couleur d'accent : `minimal` (focus et contour du plan de
     /// travail), `standard` (aussi l'action principale et la sélection), `full` (aussi les onglets,
     /// choix et éléments actifs).
@@ -1316,13 +1321,40 @@ fn default_accent_scope() -> String {
     "full".into()
 }
 
+/// Accent par défaut (D-238) : celui de Cleis (Cleis D-178), relevé dans l'interface à 3,6:1
+/// contre le fond pour les traits et textes.
+pub const DEFAULT_ACCENT: &str = "#494a6a";
+/// Accent par défaut jusqu'à la 1.0.4.
+pub const OLD_DEFAULT_ACCENT: &str = "#3D7EFF";
+/// Version courante des couleurs par défaut.
+pub const ACCENT_REVISION: u32 = 1;
+
+impl AppSettings {
+    /// Réglages enregistrés par une version antérieure, mis à jour une fois : l'ancien accent par
+    /// défaut devient le nouveau.
+    pub fn upgraded(mut self) -> Self {
+        if self.accent_revision < ACCENT_REVISION {
+            if self
+                .accent
+                .as_deref()
+                .is_some_and(|a| a.eq_ignore_ascii_case(OLD_DEFAULT_ACCENT))
+            {
+                self.accent = Some(DEFAULT_ACCENT.into());
+            }
+            self.accent_revision = ACCENT_REVISION;
+        }
+        self
+    }
+}
+
 impl Default for AppSettings {
     fn default() -> Self {
         Self {
             lang: "en".into(),
             theme: default_theme(),
             logo: default_logo(),
-            accent: Some("#3D7EFF".into()),
+            accent: Some(DEFAULT_ACCENT.into()),
+            accent_revision: ACCENT_REVISION,
             accent_scope: default_accent_scope(),
             projects_dir: None,
             prereleases: false,
@@ -1592,6 +1624,34 @@ pub struct SyncConflictItem {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn ancien_accent_par_defaut_remplace_une_fois() {
+        // Réglages de la 1.0.4 : ancien bleu par défaut → accent de Cleis, étendue gardée.
+        let old: AppSettings =
+            serde_json::from_str(r##"{"lang":"fr","accent":"#3D7EFF","accent_scope":"full"}"##)
+                .unwrap();
+        let up = old.upgraded();
+        assert_eq!(up.accent.as_deref(), Some(DEFAULT_ACCENT));
+        assert_eq!(up.accent_revision, ACCENT_REVISION);
+        assert_eq!(up.accent_scope, "full");
+        // Bleu choisi après la mise à jour : gardé.
+        let mut chosen = up.clone();
+        chosen.accent = Some(OLD_DEFAULT_ACCENT.into());
+        let back: AppSettings =
+            serde_json::from_str(&serde_json::to_string(&chosen).unwrap()).unwrap();
+        assert_eq!(back.upgraded().accent.as_deref(), Some(OLD_DEFAULT_ACCENT));
+        // Autre couleur ou interface neutre : gardées.
+        let other: AppSettings =
+            serde_json::from_str(r##"{"lang":"fr","accent":"#1F9D6B"}"##).unwrap();
+        assert_eq!(other.upgraded().accent.as_deref(), Some("#1F9D6B"));
+        let neutral: AppSettings = serde_json::from_str(r#"{"lang":"fr","accent":null}"#).unwrap();
+        assert_eq!(neutral.upgraded().accent, None);
+        // Nouvelle installation : accent de Cleis, étendue « Étendue ».
+        let d = AppSettings::default();
+        assert_eq!(d.accent.as_deref(), Some(DEFAULT_ACCENT));
+        assert_eq!(d.accent_scope, "full");
+    }
 
     #[test]
     fn licences_connues() {

@@ -1508,7 +1508,7 @@
                               "attrs": [
                                 {
                                   "name": "class",
-                                  "value": "tab tab-1"
+                                  "value": "tab-1"
                                 },
                                 {
                                   "name": "type",
@@ -1532,7 +1532,7 @@
                               "attrs": [
                                 {
                                   "name": "class",
-                                  "value": "tab tab-2"
+                                  "value": "tab-2"
                                 },
                                 {
                                   "name": "type",
@@ -1612,7 +1612,7 @@
                                           "children": [
                                             {
                                               "node": "element",
-                                              "id": "kdkb6zji",
+                                              "id": "fs24gnbv",
                                               "tag": "span",
                                               "attrs": [
                                                 {
@@ -1650,7 +1650,7 @@
                                           "children": [
                                             {
                                               "node": "element",
-                                              "id": "dqb9m5na",
+                                              "id": "hm9xdg4p",
                                               "tag": "span",
                                               "attrs": [
                                                 {
@@ -1688,7 +1688,7 @@
                                           "children": [
                                             {
                                               "node": "element",
-                                              "id": "zdw2w1yc",
+                                              "id": "fkqi1vpn",
                                               "tag": "span",
                                               "attrs": [
                                                 {
@@ -1754,7 +1754,7 @@
                                           "children": [
                                             {
                                               "node": "element",
-                                              "id": "cpyad8lo",
+                                              "id": "lslm1ql5",
                                               "tag": "span",
                                               "attrs": [
                                                 {
@@ -1792,7 +1792,7 @@
                                           "children": [
                                             {
                                               "node": "element",
-                                              "id": "wz0t7nuc",
+                                              "id": "gdshvx3q",
                                               "tag": "span",
                                               "attrs": [
                                                 {
@@ -1830,7 +1830,7 @@
                                           "children": [
                                             {
                                               "node": "element",
-                                              "id": "za5164m2",
+                                              "id": "yir7l6rn",
                                               "tag": "span",
                                               "attrs": [
                                                 {
@@ -1895,7 +1895,7 @@
                                           "children": [
                                             {
                                               "node": "element",
-                                              "id": "kwvirj7i",
+                                              "id": "perqgznk",
                                               "tag": "span",
                                               "attrs": [
                                                 {
@@ -1933,7 +1933,7 @@
                                           "children": [
                                             {
                                               "node": "element",
-                                              "id": "ebdd1dg6",
+                                              "id": "kgzzvnfo",
                                               "tag": "span",
                                               "attrs": [
                                                 {
@@ -1971,7 +1971,7 @@
                                           "children": [
                                             {
                                               "node": "element",
-                                              "id": "qxvn1kjn",
+                                              "id": "gb8qyb8o",
                                               "tag": "span",
                                               "attrs": [
                                                 {
@@ -2065,7 +2065,7 @@
                                           "children": [
                                             {
                                               "node": "element",
-                                              "id": "ywagpr01",
+                                              "id": "ej80d191",
                                               "tag": "span",
                                               "attrs": [
                                                 {
@@ -2103,7 +2103,7 @@
                                           "children": [
                                             {
                                               "node": "element",
-                                              "id": "ru03nmtb",
+                                              "id": "wrqhx1ug",
                                               "tag": "span",
                                               "attrs": [
                                                 {
@@ -2141,7 +2141,7 @@
                                           "children": [
                                             {
                                               "node": "element",
-                                              "id": "mmpii28t",
+                                              "id": "mtou17fp",
                                               "tag": "span",
                                               "attrs": [
                                                 {
@@ -2207,7 +2207,7 @@
                                           "children": [
                                             {
                                               "node": "element",
-                                              "id": "vpmgh8wn",
+                                              "id": "y75ifnou",
                                               "tag": "span",
                                               "attrs": [
                                                 {
@@ -2245,7 +2245,7 @@
                                           "children": [
                                             {
                                               "node": "element",
-                                              "id": "cen4izoi",
+                                              "id": "fz8e16xq",
                                               "tag": "span",
                                               "attrs": [
                                                 {
@@ -2283,7 +2283,7 @@
                                           "children": [
                                             {
                                               "node": "element",
-                                              "id": "vsm6d7gv",
+                                              "id": "yqbzq4m6",
                                               "tag": "span",
                                               "attrs": [
                                                 {
@@ -2348,7 +2348,7 @@
                                           "children": [
                                             {
                                               "node": "element",
-                                              "id": "lbs6dk6j",
+                                              "id": "grxz7tez",
                                               "tag": "span",
                                               "attrs": [
                                                 {
@@ -2386,7 +2386,7 @@
                                           "children": [
                                             {
                                               "node": "element",
-                                              "id": "dee0p5rp",
+                                              "id": "iveesv2n",
                                               "tag": "span",
                                               "attrs": [
                                                 {
@@ -2424,7 +2424,7 @@
                                           "children": [
                                             {
                                               "node": "element",
-                                              "id": "ou1g8hid",
+                                              "id": "h2p0xkis",
                                               "tag": "span",
                                               "attrs": [
                                                 {
@@ -3829,7 +3829,7 @@
                       "children": [
                         {
                           "node": "element",
-                          "id": "ri3n9vqa",
+                          "id": "i3r5gyf1",
                           "tag": "span",
                           "attrs": [
                             {
@@ -3867,7 +3867,7 @@
                       "children": [
                         {
                           "node": "element",
-                          "id": "hcgasf8y",
+                          "id": "qm6c672m",
                           "tag": "span",
                           "attrs": [
                             {
@@ -3905,7 +3905,7 @@
                       "children": [
                         {
                           "node": "element",
-                          "id": "ntvydjus",
+                          "id": "fwzqqkmo",
                           "tag": "span",
                           "attrs": [
                             {
@@ -4163,7 +4163,7 @@
                 },
                 {
                   "node": "element",
-                  "id": "kp1daoib",
+                  "id": "j4pf0ssi",
                   "tag": "span",
                   "attrs": [
                     {
@@ -4422,7 +4422,7 @@
       },
       {
         "item": "rule",
-        "id": "ikeoh96p",
+        "id": "yy9huf10",
         "selector": "video",
         "decls": [
           {
@@ -4441,7 +4441,7 @@
       },
       {
         "item": "rule",
-        "id": "xxnxkg5c",
+        "id": "glma8fgb",
         "selector": "svg",
         "decls": [
           {
@@ -4498,7 +4498,7 @@
       },
       {
         "item": "rule",
-        "id": "fxikhf9j",
+        "id": "cceu8iwt",
         "selector": "h2",
         "decls": [
           {
@@ -4525,7 +4525,7 @@
       },
       {
         "item": "rule",
-        "id": "t8wyqmjp",
+        "id": "vs4gpuv9",
         "selector": "h3",
         "decls": [
           {
@@ -4552,7 +4552,7 @@
       },
       {
         "item": "rule",
-        "id": "mc8kbn61",
+        "id": "ebhci3nt",
         "selector": "h4",
         "decls": [
           {
@@ -5081,7 +5081,7 @@
       },
       {
         "item": "rule",
-        "id": "lpcc1f3t",
+        "id": "aylw60et",
         "selector": ".grid--4",
         "media": "(max-width: 767px)",
         "decls": [
@@ -5093,7 +5093,7 @@
       },
       {
         "item": "rule",
-        "id": "unpjz8yo",
+        "id": "qa65dcew",
         "selector": ".split",
         "media": "(max-width: 767px)",
         "decls": [
@@ -5105,7 +5105,7 @@
       },
       {
         "item": "rule",
-        "id": "t3j03deg",
+        "id": "t01mb7ol",
         "selector": ".form__row",
         "media": "(max-width: 767px)",
         "decls": [
@@ -5330,25 +5330,6 @@
           {
             "prop": "margin-bottom",
             "value": "32px"
-          }
-        ]
-      },
-      {
-        "item": "rule",
-        "id": "mbhdhwpx",
-        "selector": ".tab.is-active",
-        "decls": [
-          {
-            "prop": "background",
-            "value": "var(--text)"
-          },
-          {
-            "prop": "color",
-            "value": "var(--bg)"
-          },
-          {
-            "prop": "border-color",
-            "value": "var(--text)"
           }
         ]
       },
@@ -5868,7 +5849,7 @@
       },
       {
         "item": "rule",
-        "id": "sekrlqio",
+        "id": "f3tbrjpn",
         "selector": ".contact__item p",
         "decls": [
           {
@@ -6057,7 +6038,7 @@
       },
       {
         "item": "rule",
-        "id": "z24qd0jy",
+        "id": "cdnfyztm",
         "selector": ".navbar__link[aria-current=\"page\"]",
         "decls": [
           {
@@ -6333,7 +6314,7 @@
       },
       {
         "item": "rule",
-        "id": "t9vl0ctl",
+        "id": "q1ghcr0q",
         "selector": ".footer__contact",
         "decls": [
           {
@@ -7285,7 +7266,7 @@
       },
       {
         "item": "rule",
-        "id": "se6c5le4",
+        "id": "k9t9xwql",
         "selector": ".form--trial",
         "decls": [
           {
@@ -7308,7 +7289,7 @@
       },
       {
         "item": "rule",
-        "id": "wh4mj2w1",
+        "id": "kk7n3zz6",
         "selector": ".actions",
         "decls": [
           {
@@ -7319,7 +7300,7 @@
       },
       {
         "item": "rule",
-        "id": "c8mzd1g7",
+        "id": "lqw1mi8m",
         "selector": ".field__input",
         "decls": [
           {
@@ -7330,7 +7311,7 @@
       },
       {
         "item": "rule",
-        "id": "cfky0i4d",
+        "id": "ukdao6k1",
         "selector": ".form__status",
         "decls": [
           {
@@ -7341,7 +7322,7 @@
       },
       {
         "item": "rule",
-        "id": "l2via2yt",
+        "id": "ek4te147",
         "selector": ".page",
         "decls": [
           {
@@ -7352,7 +7333,7 @@
       },
       {
         "item": "rule",
-        "id": "prqjdqlo",
+        "id": "nepxjnyj",
         "selector": ".tabs__list",
         "decls": [
           {
@@ -7363,7 +7344,7 @@
       },
       {
         "item": "rule",
-        "id": "z1wk1z9w",
+        "id": "p1lk9qvh",
         "selector": ".faq__question__after",
         "decls": [
           {
@@ -7378,7 +7359,7 @@
       },
       {
         "item": "rule",
-        "id": "pyfyklou",
+        "id": "ewzr30qm",
         "selector": "[open] .faq__question__after",
         "decls": [
           {
@@ -7389,7 +7370,7 @@
       },
       {
         "item": "rule",
-        "id": "fc9gnjrp",
+        "id": "gtciae11",
         "selector": ".form__status",
         "media": "(max-width: 991px)",
         "decls": [
@@ -7401,7 +7382,7 @@
       },
       {
         "item": "rule",
-        "id": "f29za1yg",
+        "id": "kefr9lxj",
         "selector": ".page",
         "media": "(max-width: 991px)",
         "decls": [
@@ -7413,7 +7394,7 @@
       },
       {
         "item": "rule",
-        "id": "znd30831",
+        "id": "e6swv6fj",
         "selector": ".is-open .navbar__menu",
         "media": "(max-width: 991px)",
         "decls": [
@@ -7425,7 +7406,7 @@
       },
       {
         "item": "rule",
-        "id": "ot791z4l",
+        "id": "df6p4uh7",
         "selector": ".form--trial",
         "media": "(max-width: 767px)",
         "decls": [
@@ -7437,7 +7418,7 @@
       },
       {
         "item": "rule",
-        "id": "j4xe4yu6",
+        "id": "omc64p2r",
         "selector": ".form__status",
         "media": "(max-width: 767px)",
         "decls": [
@@ -7449,7 +7430,7 @@
       },
       {
         "item": "rule",
-        "id": "dq0ztcqe",
+        "id": "az65holy",
         "selector": ".page",
         "media": "(max-width: 767px)",
         "decls": [
@@ -7461,7 +7442,7 @@
       },
       {
         "item": "rule",
-        "id": "ucovt5uy",
+        "id": "kg1rpjbb",
         "selector": ".ts-lead-1",
         "decls": [
           {
@@ -7472,7 +7453,7 @@
       },
       {
         "item": "rule",
-        "id": "nz9sb8lm",
+        "id": "biz4t2nm",
         "selector": ".ts-btn-1",
         "decls": [
           {
@@ -7499,7 +7480,7 @@
       },
       {
         "item": "rule",
-        "id": "fj02un9q",
+        "id": "svvgbihg",
         "selector": ".ts-eyebrow-1",
         "decls": [
           {
@@ -7522,7 +7503,7 @@
       },
       {
         "item": "rule",
-        "id": "dm5gj8pf",
+        "id": "tsyld9y5",
         "selector": ".container-1",
         "decls": [
           {
@@ -7545,7 +7526,7 @@
       },
       {
         "item": "rule",
-        "id": "ylnk5mhj",
+        "id": "dbo10nzg",
         "selector": ".badge-strong-1",
         "decls": [
           {
@@ -7556,7 +7537,7 @@
       },
       {
         "item": "rule",
-        "id": "wpxcolrg",
+        "id": "vtsezph3",
         "selector": ".container-h1-1",
         "decls": [
           {
@@ -7575,7 +7556,7 @@
       },
       {
         "item": "rule",
-        "id": "lqtijnzo",
+        "id": "pkxl4dky",
         "selector": ".lead-1",
         "decls": [
           {
@@ -7602,7 +7583,7 @@
       },
       {
         "item": "rule",
-        "id": "ar1iqphb",
+        "id": "id3lou66",
         "selector": ".btn-1",
         "decls": [
           {
@@ -7661,7 +7642,7 @@
       },
       {
         "item": "rule",
-        "id": "ic0z2iue",
+        "id": "d41ulavq",
         "selector": ".btn-1:hover",
         "decls": [
           {
@@ -7672,7 +7653,7 @@
       },
       {
         "item": "rule",
-        "id": "audrjsak",
+        "id": "qq6ouubf",
         "selector": ".btn-2",
         "decls": [
           {
@@ -7735,7 +7716,7 @@
       },
       {
         "item": "rule",
-        "id": "i3pfi9t6",
+        "id": "xlm4phxd",
         "selector": ".btn-2:hover",
         "decls": [
           {
@@ -7746,7 +7727,7 @@
       },
       {
         "item": "rule",
-        "id": "b39b6y4n",
+        "id": "v1716u9k",
         "selector": ".screen-img-1",
         "decls": [
           {
@@ -7769,7 +7750,7 @@
       },
       {
         "item": "rule",
-        "id": "lv8wnuf2",
+        "id": "hxxqkvm8",
         "selector": ".section-1",
         "decls": [
           {
@@ -7780,7 +7761,7 @@
       },
       {
         "item": "rule",
-        "id": "lfk1gdny",
+        "id": "j4zh64du",
         "selector": ".container-2",
         "decls": [
           {
@@ -7803,7 +7784,7 @@
       },
       {
         "item": "rule",
-        "id": "onzwzjxs",
+        "id": "qw72ccw5",
         "selector": ".grid-1",
         "decls": [
           {
@@ -7822,7 +7803,7 @@
       },
       {
         "item": "rule",
-        "id": "eanginwp",
+        "id": "cv0rtsay",
         "selector": ".grid-1",
         "media": "(max-width: 991px)",
         "decls": [
@@ -7834,7 +7815,7 @@
       },
       {
         "item": "rule",
-        "id": "bej24yz2",
+        "id": "wjm4lhzn",
         "selector": ".grid-1",
         "media": "(max-width: 767px)",
         "decls": [
@@ -7846,7 +7827,7 @@
       },
       {
         "item": "rule",
-        "id": "he9bqqlp",
+        "id": "gm0e5egx",
         "selector": ".icon-1",
         "decls": [
           {
@@ -7861,7 +7842,7 @@
       },
       {
         "item": "rule",
-        "id": "woy36kb6",
+        "id": "gocmdc4y",
         "selector": ".icon-2",
         "decls": [
           {
@@ -7876,7 +7857,7 @@
       },
       {
         "item": "rule",
-        "id": "ws99xadr",
+        "id": "hb06ax0l",
         "selector": ".icon-3",
         "decls": [
           {
@@ -7891,7 +7872,7 @@
       },
       {
         "item": "rule",
-        "id": "jh7v1zqt",
+        "id": "hhkdt5dt",
         "selector": ".icon-4",
         "decls": [
           {
@@ -7906,7 +7887,7 @@
       },
       {
         "item": "rule",
-        "id": "ibg07s94",
+        "id": "x2xarotn",
         "selector": ".icon-5",
         "decls": [
           {
@@ -7921,7 +7902,7 @@
       },
       {
         "item": "rule",
-        "id": "ecp1lvh0",
+        "id": "kruyc13e",
         "selector": ".icon-6",
         "decls": [
           {
@@ -7936,7 +7917,7 @@
       },
       {
         "item": "rule",
-        "id": "jhkmb7r5",
+        "id": "ck3jiw6o",
         "selector": ".section-2",
         "decls": [
           {
@@ -7951,7 +7932,7 @@
       },
       {
         "item": "rule",
-        "id": "x98uy4bf",
+        "id": "dfyn40i0",
         "selector": ".container-3",
         "decls": [
           {
@@ -7990,7 +7971,7 @@
       },
       {
         "item": "rule",
-        "id": "xkhwxcit",
+        "id": "f6i9o0fx",
         "selector": ".container-3",
         "media": "(max-width: 767px)",
         "decls": [
@@ -8002,7 +7983,7 @@
       },
       {
         "item": "rule",
-        "id": "ijc2z5ow",
+        "id": "bclfaqka",
         "selector": ".eyebrow-1",
         "decls": [
           {
@@ -8017,7 +7998,7 @@
       },
       {
         "item": "rule",
-        "id": "eqd9cwbd",
+        "id": "ezx6li04",
         "selector": ".check-list-li-1",
         "decls": [
           {
@@ -8032,7 +8013,7 @@
       },
       {
         "item": "rule",
-        "id": "j8hs2wfc",
+        "id": "v2f424vx",
         "selector": ".icon-7",
         "decls": [
           {
@@ -8055,7 +8036,7 @@
       },
       {
         "item": "rule",
-        "id": "wnms5nqz",
+        "id": "aw33vwxz",
         "selector": ".check-list-li-2",
         "decls": [
           {
@@ -8070,7 +8051,7 @@
       },
       {
         "item": "rule",
-        "id": "h7pybp3i",
+        "id": "vye89163",
         "selector": ".icon-8",
         "decls": [
           {
@@ -8093,7 +8074,7 @@
       },
       {
         "item": "rule",
-        "id": "ingobeba",
+        "id": "xm2ppm0e",
         "selector": ".check-list-li-3",
         "decls": [
           {
@@ -8108,7 +8089,7 @@
       },
       {
         "item": "rule",
-        "id": "uhxk8425",
+        "id": "a3t3ykth",
         "selector": ".icon-9",
         "decls": [
           {
@@ -8131,7 +8112,7 @@
       },
       {
         "item": "rule",
-        "id": "n1zyjs15",
+        "id": "i14uwmpo",
         "selector": ".section-3",
         "decls": [
           {
@@ -8142,7 +8123,7 @@
       },
       {
         "item": "rule",
-        "id": "q9j2aeb2",
+        "id": "bcem9er9",
         "selector": ".container-4",
         "decls": [
           {
@@ -8165,7 +8146,7 @@
       },
       {
         "item": "rule",
-        "id": "e52d9hsx",
+        "id": "nblu22in",
         "selector": ".tab-1",
         "decls": [
           {
@@ -8220,7 +8201,26 @@
       },
       {
         "item": "rule",
-        "id": "i36bqjg1",
+        "id": "z4c45a56",
+        "selector": ".tab-1.is-active",
+        "decls": [
+          {
+            "prop": "background",
+            "value": "var(--text)"
+          },
+          {
+            "prop": "color",
+            "value": "var(--bg)"
+          },
+          {
+            "prop": "border-color",
+            "value": "var(--text)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "lfjvb7ki",
         "selector": ".tab-2",
         "decls": [
           {
@@ -8275,7 +8275,26 @@
       },
       {
         "item": "rule",
-        "id": "klle83sg",
+        "id": "u2idyvhd",
+        "selector": ".tab-2.is-active",
+        "decls": [
+          {
+            "prop": "background",
+            "value": "var(--text)"
+          },
+          {
+            "prop": "color",
+            "value": "var(--bg)"
+          },
+          {
+            "prop": "border-color",
+            "value": "var(--text)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "pgr94ub5",
         "selector": ".grid-2",
         "decls": [
           {
@@ -8294,7 +8313,7 @@
       },
       {
         "item": "rule",
-        "id": "a0tiv5lh",
+        "id": "ye8mhvfw",
         "selector": ".grid-2",
         "media": "(max-width: 991px)",
         "decls": [
@@ -8306,7 +8325,7 @@
       },
       {
         "item": "rule",
-        "id": "r1sbu10g",
+        "id": "gu6p1ufv",
         "selector": ".grid-2",
         "media": "(max-width: 767px)",
         "decls": [
@@ -8318,7 +8337,7 @@
       },
       {
         "item": "rule",
-        "id": "w5ajqld4",
+        "id": "u6bmdcwb",
         "selector": ".grid-2",
         "decls": [
           {
@@ -8329,7 +8348,7 @@
       },
       {
         "item": "rule",
-        "id": "dp5naphl",
+        "id": "wu4j254a",
         "selector": ".price-list-1",
         "decls": [
           {
@@ -8356,7 +8375,7 @@
       },
       {
         "item": "rule",
-        "id": "f5x3qdu6",
+        "id": "y34rlqyh",
         "selector": ".price-list-li-1",
         "decls": [
           {
@@ -8371,7 +8390,7 @@
       },
       {
         "item": "rule",
-        "id": "zssbdwdp",
+        "id": "x7b1pt2w",
         "selector": ".li-before-2-1",
         "decls": [
           {
@@ -8394,7 +8413,7 @@
       },
       {
         "item": "rule",
-        "id": "f29d8iu0",
+        "id": "e2d74vy8",
         "selector": ".price-list-li-2",
         "decls": [
           {
@@ -8409,7 +8428,7 @@
       },
       {
         "item": "rule",
-        "id": "jheo1j00",
+        "id": "rf2ndfew",
         "selector": ".li-before-2-2",
         "decls": [
           {
@@ -8432,7 +8451,7 @@
       },
       {
         "item": "rule",
-        "id": "nhjs24em",
+        "id": "sxr2i0ei",
         "selector": ".price-list-li-3",
         "decls": [
           {
@@ -8447,7 +8466,7 @@
       },
       {
         "item": "rule",
-        "id": "dhppl868",
+        "id": "prxuxrfa",
         "selector": ".li-before-2-3",
         "decls": [
           {
@@ -8470,7 +8489,7 @@
       },
       {
         "item": "rule",
-        "id": "zyix1tj8",
+        "id": "l27o3euw",
         "selector": ".price-list-2",
         "decls": [
           {
@@ -8497,7 +8516,7 @@
       },
       {
         "item": "rule",
-        "id": "js2i9plf",
+        "id": "r0kxtjxp",
         "selector": ".price-list-li-4",
         "decls": [
           {
@@ -8512,7 +8531,7 @@
       },
       {
         "item": "rule",
-        "id": "lf4p5dcu",
+        "id": "o8znm3ps",
         "selector": ".li-before-2-4",
         "decls": [
           {
@@ -8535,7 +8554,7 @@
       },
       {
         "item": "rule",
-        "id": "w9ugsjss",
+        "id": "cq90d3y5",
         "selector": ".price-list-li-5",
         "decls": [
           {
@@ -8550,7 +8569,7 @@
       },
       {
         "item": "rule",
-        "id": "q3cmhocq",
+        "id": "xuvgjzrd",
         "selector": ".li-before-2-5",
         "decls": [
           {
@@ -8573,7 +8592,7 @@
       },
       {
         "item": "rule",
-        "id": "oj16e3t7",
+        "id": "to40z1oc",
         "selector": ".price-list-li-6",
         "decls": [
           {
@@ -8588,7 +8607,7 @@
       },
       {
         "item": "rule",
-        "id": "u1jv8jqu",
+        "id": "a7n41ws4",
         "selector": ".li-before-2-6",
         "decls": [
           {
@@ -8611,7 +8630,7 @@
       },
       {
         "item": "rule",
-        "id": "uznchxxl",
+        "id": "twqfsjdc",
         "selector": ".price-list-3",
         "decls": [
           {
@@ -8638,7 +8657,7 @@
       },
       {
         "item": "rule",
-        "id": "y0972cv8",
+        "id": "fritu6e2",
         "selector": ".price-list-li-7",
         "decls": [
           {
@@ -8653,7 +8672,7 @@
       },
       {
         "item": "rule",
-        "id": "jg4vsy1j",
+        "id": "wplosmf2",
         "selector": ".li-before-2-7",
         "decls": [
           {
@@ -8676,7 +8695,7 @@
       },
       {
         "item": "rule",
-        "id": "x8df5md7",
+        "id": "ljq9vhea",
         "selector": ".price-list-li-8",
         "decls": [
           {
@@ -8691,7 +8710,7 @@
       },
       {
         "item": "rule",
-        "id": "z8e2c7vl",
+        "id": "d77q5x7e",
         "selector": ".li-before-2-8",
         "decls": [
           {
@@ -8714,7 +8733,7 @@
       },
       {
         "item": "rule",
-        "id": "j91d44uq",
+        "id": "hyfuxlsj",
         "selector": ".price-list-li-9",
         "decls": [
           {
@@ -8729,7 +8748,7 @@
       },
       {
         "item": "rule",
-        "id": "seciyupk",
+        "id": "q1p8l49u",
         "selector": ".li-before-2-9",
         "decls": [
           {
@@ -8752,7 +8771,7 @@
       },
       {
         "item": "rule",
-        "id": "vpxevuib",
+        "id": "h30p9i9p",
         "selector": ".grid-3",
         "decls": [
           {
@@ -8771,7 +8790,7 @@
       },
       {
         "item": "rule",
-        "id": "b1toucq8",
+        "id": "r4mqc1qe",
         "selector": ".grid-3",
         "media": "(max-width: 991px)",
         "decls": [
@@ -8783,7 +8802,7 @@
       },
       {
         "item": "rule",
-        "id": "nzib7fdg",
+        "id": "ojf0s1qi",
         "selector": ".grid-3",
         "media": "(max-width: 767px)",
         "decls": [
@@ -8795,7 +8814,7 @@
       },
       {
         "item": "rule",
-        "id": "hw3qspux",
+        "id": "vgi8gw5j",
         "selector": ".grid-3",
         "decls": [
           {
@@ -8806,7 +8825,7 @@
       },
       {
         "item": "rule",
-        "id": "wlb54id8",
+        "id": "hicsjd7l",
         "selector": ".price-list-4",
         "decls": [
           {
@@ -8833,7 +8852,7 @@
       },
       {
         "item": "rule",
-        "id": "qfsvybn9",
+        "id": "f6x8zvgg",
         "selector": ".price-list-li-10",
         "decls": [
           {
@@ -8848,7 +8867,7 @@
       },
       {
         "item": "rule",
-        "id": "x1b8muvx",
+        "id": "rxwim7u7",
         "selector": ".li-before-2-10",
         "decls": [
           {
@@ -8871,7 +8890,7 @@
       },
       {
         "item": "rule",
-        "id": "u837y8un",
+        "id": "parp4vx9",
         "selector": ".price-list-li-11",
         "decls": [
           {
@@ -8886,7 +8905,7 @@
       },
       {
         "item": "rule",
-        "id": "b4pvq8le",
+        "id": "kw3dzpeb",
         "selector": ".li-before-2-11",
         "decls": [
           {
@@ -8909,7 +8928,7 @@
       },
       {
         "item": "rule",
-        "id": "g2bifyqn",
+        "id": "imdrytqx",
         "selector": ".price-list-li-12",
         "decls": [
           {
@@ -8924,7 +8943,7 @@
       },
       {
         "item": "rule",
-        "id": "gnjj6zou",
+        "id": "t71j25td",
         "selector": ".li-before-2-12",
         "decls": [
           {
@@ -8947,7 +8966,7 @@
       },
       {
         "item": "rule",
-        "id": "xj9utqhz",
+        "id": "cohz2fo2",
         "selector": ".price-list-5",
         "decls": [
           {
@@ -8974,7 +8993,7 @@
       },
       {
         "item": "rule",
-        "id": "qwq4j9j7",
+        "id": "x58mygk5",
         "selector": ".price-list-li-13",
         "decls": [
           {
@@ -8989,7 +9008,7 @@
       },
       {
         "item": "rule",
-        "id": "vepc4xes",
+        "id": "zdrwi6yo",
         "selector": ".li-before-2-13",
         "decls": [
           {
@@ -9012,7 +9031,7 @@
       },
       {
         "item": "rule",
-        "id": "g71km4ms",
+        "id": "p0nahytu",
         "selector": ".price-list-li-14",
         "decls": [
           {
@@ -9027,7 +9046,7 @@
       },
       {
         "item": "rule",
-        "id": "k6ujzhr6",
+        "id": "n974b6yk",
         "selector": ".li-before-2-14",
         "decls": [
           {
@@ -9050,7 +9069,7 @@
       },
       {
         "item": "rule",
-        "id": "n95bcfzz",
+        "id": "xam6e0a3",
         "selector": ".price-list-li-15",
         "decls": [
           {
@@ -9065,7 +9084,7 @@
       },
       {
         "item": "rule",
-        "id": "qqci522s",
+        "id": "ni31si5o",
         "selector": ".li-before-2-15",
         "decls": [
           {
@@ -9088,7 +9107,7 @@
       },
       {
         "item": "rule",
-        "id": "i8dju0hv",
+        "id": "n2r7t6zq",
         "selector": ".price-list-6",
         "decls": [
           {
@@ -9115,7 +9134,7 @@
       },
       {
         "item": "rule",
-        "id": "xu48snu9",
+        "id": "cep4gwv6",
         "selector": ".price-list-li-16",
         "decls": [
           {
@@ -9130,7 +9149,7 @@
       },
       {
         "item": "rule",
-        "id": "ztl7f7j9",
+        "id": "i557mvpq",
         "selector": ".li-before-2-16",
         "decls": [
           {
@@ -9153,7 +9172,7 @@
       },
       {
         "item": "rule",
-        "id": "hiuxe64x",
+        "id": "lhqokq43",
         "selector": ".price-list-li-17",
         "decls": [
           {
@@ -9168,7 +9187,7 @@
       },
       {
         "item": "rule",
-        "id": "jlp0d921",
+        "id": "i07y3ixj",
         "selector": ".li-before-2-17",
         "decls": [
           {
@@ -9191,7 +9210,7 @@
       },
       {
         "item": "rule",
-        "id": "u9axsrdf",
+        "id": "skv7290q",
         "selector": ".price-list-li-18",
         "decls": [
           {
@@ -9206,7 +9225,7 @@
       },
       {
         "item": "rule",
-        "id": "kzzu6ati",
+        "id": "gzfff5vn",
         "selector": ".li-before-2-18",
         "decls": [
           {
@@ -9229,7 +9248,7 @@
       },
       {
         "item": "rule",
-        "id": "c9lxhdp1",
+        "id": "litef394",
         "selector": ".section-4",
         "decls": [
           {
@@ -9244,7 +9263,7 @@
       },
       {
         "item": "rule",
-        "id": "d0xy0l9n",
+        "id": "dflx009c",
         "selector": ".container-5",
         "decls": [
           {
@@ -9279,7 +9298,7 @@
       },
       {
         "item": "rule",
-        "id": "a1362v07",
+        "id": "s2294zwa",
         "selector": ".container-5",
         "media": "(max-width: 991px)",
         "decls": [
@@ -9291,7 +9310,7 @@
       },
       {
         "item": "rule",
-        "id": "ntir8sup",
+        "id": "gc1xe2d2",
         "selector": ".container-5",
         "media": "(max-width: 767px)",
         "decls": [
@@ -9303,7 +9322,7 @@
       },
       {
         "item": "rule",
-        "id": "zqew9qdu",
+        "id": "kaqezdel",
         "selector": ".section-5",
         "decls": [
           {
@@ -9314,7 +9333,7 @@
       },
       {
         "item": "rule",
-        "id": "gmim8pvd",
+        "id": "d905z1iz",
         "selector": ".container-6",
         "decls": [
           {
@@ -9337,7 +9356,7 @@
       },
       {
         "item": "rule",
-        "id": "or9sr7yg",
+        "id": "tb7b1o35",
         "selector": ".section-6",
         "decls": [
           {
@@ -9352,7 +9371,7 @@
       },
       {
         "item": "rule",
-        "id": "wjudpk20",
+        "id": "jt4dueb6",
         "selector": ".container-7",
         "decls": [
           {
@@ -9379,7 +9398,7 @@
       },
       {
         "item": "rule",
-        "id": "tpt4o9gc",
+        "id": "g0f5nnbk",
         "selector": ".lead-2",
         "decls": [
           {
@@ -9398,7 +9417,7 @@
       },
       {
         "item": "rule",
-        "id": "xkoghvoc",
+        "id": "y0bo45ld",
         "selector": ".btn-3",
         "decls": [
           {
@@ -9477,7 +9496,7 @@
       },
       {
         "item": "rule",
-        "id": "dk1u31w2",
+        "id": "y69lmt23",
         "selector": ".btn-3:hover",
         "decls": [
           {
@@ -9488,7 +9507,7 @@
       },
       {
         "item": "rule",
-        "id": "bwjr1waf",
+        "id": "avn384o6",
         "selector": ".btn-4",
         "decls": [
           {
@@ -9567,7 +9586,7 @@
       },
       {
         "item": "rule",
-        "id": "d9hgwcj5",
+        "id": "x0dq35r3",
         "selector": ".btn-4:hover",
         "decls": [
           {
@@ -9578,7 +9597,7 @@
       },
       {
         "item": "rule",
-        "id": "oiog3fkk",
+        "id": "gr6euawx",
         "selector": ".footer-link-1",
         "decls": [
           {
@@ -9597,7 +9616,7 @@
       },
       {
         "item": "rule",
-        "id": "m9aiet04",
+        "id": "eu7c92vq",
         "selector": ".footer-link-1:hover",
         "decls": [
           {
@@ -9608,7 +9627,7 @@
       },
       {
         "item": "rule",
-        "id": "dfw627oj",
+        "id": "r3m3biff",
         "selector": ".footer-link-2",
         "decls": [
           {
@@ -9627,7 +9646,7 @@
       },
       {
         "item": "rule",
-        "id": "vsdbadkp",
+        "id": "qgenjl8d",
         "selector": ".footer-link-2:hover",
         "decls": [
           {
@@ -9638,7 +9657,7 @@
       },
       {
         "item": "rule",
-        "id": "jjlvq5qf",
+        "id": "nbo8qt7j",
         "selector": ".footer-link-3",
         "decls": [
           {
@@ -9657,7 +9676,7 @@
       },
       {
         "item": "rule",
-        "id": "uabvb746",
+        "id": "bebekl2t",
         "selector": ".footer-link-3:hover",
         "decls": [
           {
@@ -9668,7 +9687,7 @@
       },
       {
         "item": "rule",
-        "id": "b7ajuzmy",
+        "id": "tl7f69zm",
         "selector": ".footer-link-4",
         "decls": [
           {
@@ -9687,7 +9706,7 @@
       },
       {
         "item": "rule",
-        "id": "n84847pg",
+        "id": "nmgcyo8a",
         "selector": ".footer-link-4:hover",
         "decls": [
           {
@@ -9698,7 +9717,7 @@
       },
       {
         "item": "rule",
-        "id": "olez2lun",
+        "id": "zppy5r2s",
         "selector": ".eyebrow-2",
         "decls": [
           {
@@ -9717,7 +9736,7 @@
       },
       {
         "item": "rule",
-        "id": "lyf2dpu1",
+        "id": "ph5nnhu2",
         "selector": ".lead-3",
         "decls": [
           {
@@ -9732,7 +9751,7 @@
       },
       {
         "item": "rule",
-        "id": "oa2qlert",
+        "id": "yf1bl829",
         "selector": ".icon-10",
         "decls": [
           {
@@ -9747,7 +9766,7 @@
       },
       {
         "item": "rule",
-        "id": "drn11teh",
+        "id": "qjqcieom",
         "selector": ".price-list-7",
         "decls": [
           {
@@ -9774,7 +9793,7 @@
       },
       {
         "item": "rule",
-        "id": "k0inyb5n",
+        "id": "k97dsdym",
         "selector": ".price-list-li-19",
         "decls": [
           {
@@ -9789,7 +9808,7 @@
       },
       {
         "item": "rule",
-        "id": "drptp887",
+        "id": "o4pzxo3r",
         "selector": ".li-before-1",
         "decls": [
           {
@@ -9812,7 +9831,7 @@
       },
       {
         "item": "rule",
-        "id": "g0do5pzx",
+        "id": "iwzzy4lt",
         "selector": ".price-list-li-20",
         "decls": [
           {
@@ -9827,7 +9846,7 @@
       },
       {
         "item": "rule",
-        "id": "rn82enu7",
+        "id": "f24pxn6k",
         "selector": ".li-before-2",
         "decls": [
           {
@@ -9850,7 +9869,7 @@
       },
       {
         "item": "rule",
-        "id": "d6uqf2do",
+        "id": "mvs4fmhw",
         "selector": ".price-list-li-21",
         "decls": [
           {
@@ -9865,7 +9884,7 @@
       },
       {
         "item": "rule",
-        "id": "fyxk95vw",
+        "id": "bjtakjzb",
         "selector": ".li-before-3",
         "decls": [
           {
@@ -9888,7 +9907,7 @@
       },
       {
         "item": "rule",
-        "id": "j90zw135",
+        "id": "iv3v09xs",
         "selector": ".btn-5",
         "decls": [
           {
@@ -9951,7 +9970,7 @@
       },
       {
         "item": "rule",
-        "id": "zh5qph4c",
+        "id": "n9yo3hq9",
         "selector": ".btn-5:hover",
         "decls": [
           {
@@ -9962,7 +9981,7 @@
       },
       {
         "item": "rule",
-        "id": "f83q4qy1",
+        "id": "tbjri4wh",
         "selector": ".btn-6",
         "decls": [
           {
@@ -10025,7 +10044,7 @@
       },
       {
         "item": "rule",
-        "id": "fo3r4psd",
+        "id": "tuyaikjs",
         "selector": ".btn-6:hover",
         "decls": [
           {

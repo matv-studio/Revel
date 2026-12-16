@@ -2250,7 +2250,7 @@
                               "attrs": [
                                 {
                                   "name": "class",
-                                  "value": "specimen__tab specimen-tab-1"
+                                  "value": "specimen-tab-1"
                                 },
                                 {
                                   "name": "data-revel-part",
@@ -2278,7 +2278,7 @@
                               "attrs": [
                                 {
                                   "name": "class",
-                                  "value": "specimen__tab specimen-tab-2"
+                                  "value": "specimen-tab-2"
                                 },
                                 {
                                   "name": "data-revel-part",
@@ -2306,7 +2306,7 @@
                               "attrs": [
                                 {
                                   "name": "class",
-                                  "value": "specimen__tab specimen-tab-3"
+                                  "value": "specimen-tab-3"
                                 },
                                 {
                                   "name": "data-revel-part",
@@ -2334,7 +2334,7 @@
                               "attrs": [
                                 {
                                   "name": "class",
-                                  "value": "specimen__tab specimen-tab-4"
+                                  "value": "specimen-tab-4"
                                 },
                                 {
                                   "name": "data-revel-part",
@@ -4010,7 +4010,7 @@
                           "attrs": [
                             {
                               "name": "class",
-                              "value": "filter filter-1"
+                              "value": "filter-1"
                             },
                             {
                               "name": "type",
@@ -4035,7 +4035,7 @@
                           "attrs": [
                             {
                               "name": "class",
-                              "value": "filter filter-2"
+                              "value": "filter-2"
                             },
                             {
                               "name": "type",
@@ -4060,7 +4060,7 @@
                           "attrs": [
                             {
                               "name": "class",
-                              "value": "filter filter-3"
+                              "value": "filter-3"
                             },
                             {
                               "name": "type",
@@ -4085,7 +4085,7 @@
                           "attrs": [
                             {
                               "name": "class",
-                              "value": "filter filter-4"
+                              "value": "filter-4"
                             },
                             {
                               "name": "type",
@@ -4110,7 +4110,7 @@
                           "attrs": [
                             {
                               "name": "class",
-                              "value": "filter filter-5"
+                              "value": "filter-5"
                             },
                             {
                               "name": "type",
@@ -8268,7 +8268,7 @@
       },
       {
         "item": "rule",
-        "id": "dp6o67a5",
+        "id": "o80ffxal",
         "selector": "video",
         "decls": [
           {
@@ -8287,7 +8287,7 @@
       },
       {
         "item": "rule",
-        "id": "xj75cz51",
+        "id": "ts93flbj",
         "selector": "svg",
         "decls": [
           {
@@ -8344,7 +8344,7 @@
       },
       {
         "item": "rule",
-        "id": "sfsgk7x9",
+        "id": "wnvutkud",
         "selector": "h2",
         "decls": [
           {
@@ -8371,7 +8371,7 @@
       },
       {
         "item": "rule",
-        "id": "gzausz93",
+        "id": "n1hb6084",
         "selector": "h3",
         "decls": [
           {
@@ -8398,7 +8398,7 @@
       },
       {
         "item": "rule",
-        "id": "l2c6gwz5",
+        "id": "qyv1w1qo",
         "selector": "h4",
         "decls": [
           {
@@ -9057,7 +9057,7 @@
       },
       {
         "item": "rule",
-        "id": "z3u07clp",
+        "id": "wnfzc70g",
         "selector": ".grid--3",
         "media": "(max-width: 767px)",
         "decls": [
@@ -9069,7 +9069,7 @@
       },
       {
         "item": "rule",
-        "id": "zvs2yboc",
+        "id": "vp1xsymn",
         "selector": ".grid--4",
         "media": "(max-width: 767px)",
         "decls": [
@@ -9081,7 +9081,7 @@
       },
       {
         "item": "rule",
-        "id": "v9mjtikb",
+        "id": "cohoy5hc",
         "selector": ".split",
         "media": "(max-width: 767px)",
         "decls": [
@@ -9093,7 +9093,7 @@
       },
       {
         "item": "rule",
-        "id": "b6v96q2t",
+        "id": "p81vs84m",
         "selector": ".form__row",
         "media": "(max-width: 767px)",
         "decls": [
@@ -9415,25 +9415,6 @@
           {
             "prop": "margin-bottom",
             "value": "36px"
-          }
-        ]
-      },
-      {
-        "item": "rule",
-        "id": "t3g55j5x",
-        "selector": ".filter.is-active",
-        "decls": [
-          {
-            "prop": "background",
-            "value": "var(--text)"
-          },
-          {
-            "prop": "color",
-            "value": "var(--bg)"
-          },
-          {
-            "prop": "border-color",
-            "value": "var(--text)"
           }
         ]
       },
@@ -9875,7 +9856,7 @@
       },
       {
         "item": "rule",
-        "id": "ylz6ctqn",
+        "id": "t2i7ejqu",
         "selector": ".contact__item p",
         "decls": [
           {
@@ -12543,25 +12524,6 @@
       },
       {
         "item": "rule",
-        "id": "grs3hjyx",
-        "selector": ".specimen__tab.is-active",
-        "decls": [
-          {
-            "prop": "border-color",
-            "value": "var(--text)"
-          },
-          {
-            "prop": "background",
-            "value": "var(--text)"
-          },
-          {
-            "prop": "color",
-            "value": "var(--bg)"
-          }
-        ]
-      },
-      {
-        "item": "rule",
         "id": "b4qpa03t",
         "selector": ".tile",
         "decls": [
@@ -13377,25 +13339,6 @@
           {
             "prop": "margin-bottom",
             "value": "40px"
-          }
-        ]
-      },
-      {
-        "item": "rule",
-        "id": "i3khrc0f",
-        "selector": ".filter.is-active",
-        "decls": [
-          {
-            "prop": "border-color",
-            "value": "var(--text)"
-          },
-          {
-            "prop": "background",
-            "value": "var(--text)"
-          },
-          {
-            "prop": "color",
-            "value": "var(--bg)"
           }
         ]
       },
@@ -14666,7 +14609,7 @@
       },
       {
         "item": "rule",
-        "id": "x02ssdai",
+        "id": "pamjz6od",
         "selector": ".facts__tint",
         "decls": [
           {
@@ -14681,7 +14624,7 @@
       },
       {
         "item": "rule",
-        "id": "xwm706f6",
+        "id": "g4aqush5",
         "selector": ".is-active .theme__icon",
         "decls": [
           {
@@ -14692,7 +14635,7 @@
       },
       {
         "item": "rule",
-        "id": "vucs2kg1",
+        "id": "pm1bzi74",
         "selector": "[open] .faq__plus",
         "decls": [
           {
@@ -14703,7 +14646,7 @@
       },
       {
         "item": "rule",
-        "id": "t7zdfzck",
+        "id": "i9r141k5",
         "selector": ".ts-band-item-1",
         "decls": [
           {
@@ -14738,7 +14681,7 @@
       },
       {
         "item": "rule",
-        "id": "q1rutsj9",
+        "id": "yxsgvb4l",
         "selector": ".ts-band-star-1",
         "decls": [
           {
@@ -14749,7 +14692,7 @@
       },
       {
         "item": "rule",
-        "id": "urc90cze",
+        "id": "rufm7lyw",
         "selector": ".ts-small-1",
         "decls": [
           {
@@ -14760,7 +14703,7 @@
       },
       {
         "item": "rule",
-        "id": "nv6yy8mu",
+        "id": "eq9k7fw5",
         "selector": ".ts-matter-key-1",
         "decls": [
           {
@@ -14791,7 +14734,7 @@
       },
       {
         "item": "rule",
-        "id": "z52nnks6",
+        "id": "nifjf96n",
         "selector": ".ts-field-label-1",
         "decls": [
           {
@@ -14806,7 +14749,7 @@
       },
       {
         "item": "rule",
-        "id": "fd28hw3v",
+        "id": "v3mz9kpf",
         "selector": ".ts-footer-label-1",
         "decls": [
           {
@@ -14829,7 +14772,7 @@
       },
       {
         "item": "rule",
-        "id": "kq9sxez3",
+        "id": "w1rdjbdr",
         "selector": ".page-1",
         "decls": [
           {
@@ -14840,7 +14783,7 @@
       },
       {
         "item": "rule",
-        "id": "tp4xj23r",
+        "id": "fsg4v5no",
         "selector": ".glow-follows-cursor-1",
         "decls": [
           {
@@ -14891,7 +14834,7 @@
       },
       {
         "item": "rule",
-        "id": "zl8ydaie",
+        "id": "ky3vr8vr",
         "selector": ".glow-opposite-1",
         "decls": [
           {
@@ -14942,7 +14885,7 @@
       },
       {
         "item": "rule",
-        "id": "iecxu939",
+        "id": "sdeiafrh",
         "selector": ".hero-line-1",
         "decls": [
           {
@@ -14953,7 +14896,7 @@
       },
       {
         "item": "rule",
-        "id": "e5bywfmt",
+        "id": "hhqm0271",
         "selector": ".hero-line-2",
         "decls": [
           {
@@ -14968,7 +14911,7 @@
       },
       {
         "item": "rule",
-        "id": "bwsuf0gb",
+        "id": "dh3dxyjd",
         "selector": ".hero-tag-em-1",
         "decls": [
           {
@@ -14979,7 +14922,7 @@
       },
       {
         "item": "rule",
-        "id": "l1qrzawb",
+        "id": "evhdzerk",
         "selector": ".ticker-a-1",
         "decls": [
           {
@@ -15014,7 +14957,7 @@
       },
       {
         "item": "rule",
-        "id": "xleaht9p",
+        "id": "ux1b3c8g",
         "selector": ".band-track-1",
         "decls": [
           {
@@ -15033,7 +14976,7 @@
       },
       {
         "item": "rule",
-        "id": "pk9upo4x",
+        "id": "rjehdumu",
         "selector": ".band-item-1",
         "decls": [
           {
@@ -15048,7 +14991,7 @@
       },
       {
         "item": "rule",
-        "id": "agl4au51",
+        "id": "y40nivlp",
         "selector": ".band-item-2",
         "decls": [
           {
@@ -15063,7 +15006,7 @@
       },
       {
         "item": "rule",
-        "id": "lul3wutp",
+        "id": "b8b3ui0j",
         "selector": ".band-item-3",
         "decls": [
           {
@@ -15078,7 +15021,7 @@
       },
       {
         "item": "rule",
-        "id": "tiu0bxg7",
+        "id": "v55ocu8c",
         "selector": ".band-item-4",
         "decls": [
           {
@@ -15093,7 +15036,7 @@
       },
       {
         "item": "rule",
-        "id": "ps6mnhzo",
+        "id": "v65kkayo",
         "selector": ".band-item-5",
         "decls": [
           {
@@ -15108,7 +15051,7 @@
       },
       {
         "item": "rule",
-        "id": "uqz6nb9z",
+        "id": "ux0m69lf",
         "selector": ".band-item-6",
         "decls": [
           {
@@ -15123,7 +15066,7 @@
       },
       {
         "item": "rule",
-        "id": "oymcay7s",
+        "id": "ufunpxr5",
         "selector": ".band-star-1",
         "decls": [
           {
@@ -15134,7 +15077,7 @@
       },
       {
         "item": "rule",
-        "id": "ultiicjp",
+        "id": "f7matsse",
         "selector": ".ticker-b-1",
         "decls": [
           {
@@ -15165,7 +15108,7 @@
       },
       {
         "item": "rule",
-        "id": "qmsdwkm7",
+        "id": "sfyu6n3z",
         "selector": ".band-track-2",
         "decls": [
           {
@@ -15184,7 +15127,7 @@
       },
       {
         "item": "rule",
-        "id": "s3khvym1",
+        "id": "rpvmh126",
         "selector": ".band-item-7",
         "decls": [
           {
@@ -15211,7 +15154,7 @@
       },
       {
         "item": "rule",
-        "id": "hrsbs08i",
+        "id": "dnjuaojo",
         "selector": ".band-item-8",
         "decls": [
           {
@@ -15238,7 +15181,7 @@
       },
       {
         "item": "rule",
-        "id": "lt8jewh5",
+        "id": "lxsfciox",
         "selector": ".band-item-9",
         "decls": [
           {
@@ -15265,7 +15208,7 @@
       },
       {
         "item": "rule",
-        "id": "l2vohz51",
+        "id": "qpvguqq2",
         "selector": ".band-item-10",
         "decls": [
           {
@@ -15292,7 +15235,7 @@
       },
       {
         "item": "rule",
-        "id": "zwiapfhk",
+        "id": "gvxvifgv",
         "selector": ".band-star-2",
         "decls": [
           {
@@ -15307,7 +15250,7 @@
       },
       {
         "item": "rule",
-        "id": "knk4c1t6",
+        "id": "fsyffsqc",
         "selector": ".container-1",
         "decls": [
           {
@@ -15330,7 +15273,7 @@
       },
       {
         "item": "rule",
-        "id": "l06udyop",
+        "id": "edemlvp1",
         "selector": ".container-2",
         "decls": [
           {
@@ -15369,7 +15312,7 @@
       },
       {
         "item": "rule",
-        "id": "ff7hi27q",
+        "id": "d6ftpef7",
         "selector": ".container-2",
         "media": "(max-width: 767px)",
         "decls": [
@@ -15385,7 +15328,7 @@
       },
       {
         "item": "rule",
-        "id": "xixmrw8h",
+        "id": "r8ehl70g",
         "selector": ".container-3",
         "decls": [
           {
@@ -15408,7 +15351,7 @@
       },
       {
         "item": "rule",
-        "id": "t79p47vb",
+        "id": "h2gydxov",
         "selector": ".sticker-1",
         "decls": [
           {
@@ -15487,7 +15430,7 @@
       },
       {
         "item": "rule",
-        "id": "l48mbh05",
+        "id": "f6cvjgf6",
         "selector": ".sticker-2",
         "decls": [
           {
@@ -15530,7 +15473,7 @@
       },
       {
         "item": "rule",
-        "id": "bkj5fv5u",
+        "id": "jfwjkidy",
         "selector": ".etoile-star-1",
         "decls": [
           {
@@ -15577,7 +15520,7 @@
       },
       {
         "item": "rule",
-        "id": "gsmr12h8",
+        "id": "wd2bg40l",
         "selector": ".etoile-star-1",
         "media": "(max-width: 767px)",
         "decls": [
@@ -15593,7 +15536,7 @@
       },
       {
         "item": "rule",
-        "id": "cy7rd8te",
+        "id": "xdn7uons",
         "selector": ".sticker-3",
         "decls": [
           {
@@ -15668,7 +15611,7 @@
       },
       {
         "item": "rule",
-        "id": "w480ynuf",
+        "id": "kvl2qofm",
         "selector": ".sticker-4",
         "decls": [
           {
@@ -15731,7 +15674,7 @@
       },
       {
         "item": "rule",
-        "id": "ok0yqoy3",
+        "id": "vzkraxh5",
         "selector": ".sticker-4",
         "media": "(max-width: 767px)",
         "decls": [
@@ -15747,7 +15690,7 @@
       },
       {
         "item": "rule",
-        "id": "k6s7pnt2",
+        "id": "kb3as8sg",
         "selector": ".sticker-5",
         "decls": [
           {
@@ -15790,7 +15733,7 @@
       },
       {
         "item": "rule",
-        "id": "d5p11yt9",
+        "id": "tb6hffhp",
         "selector": ".sticker-6",
         "decls": [
           {
@@ -15833,7 +15776,7 @@
       },
       {
         "item": "rule",
-        "id": "qd61j1t9",
+        "id": "p6rb5gf9",
         "selector": ".sticker-7",
         "decls": [
           {
@@ -15912,7 +15855,7 @@
       },
       {
         "item": "rule",
-        "id": "dglawzpo",
+        "id": "baxecpvg",
         "selector": ".lens-image-1",
         "decls": [
           {
@@ -15935,7 +15878,7 @@
       },
       {
         "item": "rule",
-        "id": "jg7shvqg",
+        "id": "zny1w2i7",
         "selector": ".lens-image-1",
         "media": "(max-width: 991px)",
         "decls": [
@@ -15947,7 +15890,7 @@
       },
       {
         "item": "rule",
-        "id": "pk8084pn",
+        "id": "exxjxvgl",
         "selector": ".lens-image-2",
         "decls": [
           {
@@ -15986,7 +15929,7 @@
       },
       {
         "item": "rule",
-        "id": "zdbc8sp7",
+        "id": "fewk3tg4",
         "selector": ".lens-image-2",
         "media": "(max-width: 991px)",
         "decls": [
@@ -15998,7 +15941,7 @@
       },
       {
         "item": "rule",
-        "id": "l27zgf6v",
+        "id": "ug7xi8d3",
         "selector": ".container-4",
         "decls": [
           {
@@ -16021,7 +15964,7 @@
       },
       {
         "item": "rule",
-        "id": "cgaf6m7i",
+        "id": "k1dxk8m6",
         "selector": ".matter-note-1",
         "decls": [
           {
@@ -16044,7 +15987,7 @@
       },
       {
         "item": "rule",
-        "id": "tl66qdfn",
+        "id": "mtek6wfp",
         "selector": ".matter-key-1",
         "decls": [
           {
@@ -16055,7 +15998,7 @@
       },
       {
         "item": "rule",
-        "id": "e9q0pfa1",
+        "id": "vwvujro2",
         "selector": ".matter-note-2",
         "decls": [
           {
@@ -16078,7 +16021,7 @@
       },
       {
         "item": "rule",
-        "id": "y4zx49ll",
+        "id": "dcpxuj47",
         "selector": ".matter-key-2",
         "decls": [
           {
@@ -16089,7 +16032,7 @@
       },
       {
         "item": "rule",
-        "id": "odrtp1hl",
+        "id": "t3uck5ff",
         "selector": ".matter-note-3",
         "decls": [
           {
@@ -16112,7 +16055,7 @@
       },
       {
         "item": "rule",
-        "id": "jglpkyjt",
+        "id": "qtqk4y0i",
         "selector": ".matter-key-3",
         "decls": [
           {
@@ -16123,7 +16066,7 @@
       },
       {
         "item": "rule",
-        "id": "gy18zm7l",
+        "id": "kl8au2y5",
         "selector": ".matter-credit-a-1",
         "decls": [
           {
@@ -16134,7 +16077,7 @@
       },
       {
         "item": "rule",
-        "id": "x3xmlcwz",
+        "id": "g4awkame",
         "selector": ".container-5",
         "decls": [
           {
@@ -16157,7 +16100,7 @@
       },
       {
         "item": "rule",
-        "id": "hb8da47d",
+        "id": "ts54phlh",
         "selector": ".specimen-tab-1",
         "decls": [
           {
@@ -16216,7 +16159,26 @@
       },
       {
         "item": "rule",
-        "id": "elvycq92",
+        "id": "s1mgmsg8",
+        "selector": ".specimen-tab-1.is-active",
+        "decls": [
+          {
+            "prop": "border-color",
+            "value": "var(--text)"
+          },
+          {
+            "prop": "background",
+            "value": "var(--text)"
+          },
+          {
+            "prop": "color",
+            "value": "var(--bg)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "g21scho0",
         "selector": ".specimen-tab-2",
         "decls": [
           {
@@ -16275,7 +16237,26 @@
       },
       {
         "item": "rule",
-        "id": "pbdsbiiw",
+        "id": "r2yjr2td",
+        "selector": ".specimen-tab-2.is-active",
+        "decls": [
+          {
+            "prop": "border-color",
+            "value": "var(--text)"
+          },
+          {
+            "prop": "background",
+            "value": "var(--text)"
+          },
+          {
+            "prop": "color",
+            "value": "var(--bg)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "e65ymvk1",
         "selector": ".specimen-tab-3",
         "decls": [
           {
@@ -16334,7 +16315,26 @@
       },
       {
         "item": "rule",
-        "id": "qh7g17oq",
+        "id": "x4z2o8mx",
+        "selector": ".specimen-tab-3.is-active",
+        "decls": [
+          {
+            "prop": "border-color",
+            "value": "var(--text)"
+          },
+          {
+            "prop": "background",
+            "value": "var(--text)"
+          },
+          {
+            "prop": "color",
+            "value": "var(--bg)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "ysenq7vy",
         "selector": ".specimen-tab-4",
         "decls": [
           {
@@ -16393,7 +16393,26 @@
       },
       {
         "item": "rule",
-        "id": "p80jw4wz",
+        "id": "tax8tsru",
+        "selector": ".specimen-tab-4.is-active",
+        "decls": [
+          {
+            "prop": "border-color",
+            "value": "var(--text)"
+          },
+          {
+            "prop": "background",
+            "value": "var(--text)"
+          },
+          {
+            "prop": "color",
+            "value": "var(--bg)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "xmidh6cg",
         "selector": ".specimen-grid-1",
         "decls": [
           {
@@ -16412,7 +16431,7 @@
       },
       {
         "item": "rule",
-        "id": "kwe9jvtc",
+        "id": "psjbriy6",
         "selector": ".specimen-grid-1",
         "media": "(max-width: 991px)",
         "decls": [
@@ -16424,7 +16443,7 @@
       },
       {
         "item": "rule",
-        "id": "k0balect",
+        "id": "lu0ry6l1",
         "selector": ".shape-1",
         "decls": [
           {
@@ -16459,7 +16478,7 @@
       },
       {
         "item": "rule",
-        "id": "qt4rdjig",
+        "id": "tzhm3amv",
         "selector": ".shape-2",
         "decls": [
           {
@@ -16494,7 +16513,7 @@
       },
       {
         "item": "rule",
-        "id": "jg4kj0hd",
+        "id": "kdhn6fqd",
         "selector": ".shape-3",
         "decls": [
           {
@@ -16529,7 +16548,7 @@
       },
       {
         "item": "rule",
-        "id": "z5gipqw0",
+        "id": "tmyunde0",
         "selector": ".shape-4",
         "decls": [
           {
@@ -16564,7 +16583,7 @@
       },
       {
         "item": "rule",
-        "id": "cwtnaxv3",
+        "id": "f83hq6cg",
         "selector": ".specimen-grid-2",
         "decls": [
           {
@@ -16583,7 +16602,7 @@
       },
       {
         "item": "rule",
-        "id": "cokdaajt",
+        "id": "nnf0hzfl",
         "selector": ".specimen-grid-2",
         "media": "(max-width: 991px)",
         "decls": [
@@ -16595,7 +16614,7 @@
       },
       {
         "item": "rule",
-        "id": "qpzl174p",
+        "id": "a9w7unnz",
         "selector": ".shape-5",
         "decls": [
           {
@@ -16630,7 +16649,7 @@
       },
       {
         "item": "rule",
-        "id": "h47xuzmy",
+        "id": "g63nyhsw",
         "selector": ".shape-6",
         "decls": [
           {
@@ -16665,7 +16684,7 @@
       },
       {
         "item": "rule",
-        "id": "rfjybd23",
+        "id": "fuv0fym7",
         "selector": ".shape-7",
         "decls": [
           {
@@ -16700,7 +16719,7 @@
       },
       {
         "item": "rule",
-        "id": "ln25rlwe",
+        "id": "t6kdnbsg",
         "selector": ".shape-8",
         "decls": [
           {
@@ -16735,7 +16754,7 @@
       },
       {
         "item": "rule",
-        "id": "yfnmv7g6",
+        "id": "npgt6c3h",
         "selector": ".specimen-grid-3",
         "decls": [
           {
@@ -16754,7 +16773,7 @@
       },
       {
         "item": "rule",
-        "id": "oaownivz",
+        "id": "te7jysng",
         "selector": ".specimen-grid-3",
         "media": "(max-width: 991px)",
         "decls": [
@@ -16766,7 +16785,7 @@
       },
       {
         "item": "rule",
-        "id": "xs2c67v1",
+        "id": "nd4i7dvn",
         "selector": ".shape-9",
         "decls": [
           {
@@ -16837,7 +16856,7 @@
       },
       {
         "item": "rule",
-        "id": "lpffd7jp",
+        "id": "keg2b666",
         "selector": ".shape-10",
         "decls": [
           {
@@ -16908,7 +16927,7 @@
       },
       {
         "item": "rule",
-        "id": "tmqu8qsa",
+        "id": "j0rs5dai",
         "selector": ".shape-11",
         "decls": [
           {
@@ -16979,7 +16998,7 @@
       },
       {
         "item": "rule",
-        "id": "oi6bvui5",
+        "id": "mx6x36c8",
         "selector": ".shape-12",
         "decls": [
           {
@@ -17050,7 +17069,7 @@
       },
       {
         "item": "rule",
-        "id": "mgew88wq",
+        "id": "dpp7d9nw",
         "selector": ".specimen-grid-4",
         "decls": [
           {
@@ -17069,7 +17088,7 @@
       },
       {
         "item": "rule",
-        "id": "s3of8cj7",
+        "id": "rgxpwisl",
         "selector": ".specimen-grid-4",
         "media": "(max-width: 991px)",
         "decls": [
@@ -17081,7 +17100,7 @@
       },
       {
         "item": "rule",
-        "id": "w4z10frf",
+        "id": "rqsc4xhg",
         "selector": ".shape-13",
         "decls": [
           {
@@ -17116,7 +17135,7 @@
       },
       {
         "item": "rule",
-        "id": "ynuil2be",
+        "id": "keggr2ds",
         "selector": ".shape-14",
         "decls": [
           {
@@ -17151,7 +17170,7 @@
       },
       {
         "item": "rule",
-        "id": "jnwq2l86",
+        "id": "ex6ow6sr",
         "selector": ".shape-15",
         "decls": [
           {
@@ -17186,7 +17205,7 @@
       },
       {
         "item": "rule",
-        "id": "jil41ez2",
+        "id": "py22wg3k",
         "selector": ".shape-16",
         "decls": [
           {
@@ -17221,7 +17240,7 @@
       },
       {
         "item": "rule",
-        "id": "e8o04ocs",
+        "id": "bkt0nejo",
         "selector": ".container-6",
         "decls": [
           {
@@ -17244,7 +17263,7 @@
       },
       {
         "item": "rule",
-        "id": "vzsytt3y",
+        "id": "bbmdmdkm",
         "selector": ".container-7",
         "decls": [
           {
@@ -17275,7 +17294,7 @@
       },
       {
         "item": "rule",
-        "id": "xyq76og0",
+        "id": "rpxoaxr2",
         "selector": ".container-7",
         "media": "(max-width: 991px)",
         "decls": [
@@ -17287,7 +17306,7 @@
       },
       {
         "item": "rule",
-        "id": "tjyjku3j",
+        "id": "w63pj94x",
         "selector": ".faq-item-1",
         "decls": [
           {
@@ -17298,7 +17317,7 @@
       },
       {
         "item": "rule",
-        "id": "vwhmxlam",
+        "id": "adeyp64v",
         "selector": ".faq-q-1",
         "decls": [
           {
@@ -17357,7 +17376,7 @@
       },
       {
         "item": "rule",
-        "id": "l5ha923o",
+        "id": "ygrisqqm",
         "selector": ".faq-plus-1",
         "decls": [
           {
@@ -17380,7 +17399,7 @@
       },
       {
         "item": "rule",
-        "id": "sqw760ti",
+        "id": "enjztdzn",
         "selector": ".faq-a-1",
         "decls": [
           {
@@ -17403,7 +17422,7 @@
       },
       {
         "item": "rule",
-        "id": "gdgi3p36",
+        "id": "g5y4dit6",
         "selector": ".faq-item-2",
         "decls": [
           {
@@ -17414,7 +17433,7 @@
       },
       {
         "item": "rule",
-        "id": "xi4mgje6",
+        "id": "ay89q4b8",
         "selector": ".faq-q-2",
         "decls": [
           {
@@ -17473,7 +17492,7 @@
       },
       {
         "item": "rule",
-        "id": "wm1xe5zu",
+        "id": "av163qet",
         "selector": ".faq-plus-2",
         "decls": [
           {
@@ -17496,7 +17515,7 @@
       },
       {
         "item": "rule",
-        "id": "zj5lvaop",
+        "id": "yww9wwye",
         "selector": ".faq-a-2",
         "decls": [
           {
@@ -17519,7 +17538,7 @@
       },
       {
         "item": "rule",
-        "id": "moneeeqb",
+        "id": "squxfzku",
         "selector": ".faq-item-3",
         "decls": [
           {
@@ -17530,7 +17549,7 @@
       },
       {
         "item": "rule",
-        "id": "b3umnqm2",
+        "id": "ef3wftch",
         "selector": ".faq-q-3",
         "decls": [
           {
@@ -17589,7 +17608,7 @@
       },
       {
         "item": "rule",
-        "id": "uv9jz3f0",
+        "id": "wv0i7vf5",
         "selector": ".faq-plus-3",
         "decls": [
           {
@@ -17612,7 +17631,7 @@
       },
       {
         "item": "rule",
-        "id": "gzgvgizg",
+        "id": "b335aiu1",
         "selector": ".faq-a-3",
         "decls": [
           {
@@ -17635,7 +17654,7 @@
       },
       {
         "item": "rule",
-        "id": "gw4v9e4y",
+        "id": "bodg2izk",
         "selector": ".faq-item-4",
         "decls": [
           {
@@ -17646,7 +17665,7 @@
       },
       {
         "item": "rule",
-        "id": "wbz7j2jc",
+        "id": "glqaacrc",
         "selector": ".faq-q-4",
         "decls": [
           {
@@ -17705,7 +17724,7 @@
       },
       {
         "item": "rule",
-        "id": "mghlj88a",
+        "id": "nawf14q0",
         "selector": ".faq-plus-4",
         "decls": [
           {
@@ -17728,7 +17747,7 @@
       },
       {
         "item": "rule",
-        "id": "c9rounu1",
+        "id": "orpva3bs",
         "selector": ".faq-a-4",
         "decls": [
           {
@@ -17751,7 +17770,7 @@
       },
       {
         "item": "rule",
-        "id": "x1rx10qn",
+        "id": "d3sy4iam",
         "selector": ".faq-item-5",
         "decls": [
           {
@@ -17762,7 +17781,7 @@
       },
       {
         "item": "rule",
-        "id": "sg76nj90",
+        "id": "lhbmpkto",
         "selector": ".faq-q-5",
         "decls": [
           {
@@ -17821,7 +17840,7 @@
       },
       {
         "item": "rule",
-        "id": "l5ypr9nq",
+        "id": "oyztrdb9",
         "selector": ".faq-plus-5",
         "decls": [
           {
@@ -17844,7 +17863,7 @@
       },
       {
         "item": "rule",
-        "id": "qbxjalf1",
+        "id": "njewqh9v",
         "selector": ".faq-a-5",
         "decls": [
           {
@@ -17867,7 +17886,7 @@
       },
       {
         "item": "rule",
-        "id": "skleuvju",
+        "id": "lrs6qzl3",
         "selector": ".page-2",
         "decls": [
           {
@@ -17878,7 +17897,7 @@
       },
       {
         "item": "rule",
-        "id": "b4dxmqub",
+        "id": "dh562nd7",
         "selector": ".container-8",
         "decls": [
           {
@@ -17901,7 +17920,7 @@
       },
       {
         "item": "rule",
-        "id": "h4qkin35",
+        "id": "pikie40c",
         "selector": ".container-9",
         "decls": [
           {
@@ -17924,7 +17943,7 @@
       },
       {
         "item": "rule",
-        "id": "p63nx5qs",
+        "id": "oc7bs9o4",
         "selector": ".filter-1",
         "decls": [
           {
@@ -17983,7 +18002,26 @@
       },
       {
         "item": "rule",
-        "id": "w86tvmre",
+        "id": "rjlvih2d",
+        "selector": ".filter-1.is-active",
+        "decls": [
+          {
+            "prop": "border-color",
+            "value": "var(--text)"
+          },
+          {
+            "prop": "background",
+            "value": "var(--text)"
+          },
+          {
+            "prop": "color",
+            "value": "var(--bg)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "gwapxgb7",
         "selector": ".filter-2",
         "decls": [
           {
@@ -18042,7 +18080,26 @@
       },
       {
         "item": "rule",
-        "id": "w1rywd8p",
+        "id": "dchsu267",
+        "selector": ".filter-2.is-active",
+        "decls": [
+          {
+            "prop": "border-color",
+            "value": "var(--text)"
+          },
+          {
+            "prop": "background",
+            "value": "var(--text)"
+          },
+          {
+            "prop": "color",
+            "value": "var(--bg)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "vr4l3ekq",
         "selector": ".filter-3",
         "decls": [
           {
@@ -18101,7 +18158,26 @@
       },
       {
         "item": "rule",
-        "id": "abttx5uu",
+        "id": "vennjdu3",
+        "selector": ".filter-3.is-active",
+        "decls": [
+          {
+            "prop": "border-color",
+            "value": "var(--text)"
+          },
+          {
+            "prop": "background",
+            "value": "var(--text)"
+          },
+          {
+            "prop": "color",
+            "value": "var(--bg)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "uehjqlol",
         "selector": ".filter-4",
         "decls": [
           {
@@ -18160,7 +18236,26 @@
       },
       {
         "item": "rule",
-        "id": "mvmtpvjc",
+        "id": "wu79i9dl",
+        "selector": ".filter-4.is-active",
+        "decls": [
+          {
+            "prop": "border-color",
+            "value": "var(--text)"
+          },
+          {
+            "prop": "background",
+            "value": "var(--text)"
+          },
+          {
+            "prop": "color",
+            "value": "var(--bg)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "ajmhwyvk",
         "selector": ".filter-5",
         "decls": [
           {
@@ -18219,7 +18314,26 @@
       },
       {
         "item": "rule",
-        "id": "td0iwxe0",
+        "id": "ahvjhel5",
+        "selector": ".filter-5.is-active",
+        "decls": [
+          {
+            "prop": "border-color",
+            "value": "var(--text)"
+          },
+          {
+            "prop": "background",
+            "value": "var(--text)"
+          },
+          {
+            "prop": "color",
+            "value": "var(--bg)"
+          }
+        ]
+      },
+      {
+        "item": "rule",
+        "id": "huua2i39",
         "selector": ".dialog-title-em-1",
         "decls": [
           {
@@ -18234,7 +18348,7 @@
       },
       {
         "item": "rule",
-        "id": "g0p8xu20",
+        "id": "bfj0m265",
         "selector": ".dialog-close-svg-1",
         "decls": [
           {
@@ -18249,7 +18363,7 @@
       },
       {
         "item": "rule",
-        "id": "aob8iklu",
+        "id": "zntnix4f",
         "selector": ".field-1",
         "decls": [
           {
@@ -18264,7 +18378,7 @@
       },
       {
         "item": "rule",
-        "id": "lc91jeb6",
+        "id": "xnd8pt9u",
         "selector": ".field-label-1",
         "decls": [
           {
@@ -18275,7 +18389,7 @@
       },
       {
         "item": "rule",
-        "id": "ssat6tuz",
+        "id": "jrv0oyud",
         "selector": ".field-input-1",
         "decls": [
           {
@@ -18334,7 +18448,7 @@
       },
       {
         "item": "rule",
-        "id": "vacs2i9r",
+        "id": "ek9smg8n",
         "selector": ".field-input-1:focus",
         "decls": [
           {
@@ -18361,7 +18475,7 @@
       },
       {
         "item": "rule",
-        "id": "c84zh42s",
+        "id": "ctwsi292",
         "selector": ".field-2",
         "decls": [
           {
@@ -18376,7 +18490,7 @@
       },
       {
         "item": "rule",
-        "id": "xr231dly",
+        "id": "bgcukiav",
         "selector": ".field-label-2",
         "decls": [
           {
@@ -18387,7 +18501,7 @@
       },
       {
         "item": "rule",
-        "id": "uhiludeu",
+        "id": "p1y5r697",
         "selector": ".field-input-2",
         "decls": [
           {
@@ -18446,7 +18560,7 @@
       },
       {
         "item": "rule",
-        "id": "t17f54j2",
+        "id": "iur0ksfy",
         "selector": ".field-input-2:focus",
         "decls": [
           {
@@ -18473,7 +18587,7 @@
       },
       {
         "item": "rule",
-        "id": "zvbqychj",
+        "id": "q8i44qpl",
         "selector": ".field-3",
         "decls": [
           {
@@ -18492,7 +18606,7 @@
       },
       {
         "item": "rule",
-        "id": "bo0ikcut",
+        "id": "blll3szt",
         "selector": ".field-label-3",
         "decls": [
           {
@@ -18503,7 +18617,7 @@
       },
       {
         "item": "rule",
-        "id": "wkoa8jw0",
+        "id": "k6ncep6t",
         "selector": ".field-input-3",
         "decls": [
           {
@@ -18562,7 +18676,7 @@
       },
       {
         "item": "rule",
-        "id": "e9auk4ln",
+        "id": "ixwk1rr9",
         "selector": ".field-input-3:focus",
         "decls": [
           {
@@ -18589,7 +18703,7 @@
       },
       {
         "item": "rule",
-        "id": "g4cqcz3w",
+        "id": "iootd30a",
         "selector": ".field-input-3",
         "decls": [
           {
@@ -18604,7 +18718,7 @@
       },
       {
         "item": "rule",
-        "id": "r4y4xzlr",
+        "id": "jt38wiiq",
         "selector": ".button-1",
         "decls": [
           {
@@ -18683,7 +18797,7 @@
       },
       {
         "item": "rule",
-        "id": "s2l9n7nd",
+        "id": "udgchmbr",
         "selector": ".button-arrow-1",
         "decls": [
           {
@@ -18698,7 +18812,7 @@
       },
       {
         "item": "rule",
-        "id": "zde30szb",
+        "id": "nlvienyv",
         "selector": ".button-2",
         "decls": [
           {
@@ -18777,7 +18891,7 @@
       },
       {
         "item": "rule",
-        "id": "mgkvua1z",
+        "id": "o827cm0d",
         "selector": ".button-arrow-2",
         "decls": [
           {
@@ -18792,7 +18906,7 @@
       },
       {
         "item": "rule",
-        "id": "q6ck8iv2",
+        "id": "j86xs339",
         "selector": ".button-3",
         "decls": [
           {
@@ -18867,7 +18981,7 @@
       },
       {
         "item": "rule",
-        "id": "byv628by",
+        "id": "aw3hmjpk",
         "selector": ".button-arrow-3",
         "decls": [
           {
@@ -18882,7 +18996,7 @@
       },
       {
         "item": "rule",
-        "id": "d42e11tr",
+        "id": "dugcwp2p",
         "selector": ".footer-col-1",
         "decls": [
           {
@@ -18901,7 +19015,7 @@
       },
       {
         "item": "rule",
-        "id": "ol3anku1",
+        "id": "pb03j8wd",
         "selector": ".footer-label-1",
         "decls": [
           {
@@ -18912,7 +19026,7 @@
       },
       {
         "item": "rule",
-        "id": "p7cnl7ya",
+        "id": "gu41zp8m",
         "selector": ".footer-text-1",
         "decls": [
           {
@@ -18927,7 +19041,7 @@
       },
       {
         "item": "rule",
-        "id": "szx354ra",
+        "id": "tz3xzflo",
         "selector": ".footer-col-2",
         "decls": [
           {
@@ -18946,7 +19060,7 @@
       },
       {
         "item": "rule",
-        "id": "yn0rs1c9",
+        "id": "hbl18cao",
         "selector": ".footer-label-2",
         "decls": [
           {
@@ -18957,7 +19071,7 @@
       },
       {
         "item": "rule",
-        "id": "oper2k6h",
+        "id": "causmw99",
         "selector": ".footer-nav-1",
         "decls": [
           {
@@ -18972,7 +19086,7 @@
       },
       {
         "item": "rule",
-        "id": "pisktqxf",
+        "id": "ufad5vs9",
         "selector": ".footer-link-1",
         "decls": [
           {
@@ -18987,7 +19101,7 @@
       },
       {
         "item": "rule",
-        "id": "u034yukt",
+        "id": "e86p7kwt",
         "selector": ".footer-link-1:hover",
         "decls": [
           {
@@ -18998,7 +19112,7 @@
       },
       {
         "item": "rule",
-        "id": "kr0qqlox",
+        "id": "eh510dg8",
         "selector": ".footer-col-3",
         "decls": [
           {
@@ -19017,7 +19131,7 @@
       },
       {
         "item": "rule",
-        "id": "y2fk0spm",
+        "id": "n0p2rgc5",
         "selector": ".footer-label-3",
         "decls": [
           {
@@ -19028,7 +19142,7 @@
       },
       {
         "item": "rule",
-        "id": "eltusi0s",
+        "id": "ydvh9ll3",
         "selector": ".footer-nav-2",
         "decls": [
           {
@@ -19043,7 +19157,7 @@
       },
       {
         "item": "rule",
-        "id": "xzqndtjy",
+        "id": "nqff5vs3",
         "selector": ".footer-link-2",
         "decls": [
           {
@@ -19058,7 +19172,7 @@
       },
       {
         "item": "rule",
-        "id": "u79hnvv0",
+        "id": "djtguhtz",
         "selector": ".footer-link-2:hover",
         "decls": [
           {
@@ -19069,7 +19183,7 @@
       },
       {
         "item": "rule",
-        "id": "kd5mx6k3",
+        "id": "qfqpl6u8",
         "selector": ".footer-col-4",
         "decls": [
           {
@@ -19088,7 +19202,7 @@
       },
       {
         "item": "rule",
-        "id": "whmu1lp4",
+        "id": "q1booscm",
         "selector": ".footer-label-4",
         "decls": [
           {
@@ -19099,7 +19213,7 @@
       },
       {
         "item": "rule",
-        "id": "y3b197l6",
+        "id": "h823l2ki",
         "selector": ".footer-link-3",
         "decls": [
           {
@@ -19114,7 +19228,7 @@
       },
       {
         "item": "rule",
-        "id": "sw6bxjgz",
+        "id": "i2yotga3",
         "selector": ".footer-link-3:hover",
         "decls": [
           {
@@ -19125,7 +19239,7 @@
       },
       {
         "item": "rule",
-        "id": "i2ull0c9",
+        "id": "pp12zqzl",
         "selector": ".footer-text-2",
         "decls": [
           {
@@ -19140,7 +19254,7 @@
       },
       {
         "item": "rule",
-        "id": "ytvqueah",
+        "id": "gv7sgbek",
         "selector": ".page-3",
         "decls": [
           {
@@ -19151,7 +19265,7 @@
       },
       {
         "item": "rule",
-        "id": "ijpmf8j6",
+        "id": "jk39uq4p",
         "selector": ".container-10",
         "decls": [
           {
@@ -19174,7 +19288,7 @@
       },
       {
         "item": "rule",
-        "id": "w4is9u3e",
+        "id": "gq9x7fav",
         "selector": ".container-11",
         "decls": [
           {
@@ -19197,7 +19311,7 @@
       },
       {
         "item": "rule",
-        "id": "enta7lqg",
+        "id": "c6b2qgrb",
         "selector": ".facts-row-1",
         "decls": [
           {
@@ -19228,7 +19342,7 @@
       },
       {
         "item": "rule",
-        "id": "hn0eobt0",
+        "id": "i5qda950",
         "selector": ".dt-facts-row-1",
         "decls": [
           {
@@ -19239,7 +19353,7 @@
       },
       {
         "item": "rule",
-        "id": "llkihbql",
+        "id": "pbyz8ilc",
         "selector": ".dd-facts-row-1",
         "decls": [
           {
@@ -19254,7 +19368,7 @@
       },
       {
         "item": "rule",
-        "id": "m85v4wat",
+        "id": "jjutcdqv",
         "selector": ".facts-row-2",
         "decls": [
           {
@@ -19285,7 +19399,7 @@
       },
       {
         "item": "rule",
-        "id": "k9x4sccu",
+        "id": "iesxxqhg",
         "selector": ".dt-facts-row-2",
         "decls": [
           {
@@ -19296,7 +19410,7 @@
       },
       {
         "item": "rule",
-        "id": "pjhf740s",
+        "id": "gbhv49vp",
         "selector": ".dd-facts-row-2",
         "decls": [
           {
@@ -19311,7 +19425,7 @@
       },
       {
         "item": "rule",
-        "id": "z5kqgqmy",
+        "id": "cjlna7p6",
         "selector": ".facts-row-3",
         "decls": [
           {
@@ -19342,7 +19456,7 @@
       },
       {
         "item": "rule",
-        "id": "igj987ff",
+        "id": "rofqj8aj",
         "selector": ".dt-facts-row-3",
         "decls": [
           {
@@ -19353,7 +19467,7 @@
       },
       {
         "item": "rule",
-        "id": "cpp4o0sl",
+        "id": "ioke9vqy",
         "selector": ".facts-row-4",
         "decls": [
           {
@@ -19384,7 +19498,7 @@
       },
       {
         "item": "rule",
-        "id": "vaq9kp2z",
+        "id": "ygz7ba3f",
         "selector": ".dt-facts-row-4",
         "decls": [
           {
@@ -19395,7 +19509,7 @@
       },
       {
         "item": "rule",
-        "id": "rrsizguq",
+        "id": "nqwn2m3b",
         "selector": ".dd-facts-row-3",
         "decls": [
           {
@@ -19410,7 +19524,7 @@
       },
       {
         "item": "rule",
-        "id": "glehldx3",
+        "id": "dltvs5pa",
         "selector": ".views-slide-1",
         "decls": [
           {
@@ -19441,7 +19555,7 @@
       },
       {
         "item": "rule",
-        "id": "tehlh4gr",
+        "id": "xsdbc0v9",
         "selector": ".views-slide-2",
         "decls": [
           {
@@ -19472,7 +19586,7 @@
       },
       {
         "item": "rule",
-        "id": "g4dt94tk",
+        "id": "bn3gwg02",
         "selector": ".views-slide-3",
         "decls": [
           {
@@ -19503,7 +19617,7 @@
       },
       {
         "item": "rule",
-        "id": "pbh2p95l",
+        "id": "hvwroaex",
         "selector": ".views-arrow-1",
         "decls": [
           {
@@ -19554,7 +19668,7 @@
       },
       {
         "item": "rule",
-        "id": "pjlzlrba",
+        "id": "af8lffqe",
         "selector": ".views-arrow-2",
         "decls": [
           {
@@ -19605,7 +19719,7 @@
       },
       {
         "item": "rule",
-        "id": "xmp6q0z7",
+        "id": "jqs48hnj",
         "selector": ".container-12",
         "decls": [
           {
@@ -19628,7 +19742,7 @@
       },
       {
         "item": "rule",
-        "id": "cd24qkx5",
+        "id": "ifbiy992",
         "selector": ".shape-17",
         "decls": [
           {

@@ -4605,3 +4605,34 @@ boucle de collection, styles reliés aux champs et interaction de survol suffise
 - Relevé en faisant la barre par l'assistant (MCP) : `set_attributes` avec `null` écrivait l'attribut
   vide (`tabindex`, `aria-hidden` sans valeur) au lieu de le retirer, comme le promet sa description.
   `null` donne maintenant `RemoveAttr` (attribut absent : ignoré). Essai : `search-e2e.mjs`.
+
+## D-243 — Passage aux calques : état « Active » des outils et classes lues par le code du site (16/12/2026)
+
+Relevé en convertissant le site Alunites Groupe aux styles par calque avec la 1.0.5 (demande du 16/12 :
+« conversion sans classes du site alunites groupe […] puis comparaison avec le site actuel »). Rendu fixe
+identique au pixel, mais trois défauts en usage, que la vérification de la cascade (état normal seulement)
+ne voyait pas :
+- `.filter.is-active` : `is-active` étant posé d'avance sur le filtre « Tous », la règle était lue comme
+  une règle à deux classes et recopiée en réglage **normal** sur ce seul bouton ; la surbrillance ne
+  suivait plus le filtre cliqué. Même défaut dans 16 modèles du catalogue (`.tab.is-active`,
+  `.filter.is-active` ; ex. Beauty, Blog, Docs, Eyecandy, Shop).
+- `.fiche-sommaire__lien.is-active` (sommaire, classe posée seulement par le script) : règle laissée,
+  classe `fiche-sommaire__lien` retirée du lien converti ; la ligne active ne se marquait plus.
+- `.site:has(…) .fiche-rail { top: 7rem }` écrit dans Paramètres › Code : `fiche-rail` renommée, la
+  colonne collante se plaçait 18 px plus haut.
+
+Décision (`revel_edit::convert`) :
+- `is-active`, `is-ready`, `is-copied` (états que le panneau Styles règle sur un calque, `STATES` de
+  `styles/mod.rs`) sont lus comme l'**état du calque** quand ils suivent une ou plusieurs classes sans
+  autre état : `.filtre.is-active` → règle `.filtre-1.is-active` sur le calque de chaque bouton, comme
+  `:hover`. Un élément qui porte l'état d'avance le garde (le script le déplace). Ancêtre actif
+  (`.is-active .x`) : règle gardée, comme le survol d'un parent.
+- Classes citées par le code du site (Paramètres › Code, en-tête et fin de page) gardées sur leurs
+  éléments, comme celles du code d'une page.
+- Catalogue recompilé pour les 16 modèles concernés (`revel templates-compile --only`).
+- Comparaison du site converti : captures (9 pages × 5 largeurs × clair et sombre) et essais d'interaction
+  (filtres, sommaire, copier le lien, menu, thème, survol d'une carte, diaporama), origine contre converti.
+- Essais : `convert::etat_actif_des_outils` (état sur chaque calque, état d'avance gardé, classe lue par le
+  code du site gardée, plus rien à convertir ensuite) ; `vers_les_calques` mis à jour.
+- En suspens : la vérification de la cascade ne rejoue que l'état normal ; un état mal recopié ne se voit
+  qu'aux essais d'interaction.

@@ -714,12 +714,26 @@ fn simple(part: &str) -> Option<(Vec<String>, String)> {
     if state.contains('(') {
         return None;
     }
-    let classes: Vec<String> = head[1..].split('.').map(str::to_string).collect();
-    classes
-        .iter()
-        .all(|c| valid_name(c))
-        .then(|| (classes, state.to_string()))
+    let mut classes: Vec<String> = head[1..].split('.').map(str::to_string).collect();
+    if !classes.iter().all(|c| valid_name(c)) {
+        return None;
+    }
+    // Classe posée par le script d'un outil (filtre ou onglet actif, lien copié) : état du calque,
+    // comme dans le panneau Styles (D-243). `.filtre.is-active` → classe `filtre`, état
+    // `.is-active` ; une seule, sans autre état.
+    let marks: Vec<usize> = (0..classes.len())
+        .filter(|i| STATE_CLASSES.contains(&classes[*i].as_str()))
+        .collect();
+    if state.is_empty() && marks.len() == 1 && classes.len() > 1 {
+        let st = format!(".{}", classes.remove(marks[0]));
+        return Some((classes, st));
+    }
+    Some((classes, state.to_string()))
 }
+
+/// Classes posées par les scripts des outils que le panneau Styles règle comme un état du calque
+/// (« Active », média prêt, lien copié : `apps/revel-ui/src/styles/mod.rs`, `STATES`).
+pub const STATE_CLASSES: &[&str] = &["is-active", "is-ready", "is-copied"];
 
 /// Classes citées par un sélecteur.
 fn cited(sel: &str) -> Vec<String> {
@@ -819,10 +833,16 @@ fn analyse(site: &Site, scope: Option<&BTreeSet<String>>) -> Analysis {
         .iter()
         .map(|t| t.class.clone())
         .collect();
-    // Classes lues ailleurs que dans la feuille (cibles d'interactions, scripts : `.carte`).
+    // Classes lues ailleurs que dans la feuille (cibles d'interactions, scripts : `.carte`) : arbres,
+    // code des pages et code du site (Paramètres › Code, D-243).
     let mut anchors: BTreeSet<String> = BTreeSet::new();
-    let trees =
-        serde_json::to_string(&(&site.pages, &site.layouts, &site.components)).unwrap_or_default();
+    let trees = serde_json::to_string(&(
+        &site.pages,
+        &site.layouts,
+        &site.components,
+        &site.settings.code,
+    ))
+    .unwrap_or_default();
     for c in &statics {
         let needle = format!(".{c}");
         let mut from = 0;
@@ -1630,7 +1650,12 @@ fn convert_layers(
         let mut list: Vec<String> = e
             .classes
             .iter()
-            .filter(|c| a.anchors.contains(*c) || crate::textstyles::is_style(site, c))
+            .filter(|c| {
+                a.anchors.contains(*c)
+                    || crate::textstyles::is_style(site, c)
+                    // État posé d'avance (filtre « Tous » actif) : gardé, le script le déplace.
+                    || STATE_CLASSES.contains(&c.as_str())
+            })
             .cloned()
             .collect();
         list.extend(own_class);
@@ -1698,7 +1723,8 @@ fn convert_layers(
                 // Bloc posé : ses classes que rien ne lit (repères sans réglage) retirées aussi.
                 let read = cited_after.contains(*c)
                     || a.anchors.contains(*c)
-                    || crate::textstyles::is_style(site, c);
+                    || crate::textstyles::is_style(site, c)
+                    || STATE_CLASSES.contains(&c.as_str());
                 read || (scope.is_none() && !cited_before.contains(*c))
             })
             .cloned()
@@ -2286,6 +2312,74 @@ mod tests {
         crate::textstyles::node_classes(crate::address::node(s, &at).unwrap())
     }
 
+    /// Classe posée par le script d'un outil (D-243) : `.filtre.is-active` devient l'état
+    /// « Active » du calque de chaque bouton, le bouton actif d'avance garde `is-active` ; un lien de
+    /// sommaire (classe posée seulement par le script) reçoit l'état sur son calque ; une classe
+    /// lue par le code du site reste sur ses éléments.
+    #[test]
+    fn etat_actif_des_outils() {
+        let mut s = Site::new("a", "fr");
+        let mut p: revel_model::Page =
+            serde_json::from_value(serde_json::json!({"id": "index", "path": "/", "body": []}))
+                .unwrap();
+        p.body = vec![
+            el("f1", "button", "filtre is-active"),
+            el("f2", "button", "filtre"),
+            el("s1", "a", "lien"),
+            el("s2", "a", "lien"),
+            el("b1", "div", "bloc"),
+            el("b2", "div", "bloc"),
+        ];
+        s.pages.push(p);
+        // Classe lue par le code du site (Paramètres › Code) : gardée sur ses éléments.
+        s.settings.code.head = "<style>.site .bloc{top:7rem}</style>".into();
+        s.stylesheet = Some(Stylesheet {
+            url: "/s.css".into(),
+            source: None,
+            items: vec![
+                rule("r1", ".filtre", None, &[("color", "gray")]),
+                rule("r2", ".filtre.is-active", None, &[("color", "black")]),
+                rule("r3", ".lien", None, &[("border-left-color", "gray")]),
+                rule(
+                    "r4",
+                    ".lien.is-active",
+                    None,
+                    &[("border-left-color", "coral")],
+                ),
+                rule("r5", ".lien:hover", None, &[("color", "black")]),
+                rule("r6", ".bloc", None, &[("color", "red")]),
+            ],
+        });
+        let plan = plan_layers(&s);
+        assert!(plan.kept.is_empty(), "{:?}", plan.kept);
+        assert_eq!(plan.differences, 0);
+        let cmds = to_layers(&s, &[]);
+        run(&mut s, cmds);
+        let (f1, f2, s1) = (classes(&s, "f1"), classes(&s, "f2"), classes(&s, "s1"));
+        assert!(f1.contains(&"is-active".to_string()), "{f1:?}");
+        assert!(!f2.contains(&"is-active".to_string()), "{f2:?}");
+        // Plus aucune règle sur les classes partagées.
+        for sel in [".filtre", ".filtre.is-active", ".lien", ".lien.is-active"] {
+            assert!(!s.style_rules().any(|r| r.selector == sel), "{sel}");
+        }
+        // Chaque calque porte son état « Active » (et son survol).
+        for c in [&f1, &f2, &s1] {
+            let own = c.iter().find(|x| *x != "is-active").unwrap();
+            let active = format!(".{own}.is-active");
+            assert!(
+                s.style_rules().any(|r| r.selector == active),
+                "{active} : {:?}",
+                s.style_rules().map(|r| &r.selector).collect::<Vec<_>>()
+            );
+        }
+        let b1 = classes(&s, "b1");
+        assert!(b1.contains(&"bloc".to_string()) && b1.len() == 2, "{b1:?}");
+        let hover = format!(".{}:hover", s1[0]);
+        assert!(s.style_rules().any(|r| r.selector == hover));
+        // Second passage : rien à convertir.
+        assert!(plan_layers(&s).is_empty());
+    }
+
     /// Règles à balise lues à chaque place de rendu : page dans son gabarit, contenu passé à
     /// l'emplacement d'un composant ; contenu en balisage : règle gardée.
     #[test]
@@ -2386,14 +2480,12 @@ mod tests {
                 .iter()
                 .any(|k| k.selector == ".card:hover .card__title" && k.why == Kept::Parent)
         );
-        assert!(
-            plan.kept
-                .iter()
-                .any(|k| k.selector == ".tab.is-active" && k.why == Kept::State)
-        );
+        // `.tab.is-active` : état « Active » du calque (D-243), plus une règle gardée.
+        assert!(!plan.kept.iter().any(|k| k.selector == ".tab.is-active"));
         let cmds = to_layers(&s, &[Some("Card title".into())]);
         run(&mut s, cmds);
-        // Classes gardées : `.card` (lue par la règle du survol d'un parent), `.tab` (état).
+        // Classes gardées : `.card` (lue par la règle du survol d'un parent), `.tab` (seul élément
+        // de sa classe : déjà par calque).
         let c2 = classes(&s, "c2");
         assert!(
             c2.contains(&"card".to_string()) && !c2.contains(&"card--big".to_string()),

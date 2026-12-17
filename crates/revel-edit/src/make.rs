@@ -3898,12 +3898,15 @@ pub fn carousel_track(root: &Node) -> Option<(&str, &[Node])> {
     let Node::Element { children, .. } = root else {
         return None;
     };
+    // Piste enfant de la racine (carrousels de Revel) ou placée plus bas dans la construction
+    // (diaporama d'un site importé : section › média › piste, D-247), hors d'un autre carrousel.
     children.iter().find_map(|c| match c {
         Node::Element {
             id: Some(id),
             children,
             ..
         } if has_attr(c, "data-revel-track") => Some((id.as_str(), children.as_slice())),
+        Node::Element { .. } if !has_attr(c, "data-revel-slider") => carousel_track(c),
         _ => None,
     })
 }

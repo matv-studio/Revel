@@ -161,6 +161,123 @@ fn select_row(
     .into_any()
 }
 
+/// Couleur d'un point écrite : couleur du site, à une opacité (`color-mix`) ou entière.
+fn dot_color(var: &str, pct: Option<f64>) -> String {
+    match pct.filter(|p| *p < 100.0) {
+        Some(p) => format!("color-mix(in srgb,var({var}) {}%,transparent)", fmt_pct(p)),
+        None => format!("var({var})"),
+    }
+}
+
+fn fmt_pct(p: f64) -> String {
+    let r = (p * 10.0).round() / 10.0;
+    if r.fract() == 0.0 {
+        format!("{}", r as i64)
+    } else {
+        format!("{r}")
+    }
+}
+
+/// Couleur d'un point lue : variable du site et opacité (`None` : entière).
+fn dot_color_read(v: &str) -> Option<(String, Option<f64>)> {
+    let v = v.trim();
+    if let Some(x) = v.strip_prefix("var(").and_then(|x| x.strip_suffix(')')) {
+        return Some((x.trim().to_string(), None));
+    }
+    let x = v
+        .strip_prefix("color-mix(in srgb,")?
+        .strip_suffix(",transparent)")?;
+    let (var, pct) = x.trim().split_once(' ')?;
+    let var = var.strip_prefix("var(")?.strip_suffix(')')?;
+    Some((var.to_string(), pct.trim().strip_suffix('%')?.parse().ok()))
+}
+
+/// Points du diaporama (D-247) : taille, largeur du point actif, écart, couleurs (variables
+/// `--rv-dot*` sur le carrousel, lues par la feuille de l'outil).
+fn dot_rows(
+    ui: Ui,
+    ed: Ed,
+    style: &str,
+    set_var: impl Fn(&'static str, Option<String>) + Copy + 'static,
+) -> AnyView {
+    let px = |name: &str| {
+        style_get(style, name)
+            .map(|v| v.trim_end_matches("px").trim().to_string())
+            .unwrap_or_default()
+    };
+    let set_px = move |name: &'static str, v: String| {
+        let v = v.trim().trim_end_matches("px").trim().replace(',', ".");
+        set_var(
+            name,
+            v.parse::<f64>()
+                .ok()
+                .filter(|n| *n >= 0.0)
+                .map(|n| format!("{n}px")),
+        );
+    };
+    let colors: Vec<(String, String)> = ed.doc.with_untracked(|d| {
+        d.as_ref()
+            .map(|d| {
+                crate::sitecolors::colors(d)
+                    .into_iter()
+                    .map(|(v, _, _)| (v.clone(), crate::sitecolors::label(&v)))
+                    .collect()
+            })
+            .unwrap_or_default()
+    });
+    let color_row = move |key: &'static str,
+                          name: &'static str,
+                          cur: Option<(String, Option<f64>)>| {
+        let (var, pct) = cur.unwrap_or_default();
+        let var = StoredValue::new(var);
+        let pct = StoredValue::new(pct);
+        let opts = colors.clone();
+        view! {
+            <div class="style-row" data-row=key>
+                <span class="style-label" title=ui.tx(&format!("{key}-help"), &[])><span class="style-label-text">{ui.t(key)}</span></span>
+                <div class="style-control dot-color">
+                    <div class="select">
+                        <select class="input" aria-label=ui.t(key) on:change=move |e| {
+                            let v = event_target_value(&e);
+                            var.set_value(v.clone());
+                            set_var(name, (!v.is_empty()).then(|| dot_color(&v, pct.get_value())));
+                        }>
+                            <option value="" prop:selected=var.with_value(String::is_empty)>{ui.t("carousel-dot-color-auto")}</option>
+                            {opts.into_iter().map(|(v, l)| {
+                                let on = var.with_value(|c| *c == v);
+                                view! { <option value=v prop:selected=on>{l}</option> }
+                            }).collect_view()}
+                        </select>
+                    </div>
+                    <div class="nbox has-units">
+                        <input class="nbox-input" type="text" inputmode="decimal" aria-label=ui.t("carousel-dot-opacity")
+                            title=ui.t("carousel-dot-opacity")
+                            prop:value=pct.get_value().map(fmt_pct).unwrap_or_else(|| "100".into())
+                            on:change=move |e| {
+                                let p = event_target_value(&e).trim().trim_end_matches('%').replace(',', ".").parse::<f64>().ok()
+                                    .map(|p| p.clamp(0.0, 100.0));
+                                pct.set_value(p);
+                                let v = var.get_value();
+                                if !v.is_empty() { set_var(name, Some(dot_color(&v, p))); }
+                            }/>
+                        <span class="nbox-suffix" aria-hidden="true">"%"</span>
+                    </div>
+                </div>
+            </div>
+        }
+    };
+    let color = style_get(style, "--rv-dot-color").and_then(|v| dot_color_read(&v));
+    let on_color = style_get(style, "--rv-dot-on-color").and_then(|v| dot_color_read(&v));
+    view! {
+        {number_row(ui, "carousel-dot-size", px("--rv-dot"), "px", "8", move |v| set_px("--rv-dot", v))}
+        {number_row(ui, "carousel-dot-active", px("--rv-dot-on"), "px", "8", move |v| set_px("--rv-dot-on", v))}
+        {number_row(ui, "carousel-dot-gap", px("--rv-dot-gap"), "px", "2", move |v| set_px("--rv-dot-gap", v))}
+        {color_row("carousel-dot-color", "--rv-dot-color", color)}
+        {color_row("carousel-dot-on-color", "--rv-dot-on-color", on_color)}
+    }
+    .into_any()
+}
+
 /// Proportions des diapositives : la liste de Styles › Taille (audit § 5, D-210), mêmes noms ;
 /// `1` et `3 / 4` des réglages écrits avant restent reconnus.
 const RATIOS: &[(&str, &str)] = &[
@@ -472,6 +589,7 @@ pub fn settings(ui: Ui, ed: Ed, at: &Target, node: &Node) -> Option<AnyView> {
                 {icons_row}
                 {toggle(count.clone(), "carousel-count")}
                 {toggle(dots.clone(), "carousel-dots")}
+                {dots.as_ref().filter(|d| !d.hidden).map(|_| dot_rows(ui, ed, &style, set_var))}
                 {toggle(title.clone(), "carousel-title")}
                 {title.as_ref().filter(|t| !t.hidden).map(|_| {
                     // Texte du titre : celui que le canevas envoie pour la sélection.
@@ -511,6 +629,10 @@ pub fn settings(ui: Ui, ed: Ed, at: &Target, node: &Node) -> Option<AnyView> {
                     set_opt("autoplay", number(v.trim_end_matches('s').trim().to_string()).map(|n| n.to_string()))
                 })}
                 {switch_row(ui, "slider-loop", flag("loop"), move |on| set_opt("loop", on.then(String::new)))}
+                // Fondu enchaîné (D-247) : durée en secondes ; vide : défilement.
+                {number_row(ui, "slider-fade", opt("fade").unwrap_or_else(|| if flag("fade") { "1.2".into() } else { String::new() }), "s", "", move |v| {
+                    set_opt("fade", number(v.trim_end_matches('s').trim().to_string()).map(|n| n.to_string()))
+                })}
             </div>
         }
     });

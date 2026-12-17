@@ -95,7 +95,7 @@ fn ident(s: &str) -> bool {
 }
 
 /// Chemin dans un contenu : identifiants séparés par des points.
-fn valid_path(p: &str) -> bool {
+pub fn valid_path(p: &str) -> bool {
     !p.is_empty() && p.split('.').all(ident)
 }
 
@@ -583,9 +583,97 @@ pub fn entry_slug(expr: &str) -> Option<(String, String)> {
     .then(|| (col.to_string(), slug))
 }
 
+/// Contenu choisi hors d'une liste, tel que l'écrit la section « Contenu » d'une utilisation
+/// (D-191) : `(collections.c | by_slug("x"))` ou `((collections.c)[0])` : collection et
+/// identifiant (`None` : le premier contenu).
+pub fn chosen_entry(prefix: &str) -> Option<(String, Option<String>)> {
+    let mut e = prefix.trim();
+    if let Some(inner) = e.strip_prefix('(').and_then(|x| x.strip_suffix(')')) {
+        e = inner.trim();
+    }
+    if let Some(head) = e.strip_suffix("[0]") {
+        let c = head
+            .trim()
+            .strip_prefix('(')
+            .and_then(|x| x.strip_suffix(')'))
+            .unwrap_or(head.trim())
+            .trim()
+            .strip_prefix("collections.")?;
+        return (!c.is_empty()
+            && c.chars()
+                .all(|x| x.is_alphanumeric() || x == '_' || x == '-'))
+        .then(|| (c.to_string(), None));
+    }
+    entry_slug(e).map(|(c, s)| (c, Some(s)))
+}
+
+/// Valeur lue dans un contenu choisi (D-191) : `(…).data.<champ>` ou `(…).url`, avec au plus un
+/// champ de repli (`((…).data.a or (…).data.b)`) et une écriture de date
+/// ([`crate::dates::FORMATS`]). Collection et champs lus (`url` pour l'adresse).
+pub fn chosen_read(expr: &str) -> Option<(String, Vec<String>)> {
+    let one = |x: &str| -> Option<(String, String)> {
+        let x = x.trim();
+        let (prefix, field) = if let Some(p) = x.strip_suffix(".url") {
+            (p, "url".to_string())
+        } else {
+            let (p, f) = x.rsplit_once(".data.")?;
+            if f.is_empty() || !f.chars().all(|c| c.is_alphanumeric() || c == '_') {
+                return None;
+            }
+            (p, f.to_string())
+        };
+        let (col, _) = chosen_entry(prefix)?;
+        Some((col, field))
+    };
+    let read = |core: &str| -> Option<(String, Vec<String>)> {
+        let core = core.trim();
+        if let Some((c, f)) = one(core) {
+            return Some((c, vec![f]));
+        }
+        let inner = core.strip_prefix('(')?.strip_suffix(')')?;
+        let (a, b) = inner.split_once(" or ")?;
+        let (ca, fa) = one(a)?;
+        let (cb, fb) = one(b)?;
+        (ca == cb).then(|| (ca, vec![fa, fb]))
+    };
+    let e = expr.trim();
+    if let Some(r) = read(e) {
+        return Some(r);
+    }
+    // Écriture de date après le dernier `|`.
+    let (h, t) = e.rsplit_once('|')?;
+    crate::dates::format_of(t.trim())?;
+    read(h)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Valeurs d'un contenu choisi écrites par la section « Contenu » (D-191).
+    #[test]
+    fn contenu_choisi_lu() {
+        let p = "(collections.marques | by_slug(\"acme\"))";
+        assert_eq!(
+            chosen_read(&format!("{p}.data.accroche")),
+            Some(("marques".into(), vec!["accroche".into()]))
+        );
+        assert_eq!(
+            chosen_read(&format!("{p}.url")),
+            Some(("marques".into(), vec!["url".into()]))
+        );
+        assert_eq!(
+            chosen_read("((collections.projets)[0]).data.date | date_text(locale, \"long\")"),
+            Some(("projets".into(), vec!["date".into()]))
+        );
+        assert_eq!(
+            chosen_read(&format!("({p}.data.a or {p}.data.b)")),
+            Some(("marques".into(), vec!["a".into(), "b".into()]))
+        );
+        assert!(chosen_read(&format!("{p}.data.a | upper")).is_none());
+        assert!(chosen_read("(collections.marques | first).data.a").is_none());
+        assert!(chosen_read("item.data.a").is_none());
+    }
 
     #[test]
     fn contenu_voisin() {

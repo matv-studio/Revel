@@ -1451,3 +1451,20 @@
   background-image: linear-gradient(#cbd5e1, #cbd5e1), linear-gradient(#e2e8f0, #e2e8f0), linear-gradient(#cbd5e1, #cbd5e1);
   background-size: 60% 2px, 45% 2px, 55% 2px; background-position: 6px 6px, 6px 13px, 6px 20px; background-repeat: no-repeat; }
 .search-thumb[data-look=window] s { display: none; }
+
+/* Étiquettes ajoutées si… (D-246) : champ oui/non → étiquette, retirer. */
+.tag-if {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 14px minmax(0, 1.15fr) 26px;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+.tag-if-arrow { display: grid; place-items: center; color: var(--text-muted); }
+.tag-if-arrow .icon { width: 12px; height: 12px; }
+.tag-if .input { min-width: 0; }
+.tag-if-add { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; }
+.tag-if-add .icon { width: 12px; height: 12px; }
+
+/* Couleur d'un point du diaporama (D-247) : couleur du site et opacité. */
+.dot-color { display: grid; grid-template-columns: minmax(0, 1fr) 72px; gap: 6px; }

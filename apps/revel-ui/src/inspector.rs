@@ -215,10 +215,19 @@ pub fn ContentSettings() -> impl IntoView {
                 Node::Each { expr, .. } if revel_edit::siteinfo::menu_of(&expr).is_some() && !ui.settings.with_untracked(|s| s.classes) => ().into_any(),
                 Node::Each { expr, item, .. } => {
                     let (a1, a2) = (at.clone(), at.clone());
+                    // Contenu désigné par une propriété du composant (D-245) : réglé par « Source ».
+                    let by_prop = matches!(revel_edit::collection::FieldList::parse(&expr),
+                        Some(revel_edit::collection::FieldList::Refs { field, collection })
+                            if ed.doc.with_untracked(|d| match &at.owner {
+                                revel_edit::Owner::Component(cid) => d.as_ref().and_then(|d| d.component(cid)).is_some_and(|c| {
+                                    c.props.iter().any(|p| p.name == field && p.collection.as_deref() == Some(collection.as_str()))
+                                }),
+                                _ => false,
+                            }));
                     view! {
                         <div class="stack">
-                            <Field label=ui.t("inspector-each-list") value=expr mono=true
-                                on_commit=move |v| apply(Command::SetLogic { at: a1.clone(), cond: None, expr: Some(v), item: None })/>
+                            {(!by_prop).then(|| view! { <Field label=ui.t("inspector-each-list") value=expr mono=true
+                                on_commit=move |v| apply(Command::SetLogic { at: a1.clone(), cond: None, expr: Some(v), item: None })/> })}
                             <Field label=ui.t("inspector-each-item") value=item mono=true
                                 on_commit=move |v| apply(Command::SetLogic { at: a2.clone(), cond: None, expr: None, item: Some(v) })/>
                         </div>

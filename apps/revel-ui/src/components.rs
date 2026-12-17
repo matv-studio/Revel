@@ -561,6 +561,91 @@ pub fn make_from_selection(ui: Ui, ed: Ed) {
     )));
 }
 
+/// Titre du contenu désigné par la valeur d'un champ référence simple (`acme` →
+/// « Acme Studio »), pour l'aperçu d'une propriété reliée (D-245).
+fn ref_title(
+    cols: RwSignal<Vec<revel_protocol::CmsCollection>>,
+    col: &str,
+    field: &str,
+    v: &Value,
+) -> Option<Value> {
+    let slug = v.as_str()?;
+    cols.with_untracked(|cs| {
+        let f = cs
+            .iter()
+            .find(|c| c.id == col)?
+            .fields
+            .iter()
+            .find(|f| f.name == field && !f.list && f.kind.as_deref() == Some("reference"))?;
+        let target = f.options.get("collection")?.as_str()?;
+        let c = cs
+            .iter()
+            .find(|c| c.id == target || c.schema.as_deref() == Some(target))?;
+        c.entries.iter().find_map(|e| {
+            let d = &e.data;
+            let s = d
+                .get("slug")
+                .and_then(|x| x.as_str())
+                .map(str::to_string)
+                .unwrap_or_else(|| {
+                    e.file
+                        .rsplit('/')
+                        .next()
+                        .unwrap_or("")
+                        .trim_end_matches(".md")
+                        .to_string()
+                });
+            (s == slug).then(|| d.get("title").cloned()).flatten()
+        })
+    })
+}
+
+/// Collection désignée par une propriété reliée à un champ (D-245) : celle du champ référence
+/// simple lu par la valeur (`item.data.marque`, contenu choisi), sinon aucune. Rend la commande
+/// qui l'inscrit sur la propriété quand elle change.
+fn ref_collection_update(ed: Ed, cid: &str, at: &Target, name: &str, v: &str) -> Option<Command> {
+    let (col, field) = match revel_edit::collection::chosen_read(v) {
+        Some((c, fs)) => (c, fs.into_iter().next()?),
+        None => {
+            let (q, item) = ed
+                .doc
+                .with_untracked(|d| crate::blocks::enclosing_list(d.as_ref()?, at))?;
+            let f = v.trim().strip_prefix(&format!("{item}.data."))?;
+            if f.is_empty() || !f.chars().all(|c| c.is_alphanumeric() || c == '_') {
+                return None;
+            }
+            (q.key(), f.to_string())
+        }
+    };
+    // Collections déjà lues par le panneau (la relecture est asynchrone).
+    let cs = crate::textfield::cached_cols();
+    let target = (|| {
+        cs.iter()
+            .find(|c| c.id == col)?
+            .fields
+            .iter()
+            .find(|f| f.name == field && !f.list && f.kind.as_deref() == Some("reference"))?
+            .options
+            .get("collection")?
+            .as_str()
+            .map(str::to_string)
+    })();
+    let mut props = ed
+        .doc
+        .with_untracked(|d| d.as_ref()?.component(cid).map(|c| c.props.clone()))?;
+    let p = props
+        .iter_mut()
+        .find(|p| p.name == name && matches!(p.kind, PropKind::Text | PropKind::List))?;
+    if p.collection == target {
+        return None;
+    }
+    p.collection = target;
+    Some(Command::SetComponentProps {
+        id: cid.to_string(),
+        props,
+    })
+}
+
 /// Détache une utilisation : copie modifiable séparément.
 pub fn detach(ui: Ui, ed: Ed, at: Target) {
     ed.apply(ui, Command::Detach { at }, false);
@@ -581,16 +666,25 @@ pub fn instance_settings(
             .into_any();
     };
     let at = StoredValue::new(at);
+    let comp = StoredValue::new(component_id.clone());
     let set = move |name: String, value: Option<String>| {
-        ed.apply(
-            ui,
-            Command::SetUseArg {
-                at: at.get_value(),
-                name,
-                value,
+        // Propriété reliée à un champ référence simple : elle désigne un contenu de la collection
+        // visée (D-245), que le composant peut parcourir (« Source » d'une liste).
+        let refs = value
+            .as_deref()
+            .and_then(|v| ref_collection_update(ed, &comp.get_value(), &at.get_value(), &name, v));
+        let arg = Command::SetUseArg {
+            at: at.get_value(),
+            name,
+            value,
+        };
+        let cmd = match refs {
+            Some(r) => Command::Batch {
+                commands: vec![arg, r],
             },
-            false,
-        )
+            None => arg,
+        };
+        ed.apply(ui, cmd, false)
     };
     // Source du contenu (D-191) : la liste de collection qui entoure l'utilisation ; sinon la
     // collection et le contenu choisis ici (lus dans les valeurs reliées) ; sinon aucune.
@@ -1500,6 +1594,8 @@ fn prop_value_row(
                             <option value="@write">{ui.t("prop-write")}</option>
                         </select>
                         {move || read().map(|v| {
+                            // Référence simple : titre du contenu désigné (D-245).
+                            let v = field.with_value(|f| f.as_deref().and_then(|f| ref_title(cols, col.get_value().as_str(), f, &v))).unwrap_or(v);
                             let t = preview_text(&v);
                             let tip = t.clone();
                             view! { <span class="prop-preview" title=tip>{t}</span> }

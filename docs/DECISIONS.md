@@ -4608,8 +4608,8 @@ boucle de collection, styles reliés aux champs et interaction de survol suffise
 
 ## D-243 — Passage aux calques : état « Active » des outils et classes lues par le code du site (16/12/2026)
 
-Relevé en convertissant le site Alunites Groupe aux styles par calque avec la 1.0.5 (demande du 16/12 :
-« conversion sans classes du site alunites groupe […] puis comparaison avec le site actuel »). Rendu fixe
+Relevé en convertissant le site de l'agence (dépôt privé) aux styles par calque avec la 1.0.5 (demande
+du 16/12 : conversion sans classes, puis comparaison avec le site en ligne). Rendu fixe
 identique au pixel, mais trois défauts en usage, que la vérification de la cascade (état normal seulement)
 ne voyait pas :
 - `.filter.is-active` : `is-active` étant posé d'avance sur le filtre « Tous », la règle était lue comme
@@ -4636,3 +4636,70 @@ Décision (`revel_edit::convert`) :
   code du site gardée, plus rien à convertir ensuite) ; `vers_les_calques` mis à jour.
 - En suspens : la vérification de la cascade ne rejoue que l'état normal ; un état mal recopié ne se voit
   qu'aux essais d'interaction.
+
+## D-244 — Relevé : contenu choisi par une utilisation ; diaporama en fondu superposé par l'outil (17/12/2026)
+
+Suite de la reprise du site de l'agence (dépôt privé) (« `revel audit` relève encore 109 constructions… » —
+« Tu vas avancer sur cela », 16/12).
+- `revel audit` relevait les valeurs qu'écrit la section « Contenu » d'une utilisation hors d'une liste
+  (D-191) : `(collections.c | by_slug("x")).data.champ`, `((collections.c)[0]).data.champ`, `.url` pour un
+  lien, avec repli et écriture de date. Ces formes sont maintenant reconnues
+  (`collection::chosen_entry`, `chosen_read`). Pour ce site : 66 relevés en moins.
+- Diaporama en fondu (`fade`) : la feuille de l'outil superpose les diapositives et cache les suivantes
+  avant le script (`toolcss`, clé ` data-revel-slider`). La règle écrite à la main dans le site
+  (`grid-template`, `> *`, `> :not(:first-child)`) est retirée.
+- Formes de l'interface reprises par le site sans changer Revel : dates écrites par l'utilisation
+  (`item.data.date | date_text(locale, "long")`, format machine dans une propriété `date_iso`) ;
+  `{% if false %}` remplacé par un calque masqué (D-150).
+- Essais : `collection::contenu_choisi_lu`, `editable::contenu_choisi_par_une_utilisation`, `toolcss`.
+
+## D-245 — Référence simple : le contenu désigné se lit comme une liste d'un seul (17/12/2026)
+
+Maquettes validées le 17/12 (`d245-1-source-in-component`, `d245-2-use-in-list`). Des cartes lisent la marque
+(logo, nom, domaine, couleur) dans un champ « Marque » du CMS, une référence **simple**. Revel ne
+lisait que les références en liste.
+- Une propriété texte (ou liste) d'un composant qui porte `collection` désigne un contenu de cette
+  collection. Relier la propriété à un champ référence simple, dans la section Contenu d'une utilisation
+  (liste ou contenu choisi), inscrit la collection sur la propriété (`SetComponentProps`, groupé avec la
+  valeur). L'aperçu montre le titre du contenu désigné (« Acme Studio » plutôt que `acme`).
+- Dans le composant, « Source » d'une liste propose ces propriétés (groupe « Component property ») et
+  écrit `collections.<c> | by_slugs(<propriété>)` ; le champ « List » en code n'est plus montré pour cette
+  forme. Jumelle : dans une liste, un champ référence simple est proposé comme source, comme un champ
+  liste.
+- Le rendu ne change pas : `by_slugs` accepte déjà une valeur seule.
+- `revel audit` reconnaît la liste parcourue sur une propriété qui désigne la même collection
+  (`editable::reference_simple_dans_un_composant`).
+- Couleur de la marque : `var(--{{ m.data.slug }})` lu dans le contenu désigné. Pour le site repris, la
+  pastille passe dans la boucle (même HTML produit).
+
+## D-246 — Étiquettes d'un contenu filtré : « Add tag if » (17/12/2026)
+
+Maquette validée le 17/12 (`d246-1-add-tag-if`). L'étiquette d'une carte combinait la marque et le champ
+oui/non « Événementiel » (bouton de filtre propre) en code (`{{ " x-event" if evenementiel else "" }}`).
+- Forme écrite (`listfilters::ItemTags`) : valeur reliée (`{{ x }}` ou `{{ x | join(' ') }}`), puis
+  `{% if <oui/non> %} <étiquette>{% endif %}` répétable. Panneau de l'élément filtré : « Tags » propose
+  les champs ou propriétés à une seule valeur comme ceux en liste ; une ligne « Add tag if » par
+  étiquette ajoutée (champ ou propriété oui/non → étiquette, retirer), puis « + Add tag if ».
+- `revel audit` reconnaît la forme. Boutons de filtre et adresses inchangés.
+- Écart avec la maquette : les pastilles des étiquettes du contenu affiché ne sont pas montrées.
+- Essais : `listfilters::item_tags_tests`, `editable::reference_simple_dans_un_composant`, `refs-e2e.mjs`.
+
+## D-247 — Diaporama : panneau pour une piste placée plus bas, fondu, réglages des points (17/12/2026)
+
+Maquette validée le 17/12 (`d247-1-slideshow-dots`). Le héros du site (diaporama importé : section ›
+média › piste) n'ouvrait pas le panneau du diaporama, et ses pastilles allongées (26 px quand actives,
+d'une autre couleur) étaient dessinées en `::after` dans le site.
+- `make::carousel_track` trouve une piste placée plus bas (hors d'un autre carrousel) : le panneau
+  s'ouvre.
+- « Défilement » : « Cross-fade » (`fade=<s>`).
+- Sous « Dots » : taille, largeur active, écart, couleur et couleur active (couleur du site et opacité).
+  Ces réglages s'écrivent en variables sur le diaporama (`--rv-dot`, `--rv-dot-on`, `--rv-dot-gap`,
+  `--rv-dot-color`, `--rv-dot-on-color`). La feuille de l'outil (clé ` data-revel-dots`) dessine alors
+  une zone de 24 px avec la pastille dedans, plus large et d'une autre couleur quand elle est active. Les
+  carrousels et diaporamas ajoutés par Revel gardent leurs points tant qu'aucune variable n'est réglée.
+- Pour le site repris : les variables remplacent les trois règles écrites à la main.
+- Écart avec la maquette : le panneau garde ses sections actuelles (Fonction, Affichage, Commandes,
+  Défilement) ; les points se règlent dans « Commandes », sous l'interrupteur « Dots ».
+- Essais : `toolcss`, `refs-e2e.mjs` (fondu, variables écrites, pastille active de 26 px dans le
+  canevas).
+- Résultat pour le site repris : `revel audit` à 0 (114 au départ).

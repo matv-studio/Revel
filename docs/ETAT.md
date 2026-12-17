@@ -6,33 +6,46 @@ solutions, méthodes et pièges. Les emplacements propres à l'ordinateur de l'u
 `<dossier Revel du PC>` ; l'adresse du chat en cours est donnée par le rappel système de chaque nouveau chat.
 Produite par `tools/etat-public.py`, mise à jour en même temps que la note (règle de la section « Reprise »).
 
-Mis à jour le 16/12/2026 (passage aux calques : état « Active » des outils et code du site, D-243 ; version 1.0.5 : icône du site lisible par Google, D-241 ; outil Search, D-237 ; accent de Cleis, D-238 ; tailles des panneaux par état, D-239 ; passe d'animations, D-240 ; couleurs du site dans le lecteur, site modifié hors de Revel, D-236 ; lecteur vidéo absent des sites construits sous Windows, D-235 ; version 1.0.4 : édition du texte par lettre, D-233 ; balayage des valeurs reliées, D-234 ; import par calque, D-232 ; vidéo de la page, D-231 ; version 1.0.3 : liens vers une section dans une colonne qui défile, visionneuse, rien de nouveau dans les décisions ; fichiers d'une version allégés, SHA256SUMS.txt, D-224 ; images optimisées au niveau des autres images, essai de parité, version 1.0.2, D-223 ; vignette de l'accueil reprise à la publication et à la synchronisation, vidéos dans Médias, média au clic, version 1.0.1, D-222 ; publication dans `docs/` de la branche des sources, compte gardé, corrections de la 1.0.1, D-221 ; accordéon de MATV, volets ouverts par la sélection, D-220 ; essais de l'éditeur sur Eyecandy et défauts corrigés, D-219 ; relecture MATV, noms des icônes traduits, outil Previous / Next, import des collections, détails mineurs, D-218 ; outils d'Eyecandy refaits, aperçus du référencement, suppression définitive, D-217 ; suppression d'un site sous Windows, titre partagé, maquettes D-216 ; modèles par calque, D-214 ; Eyecandy Demo et site de démonstration, D-215 ; version 0.9.0). Section « Reprise » ajoutée le 21/10/2026 pour continuer
+Mis à jour le 17/12/2026 (référence simple, « Add tag if », points et fondu du diaporama, relevé du contenu choisi, D-244 à D-247 ; passage aux calques : état « Active » des outils et code du site, D-243 ; version 1.0.5 : icône du site lisible par Google, D-241 ; outil Search, D-237 ; accent de Cleis, D-238 ; tailles des panneaux par état, D-239 ; passe d'animations, D-240 ; couleurs du site dans le lecteur, site modifié hors de Revel, D-236 ; lecteur vidéo absent des sites construits sous Windows, D-235 ; version 1.0.4 : édition du texte par lettre, D-233 ; balayage des valeurs reliées, D-234 ; import par calque, D-232 ; vidéo de la page, D-231 ; version 1.0.3 : liens vers une section dans une colonne qui défile, visionneuse, rien de nouveau dans les décisions ; fichiers d'une version allégés, SHA256SUMS.txt, D-224 ; images optimisées au niveau des autres images, essai de parité, version 1.0.2, D-223 ; vignette de l'accueil reprise à la publication et à la synchronisation, vidéos dans Médias, média au clic, version 1.0.1, D-222 ; publication dans `docs/` de la branche des sources, compte gardé, corrections de la 1.0.1, D-221 ; accordéon de MATV, volets ouverts par la sélection, D-220 ; essais de l'éditeur sur Eyecandy et défauts corrigés, D-219 ; relecture MATV, noms des icônes traduits, outil Previous / Next, import des collections, détails mineurs, D-218 ; outils d'Eyecandy refaits, aperçus du référencement, suppression définitive, D-217 ; suppression d'un site sous Windows, titre partagé, maquettes D-216 ; modèles par calque, D-214 ; Eyecandy Demo et site de démonstration, D-215 ; version 0.9.0). Section « Reprise » ajoutée le 21/10/2026 pour continuer
 dans un nouveau chat du projet « Sites Webs » sans perdre la façon de travailler.
 
-## 16/12/2026 : site Alunites Groupe sans classes, passage aux calques corrigé (D-243)
+## 17/12/2026 : relevé à 0 pour le site de l'agence, outils D-244 à D-247
 
-- **Demande** : « conversion sans classes du site alunites groupe, reprise avec les nouveaux outils, puis
-  comparaison avec le site actuel à plusieurs largeurs, en français, en clair et en sombre avant tout envoi ».
-- Dépôt du site : `Alunites/alunites-groupe` (privé, `add_repo` en écriture). Conversion par le CLI :
-  `revel refine` (5 couleurs, 9 tailles en variables, 4 classes regroupées), `revel flatten`, `revel layers`
-  répété (624 calques, 39 styles de texte). Envoyé : 937a530 (seul `site.revel.json` change ; `assets/site.css`
-  importé n'est plus lu).
+- **Demande** : traiter ce que `revel audit` relève encore sur le site (109 après la conversion), en créant
+  les outils qui manquent. Maquettes validées le 17/12 (référence simple, « Add tag if », points du
+  diaporama).
+- Revel : contenu choisi par une utilisation reconnu par le relevé, et superposition du fondu par l'outil
+  (D-244) ; référence simple lue comme une liste d'un seul (D-245) ; étiquettes ajoutées selon un oui/non
+  (D-246) ; panneau du diaporama pour une piste placée plus bas, fondu et réglages des points (D-247).
+- Site : scripts de reprise hors dépôt (`reprise1.py`, `reprise2.py` du dossier de travail), relevé à 0.
+  HTML produit identique au site envoyé le 16/12, sauf les variables des points et la feuille.
+  Comparaison : 90 vues (écarts seulement dans des photos) et 40 interactions identiques.
+- Essai de bout en bout `tools/refs-e2e.mjs` (site Blog neuf complété par `--prepare`, données fictives),
+  ajouté à la CI avec `revel audit` vide sur le site d'essai.
+- **Pièges** : `crate::blocks::collections(ed)` renvoie un signal vide qui se remplit plus tard ; pour une
+  lecture immédiate, prendre `textfield::cached_cols()`. Dans le canevas, le script des diaporamas ne
+  tourne pas : il n'y a pas de points à mesurer (l'essai en pose un).
+- Le site repris demande une version de Revel postérieure à la 1.0.5 (fondu, points, D-243).
+
+## 16/12/2026 : site de l'agence sans classes, passage aux calques corrigé (D-243)
+
+- **Demande** : conversion sans classes du site de l'agence (dépôt privé), reprise avec les nouveaux outils,
+  puis comparaison avec le site en ligne à plusieurs largeurs, en français, clair et sombre, avant tout envoi.
+- Conversion par le CLI : `revel refine` (couleurs et tailles en variables, classes regroupées),
+  `revel flatten`, `revel layers` répété (624 calques, 39 styles de texte). Seul `site.revel.json` change
+  (`assets/site.css` importé n'est plus lu).
 - **Défauts de Revel trouvés en usage** (capture fixe identique) : état `.is-active` figé sur le filtre
   « Tous », ligne active du sommaire perdue, classe lue par Paramètres › Code renommée. Corrigés dans
   `revel_edit::convert` (D-243) ; 16 modèles du catalogue recompilés (`templates-compile --only`).
-- **Comparaison** (outils de travail `cmp.mjs`, `pixdiff.py`, `inter.mjs`, hors dépôt) : origine (commit
-  du site construit ici) / converti / alunites.com, 9 pages × 1440, 1100, 900, 700, 390 px × clair et
-  sombre (`localStorage rv-theme`), mouvement réduit, images forcées et décodées avant capture (sinon faux
-  écarts). 86/90 identiques au pixel, 4 avec de l'anticrénelage de photos ; 40/40 essais d'interaction
-  (filtres, sommaire, copier le lien, menu, thème, survol, diaporama). Le site en ligne ne diffère que
-  par la compression des photos. Planche publiée en artefact (« Alunites Groupe, comparaison sans classes »).
+- **Comparaison** (outils de travail `cmp.mjs`, `pixdiff.py`, `inter.mjs`, hors dépôt) : origine / converti
+  / site en ligne, 9 pages × 1440, 1100, 900, 700, 390 px × clair et sombre (`localStorage rv-theme`),
+  mouvement réduit, images forcées et décodées avant capture (sinon faux écarts). Écarts seulement dans
+  l'anticrénelage de photos ; interactions identiques (filtres, sommaire, copier le lien, menu, thème,
+  survol, diaporama).
 - **Pièges** : la vérification de la cascade de `revel layers` ne rejoue que l'état normal ; toujours
   essayer les interactions après une conversion. Les essais de bout en bout de la CI tournent sur des sites
   neufs (`revel new … --template eyecandy`, `editor-e2e.mjs --prepare`), plus sur le cobaye.
-- **Reste du relevé `revel audit`** du site (109) : 66 arguments `(collections.marques | by_slug("x")).data.*`
-  des cartes de marque (forme de D-191, refusée par le relevé hors liste), marque lue depuis une propriété
-  texte (`by_slugs(source)`), date formatée depuis une propriété, `data-revel-tags` à condition, couleur
-  `var(--{{ source }})`, grille du diaporama du héros. À décider avec l'utilisateur.
+- Suite le 17/12 : relevé `revel audit` du site traité (D-244 à D-247), voir l'entrée du 17/12.
 
 ## 14/12/2026 (soir) : 1.0.5 — icône du site lisible par Google (D-241), info-bulle `next` cachée avant le script (D-242), build relancé
 

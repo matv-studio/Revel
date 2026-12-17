@@ -81,6 +81,9 @@ struct Ctx {
     value: Option<String>,
     /// Propriétés du composant (nom, nature).
     props: Vec<(String, PropKind)>,
+    /// Propriétés qui désignent un contenu d'une collection (référence simple, D-245) : nom et
+    /// collection.
+    refs: Vec<(String, String)>,
     /// Sélecteur de langue : variable de la langue.
     locale: Option<String>,
     /// Dans `<head>` (titre de la page).
@@ -258,6 +261,17 @@ impl Ctx {
             && let Some((_, _, f, _)) = crate::style::value_class(v)
         {
             return self.field(&f) || self.prop(&f, Some(PropKind::Text));
+        }
+        // Étiquettes d'un contenu filtré (D-246) : valeur reliée (champ, propriété texte ou liste)
+        // et étiquettes ajoutées selon un champ ou une propriété oui/non.
+        if name == crate::listfilters::TAGS
+            && let Some(t) = crate::listfilters::ItemTags::parse(v)
+        {
+            return t.base.iter().all(|(f, list)| {
+                self.field(f)
+                    || self.prop(f, Some(PropKind::List))
+                    || (!list && self.prop(f, Some(PropKind::Text)))
+            }) && t.extra.iter().all(|(c, _)| self.condition(c));
         }
         // Classe ajoutée selon un champ ou une propriété : `carte{% if x %} carte--y{% endif %}`.
         if name == "class" && v.contains("{%") && !v.contains("{{") {
@@ -586,6 +600,9 @@ impl Audit<'_> {
                             || ctx.prop(field, Some(PropKind::List))
                             // Liste des informations du site (menu : liens et leurs textes).
                             || ctx.site_value(field)
+                            // Propriété qui désigne un contenu de cette collection (D-245).
+                            || matches!(fl, FieldList::Refs { collection, .. }
+                                if ctx.refs.iter().any(|(n, c)| n == field.trim() && c == collection))
                     }
                 }) {
                     match fl {
@@ -628,7 +645,13 @@ impl Audit<'_> {
                     let literal =
                         crate::canvas::literal(e).is_some() || matches!(e.trim(), "true" | "false");
                     let kind = props.iter().find(|p| &p.name == name).map(|p| p.kind);
-                    let bound = ctx.output(e)
+                    // Contenu choisi par la section « Contenu » de l'utilisation (D-191) : champ
+                    // (ou adresse pour un lien) d'un contenu de collection.
+                    let chosen = crate::collection::chosen_read(e).is_some_and(|(_, fields)| {
+                        fields.iter().all(|f| f != "url") || kind == Some(PropKind::Link)
+                    });
+                    let bound = chosen
+                        || ctx.output(e)
                         || (kind == Some(PropKind::Link) && ctx.url.as_deref() == Some(e.trim()))
                         || (kind == Some(PropKind::List)
                             && (ctx.field(e) || ctx.prop(e, Some(PropKind::List))))
@@ -824,6 +847,12 @@ pub fn audit(site: &Site) -> Vec<Issue> {
         a.owner = owner_name(&Owner::Component(c.id.clone()));
         let mut ctx = Ctx {
             props: c.props.iter().map(|p| (p.name.clone(), p.kind)).collect(),
+            refs: c
+                .props
+                .iter()
+                .filter(|p| matches!(p.kind, PropKind::Text | PropKind::List))
+                .filter_map(|p| Some((p.name.clone(), p.collection.clone()?)))
+                .collect(),
             env: env.clone(),
             formats: formats.clone(),
             ..Default::default()
@@ -951,5 +980,104 @@ mod tests {
         s.layouts[0].body = vec![el("main", &[], vec![out("content | safe")])];
         let issues = audit(&s);
         assert!(issues.iter().any(|i| i.kind == Kind::NoSlot));
+    }
+
+    /// Composant qui lit le contenu désigné par une propriété « référence simple » (D-245) : la
+    /// liste et les champs du contenu désigné sont reconnus ; sans collection désignée, relevée.
+    #[test]
+    fn reference_simple_dans_un_composant() {
+        let mut s = Site::new("Essai", "fr");
+        // Étiquettes du contenu filtré : marque, plus une étiquette si « événementiel » (D-246).
+        let body = vec![el(
+            "article",
+            &[(
+                "data-revel-tags",
+                "{{ source }}{% if evenementiel %} brand-event{% endif %}",
+            )],
+            vec![Node::Each {
+                id: Some("l".into()),
+                expr: "collections.marques | by_slugs(source)".into(),
+                item: "m".into(),
+                children: vec![el("span", &[], vec![out("m.data.title")])],
+                empty: vec![],
+            }],
+        )];
+        let mut c = Component::new("carte", body);
+        c.props.push(PropDef {
+            options: Vec::new(),
+            collection: None,
+            name: "evenementiel".into(),
+            label: None,
+            kind: PropKind::Switch,
+            default: None,
+        });
+        c.props.push(PropDef {
+            options: Vec::new(),
+            collection: Some("marques".into()),
+            name: "source".into(),
+            label: None,
+            kind: PropKind::Text,
+            default: None,
+        });
+        s.components.push(c);
+        assert!(audit(&s).is_empty(), "{:?}", audit(&s));
+        s.components[0].props[1].collection = Some("projets".into());
+        assert!(audit(&s).iter().any(|i| i.kind == Kind::List));
+        s.components[0].props[1].collection = None;
+        assert!(audit(&s).iter().any(|i| i.kind == Kind::List));
+    }
+
+    /// Utilisation hors d'une liste dont la section « Contenu » a choisi un contenu (D-191) :
+    /// champs et adresse du contenu choisi, avec repli et écriture de date, reconnus.
+    #[test]
+    fn contenu_choisi_par_une_utilisation() {
+        let mut s = Site::new("Essai", "fr");
+        let mut c = Component::new(
+            "carte",
+            vec![el("a", &[("href", "{{ lien }}")], vec![out("titre")])],
+        );
+        for (name, kind) in [("titre", PropKind::Text), ("lien", PropKind::Link)] {
+            c.props.push(PropDef {
+                options: Vec::new(),
+                collection: None,
+                name: name.into(),
+                label: None,
+                kind,
+                default: None,
+            });
+        }
+        s.components.push(c);
+        let p = "(collections.marques | by_slug(\"acme\"))";
+        let use_with = |titre: String, lien: String| Node::Use {
+            id: Some("u".into()),
+            component: "carte".into(),
+            args: [("titre".to_string(), titre), ("lien".to_string(), lien)]
+                .into_iter()
+                .collect(),
+            variant: None,
+            attrs: Vec::new(),
+            children: Vec::new(),
+        };
+        let mut page: revel_model::Page =
+            serde_json::from_value(serde_json::json!({ "id": "index", "path": "/" })).unwrap();
+        page.body = vec![
+            use_with(format!("{p}.data.title"), format!("{p}.url")),
+            use_with(
+                format!("({p}.data.court or {p}.data.title)"),
+                "((collections.marques)[0]).url".into(),
+            ),
+            use_with(
+                format!("{p}.data.date | date_text(locale, \"long\")"),
+                format!("{p}.data.site"),
+            ),
+        ];
+        s.pages.push(page);
+        assert!(audit(&s).is_empty(), "{:?}", audit(&s));
+        // Adresse dans un texte, filtre inconnu : relevés.
+        s.pages[0].body = vec![use_with(
+            format!("{p}.url"),
+            format!("{p}.data.site | upper"),
+        )];
+        assert_eq!(audit(&s).len(), 2, "{:?}", audit(&s));
     }
 }

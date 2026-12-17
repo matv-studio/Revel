@@ -43,6 +43,24 @@ const TOOLS: &[(&str, &str)] = &[
 :where([data-revel-track])::-webkit-scrollbar{display:none}\
 :where([data-revel-track]>*,[data-revel-track]>picture>img){scroll-snap-align:start}",
     ),
+    // Points réglés dans le panneau du diaporama (D-247) : variables `--rv-dot*` du carrousel ;
+    // zone de 24 px, pastille dessinée dedans, plus large et d'une autre couleur quand active.
+    (
+        " data-revel-dots",
+        ":where([style*=\"--rv-dot\"] [data-revel-dots]){display:flex;gap:var(--rv-dot-gap,2px)}\
+:where([style*=\"--rv-dot\"] [data-revel-dots]>button){display:grid;place-items:center;min-width:24px;min-height:24px;padding:0;border:0;background:none;color:inherit;cursor:pointer}\
+:where([style*=\"--rv-dot\"] [data-revel-dots]>button)::after{content:\"\";width:var(--rv-dot,8px);height:var(--rv-dot,8px);border-radius:999px;\
+background-color:var(--rv-dot-color,currentColor);transition:width .35s,background-color .35s}\
+:where([style*=\"--rv-dot\"] [data-revel-dots]>button.is-active)::after{width:var(--rv-dot-on,var(--rv-dot,8px));background-color:var(--rv-dot-on-color,currentColor)}",
+    ),
+    // Diaporama en fondu enchaîné (`fade`, D-244) : diapositives superposées et la première seule
+    // visible dès l'affichage, avant le script (qui reprend ensuite la main).
+    (
+        " data-revel-slider",
+        ":where([data-revel-slider*=\"fade\"] [data-revel-track]){display:grid;grid-template:100%/100%;overflow:hidden}\
+:where([data-revel-slider*=\"fade\"] [data-revel-track]>*){grid-area:1/1}\
+:where([data-revel-slider*=\"fade\"] [data-revel-track]>:not(:first-child)){opacity:0}",
+    ),
 ];
 
 /// Allure propre des éléments ajoutés (D-159), par nature (`data-revel-base`) : ce que l'élément
@@ -252,8 +270,8 @@ B [data-revel-part=count]:empty::before{content:\"1 / \" counter(rv-slide)}\
 B [data-revel-part=arrow]{width:44px;height:44px;flex:none;display:grid;place-items:center;padding:0;border:1px solid currentColor;border-radius:50%;background:none;\
 color:inherit;font:inherit;cursor:pointer}B [data-revel-part=arrow]:disabled{opacity:.35;cursor:default}\
 B [data-revel-part=arrow] svg{width:18px;height:18px}\
-B [data-revel-part=dots]{display:flex;gap:8px}B [data-revel-part=dots] button{width:8px;height:8px;padding:0;border:0;\
-border-radius:50%;background:currentColor;opacity:.3;cursor:pointer}B [data-revel-part=dots] button.is-active{opacity:1}\
+B [data-revel-part=dots]{display:flex;gap:var(--rv-dot-gap,8px)}B:not([style*=\"--rv-dot\"]) [data-revel-part=dots] button{width:8px;height:8px;padding:0;border:0;\
+border-radius:50%;background:currentColor;opacity:.3;cursor:pointer}B:not([style*=\"--rv-dot\"]) [data-revel-part=dots] button.is-active{opacity:1}\
 B[data-revel-controls=top] [data-revel-part=controls]{order:-1}\
 B[data-revel-controls=sides] [data-revel-part=controls]{position:absolute;inset:0;justify-content:space-between;padding:0 12px;pointer-events:none}\
 B[data-revel-controls=sides] [data-revel-part=arrow]{pointer-events:auto;background-color:color-mix(in srgb,Canvas 70%,transparent)}\
@@ -273,8 +291,8 @@ background-color:color-mix(in srgb,currentColor 8%,transparent)}\
 B [data-revel-part=controls]{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:12px}\
 B [data-revel-part=arrow]{width:40px;height:40px;border:1px solid currentColor;border-radius:50%;background:none;\
 color:inherit;font:inherit;cursor:pointer}B [data-revel-part=arrow]:disabled{opacity:.35;cursor:default}\
-B [data-revel-part=dots]{display:flex;gap:8px}B [data-revel-part=dots] button{width:8px;height:8px;padding:0;border:0;\
-border-radius:50%;background-color:currentColor;opacity:.3;cursor:pointer}B [data-revel-part=dots] button.is-active{opacity:1}",
+B [data-revel-part=dots]{display:flex;gap:var(--rv-dot-gap,8px)}B:not([style*=\"--rv-dot\"]) [data-revel-part=dots] button{width:8px;height:8px;padding:0;border:0;\
+border-radius:50%;background-color:currentColor;opacity:.3;cursor:pointer}B:not([style*=\"--rv-dot\"]) [data-revel-part=dots] button.is-active{opacity:1}",
     ),
     (
         "accordion-group",
@@ -469,6 +487,25 @@ mod tests {
                 .into(),
         );
         assert!(canvas.starts_with("<html><head data-rv=\"h\"><style data-revel-tools>"));
+        // Diaporama en fondu (D-244) : diapositives superposées avant le script ; sans fondu, la
+        // règle ne vise rien.
+        let fade = wire(
+            "<html><head></head><body><section data-revel-slider=\"autoplay=6 fade=1.4\"><div data-revel-track><img><img></div></section></body></html>".into(),
+        );
+        assert!(fade.contains(
+            ":where([data-revel-slider*=\"fade\"] [data-revel-track]>:not(:first-child)){opacity:0}"
+        ));
+        let t = fade.find("[data-revel-track]){overflow-x").unwrap();
+        assert!(
+            t < fade.find("grid-template:100%/100%").unwrap(),
+            "après la piste"
+        );
+        // Points réglés (D-247) : règle des variables seulement là où il y a des points.
+        let dots = wire(
+            "<html><head></head><body><section data-revel-slider style=\"--rv-dot: 8px\"><div data-revel-dots></div></section></body></html>".into(),
+        );
+        assert!(dots.contains("width:var(--rv-dot-on,var(--rv-dot,8px))"));
+        assert!(!fade.contains("--rv-dot-on"));
     }
 
     #[test]

@@ -354,6 +354,19 @@ jobs:
           sleep 2
           echo "## Valeurs reliées et lecteur" >> "$GITHUB_STEP_SUMMARY"
           node tools/values-e2e.mjs http://127.0.0.1:8170 http://127.0.0.1:8194 "$PWD/valeurs-essai" captures-ecarts/valeurs | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Référence simple, étiquettes et points du diaporama, de bout en bout
+        shell: bash
+        env:
+          REVEL_NO_DEMO: "1"
+        run: |
+          target/release/revel new refs-essai --lang en --name Carnet --template blog
+          export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
+          node tools/refs-e2e.mjs --prepare "$PWD/refs-essai"
+          target/release/revel canvas-serve refs-essai --port 8199 --bridge > pont-refs.log 2>&1 &
+          sleep 2
+          echo "## Référence simple, Add tag if, points" >> "$GITHUB_STEP_SUMMARY"
+          node tools/refs-e2e.mjs http://127.0.0.1:8170 http://127.0.0.1:8199 "$PWD/refs-essai" captures-ecarts/refs | tee -a "$GITHUB_STEP_SUMMARY"
+          test -z "$(target/release/revel audit refs-essai)"
       - name: Aucune expression visible, de bout en bout
         shell: bash
         env:

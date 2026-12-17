@@ -447,3 +447,106 @@ pub fn set_multi(group: &Target, on: bool) -> Command {
         }
     }
 }
+
+/// Étiquettes d'un contenu filtré (D-246) : valeurs d'un champ ou d'une propriété (`{{ marque }}`,
+/// `{{ metiers | join(' ') }}`), puis étiquettes ajoutées quand un champ oui/non est vrai
+/// (`{% if evenementiel %} brand-event{% endif %}`, réglage « Add tag if »).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct ItemTags {
+    /// Valeur reliée et si elle est une liste (`join(' ')`).
+    pub base: Option<(String, bool)>,
+    /// Condition (champ ou propriété oui/non) et étiquette ajoutée.
+    pub extra: Vec<(String, String)>,
+}
+
+/// Étiquette écrite : lettres, chiffres, `-` et `_`.
+pub fn tag_ok(t: &str) -> bool {
+    !t.is_empty()
+        && t.chars()
+            .all(|c| c.is_alphanumeric() || c == '-' || c == '_')
+}
+
+impl ItemTags {
+    /// Forme écrite par [`ItemTags::to_attr`] (et l'ancienne `{{ x | join(' ') }}`) ; `None`
+    /// pour une autre écriture.
+    pub fn parse(v: &str) -> Option<ItemTags> {
+        let mut rest = v.trim();
+        let mut out = ItemTags::default();
+        if let Some(r) = rest.strip_prefix("{{") {
+            let (e, r) = r.split_once("}}")?;
+            let e = e.trim();
+            let (head, list) = match e.split_once('|') {
+                Some((h, t)) => {
+                    let t = t.trim().replace('"', "'");
+                    if t != "join(' ')" {
+                        return None;
+                    }
+                    (h.trim(), true)
+                }
+                None => (e, false),
+            };
+            if !crate::collection::valid_path(head) {
+                return None;
+            }
+            out.base = Some((head.to_string(), list));
+            rest = r;
+        }
+        while !rest.trim().is_empty() {
+            let r = rest.trim_start().strip_prefix("{%")?;
+            let (open, r) = r.split_once("%}")?;
+            let cond = open.trim().strip_prefix("if ")?.trim();
+            if !crate::collection::valid_path(cond) {
+                return None;
+            }
+            let (text, r) = r.split_once("{%")?;
+            let (close, r) = r.split_once("%}")?;
+            if close.trim() != "endif" || !tag_ok(text.trim()) {
+                return None;
+            }
+            out.extra.push((cond.to_string(), text.trim().to_string()));
+            rest = r;
+        }
+        (out.base.is_some() || !out.extra.is_empty()).then_some(out)
+    }
+
+    /// Valeur de `data-revel-tags`.
+    pub fn to_attr(&self) -> String {
+        let mut s = match &self.base {
+            Some((f, true)) => format!("{{{{ {f} | join(' ') }}}}"),
+            Some((f, false)) => format!("{{{{ {f} }}}}"),
+            None => String::new(),
+        };
+        for (c, t) in &self.extra {
+            s.push_str(&format!("{{% if {c} %}} {t}{{% endif %}}"));
+        }
+        s
+    }
+}
+
+#[cfg(test)]
+mod item_tags_tests {
+    use super::*;
+
+    /// Étiquettes d'un contenu : valeur reliée puis étiquettes ajoutées (D-246), aller-retour.
+    #[test]
+    fn etiquettes_ajoutees_si() {
+        let t =
+            ItemTags::parse("{{ source }}{% if evenementiel %} brand-event{% endif %}").unwrap();
+        assert_eq!(t.base, Some(("source".into(), false)));
+        assert_eq!(t.extra, vec![("evenementiel".into(), "brand-event".into())]);
+        assert_eq!(ItemTags::parse(&t.to_attr()), Some(t.clone()));
+        let l = ItemTags::parse("{{ metiers | join(\" \") }}").unwrap();
+        assert_eq!(l.to_attr(), "{{ metiers | join(' ') }}");
+        let only = ItemTags::parse("{% if une %} a-la-une{% endif %}").unwrap();
+        assert!(only.base.is_none() && only.extra.len() == 1);
+        for bad in [
+            "{{ source }}{{ \" brand-event\" if evenementiel else \"\" }}",
+            "{{ source | upper }}",
+            "{% if x %} deux mots{% endif %}",
+            "{% if x == 1 %} a{% endif %}",
+            "",
+        ] {
+            assert!(ItemTags::parse(bad).is_none(), "{bad}");
+        }
+    }
+}

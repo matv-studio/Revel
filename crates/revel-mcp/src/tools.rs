@@ -128,12 +128,20 @@ class `is-<id>` on the component's root: `.card.is-reversed .card__media`). Cont
 \"label\": \"Project\", \"type\": \"entry\", \"collection\": \"projects\"}`; the component's elements read the entry's \
 fields (`{{ project.data.title }}`, `href=\"{{ project.url }}\"`, images bound to `project.data.cover`); each use \
 chooses its entry: `\"args\": {\"project\": \"collections.projects | by_slug(\\\"my-project\\\")\"}`, or the item of the \
-collection list around it (`\"args\": {\"project\": \"item\"}`); without a value the first entry shows.\n\
+collection list around it (`\"args\": {\"project\": \"item\"}`); without a value the first entry shows. A use outside a list \
+may also read fields of one chosen entry: `\"args\": {\"title\": \"(collections.brands | by_slug(\\\"acme\\\")).data.title\"}` \
+(`.url` for a link; a date format may follow). Single reference: a text or list property with `\"collection\": \"brands\"` \
+names an entry of that collection (each use binds it to a reference field: `\"args\": {\"brand\": \"item.data.brand\"}`); \
+the component reads the entry with `{% for b in collections.brands | by_slugs(brand) %}` (`{{ b.data.title }}`, \
+`style=\"background-color: var(--{{ b.data.slug }})\"`).\n\
 - Settings of the tools (attributes, the same as their panel). Carousel (`insert_preset` carousel): images in the \
 `data-revel-track` part, or an `{% for image in <list field> %}` inside it; `data-revel-layout=\"mosaic\"` for a grid with \
 a « +N » button (`data-revel-slider=\"more=6\"`); `data-revel-controls=\"bottom|top|sides\"`; title, arrows, counter and \
 dots are parts shown or hidden with the `hidden` attribute; inline variables `--rv-show` (slides visible), `--rv-gap`, \
-`--rv-ratio`, `--rv-radius`, `--rv-cols`; options `autoplay=5 loop drag=off`. Accordion (`insert_preset` accordion): a \
+`--rv-ratio`, `--rv-radius`, `--rv-cols`; options `autoplay=5 loop drag=off fade=1.4` (`fade`: cross-fade in seconds, slides \
+stacked by the tool); dots set with inline variables on the slider: `--rv-dot` (size), `--rv-dot-on` (active width, a pill), \
+`--rv-dot-gap`, `--rv-dot-color`, `--rv-dot-on-color` (site colors, `color-mix(in srgb,var(--x) 35%,transparent)` for an \
+opacity); the track may sit deeper in the slider (section › media › track). Accordion (`insert_preset` accordion): a \
 `data-revel-accordion` group of `<details>` panels; the same `name` on every panel opens one at a time, `open` on the panel \
 open at start, `data-revel-icon=\"start\"` puts the icon before the title. Tabs: `start=<n>` in `data-revel-tabs` opens the \
 n-th tab first. Navbar: `data-revel-collapse=\"tablet|small|always|never\"` (phones by default) sets when the links fold \
@@ -158,7 +166,9 @@ data-revel-hover-media=\"<name>\">`), and on one element of each list item (its 
 (chosen elements outside a list: addresses written in these attributes); the first item shows on load, the shown \
 item gets `is-active`, the started video `is-ready`; slider: `data-revel-slider` (`autoplay=5 loop`) with `data-revel-track`, `data-revel-prev`, `data-revel-next`, \
 `data-revel-count`; video player: `data-revel-video=\"<url>\"` with a `data-revel-play` cover; list filters: \
-`data-revel-filters=\"<url param>\"` group of `data-revel-filter=\"<value>\"` buttons, items `data-revel-tags`, \
+`data-revel-filters=\"<url param>\"` group of `data-revel-filter=\"<value>\"` buttons, items `data-revel-tags` \
+(`{{ brand }}`, `{{ tags | join(' ') }}`, plus tags added when a Yes/No field or property is on: \
+`{{ brand }}{% if event %} brand-event{% endif %}`), \
 `data-revel-filter-empty`; search: preset `search`, set up with set_search (scope page|site|list, look \
 field|line|pill|window, list and fields, filter buttons); other settings are attributes of the element: \
 `data-revel-search-max` (results shown, 8), `-min` (letters before results, 2), `-key` (`k` = Ctrl K, `/`, \

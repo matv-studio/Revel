@@ -1568,6 +1568,7 @@ fn filter_settings(ui: Ui, ed: Ed, at: &Target, attrs: &[Attr]) -> Option<AnyVie
     };
     // Champs du contenu de la liste qui entoure l'élément (valeur d'un bouton, étiquettes).
     let cols = collections(ed);
+    let list_ctx = list.clone();
     let fields = move |many: bool| -> Vec<(String, String)> {
         let Some((col, prefix, _)) = list.clone() else {
             return Vec::new();
@@ -1640,30 +1641,100 @@ fn filter_settings(ui: Ui, ed: Ed, at: &Target, attrs: &[Attr]) -> Option<AnyVie
             }.into_any())
         }
         "item" => {
+            // Étiquettes (D-246) : valeur reliée (champ ou propriété, liste ou valeur seule), puis
+            // étiquettes ajoutées quand un champ oui/non est vrai (« Add tag if »).
+            let list_ctx = StoredValue::new(list_ctx.clone());
+            let item_at = StoredValue::new(at.get_value());
             let v = value("data-revel-tags").unwrap_or_default();
-            let cur = inner(&v)
-                .and_then(|e| {
-                    let (h, t) = e.split_once('|')?;
-                    t.trim().starts_with("join").then(|| h.trim().to_string())
-                })
-                .unwrap_or_default();
-            Some(view! {
+            Some((move || {
+            let tags = revel_edit::listfilters::ItemTags::parse(&v).unwrap_or_default();
+            let (bases, conds) = item_tag_sources(ed, &item_at.get_value(), list_ctx.get_value(), cols);
+            let cur = tags.base.as_ref().map(|(f, _)| f.clone()).unwrap_or_default();
+            let tags = StoredValue::new(tags);
+            let bases = StoredValue::new(bases);
+            let conds = StoredValue::new(conds);
+            let write = move |t: revel_edit::listfilters::ItemTags| {
+                set_value("data-revel-tags", t.to_attr());
+            };
+            let rows = tags.with_value(|t| t.extra.clone()).into_iter().enumerate().map(|(i, (c, tag))| {
+                view! {
+                    <div class="tag-if" data-row="filters-tag-if">
+                        <div class="select">
+                            <select class="input" aria-label=ui.t("filters-tag-if-field") on:change=move |e| {
+                                let mut t = tags.get_value();
+                                t.extra[i].0 = event_target_value(&e);
+                                write(t);
+                            }>
+                                {conds.with_value(|cs| {
+                                    let mut cs = cs.clone();
+                                    if !cs.iter().any(|(n, _)| *n == c) {
+                                        cs.insert(0, (c.clone(), c.clone()));
+                                    }
+                                    cs.into_iter().map(|(n, l)| { let on = n == c; view! { <option value=n prop:selected=on>{l}</option> } }).collect_view()
+                                })}
+                            </select>
+                        </div>
+                        <span class="tag-if-arrow" aria-hidden="true">{icons::arrow_right()}</span>
+                        <input class="input" spellcheck="false" prop:value=tag aria-label=ui.t("filters-tag-if-value")
+                            on:change=move |e| {
+                                let v = revel_model::slugify(event_target_value(&e).trim());
+                                if !revel_edit::listfilters::tag_ok(&v) { return; }
+                                let mut t = tags.get_value();
+                                t.extra[i].1 = v;
+                                write(t);
+                            }/>
+                        <button class="icon-btn icon-btn--small" type="button" title=ui.t("filters-tag-if-remove") aria-label=ui.t("filters-tag-if-remove")
+                            on:click=move |_| {
+                                let mut t = tags.get_value();
+                                t.extra.remove(i);
+                                write(t);
+                            }>{icons::close()}</button>
+                    </div>
+                }
+            }).collect_view();
+            let has_extra = tags.with_value(|t| !t.extra.is_empty());
+            view! {
                 <label class="field">
                     <span class="label" title=ui.t("filters-tags-help")>{ui.t("filters-tags")}</span>
                     <div class="select">
                         <select class="input" on:change=move |e| {
                             let f = event_target_value(&e);
-                            set_value("data-revel-tags", if f.is_empty() { String::new() } else { format!("{{{{ {f} | join(' ') }}}}") });
+                            let mut t = tags.get_value();
+                            t.base = (!f.is_empty()).then(|| {
+                                let list = bases.with_value(|b| b.iter().any(|(n, _, l)| *n == f && *l));
+                                (f, list)
+                            });
+                            write(t);
                         }>
                             <option value="" prop:selected=cur.is_empty()>"—"</option>
-                            {move || fields(true).into_iter().map(|(e, l)| {
-                                let on = e == cur;
-                                view! { <option value=e prop:selected=on>{l}</option> }
-                            }).collect_view()}
+                            {bases.with_value(|b| {
+                                let mut b = b.clone();
+                                if !cur.is_empty() && !b.iter().any(|(n, _, _)| *n == cur) {
+                                    b.insert(0, (cur.clone(), cur.clone(), false));
+                                }
+                                b.into_iter().map(|(n, l, _)| { let on = n == cur; view! { <option value=n prop:selected=on>{l}</option> } }).collect_view()
+                            })}
                         </select>
                     </div>
                 </label>
-            }.into_any())
+                {has_extra.then(|| view! {
+                    <div class="field" data-role="tag-if">
+                        <span class="label" title=ui.t("filters-tag-if-help")>{ui.t("filters-tag-if")}</span>
+                        {rows}
+                    </div>
+                })}
+                {conds.with_value(|c| !c.is_empty()).then(|| view! {
+                    <button class="link-btn tag-if-add" type="button" title=ui.t("filters-tag-if-help")
+                        on:click=move |_| {
+                            let Some((c, _)) = conds.with_value(|c| c.first().cloned()) else { return };
+                            let mut t = tags.get_value();
+                            let tag = revel_model::slugify(c.rsplit('.').next().unwrap_or(&c));
+                            t.extra.push((c, tag));
+                            write(t);
+                        }>{icons::plus()}{ui.t("filters-tag-if-add")}</button>
+                })}
+            }.into_any()
+            }).into_any())
         }
         _ => None,
     };
@@ -1687,6 +1758,55 @@ fn filter_settings(ui: Ui, ed: Ed, at: &Target, attrs: &[Attr]) -> Option<AnyVie
         }
         .into_any(),
     )
+}
+
+/// Valeurs proposées aux étiquettes d'un élément filtré (D-246) : champs du contenu de la liste
+/// (ou propriétés du composant) — expression, libellé, liste ou non — et champs ou propriétés
+/// oui/non pour « Add tag if ».
+#[allow(clippy::type_complexity)]
+fn item_tag_sources(
+    ed: Ed,
+    at: &Target,
+    list: Option<(String, String, String)>,
+    cols: RwSignal<Vec<revel_protocol::CmsCollection>>,
+) -> (Vec<(String, String, bool)>, Vec<(String, String)>) {
+    let mut bases = Vec::new();
+    let mut conds = Vec::new();
+    if let Some((col, prefix, _)) = list {
+        // Suivi : les champs arrivent après l'ouverture du panneau.
+        cols.with(|cs| {
+            if let Some(c) = cs.iter().find(|c| c.id == col) {
+                for f in &c.fields {
+                    let label = f.label.clone().unwrap_or_else(|| f.name.clone());
+                    let k = f.kind.as_deref();
+                    if k == Some("boolean") {
+                        conds.push((format!("{prefix}{}", f.name), label));
+                    } else if !matches!(
+                        k,
+                        Some("object" | "block" | "image" | "rich-text" | "code")
+                    ) {
+                        bases.push((format!("{prefix}{}", f.name), label, f.list));
+                    }
+                }
+            }
+        });
+    }
+    if let revel_edit::Owner::Component(cid) = &at.owner {
+        ed.doc.with_untracked(|d| {
+            if let Some(c) = d.as_ref().and_then(|d| d.component(cid)) {
+                for p in &c.props {
+                    let label = p.label().to_string();
+                    match p.kind {
+                        revel_model::PropKind::Switch => conds.push((p.name.clone(), label)),
+                        revel_model::PropKind::Text => bases.push((p.name.clone(), label, false)),
+                        revel_model::PropKind::List => bases.push((p.name.clone(), label, true)),
+                        _ => {}
+                    }
+                }
+            }
+        });
+    }
+    (bases, conds)
 }
 
 // ------------------------------------------------------------------ consentement
@@ -3374,7 +3494,11 @@ fn list_fields(c: Option<&CmsCollection>) -> Vec<(String, String, Option<String>
     c.map(|c| {
         c.fields
             .iter()
-            .filter(|f| f.list && !matches!(f.kind.as_deref(), Some("object" | "block")))
+            // Référence simple (D-245) : le contenu désigné, comme une liste d'un seul.
+            .filter(|f| {
+                (f.list || f.kind.as_deref() == Some("reference"))
+                    && !matches!(f.kind.as_deref(), Some("object" | "block"))
+            })
             .map(|f| {
                 let target = (f.kind.as_deref() == Some("reference"))
                     .then(|| {
@@ -3426,7 +3550,31 @@ fn list_source(ui: Ui, ed: Ed, each_at: Target, expr: String) -> Option<AnyView>
         .doc
         .with_untracked(|d| binding_context(d.as_ref()?, &each_at));
     let field = FieldList::parse(&expr);
-    if outer.is_none() && field.is_none() {
+    // Propriétés du composant qui désignent un contenu (référence simple, D-245) : nom, libellé,
+    // collection désignée.
+    let refs: Vec<(String, String, String)> = ed.doc.with_untracked(|d| {
+        let revel_edit::Owner::Component(cid) = &each_at.owner else {
+            return Vec::new();
+        };
+        d.as_ref()
+            .and_then(|d| d.component(cid))
+            .map(|c| {
+                c.props
+                    .iter()
+                    .filter(|p| {
+                        matches!(
+                            p.kind,
+                            revel_model::PropKind::Text | revel_model::PropKind::List
+                        )
+                    })
+                    .filter_map(|p| {
+                        Some((p.name.clone(), p.label().to_string(), p.collection.clone()?))
+                    })
+                    .collect()
+            })
+            .unwrap_or_default()
+    });
+    if outer.is_none() && field.is_none() && refs.is_empty() {
         return None;
     }
     let cols = collections(ed);
@@ -3436,6 +3584,9 @@ fn list_source(ui: Ui, ed: Ed, each_at: Target, expr: String) -> Option<AnyView>
     let prefix = StoredValue::new(prefix);
     // Valeur du choix : `col:<id>` ou `field:<nom>`.
     let cur = match (&field, Query::parse(&expr)) {
+        (Some(FieldList::Refs { field, .. }), _) if refs.iter().any(|(n, _, _)| n == field) => {
+            format!("prop:{field}")
+        }
         (Some(FieldList::Values { field }), _) | (Some(FieldList::Refs { field, .. }), _) => {
             let p = prefix.get_value();
             format!("field:{}", field.strip_prefix(p.as_str()).unwrap_or(field))
@@ -3443,11 +3594,25 @@ fn list_source(ui: Ui, ed: Ed, each_at: Target, expr: String) -> Option<AnyView>
         (None, Some(q)) => format!("col:{}", q.collection),
         _ => String::new(),
     };
+    let refs_v = StoredValue::new(refs);
     let choose = move |v: String| {
         let p = prefix.get_value();
         // Dans une liste : nom de l'élément différent de celui de la liste qui l'entoure.
         let mut item = None;
-        let new = if let Some(id) = v.strip_prefix("col:") {
+        let new = if let Some(name) = v.strip_prefix("prop:") {
+            let Some(collection) = refs_v.with_value(|r| {
+                r.iter()
+                    .find(|(n, _, _)| n == name)
+                    .map(|(_, _, c)| c.clone())
+            }) else {
+                return;
+            };
+            FieldList::Refs {
+                collection,
+                field: name.to_string(),
+            }
+            .to_expr()
+        } else if let Some(id) = v.strip_prefix("col:") {
             Query {
                 collection: id.to_string(),
                 ..Default::default()
@@ -3498,6 +3663,19 @@ fn list_source(ui: Ui, ed: Ed, each_at: Target, expr: String) -> Option<AnyView>
                 <span class="label">{ui.t("block-list-source")}</span>
                 <div class="select">
                     <select class="input" on:change=move |e| choose(event_target_value(&e))>
+                        // Propriété du composant qui désigne un contenu (D-245).
+                        {refs_v.with_value(|r| (!r.is_empty()).then(|| {
+                            let cur = cur.clone();
+                            view! {
+                                <optgroup label=ui.t("block-list-props")>
+                                    {r.iter().map(|(n, l, _)| {
+                                        let v = format!("prop:{n}");
+                                        let on = v == cur;
+                                        view! { <option value=v prop:selected=on>{l.clone()}</option> }
+                                    }).collect_view()}
+                                </optgroup>
+                            }
+                        }))}
                         {move || {
                             let mut opts: Vec<(String, String)> = cols.with(|cs| {
                                 let mut v: Vec<(String, String)> = list_fields(cs.iter().find(|c| outer_col.with_value(|o| c.id == *o)))
@@ -3507,7 +3685,7 @@ fn list_source(ui: Ui, ed: Ed, each_at: Target, expr: String) -> Option<AnyView>
                                 v.extend(cs.iter().map(|c| (format!("col:{}", c.id), label_of(c))));
                                 v
                             });
-                            if !cur.is_empty() && !opts.iter().any(|(v, _)| *v == cur) {
+                            if !cur.is_empty() && !cur.starts_with("prop:") && !opts.iter().any(|(v, _)| *v == cur) {
                                 let name = cur.split_once(':').map(|(_, n)| n.to_string()).unwrap_or_default();
                                 opts.insert(0, (cur.clone(), name));
                             }

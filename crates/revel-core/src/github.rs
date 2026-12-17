@@ -351,7 +351,7 @@ mod tests {
 
     #[test]
     fn depot_valide() {
-        assert!(valid_repo("matv-studio/alunites-revel-lab"));
+        assert!(valid_repo("matv-studio/lumen-revel-lab"));
         assert!(valid_repo("a/b.github.io"));
         assert!(!valid_repo("matv-studio"));
         assert!(!valid_repo("a/b/c"));

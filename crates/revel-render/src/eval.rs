@@ -1939,7 +1939,7 @@ fn register_filters(env: &mut Environment<'static>, input: &BuildInput) {
                 .collect::<Vec<_>>(),
         )
     });
-    // Numéro de téléphone écrit pour un lien `tel:` (« +33 (0)4 72 27 03 74 » -> « +33472270374 ») :
+    // Numéro de téléphone écrit pour un lien `tel:` (« +33 (0)4 00 11 22 33 » -> « +33400112233 ») :
     // le « (0) » d'un numéro international retiré, seuls le `+` initial et les chiffres gardés.
     env.add_filter("tel", |v: Value| {
         let text = if v.is_undefined() || v.is_none() {
@@ -2420,8 +2420,8 @@ mod img_attr_tests {
 mod tel_tests {
     #[test]
     fn numeros() {
-        assert_eq!(super::tel_link("+33 (0)4 72 27 03 74"), "+33472270374");
-        assert_eq!(super::tel_link("04.72.27.03.74"), "0472270374");
+        assert_eq!(super::tel_link("+33 (0)4 00 11 22 33"), "+33400112233");
+        assert_eq!(super::tel_link("04.00.11.22.33"), "0400112233");
         let addr = minijinja::Value::from(minijinja::value::Serde(serde_json::json!({
             "street": "7 rue Transversale", "postcode": "69009", "city": "Lyon", "country": "FR"
         })));

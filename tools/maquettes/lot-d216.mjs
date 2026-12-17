@@ -393,17 +393,17 @@ await run('component-6', EYE, async (page) => {
 const FAV = 'http://127.0.0.1:8191/media/brand/favicon-' + (theme === 'dark' ? 'dark' : 'light') + '.svg';
 const SHARE = 'http://127.0.0.1:8191/media/brand/share.png';
 const gPreview = (narrow) => `<div class="mq-g${narrow ? ' is-narrow' : ''}">
-  <div class="site"><span class="fav"><img src="${FAV}"></span><div><div class="nm">MATV</div><div class="url">https://matv.app</div></div></div>
+  <div class="site"><span class="fav"><img src="${FAV}"></span><div><div class="nm">MATV</div><div class="url">https://portfolio.example</div></div></div>
   <div class="t">MATV — Portfolio</div>
-  <div class="d">Portfolio of Matthis Verniory, digital artist: creative solutions to your technical problems.</div></div>`;
-const ogPreview = `<div class="mq-og"><div class="im" style="background-image:url(${SHARE})"></div><div class="tx"><span class="dom">matv.app</span><span class="tt">MATV — Portfolio</span><span class="dd">Portfolio of Matthis Verniory, digital artist: creative solutions…</span></div></div>`;
+  <div class="d">Portfolio of Camille Martin, digital artist: creative solutions to your technical problems.</div></div>`;
+const ogPreview = `<div class="mq-og"><div class="im" style="background-image:url(${SHARE})"></div><div class="tx"><span class="dom">portfolio.example</span><span class="tt">MATV — Portfolio</span><span class="dd">Portfolio of Camille Martin, digital artist: creative solutions…</span></div></div>`;
 await run('seo-7', MATV, async (page) => {
   await page.locator('.row-action[title="Page settings"]').first().click({ force: true }); await page.waitForTimeout(1200);
   await page.evaluate(({ I, g, og, SHARE }) => {
     const fs = document.querySelector('.page-settings-seo');
     fs.innerHTML = `
       <div class="field"><span class="mq-labelrow"><span class="label">Title in search results</span><span class="mq-len" title="Google shows about 60 characters (600 px)">16 / 60</span></span><input class="input" value="MATV — Portfolio"></div>
-      <div class="field"><span class="mq-labelrow"><span class="label">Description</span><span class="mq-len" title="Google shows about 155 characters">96 / 155</span></span><textarea class="input" rows="3">Portfolio of Matthis Verniory, digital artist: creative solutions to your technical problems.</textarea></div>
+      <div class="field"><span class="mq-labelrow"><span class="label">Description</span><span class="mq-len" title="Google shows about 155 characters">96 / 155</span></span><textarea class="input" rows="3">Portfolio of Camille Martin, digital artist: creative solutions to your technical problems.</textarea></div>
       <div class="field"><span class="mq-labelrow"><span class="label" title="Image shown when the page is shared (1200 × 630). Empty: the site's default share image">Share image</span></span>
         <div class="image-tile-row"><button class="image-tile"><img src="${SHARE}"></button><span class="image-tile-text"><span class="image-tile-name" style="color:var(--inherit-text)" title="From Settings › SEO">share.png</span><span class="image-tile-meta">1200 × 630 · site default</span></span><button class="btn btn--small">Replace</button><button class="icon-btn icon-btn--small" title="More">${I.more}</button></div></div>
       <label class="view-line"><span>Visible to search engines</span><span class="switch"><input type="checkbox" checked><span class="switch-track"></span></span></label>`;
@@ -484,7 +484,7 @@ await run('delete-10', MATV, async (page) => {
   await page.addStyleTag({ content: CSS });
   await page.evaluate(() => {
     document.body.insertAdjacentHTML('beforeend', `<div class="mq-dialog-wrap"><div class="dialog" role="alertdialog" style="width:min(420px,100%)">
-      <h2 class="dialog-title" title="This drive has no trash (USB drive, network folder): the folder can only be deleted for good">“Alunites” can’t go to the trash</h2>
+      <h2 class="dialog-title" title="This drive has no trash (USB drive, network folder): the folder can only be deleted for good">“Lumen” can’t go to the trash</h2>
       <div class="dialog-actions" style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
         <button class="btn">Cancel</button><button class="btn" title="Open the folder in the file explorer">Show folder</button><button class="btn btn--danger">Delete permanently</button></div></div></div>`);
   });

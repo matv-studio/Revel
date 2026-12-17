@@ -362,13 +362,13 @@ mod tests {
     fn dossier_propose() {
         let f = |l: &[&str]| l.iter().map(|s| s.to_string()).collect::<Vec<_>>();
         let hostinger = f(&[
-            "domains/alunites.com/public_html/",
+            "domains/lumen.example/public_html/",
             "domains/autre.fr/public_html/",
             "public_html/",
         ]);
         assert_eq!(
-            suggest_folder(&hostinger, Some("public_html/"), Some("alunites.com")).as_deref(),
-            Some("domains/alunites.com/public_html/")
+            suggest_folder(&hostinger, Some("public_html/"), Some("lumen.example")).as_deref(),
+            Some("domains/lumen.example/public_html/")
         );
         assert_eq!(
             suggest_folder(&f(&["public_html/", "www/"]), Some("www/"), None).as_deref(),
@@ -384,7 +384,7 @@ mod tests {
             suggest_folder(
                 &f(&["archive/", "groupe/", "www/"]),
                 Some("www/"),
-                Some("groupe.alunites.com")
+                Some("groupe.lumen.example")
             )
             .as_deref(),
             Some("groupe/")

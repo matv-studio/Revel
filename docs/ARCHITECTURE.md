@@ -80,7 +80,7 @@ ce fichier sans déplacer ses dossiers : pendant la transition, Eleventy et Reve
 structurées, texte visible, liens, images (nom d'origine, texte alternatif), structure, attributs ; fichiers
 texte ligne à ligne ; autres fichiers (médias, CSS, JS, polices) : même liste et contenu identique, hors variantes
 d'images (`img/`) ; feuilles de style comparées sous forme canonique (`REVEL_BIN` = binaire `revel`). Le job CI
-*Équivalence avec Eleventy* l'applique au cobaye (`matv-studio/alunites-revel-lab`, version fixée par
+*Équivalence avec Eleventy* l'applique au cobaye (`matv-studio/lumen-revel-lab`, version fixée par
 `COBAYE_REF`) en production et en recette.
 
 `tools/compare-styles.mjs <a> <b>` vérifie que deux feuilles de style donnent les mêmes styles : le même site

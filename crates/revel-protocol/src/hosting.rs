@@ -309,11 +309,11 @@ mod tests {
     #[test]
     fn courriel_ovh() {
         let a = parse_access(
-            "Bonjour,\n\nVotre hébergement est installé.\n\nServeur FTP et SFTP : ftp.cluster031.hosting.ovh.net\nLogin principal : alunitp\nMot de passe : Xy7-kQ2pLm\n\nCordialement",
+            "Bonjour,\n\nVotre hébergement est installé.\n\nServeur FTP et SFTP : ftp.cluster099.hosting.ovh.net\nLogin principal : lumenp\nMot de passe : Fk3-pW8zRt\n\nCordialement",
         );
-        assert_eq!(a.host.as_deref(), Some("ftp.cluster031.hosting.ovh.net"));
-        assert_eq!(a.user.as_deref(), Some("alunitp"));
-        assert_eq!(a.password.as_deref(), Some("Xy7-kQ2pLm"));
+        assert_eq!(a.host.as_deref(), Some("ftp.cluster099.hosting.ovh.net"));
+        assert_eq!(a.user.as_deref(), Some("lumenp"));
+        assert_eq!(a.password.as_deref(), Some("Fk3-pW8zRt"));
         assert_eq!(a.port, None);
         assert_eq!(
             preset_for_host(a.host.as_deref().unwrap()).map(|p| p.id),
@@ -352,8 +352,8 @@ mod tests {
         assert_eq!(a.host.as_deref(), Some("abcd.ftp.infomaniak.com"));
         assert_eq!(a.user.as_deref(), Some("abcd_site"));
         assert!(parse_access("Merci de votre confiance.").is_empty());
-        let a = parse_access("Login : alunitp\nMot de passe : non affiché\nPassword: ********");
-        assert_eq!(a.user.as_deref(), Some("alunitp"));
+        let a = parse_access("Login : lumenp\nMot de passe : non affiché\nPassword: ********");
+        assert_eq!(a.user.as_deref(), Some("lumenp"));
         assert_eq!(a.password, None);
     }
 }

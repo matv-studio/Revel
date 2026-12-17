@@ -98,8 +98,8 @@ mod tests {
 <video poster="/media/p.jpg" data-poster="/media/p.jpg"></video>
 <meta http-equiv="refresh" content="0; url=/nouvelle/">
 <div style="background:url(/img/fond.jpg)"></div>"##;
-        let out = rebase_html(html, "alunites-revel-lab/");
-        let p = "/alunites-revel-lab";
+        let out = rebase_html(html, "lumen-revel-lab/");
+        let p = "/lumen-revel-lab";
         assert!(out.contains(&format!(r#"href="{p}/assets/site.css?v=1""#)));
         assert!(out.contains(&format!(r#"href="{p}/">Accueil"#)));
         assert!(out.contains(&format!(r#"href="{p}/agence/#equipe""#)));

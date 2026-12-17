@@ -345,7 +345,7 @@ mod tests {
             youtube_id("https://www.youtube-nocookie.com/embed/nGzy-rbno-c?rel=0").as_deref(),
             Some("nGzy-rbno-c")
         );
-        assert_eq!(youtube_id("https://www.youtube.com/@alunites"), None);
+        assert_eq!(youtube_id("https://www.youtube.com/@lumen"), None);
         assert_eq!(
             vimeo_id("https://vimeo.com/22439234").as_deref(),
             Some("22439234")

@@ -189,8 +189,8 @@ mod tests {
     use providers::{github_pages, sftp_apache};
 
     #[test]
-    fn alunites_sur_github_pages_avertit() {
-        // Profil proche du site Alunites : redirections, contact.php, .htaccess, ~806 Mo.
+    fn lumen_sur_github_pages_avertit() {
+        // Profil proche du site Lumen : redirections, contact.php, .htaccess, ~806 Mo.
         let needs = SiteNeeds {
             redirects_301: 40,
             php_files: 1,

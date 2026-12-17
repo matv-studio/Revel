@@ -5183,7 +5183,7 @@ try {
       await until(() => JSON.parse(docR()).settings.filters.seo_title.expr.startsWith('(site.title ~'), 'format du titre');
       await page.waitForFunction(() => document.querySelector('.readable-title button[data-mode="site"]')?.classList.contains('is-on'));
       const sample = (await page.textContent('.readable-sample')).trim();
-      check('réglages lisibles : titre de l\'onglet « Site | Page » (filtre réécrit, aperçu)', /^Alunites.* \| /.test(sample), sample);
+      check('réglages lisibles : titre de l\'onglet « Site | Page » (filtre réécrit, aperçu)', /^Lumen.* \| /.test(sample), sample);
       if (shots) await page.screenshot({ path: `${shots}/referencement-lisible.png` });
       // Image de partage par défaut : donnée du site.
       await page.fill('.readable .field >> nth=1 >> input', '/assets/img/essai.jpg');
@@ -5275,9 +5275,9 @@ try {
       await page.click('.settings-page .page-head .btn');
       await page.waitForSelector('.setup');
       await page.selectOption('.setup-preset', 'ovh');
-      await page.fill('.setup-server', 'ftp.cluster031.hosting.ovh.net');
-      await page.fill('.setup-user', 'alunitp');
-      await page.fill('.setup-password', 'Xy7-kQ2pLm');
+      await page.fill('.setup-server', 'ftp.cluster099.hosting.ovh.net');
+      await page.fill('.setup-user', 'lumenp');
+      await page.fill('.setup-password', 'Fk3-pW8zRt');
       const preset = await page.inputValue('.setup-preset');
       const filled = [await page.inputValue('.setup-server'), await page.inputValue('.setup-user'), (await page.inputValue('.setup-password')).length];
       const noPaste = !(await page.$('.setup-paste'));
@@ -5295,7 +5295,7 @@ try {
       await page.waitForSelector('.setup', { state: 'detached' });
       await page.waitForFunction((n) => document.querySelectorAll('.settings-page .host').length === n + 1, before);
       check('ajout d\'hébergement : accès saisis, champ du message retiré, aucun dossier d\'office, enregistrer après le choix de www/, hébergement ajouté',
-        preset === 'ovh' && filled[0] === 'ftp.cluster031.hosting.ovh.net' && filled[1] === 'alunitp' && filled[2] === 10
+        preset === 'ovh' && filled[0] === 'ftp.cluster099.hosting.ovh.net' && filled[1] === 'lumenp' && filled[2] === 10
           && noPaste && none && lockedSave && tag !== '' && picked && openSave, `${preset} ${filled.join(' ')} ${none} ${lockedSave} ${tag} ${picked} ${openSave}`);
       await page.click('.view-tab[data-view="view-editor"]');
       await page.waitForSelector('.view-tab.is-on[data-view="view-editor"]');
@@ -5388,7 +5388,7 @@ try {
     const docL0 = docL();
     // Texte de l'accueil traduit et nom propre gardé : ceux du site importé, ou d'Eyecandy.
     const imported = fs.existsSync(path.join(siteDir, 'src/_data'));
-    const [TL, TLen, KEEP] = imported ? ['Faire rayonner', 'Make it shine', 'Alunites'] : ['Une exposition en sept salles', 'An exhibition in seven rooms', 'Eyecandy'];
+    const [TL, TLen, KEEP] = imported ? ['Faire rayonner', 'Make it shine', 'Lumen'] : ['Une exposition en sept salles', 'An exhibition in seven rooms', 'Eyecandy'];
     await page.click('.view-tab[data-view="view-locales"]');
     await page.click('.locales-add > summary');
     await page.click('.locales-menu .menu-item[data-code="en"]');

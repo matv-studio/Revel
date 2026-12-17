@@ -88,7 +88,7 @@ La **liaison MCP est prévue dès maintenant** :
   Élargie par D-31 (tout assistant, pas seulement Claude).
 
 **D-15 — 13/10/2026 — prise (demande de l'utilisateur).** Direction artistique propre à Revel, sans reprise
-de celle d'Alunites : références d'usage Figma, Framer et Webflow ; interface en **gris neutres**, **un seul accent**
+de celle de Lumen : références d'usage Figma, Framer et Webflow ; interface en **gris neutres**, **un seul accent**
 choisi dans *Réglages* (« Aucune » par défaut : action principale en contraste inversé) ; police **Geist** (OFL)
 intégrée ; thèmes système, sombre, clair. L'interface est traitée comme le moteur : système de design dans
 `docs/DESIGN.md`, captures de contrôle (`tools/ui-shots.mjs`) relues avant chaque livraison.
@@ -102,7 +102,7 @@ mêmes clés. Le message technique d'origine (système, serveur distant) reste j
 d'Actions sont gratuites sur les machines standard de GitHub pour un dépôt public, alors qu'un dépôt privé dispose
 de 2 000 minutes par mois (offre gratuite), macOS et Windows étant décomptés plus vite. Avant le passage en public,
 l'historique a été réécrit (`git filter-repo`, seuls les commits concernés, signatures refaites) pour remplacer
-l'adresse du serveur SFTP et l'identifiant OVH d'Alunites présents dans une donnée d'essai de l'interface ; les
+l'adresse du serveur SFTP et l'identifiant OVH de Lumen présents dans une donnée d'essai de l'interface ; les
 étiquettes ont été reposées et les exécutions d'Actions qui renvoyaient aux anciens commits supprimées (workflow
 *Maintenance*). Aucune licence pour l'instant : tous droits réservés (D-08 reste ouverte).
 Sources : https://docs.github.com/en/billing/concepts/product-billing/github-actions,
@@ -251,7 +251,7 @@ ni discussion intégrée (D-45).*
 
 **D-32 — 15/10/2026 — prise.** **Pages : conventions de référencement et adresses.** Une page porte un nom dans
 Revel (`name`, sans effet sur le site), et son référencement dans `seo.title`, `seo.description`, `seo.image`
-et `noindex` (conventions du site Alunites, reprises par le site de départ d'un nouveau site). Les paramètres de la
+et `noindex` (conventions du site Lumen, reprises par le site de départ d'un nouveau site). Les paramètres de la
 page écrivent ces valeurs là où la page les lit : variable `seo` de la page, ou fichier de données quand `seo` est
 un chemin vers les données (`pages.agence.seo`, aussi modifiable dans Pages CMS ; clé ajoutée sur place,
 commentaires gardés) ; une expression calculée n'est pas modifiable dans ces paramètres. `noindex` ajoute la balise
@@ -431,7 +431,7 @@ canevas, une barre apparaît au-dessus de la sélection : gras, italique, lien, 
 la barre de texte de Webflow. Ctrl+B, Ctrl+I et Ctrl+U font de même. La mise en forme devient des éléments
 `strong`, `em`, `u`, `a` et `span` dans le document (une seule annulation pour la saisie) ; tout autre balise
 collée est réduite à son texte.
-- Complément du 17/10/2026 (recréation du site Alunites) : un élément qui ne contient que du texte et des éléments
+- Complément du 17/10/2026 (recréation du site Lumen) : un élément qui ne contient que du texte et des éléments
   de mise en forme (titre avec des spans, paragraphe avec du gras ou des retours à la ligne) se modifie **d'un
   bloc**, sur la page comme dans le champ « Texte » du panneau. Les éléments déjà présents sont repris par leur
   repère (classes, animations et autres attributs gardés) ; une copie collée reçoit un nouvel identifiant ; une
@@ -439,7 +439,7 @@ collée est réduite à son texte.
   (le navigateur poserait un « gras retiré » en style dans un titre déjà gras). Le double-clic sélectionne le mot
   pointé. Hors de la langue principale, les textes restent traduits un par un.
 
-**D-73 — 17/10/2026 — prise.** **Réglages ajoutés après la recréation du site Alunites** (accueil et modèle d'un
+**D-73 — 17/10/2026 — prise.** **Réglages ajoutés après la recréation du site Lumen** (accueil et modèle d'un
 projet, refaits depuis l'interface seule) : ce qui obligeait à un détour devient un réglage.
 - Grille : colonnes **égales** (nombre), **sur mesure** (largeur de chaque colonne : `2fr`, `240px`, `auto`) ou
   **automatiques** (autant que la place permet, largeur minimale, étirées ou non) ; écart des lignes et des
@@ -453,7 +453,7 @@ projet, refaits depuis l'interface seule) : ce qui obligeait à un détour devie
   mot seul à la fin).
 - Contenus (CMS) : écriture d'une date reliée choisie dans une liste (16.10.2026, 16 octobre 2026, octobre
   2026…) ; les mois sont écrits dans la langue de la page (`date_text(locale, "long")`, filtre du moteur) ; texte
-  écrit avant et après une valeur reliée (« pour Volvo Trucks ») ; affichage d'un élément selon un champ rempli
+  écrit avant et après une valeur reliée (« pour Kestrel Trucks ») ; affichage d'un élément selon un champ rempli
   ou vide (condition qui l'enveloppe, lisible aussi quand elle est sélectionnée) ; image de fond d'un bloc
   reliée à un champ ; liste « sans le contenu affiché » sur la page d'un contenu (`without(page.url)`) ; liste
   dans une liste tirée d'un champ à plusieurs valeurs (valeurs, ou contenus désignés par une référence) ; listes
@@ -485,7 +485,7 @@ pour de bon), élément visé (cet élément, parent, suivant, page entière, é
   class:is-solid self`), lisible et modifiable à la main ; une forme non reconnue reste modifiable en texte.
   Script `/assets/revel-actions.js` (quelques Ko) produit si une page en contient ; pas dans le canevas (un
   clic y sélectionne), mais dans l'aperçu.
-- Couvre les comportements du site Alunites : menu ouvert par un bouton (classe sur la navigation), en-tête
+- Couvre les comportements du site Lumen : menu ouvert par un bouton (classe sur la navigation), en-tête
   opaque après le défilement, vidéo mise en pause, bandeau de consentement fermé pour de bon (souvenu par le
   navigateur du visiteur).
 - Onglets prêts à l'emploi (panneau Ajouter) : un bouton par panneau, le premier ouvert ; sans JavaScript, tous
@@ -752,7 +752,7 @@ code ajouté) : un groupe n'est remplacé que si le site produit reste le même,
 hormis les balises de partage que Revel ajoute là où la page n'en avait pas ; sinon il reste dans le gabarit.
 Date de publication : réglage de la page (Apparence).
 
-**D-93 — 18/10/2026 — prise.** **Alunites recréé dans la forme de l'interface, relevé vide.** Le script propre au
+**D-93 — 18/10/2026 — prise.** **Lumen recréé dans la forme de l'interface, relevé vide.** Le script propre au
 site est retiré : chaque comportement est un réglage (en-tête au défilement, menu, onglets « À la une »,
 bandeaux défilants, filtres, lecteur vidéo, galeries, boussole, formulaire, consentement). Données devenues
 collections (rubriques, clients) ; noms de l'équipe écrits comme ils s'affichent ; chiffres et pictogrammes en
@@ -823,7 +823,7 @@ comparés gabarit par gabarit, page par page, composant par composant) :
 - `(a or b)` entre doubles parenthèses simplifié ; propriété de composant reliée à un champ avec un champ de
   repli et une écriture de date : affichée et réglable dans l'utilisation (« Date, sinon Date affichée »,
   écriture choisie).
-Site cobaye d'Alunites (Eleventy) : 331 → 63 points dans le code, styles et captures identiques sur 13
+Site cobaye de Lumen (Eleventy) : 331 → 63 points dans le code, styles et captures identiques sur 13
 pages à 1280 et 375 px, fichiers du serveur et consignes aux moteurs identiques en recette. Restent surtout
 le `.htaccess` écrit en boucles sur les contenus, des valeurs calculées propres au site (noms mis en forme,
 échappements faits à la main, HTML assemblé), le lecteur vidéo propre au site et les attributs lus par son
@@ -842,7 +842,7 @@ est montré sans être modifiable (l'enregistrer comme texte seul effaçait ces 
 texte d'un tel fichier n'est plus compté comme du HTML écrit.
 
 **D-99 — 19/10/2026 — prise.** **Média au survol : outil distinct de la liste qui le pilote.** Demande de
-l'utilisateur (« two distinct tools ») : la vidéo de fond du héros d'Alunites était appariée aux éléments de
+l'utilisateur (« two distinct tools ») : la vidéo de fond du héros de Lumen était appariée aux éléments de
 la liste par leur position, sans indication. Désormais la liste est une liste de collection ordinaire
 (contenus choisis dans plusieurs collections, champs du CMS) et le média au survol un outil à part :
 élément média (`data-revel-hover-media="nom"`, Ajouter › Média au survol) et éléments qui le changent
@@ -867,7 +867,7 @@ carrousel, lecteur vidéo, formulaire, filtres de liste, consentement, interrupt
 liste par élément ; une fois choisi, seuls les réglages de ce rôle restent. Onglets : chaque onglet dit le
 panneau qu'il montre et inversement (sélectionnables, nombres qui ne correspondent pas signalés). Les
 attributs réglés par un contrôle ne sont plus répétés dans « Autres attributs ». Calques : un élément en
-ligne qui contient des éléments s'affiche comme un conteneur (plus de « T ») ; la recréation d'Alunites
+ligne qui contient des éléments s'affiche comme un conteneur (plus de « T ») ; la recréation de Lumen
 utilise des conteneurs (`div`) pour l'image et le texte des cartes.
 
 **D-102 — 19/10/2026 — prise.** **7.10 terminée : un site Eleventy importé n'a plus rien dans le code.**
@@ -891,7 +891,7 @@ collection du CMS (contenus écrits, `.pages.yml` complété, liste de choix aux
 référence) ; boucle sur un champ autour de contenus reliés → liste des contenus reliés ; composant qui
 reçoit une liste construite pas à pas ou du HTML assemblé → déplié à sa place (retiré s'il ne sert plus) ;
 liste construite pas à pas → parcourue directement ; HTML assemblé dans un texte → éléments ; condition
-connue d'avance → son contenu. Site cobaye d'Alunites : 273 → 0 point ; 13 pages × 1280/375 px × 2
+connue d'avance → son contenu. Site cobaye de Lumen : 273 → 0 point ; 13 pages × 1280/375 px × 2
 préférences de mouvement : aucun écart de styles calculés ni de captures ; `.htaccess` et consignes aux
 moteurs identiques en recette.
 
@@ -989,7 +989,7 @@ complète actuelle) : garder la copie complète, actualiser quand le dépôt com
 version, garder Ctrl+Z pour la session (ses propres modifications seulement), s'arrêter et le dire en cas
 de conflit.
 - Vérification toutes les minutes (`revel_git::versions::incoming` : liste des branches du dépôt commun,
-  rien n'est téléchargé ; 444 octets mesurés). Échange réduit aux objets manquants (mesuré sur Alunites :
+  rien n'est téléchargé ; 444 octets mesurés). Échange réduit aux objets manquants (mesuré sur Lumen :
   texte changé dans le document de 600 Ko, 546 octets ; image ajoutée de 1,3 Mo, 1,3 Mo), seuls les
   fichiers changés réécrits.
 - Réception (`receive`) à la première pause d'édition (3 s sans saisie, aucun texte en cours d'édition dans
@@ -1469,14 +1469,14 @@ sombre) bascule le site entre ses couleurs et leurs valeurs sombres (Paramètres
 **D-150 — 27/10/2026 — prise.** **Modèle des pages : un bloc de chaque sorte ; composants réglables du dehors.** Le
 contenu d'exemple du modèle des pages (D-144) met dans une liste de blocs (objets avec un champ de choix `type`) un
 bloc de chaque sorte, pris dans les contenus quand l'un l'utilise, pour que chaque sorte de bloc se règle sur le
-modèle. Recréation d'Alunites refaite (direction artistique « Rayonner » : papier clair et encre, corail, panneaux
+modèle. Recréation de Lumen refaite (direction artistique « Rayonner » : papier clair et encre, corail, panneaux
 arrondis, en-tête flottant, mode sombre et interrupteur), avec ces règles : animations par les interactions de Revel
 (aucun `@keyframes`), blocs des pages de contenu dans le modèle (plus de composant vide), sections de page (chiffres,
 clients) dans les pages pour que leurs valeurs se règlent du dehors, bandeau d'appel à contacter avec des propriétés,
 cartes avec des valeurs d'exemple.
 
 **D-151 — 27/10/2026 — prise.** **Relevé des styles ; aucun code CSS pour l'utilisateur.** Demande : « ALWAYS use
-Revel's built-in tools » (effet de survol des expertises d'Alunites écrit en CSS, introuvable pour un non-technicien).
+Revel's built-in tools » (effet de survol des expertises de Lumen écrit en CSS, introuvable pour un non-technicien).
 Le relevé « tout éditable » (D-90) couvre aussi la feuille du site (`revel_edit::styleaudit`, outil MCP
 `check_site`, `revel audit`) : sélecteur que le panneau Styles ne règle pas (`style_selector` : `.a > .b`, `.a .b`,
 `::before`, listes), requête média autre qu'un point de rupture du site ou règle de classe dans le mode sombre
@@ -1489,7 +1489,7 @@ du panneau, pastille « Tous les … dans .classe » et liste « Contenu… »),
 et la seule fondation `*, *::before, *::after { box-sizing: border-box }`. Ajoutés au panneau : puces d'une liste
 (`list-style-type`). Outils qui portent leurs propres styles (piste d'un carrousel : défilement de côté, accroche,
 barre masquée ; image responsive : `<picture>` sans boîte ; lecteur vidéo qui remplit sa couverture) écrits par
-Revel avec une priorité nulle, jamais par l'utilisateur. Recréation d'Alunites réécrite à zéro point : survols
+Revel avec une priorité nulle, jamais par l'utilisateur. Recréation de Lumen réécrite à zéro point : survols
 d'enfants en variantes de composant (« Ligne d'expertise », cartes, « Membre de l'équipe », logos clients), points
 et voiles en éléments, menu et interrupteur par l'état « Actif », couleurs d'expertise en classes selon un champ,
 mode sombre seulement par les couleurs du site.
@@ -1506,7 +1506,7 @@ taille écrite (`font-size`) reste celle d'un navigateur sans script ; choisir u
 Le script lit les règles de la page (points de rupture compris), recalcule quand la fenêtre, les polices ou le texte
 changent, et tourne dans le canevas. Première version (réglage séparé « Ajuster à la hauteur de l'écran »,
 `data-revel-fit`) retirée sur la remarque de Stéphane : une demande proche d'un réglage existant s'y intègre.
-Accroche des projets d'Alunites : lignes en phrase, la première en gras, 42 % de l'écran ; point final retiré.
+Accroche des projets de Lumen : lignes en phrase, la première en gras, 42 % de l'écran ; point final retiré.
 
 **D-154 — 27/10/2026 — prise.** **Élément à glisser.** Interactions › Glisser : `data-revel-drag` (sens libre,
 horizontal ou vertical, rester dans son conteneur, élan, collisions entre les éléments à glisser d'un même
@@ -1556,7 +1556,7 @@ défaut de leurs emplacements), attribut `hidden` posé par un script, variable 
 (`is-*`) ne reçoivent jamais de report.
 Vérifié : modèles 1 472 → 0 réglages en code, 162 pages identiques au pixel près ; site Framer d'essai 833 → 56
 (restent variantes de bordure de Framer, survol d'un lien dans un texte riche, deux sélecteurs de structure),
-aucun écart de style calculé à 1440, 1000, 600 et 390 px ; site cobaye Alunites reconstruit 273 → 0, importé
+aucun écart de style calculé à 1440, 1000, 600 et 390 px ; site cobaye Lumen reconstruit 273 → 0, importé
 comme site HTML 282 → 166, aucun écart de style calculé ni de capture (11 et 9 pages, 1280 et 375 px).
 Complément (28/10, site matv) : panneau complété par la barre de défilement (`scrollbar-width`, affichée quand le
 débordement défile), le soulignement (couleur, épaisseur, écart, affichés quand le texte est souligné) et le masque
@@ -1667,7 +1667,7 @@ pages dans la scène, solution de repli ; accord de principe de l'utilisateur, p
   `mview-thumbnail`, `mview-transparent`, `mview-noui`), `mview-controls` ajoutée.
 
 **D-161 — 04/11/2026 — prise (erreur relevée par l'utilisateur).** **GitHub Pages : activation après
-l'envoi.** En publiant alunites.com vers `Alunites/alunites-revel`, la branche `gh-pages` a été envoyée, puis
+l'envoi.** En publiant lumen.example vers `Lumen/lumen-revel`, la branche `gh-pages` a été envoyée, puis
 l'activation de GitHub Pages (`POST /repos/{dépôt}/pages`) a répondu 500 sans détail ; Revel affichait
 « GitHub returned an error (500): ». Une erreur 500 vide à cet appel est déjà connue comme passagère côté
 GitHub ([discussion GitHub Community](https://github.community/t/cannot-enable-github-pages-via-api-blank-500-error/124406)).
@@ -1749,7 +1749,7 @@ boutons Calques / Recadrer / Plein écran en bas à droite ; voile cliquable der
 cartes sans cadre (vignette carrée sur fond de scène, nom et catégorie dessous), surtitre retiré.
 - En suspens : ordre des bandes fixe ; traits non déplaçables à la souris.
 
-**D-167 — 12/11/2026 — prise (besoin du site Alunites Groupe : projets et articles de deux autres sites).**
+**D-167 — 12/11/2026 — prise (besoin du site Lumen Groupe : projets et articles de deux autres sites).**
 **Flux RSS 2.0 (et Atom) reliés à une collection.** Avant : Revel produisait des flux RSS (`feeds`) mais
 n'en lisait pas. Ajout : `settings.feed_sources` (collection, adresse, origine, dernière reprise), commande
 `SetFeedSources`, lecture dans `revel-import::feed` (roxmltree, déjà présent) : RSS 2.0 (titre, lien, guid,
@@ -1759,15 +1759,15 @@ pubDate, description, category, enclosure, `content:encoded`, `dc:creator`, `med
 Reprise (`Core::feed_sync`, commande `feed_sync`) : contenus reconnus par `guid` et mis à jour (champs du
 flux remplacés, champs ajoutés par l'auteur gardés), nouveaux ajoutés, rien de supprimé ; plusieurs flux par
 collection, repris dans l'ordre, un article de même titre déjà repris d'un autre flux écarté (doublon
-espècehumaine / alunites.com) ; un flux illisible est signalé, les autres repris ; une seule étape
+Humanité / lumen.example) ; un flux illisible est signalé, les autres repris ; une seule étape
 d'annulation. Interface : bouton « Flux » de l'en-tête d'une collection (bleu quand un flux est relié), menu
 (origine, adresse, ajouter, retirer, Reprendre, date, bilan). Images laissées à leur adresse d'origine
 (« Copier dans le site » des médias en ligne les rapatrie).
 - En suspens : reprise automatique (à la génération ou planifiée) ; flux JSON Feed ; correspondance de
-  champs réglable ; les sites sources doivent exposer un flux (espece-humaine.com, superficiel.film à
+  champs réglable ; les sites sources doivent exposer un flux (humanite.example, surface.example à
   vérifier).
 
-**D-168 — 12/11/2026 — prise (besoin du site Alunites Groupe, maquette et contexte fournis).** **Outils
+**D-168 — 12/11/2026 — prise (besoin du site Lumen Groupe, maquette et contexte fournis).** **Outils
 ajoutés pour refaire le site dans Revel, chacun rangé là où l'interface règle déjà la même chose.**
 - **Thème par défaut du site** (`settings.default_scheme`, commande `SetDefaultScheme`) : Paramètres ›
   Couleurs, sous les couleurs sombres (Appareil, Clair, Sombre). Le script de l'interrupteur de thème
@@ -1800,7 +1800,7 @@ ajoutés pour refaire le site dans Revel, chacun rangé là où l'interface règ
   (`down`, `up`, `in` lus dans l'attribut).
 
 **D-169 — 13/11/2026 — prise (demande de l'utilisateur : contrôle qualité complet de l'interface, relevé
-`revel audit` du site Alunites Groupe à prendre en compte).** **Chaque écran, menu et outil contrôlé contre
+`revel audit` du site Lumen Groupe à prendre en compte).** **Chaque écran, menu et outil contrôlé contre
 la charte et les règles d'ergonomie ; écarts corrigés ; deux outils ajoutés au panneau Styles.**
 Méthode : règles de la charte traduites en contrôles mesurés dans la page (libellé et info-bulle des
 boutons-icônes, curseur, cibles de clic, nom accessible des champs, hauteurs et tailles de texte hors
@@ -1839,14 +1839,14 @@ annulation) ; temps de réaction mesurés.
   « Survol de .classe » pour chaque ancêtre qui porte une classe (cinq au plus, du plus proche au plus
   lointain) et « Focus sur .classe » si l'ancêtre se prend au clavier. Plus besoin d'en faire un composant
   avec une variante. Le relevé des styles reconnaît ces formes (`ANCESTOR_STATES`).
-- Relevé du site Alunites Groupe : sélecteurs écrits 66 → 26, propriétés sans réglage 31 → 25.
+- Relevé du site Lumen Groupe : sélecteurs écrits 66 → 26, propriétés sans réglage 31 → 25.
 En suspens : variables locales (`--c` posée sur une classe, `rgba(var(--c), …)`), propriétés sans commande
 (`-webkit-line-clamp`, `transition-delay`, `isolation`, `writing-mode`, compteurs, `-webkit-text-stroke`),
 `:nth-child`, balises `li` et `span` dans une classe ; côté page : classe calculée d'après un champ, attribut
 conditionnel (`target` si lien externe), liste filtrée par référence. L'opacité d'un élément animé à
 l'apparition reste masquée dans le canevas par l'animation jouée (valeur réglée correcte).
 
-**D-170 — 13/11/2026 — prise (demande de l'utilisateur, site Alunites Groupe : une adresse de réception par
+**D-170 — 13/11/2026 — prise (demande de l'utilisateur, site Lumen Groupe : une adresse de réception par
 type de besoin choisi dans le formulaire de contact).** **Formulaires : destinataire selon la valeur d'un
 champ.** `FormSettings.route_field` (nom du champ, attribut `name`) et `routes` (valeur → adresse) ;
 Paramètres › Formulaires : « Destinataire selon le champ », une ligne par valeur. Le script PHP produit à la
@@ -1858,7 +1858,7 @@ marques. Conseil : donner aux choix de la liste une valeur stable (`value`), la 
 langues, sinon la valeur envoyée change avec la traduction. En suspens : choisir le champ et ses valeurs
 dans une liste tirée des formulaires du site plutôt que de les écrire ; essai de bout en bout de l'écran.
 
-**D-171 — 13/11/2026 — prise (demande de l'utilisateur, site Alunites Groupe : « si un outil Revel permet de
+**D-171 — 13/11/2026 — prise (demande de l'utilisateur, site Lumen Groupe : « si un outil Revel permet de
 faire on remplace par l'outil de Revel, sinon on crée l'outil ; pas de restes d'import »).** **Outils ajoutés pour
 ce que `revel audit` relevait encore sans commande.** Listes de collection : « À partir du n° » (`Query.offset`,
 écrit `(liste)[o:o+n]` ou `[o:]`, relu à l'ouverture), pour une liste qui reprend après une mise en avant
@@ -1869,14 +1869,14 @@ redimensionnement (ces deux derniers montrés pour les champs et boutons, ou s'i
 découpe du fond (`background-clip`, montrée avec une image ou une valeur) ; Disposition (grille) › hauteur des
 lignes ajoutées (`grid-auto-rows`). Le relevé connaît ces propriétés (`PANEL_PROPS`). Pourquoi : ces règles
 venaient de maquettes importées et ne se réglaient qu'en code ; d'autres sites en auront besoin. Le reste du
-relevé du site Alunites Groupe a été repris avec les outils existants (carrousel `data-revel-slider` pour une
+relevé du site Lumen Groupe a été repris avec les outils existants (carrousel `data-revel-slider` pour une
 galerie défilante, ligne et colonne de grille à la place de `grid-area`, défilement doux du site à la place de
 `scroll-behavior`, couleurs de marque en couleurs du site) : relevé à zéro. En suspens : le relevé ne reconnaît
 pas, dans une boucle dans une boucle, une valeur reliée à la variable de la boucle extérieure (contourné sur le
 site par la variable de la boucle intérieure) ; essai de bout en bout des nouvelles commandes.
 
 **D-172 — 16/11/2026 — prise (demandes de l'utilisateur du 16/11).** **Outils regroupés, « Sauvegarde », retour
-au CMS et outils créés pour les gabarits du site Alunites Groupe.**
+au CMS et outils créés pour les gabarits du site Lumen Groupe.**
 - Panneau Ajouter : un outil par famille, la fonction se choisit dans ses réglages (« outils > sous-outils »).
   Vidéo : Vidéo, Lecteur (couverture et bouton), Média au survol ; Image : Image, Révélation. Commande
   `ConvertPreset` : élément remplacé par la fonction choisie en gardant ses médias (vidéo, image, couverture).
@@ -2217,7 +2217,7 @@ réception est réglée (Paramètres › Formulaires) : fonction `mail()` de PHP
 `site@<domaine du site>` (exigé par OVHcloud et IONOS), visiteur en `Reply-To`, champ piège, dix envois par
 heure et par adresse IP, réponse JSON (envoi sans recharger la page) ou page de confirmation. Compatible PHP 7.0.
 GitHub Pages n'exécute pas PHP : signalé dans Paramètres › Formulaires et par l'avertissement de publication.
-Les formulaires qui ont déjà leur propre `action` (comme `contact.php` du site Alunites) ne sont pas touchés.
+Les formulaires qui ont déjà leur propre `action` (comme `contact.php` du site Lumen) ne sont pas touchés.
 Limites des hébergeurs : `docs/HEBERGEURS.md` (Infomaniak : fonction mail à activer, 50 messages par 24 h).
 
 **D-174 — 16/11/2026 — prise (retour de l'utilisateur : « je ne suis pas censé voir toute la structure interne
@@ -2242,7 +2242,7 @@ pour les marques alors qu'il aurait fallu un composant » ; propositions validé
   les champs du contenu (`<prop>.data.<champ>`, `<prop>.url`) dans tous ses éléments ; l'utilisation choisit le
   contenu : « Collection » (nom), puis un menu « Contenu » (premier de la collection, contenu de la liste qui
   l'entoure, ou un contenu nommé : `collections.<c> | by_slug("…")`). Vérifié par `revel audit`.
-- **Site Alunites Groupe** : galeries, mosaïques, sommaire et lecteur vidéo des gabarits sont les outils fermés
+- **Site Lumen Groupe** : galeries, mosaïques, sommaire et lecteur vidéo des gabarits sont les outils fermés
   de Revel ; cartes de projet, d'actualité et de marque sont des composants reliés au CMS (les textes des
   marques sont passés dans la collection Marques, variante « Inversée ») ; composant « Bouton » (texte, lien,
   variante « Contour »). `revel audit` : 0.
@@ -2427,11 +2427,11 @@ gardée, avec sa couleur ; en-tête et pied dans le gabarit, à rendre accessibl
   existe sous une autre requête média ; audit — `x or y` (deux valeurs reliées, ou y littéral), attributs
   conditionnels et variables de style reliées acceptés ; i18n — clé `cms-fields` en double (essai ajouté :
   aucune clé en double).
-- **Site Alunites** (hors dépôt, `post.py`) : carte d'accueil d'une marque, en-tête de page, bouton d'action,
+- **Site Lumen** (hors dépôt, `post.py`) : carte d'accueil d'une marque, en-tête de page, bouton d'action,
   lien texte et lien de section en composants ; couleur de chaque marque dans la collection Marques ; rendu
   identique au pixel sur sept pages à 1440 et 390 px, audit 0.
 - En suspens : remplacement des images d'un contenu (seuls les textes) ; libellé d'un élément de liste (« Mot »
-  au lieu du nom du champ) ; contenus repris d'un flux qui reçoivent encore une page locale ; Superficiel doit
+  au lieu du nom du champ) ; contenus repris d'un flux qui reçoivent encore une page locale ; Surface doit
   republier son site Webflow pour que l'adresse du flux réponde (404 le 17/11).
 
 **D-180 — 17/11/2026 — prise (demandes de l'utilisateur : recadrer une image par double-clic dans le canevas
@@ -2470,7 +2470,7 @@ construction 0.7.9).** Réponse de l'utilisateur : « cadrage sans perte ».
     (faite dans le canevas du composant) ;
   - aperçu en direct dans le canevas pendant le réglage (la fenêtre a son propre aperçu).
 
-**D-181 — 17/11/2026 soir — prise (retours de l'utilisateur sur la 0.7.9 : flux espècehumaine refusé, dates
+**D-181 — 17/11/2026 soir — prise (retours de l'utilisateur sur la 0.7.9 : flux Humanité refusé, dates
 des flux, « 61 adresses sans page », panneau Styles surchargé, logo de l'installateur).** Lot 1 (corrections) ;
 le lot 2 (composants façon Framer, outil « Champ CMS », outils En-tête et Pied à la place des gabarits, outil
 Conditions complet) est décidé après questions à l'utilisateur.
@@ -2483,7 +2483,7 @@ Conditions complet) est décidé après questions à l'utilisateur.
   - commande `revel feed-read <adresse>` pour vérifier une source.
 - **Date d'un contenu repris** : la date du flux est aussi gardée dans `feed_date` ; une date corrigée à la
   main (différente de `feed_date`) n'est plus écrasée. Constat : Webflow écrit dans `pubDate` la date de
-  création de l'élément (13/08/2024 pour les cinq projets de Superficiel), Revel la lisait correctement.
+  création de l'élément (13/08/2024 pour les cinq projets de Surface), Revel la lisait correctement.
 - **Plan du site** : une ancienne adresse redirigée n'est plus comptée ni dessinée comme une adresse sans page
   (nœud discret « ancienne adresse », lien vers elle non cassé).
 - **Panneau Styles** : « Modifier le composant », « Détacher » et la pastille du composant passent en icônes à
@@ -2494,7 +2494,7 @@ Conditions complet) est décidé après questions à l'utilisateur.
 - **Réglages de Revel** : « Classes », « Signaler les médias lourds » et « Montrer l'élément ajouté dans les
   calques » dans un panneau « Options » de la partie Éditeur.
 - **Installateur Windows** : images de l'assistant (`windows/installer-*.bmp`) refaites avec le logo actuel.
-- **Site Alunites** (retouché sur place, `patch181.py`, le site n'est plus régénéré) : couleurs réunies (18
+- **Site Lumen** (retouché sur place, `patch181.py`, le site n'est plus régénéré) : couleurs réunies (18
   variables retirées, `--trait-fort` ajoutée), icônes des prix nettes et grises hors survol, lueur de la
   couleur du prix au survol, rail des fiches sous la barre de navigation (code ajouté du site : dépend de
   l'état de la barre), carte d'accueil d'une marque sans numéro ni puce et sans variante « Accueil ».
@@ -2508,7 +2508,7 @@ Objectif : composants « au plus près de Framer », sans code visible. Version 
   - un texte du composant se modifie dans le composant, jamais dans une donnée : le double-clic dans le
     canevas sur un texte relié au CMS ne doit plus changer le contenu sans le dire ;
   - variantes : seulement celles créées par l'utilisateur, plus le survol.
-- **Cartes de marque** (site Alunites) : textes, logo, lien et couleur en propriétés de chaque carte ; la
+- **Cartes de marque** (site Lumen) : textes, logo, lien et couleur en propriétés de chaque carte ; la
   collection « Marques » est supprimée (« pas logique dans la création d'un site »). À revoir avec elle : le
   champ « source » des projets et des articles (référence vers Marques), les filtres par marque, le pied.
 - **Outil « Champ CMS »** : élément posé dans un composant ou une page, réglé par deux menus (collection,
@@ -2560,14 +2560,14 @@ Maquettes : `tools/maquettes/lot2.mjs` (scènes A à F). Ordre de codage : tout 
   de la 0.7.9) ; rien à changer là. Le survol et l'appui restent proposés dans le composant ouvert.
 - **Version** : la version qui suit le lot 2 est la **0.8.0**, pas la 0.7.10 (demande du 18/11).
 - **Plan du site et redirections** (demande du 18/11, pour la 0.8.0) : le plan lisait déjà les redirections
-  (D-181), mais montrait chaque ancienne adresse comme un nœud : le site Alunites Groupe en a 61, le plan
+  (D-181), mais montrait chaque ancienne adresse comme un nœud : le site Lumen Groupe en a 61, le plan
   s'ouvrait à 17 %. Fait : groupe « Redirections » dans la barre des groupes (à côté de « Médias et réseaux »,
   avec leur nombre), masqué à l'ouverture comme les autres ; présent seulement si le site a des redirections.
   Pourquoi un groupe et pas un changement d'adresses : même geste que les groupes existants, et les adresses
   du site restent celles choisies. Non fait, à décider : reprendre dans le site les anciennes adresses
   connues de Google (autre voie donnée par l'utilisateur).
-- **Couleurs du site, nombre d'utilisations** : Paramètres › Couleurs ne comptait que les styles ; `--alunites`,
-  lue seulement par un attribut, a été supprimée sur le site Alunites Groupe (lueur de la carte devenue grise).
+- **Couleurs du site, nombre d'utilisations** : Paramètres › Couleurs ne comptait que les styles ; `--lumen`,
+  lue seulement par un attribut, a été supprimée sur le site Lumen Groupe (lueur de la carte devenue grise).
   Fait : les attributs des pages, gabarits et composants et les propriétés « Couleur » sont comptés. Reste : une
   couleur dont le nom vient d'un champ (`var(--{{ marque.data.slug }})`) n'est pas comptée.
 - **Dates des flux** (réponse de l'utilisateur, 18/11 10h23) : une date corrigée à la main dans le CMS est
@@ -2582,11 +2582,11 @@ Maquettes : `tools/maquettes/lot2.mjs` (scènes A à F). Ordre de codage : tout 
 **D-186 — 18/11/2026 13h35 — prise (réponses de l'utilisateur ; complète D-184 et D-185).**
 - **En-tête et pied** : « Variante sur cette page » retirée (pas indispensable, « au plus clean »). Il reste
   l'interrupteur « Montré sur cette page ».
-- **Anciennes adresses connues de Google** (site Alunites Groupe) : le site reprend ses anciennes adresses au
+- **Anciennes adresses connues de Google** (site Lumen Groupe) : le site reprend ses anciennes adresses au
   lieu de les rediriger. Projets à `/project/<identifiant>/`, actualités à `/<identifiant>/` : 45 des 61
   redirections disparaissent ; 16 restent, pour des pages qui n'existent plus (8 projets retirés, 2
   actualités, `/agence/`, 4 expertises, `/feed.xml`). Script prêt et essayé :
-  `passation/alunites-anciennes-adresses.py` (dossier Revel du PC), à lancer dans le dossier du site avec
+  `passation/lumen-anciennes-adresses.py` (dossier Revel du PC), à lancer dans le dossier du site avec
   Revel 0.8.0 ou plus. Non appliqué au site : la 0.7.9 refuse de générer avec ces adresses (voir le point
   suivant), le site serait resté impubliable. Contrepartie à connaître : les adresses actuelles
   (`/projets/<identifiant>/`, `/actualites/<identifiant>/`), en ligne depuis le 16/11, ne répondront plus,
@@ -2625,7 +2625,7 @@ Maquettes : `tools/maquettes/lot2.mjs` (scènes A à F). Ordre de codage : tout 
 
 **D-189 — 18/11/2026 17h00 — prise (fin du lot 2 : sujets C, D, E ; maquette de la date validée ; projet retiré).**
 Réponses de l'utilisateur : maquette « date corrigée » validée ; projet « Animation du réseau après-vente »
-(Alunites) retiré du site ; finir le lot 2 ; adresses du site sans redirection.
+(Lumen) retiré du site ; finir le lot 2 ; adresses du site sans redirection.
 - **C — outil « Champ CMS »** : intégré au réglage existant « Relié au contenu » (pas de second mécanisme).
   Panneau : Collection (collections lisibles à cet endroit : liste, contenu du composant, modèle de pages,
   listes englobantes), Champ, « Affiché en » texte / image / lien (élément sans autre élément dedans, converti
@@ -2651,13 +2651,13 @@ Réponses de l'utilisateur : maquette « date corrigée » validée ; projet « 
   retirée ; la vue d'un gabarit seul n'a plus d'entrée dans l'interface.
 - **Date corrigée d'un contenu de flux** : dans la fiche, libellé marqué, bouton de retour à la date du flux,
   « Flux : <date> » sous le champ ; `feed_date` n'est pas montré comme champ.
-- **Site Alunites Groupe** : projet retiré (contenus FR et EN, médias, suggestions de 7 projets) ; son ancienne
+- **Site Lumen Groupe** : projet retiré (contenus FR et EN, médias, suggestions de 7 projets) ; son ancienne
   adresse `/project/animation-reseau-apres-vente/` renvoie vers `/projets/`.
 - **Reportés après l'installation de la 0.8.0** (le site s'ouvre aujourd'hui avec la 0.7.9, qui ne lit ni la
   propriété « Couleur » ni les nouvelles adresses) : cartes de marque en propriétés et retrait de la collection
   « Marques » ; script des anciennes adresses.
 
-**D-190 — 19/11/2026 — prise (retours sur le site Alunites Groupe ; corrections de Revel pour la 0.8.1).**
+**D-190 — 19/11/2026 — prise (retours sur le site Lumen Groupe ; corrections de Revel pour la 0.8.1).**
 - **Saut du défilement sur Mac** (vidéo de l'utilisateur, Chrome) : le défilement doux de Revel croyait
   reconnaître le pavé tactile à ses pas décimaux ; Chrome sur macOS envoie des pas entiers pour le pavé
   tactile (source : Bugzilla 1235192, journaux comparés), donc le script ajoutait sa propre inertie à celle
@@ -2668,13 +2668,13 @@ Réponses de l'utilisateur : maquette « date corrigée » validée ; projet « 
   suspendue sous le pointeur, pour un fond de section). Réglages gardés par le panneau du carrousel (options
   inconnues conservées) ; interrupteurs dans le panneau : à maquetter.
 - **Filtres de liste** : un bouton dont la valeur ne correspond à aucun élément de la page est masqué
-  (Cadence et Superficiel dans les actualités).
-- **Site** (script `passation/alunites-modifs-1911.py`, appliqué sur le PC, idempotent) : Hero d'accueil à
+  (Cadence et Surface dans les actualités).
+- **Site** (script `passation/lumen-modifs-1911.py`, appliqué sur le PC, idempotent) : Hero d'accueil à
   4 images en fondu (6 s), points, fondu vers la couleur de fond du thème sous le texte ; section « Cultiver
   les différences » masquée (condition `false`, contenu gardé) ; page « Le Groupe » en brouillon, adresses
-  redirigées vers l'accueil, liens retirés (navigation, pied) ; « Alunites Event » (« Event » 2 pt plus petit)
+  redirigées vers l'accueil, liens retirés (navigation, pied) ; « Lumen Event » (« Event » 2 pt plus petit)
   dans la navigation et les filtres ; case « evenementiel » sur 7 projets et 4 articles (choix de
-  l'utilisateur) ; filtre « Alunites Event » et liste de la page Alunites Event limités à ces contenus ;
+  l'utilisateur) ; filtre « Lumen Event » et liste de la page Lumen Event limités à ces contenus ;
   titres des cartes de projets et d'articles −2 pt, graisse 700 → 600 (carte « à la une » inchangée).
 - **Spams du formulaire** : en suspens (choix de l'utilisateur entre les protections proposées).
 
@@ -2697,13 +2697,13 @@ Réponses de l'utilisateur : maquette « date corrigée » validée ; projet « 
   pour l'adresse de la page (`lien_page`) ; nature d'après le CMS, sinon la valeur (liste, oui / non), sinon
   l'usage (source d'image, adresse de lien) ; valeur par défaut : celle du premier contenu. Chaque
   utilisation reçoit ses valeurs. Un composant qui lit son contenu autrement que par ses champs n'est pas
-  converti. Site généré identique avant et après (vérifié sur le site Alunites, 168 fichiers), hors le reste
+  converti. Site généré identique avant et après (vérifié sur le site Lumen, 168 fichiers), hors le reste
   d'import retiré (`data-revel-filter=""` sur une carte filtrée : l'ancien « Filtres de liste / Valeur »).
   Le type « Contenu » n'est plus proposé à la création ; le rendu le lit toujours.
 - **Écarts aux maquettes**, signalés à l'utilisateur :
   - pas de propriété « Filtres » en pastilles : les étiquettes de filtre suivent les propriétés que le
-    composant lit déjà (sur Alunites : Source et Événementiel) ;
-  - le lien d'une carte Alunites tient en deux propriétés (lien externe, page), le composant lisant les deux ;
+    composant lit déjà (sur Lumen : Source et Événementiel) ;
+  - le lien d'une carte Lumen tient en deux propriétés (lien externe, page), le composant lisant les deux ;
   - dans une liste, « Écrire… » vaut pour toutes les cartes (une seule utilisation) ; par carte seulement
     hors d'une liste ;
   - libellés des propriétés : ceux des champs du CMS (noms des champs quand le schéma n'en donne pas).
@@ -2761,7 +2761,8 @@ Réponses de l'utilisateur : maquette « date corrigée » validée ; projet « 
 - **Vocabulaire** (choix de l'utilisateur) : celui de Framer, traduit ; table au § 10.5 (Insérer, Pile, Cadre,
   Texte, Accroche, Diaporama, Ticker, Variable, Effets, Style de texte, Bouton de thème…).
 - **Ordre** : pannes bloquantes, styles par calque, logique des outils, libellés.
-- Les coordonnées d'Alunites citées en exemple dans le dépôt sont gardées (voulu par l'utilisateur).
+- Les coordonnées de l'agence citées en exemple dans le dépôt étaient gardées (voulu par l'utilisateur) ; remplacées
+  par des exemples fictifs le 17/12/2026 (D-248).
 - Toute modification d'interface issue de ces décisions passe par une maquette validée (D-183).
 - En suspens : passage des sites existants au modèle par calque ; réglages « écrits en code » des blocs ; mots
   de la table à confirmer écran par écran ; signature macOS.
@@ -2769,7 +2770,7 @@ Réponses de l'utilisateur : maquette « date corrigée » validée ; projet « 
   par calque (règles reportées sur les calques, classes de texte partagées devenues styles de texte, site
   généré identique, étape annulable) ; pour les templates, trois voies notées au § 10.1 du rapport (source
   unique convertie, deux versions, ou refonte dans le seul modèle par calque), choix après les premiers essais
-  de conversion. Ordre des travaux validé. Réglages « écrits en code » d'Alunites : après la discussion de
+  de conversion. Ordre des travaux validé. Réglages « écrits en code » de Lumen : après la discussion de
   l'audit.
 
 **D-194 — 23/11/2026 — prise (demande de l'utilisateur).** **Templates dans un dossier du dépôt Revel, lus en
@@ -2899,7 +2900,7 @@ d'icônes et imports en maquette.**
 **D-198 — 24/11/2026 — prise.**
 **Ordre de la suite (utilisateur, 24/11 à 14 h) et pannes mineures de l'audit.**
 - **Ordre** : pannes mineures → logique des outils (§ 4 de l'audit) → bibliothèques d'icônes → imports →
-  styles par calque → vocabulaire → tâche finale : refaire les templates, le site Alunites et le site MATV, en
+  styles par calque → vocabulaire → tâche finale : refaire les templates, le site Lumen et le site MATV, en
   essayant pendant la refonte des templates la conversion « classes > sans classes » et « sans classes >
   classes ». Les outils passent avant les styles par calque pour ne pas refaire deux fois les templates.
 - **Bibliothèques d'icônes** (maquette validée) : la liste des noms est téléchargée, chaque dessin à
@@ -2976,9 +2977,9 @@ section.**
   `redirect` suivie par le script de la page, ou `303` sans script.
 - L'avertissement « adresse de réception absente » ne tombe plus si chaque formulaire a la sienne.
 - Deux formulaires de même nom : les réglages du premier trouvé s'appliquent aux deux (le nom est la clé).
-- **Cobaye** : le dépôt `matv-studio/alunites-revel-lab` a été supprimé de GitHub le 25/11. Copie de
-  référence sur le PC, `C:\MATV_LOCAL\_Interne\Revel\cobaye\` (dépôt git complet au commit `0dd004c` et
-  fichier `alunites-revel-lab.bundle`). Les essais locaux lisent la copie du conteneur. En suspens : les
+- **Cobaye** : le dépôt `matv-studio/lumen-revel-lab` a été supprimé de GitHub le 25/11. Copie de
+  référence sur le PC, `<ancien dossier du PC>\cobaye\` (dépôt git complet au commit `0dd004c` et
+  fichier `lumen-revel-lab.bundle`). Les essais locaux lisent la copie du conteneur. En suspens : les
   trois tâches de CI qui lisent le dépôt GitHub restent rouges tant qu'il n'est pas restauré ou recréé.
 
 ## D-202 — Filtres de liste reliés à un champ, archivage des contenus, ajout d'hébergement, réglages centrés, « Versions » (25/11/2026)
@@ -2999,7 +3000,7 @@ section.**
 - Options d'un champ « choix » : clé `value` (Pages CMS) **ou** `name` (choix écrits par Revel) acceptée
   pour les libellés (P5 ne lisait que `value`).
 - **Archiver / désarchiver** un contenu (demande du 25/11, maquettes validées) : `published: false`, que lit
-  déjà le site Alunites sous Eleventy et que le rendu écartait déjà (pages, listes, plan du site) ; comme
+  déjà le site Lumen sous Eleventy et que le rendu écartait déjà (pages, listes, plan du site) ; comme
   l'archivage de Webflow (retiré du site à la publication suivante, gardé dans le CMS). « Archive » au clic
   droit d'un contenu et en icône au pied de sa fiche ; « Unarchive » au pied de la fiche et au clic droit ;
   puce « Archived », ligne estompée. Option **a** retenue faute de réponse : `draft: true` (imports)
@@ -3096,7 +3097,7 @@ section.**
   « All », réglages : retrait, ajout en un clic, ajout d'un dépôt) sur des bibliothèques simulées.
 - **Menus d'un champ** : `ctxmenu::open_under` ouvre un menu sous un champ, bords droits alignés (charte
   10.5.6) ; recherche et page gardées quand le panneau est redessiné après la pose d'une icône.
-- **CI** : le dépôt cobaye `alunites-revel-lab` n'existe plus (décision de l'utilisateur, 28/11) ; import
+- **CI** : le dépôt cobaye `lumen-revel-lab` n'existe plus (décision de l'utilisateur, 28/11) ; import
   HTML, canevas et application de bureau essayés sur un site du modèle Portfolio. En suspens : porter
   `tools/editor-e2e.mjs` (426 essais liés au cobaye) sur un site d'après un modèle.
 - **En suspens** : licence non lue pour une bibliothèque ajoutée sans connexion (lue à la première
@@ -3711,7 +3712,7 @@ Maquettes `docs/maquettes/2026-12-10/` (`prevnext-1`, `prevnext-2`, `cmsimport-3
   - repère par défaut d'un composant : une seule variable texte, pas un nombre (`Quatre` et non
     `Quatre · 4`) ;
   - aperçu d'un calque : nom donné aux lecteurs d'écran (`aria-label`) d'abord (titre en monogramme
-    « atthis Verniory » → « Matthis Verniory »), jamais répété s'il vaut le nom du calque ;
+    « amille Martin » → « Camille Martin »), jamais répété s'il vaut le nom du calque ;
   - `span` vide (pastille) : garde son nom ; seul un `span` qui contient un texte ou une valeur lue
     s'appelle **Text**.
 - **Noms des icônes intégrées traduits** (95 noms, 15 langues, clés `icon-<nom>`) : grille, info-bulles,
@@ -3897,7 +3898,7 @@ page qui suivent leur colonne).
 - **Cause de la perte du site** : l'hébergement visait la branche `main` du dépôt qui porte les sources ;
   `publish_dir` remplaçait toute la branche par le site généré (`a68bd09` sur `Portfolio-matv`) ; la
   synchronisation l'a ramené dans le dossier local (plus de `site.revel.json`) et `recent_sites` a retiré
-  le site de l'accueil pour de bon ; la branche `gh-pages` n'existant plus, `matv.app` répondait 404.
+  le site de l'accueil pour de bon ; la branche `gh-pages` n'existant plus, `portfolio.example` répondait 404.
 - **Publication** (`revel-git/publish.rs`, `revel-core/github.rs`) : quand la branche visée porte les sources
   du site (`site.revel.json` à sa racine, ou dépôt et branche du site lui-même, `versions::github_origin`), le
   site est publié dans `docs/` de cette branche et le reste de la branche est gardé ; GitHub Pages est réglé
@@ -3915,7 +3916,7 @@ page qui suivent leur colonne).
   relu après l'attente ; refus avec un jeton changé entre-temps : pas de déconnexion. Cause la plus probable
   de la déconnexion ; non prouvée sur la machine de l'utilisateur.
 - **Réparation du site MATV** : `53c19cf` (sources de `104afc5` remises), `e7d1ce1` (site généré dans `docs/`,
-  `CNAME` `matv.app`, `.nojekyll`). Réglage GitHub Pages `main` + `/docs` à faire par l'utilisateur (réglage du
+  `CNAME` `portfolio.example`, `.nojekyll`). Réglage GitHub Pages `main` + `/docs` à faire par l'utilisateur (réglage du
   dépôt, jamais touché par Claude).
 - **1.0.1, interface** :
   - onglets Composants, Médias et Styles séparés par défaut (`dock.rs`, `REVISION = 2` : la disposition
@@ -4703,3 +4704,25 @@ d'une autre couleur) étaient dessinées en `::after` dans le site.
 - Essais : `toolcss`, `refs-e2e.mjs` (fondu, variables écrites, pastille active de 26 px dans le
   canevas).
 - Résultat pour le site repris : `revel audit` à 0 (114 au départ).
+
+## D-248 — Dépôt public : exemples fictifs à la place des données réelles (17/12/2026)
+
+Demande de l'utilisateur du 17/12 : relire le dépôt public (README, fichiers, historique) pour vérifier
+qu'aucune information ne révèle des adresses, des coordonnées ou des noms de sociétés, et qu'aucune clé ni
+aucun secret n'y figure ; option retenue : neutraliser les fichiers actuels, sans réécrire l'historique.
+- Relevé : aucun secret ni clé dans les fichiers ni dans l'historique (motifs de clés privées et de jetons,
+  détecteur de secrets, noms de fichiers). Le README ne contenait aucune donnée réelle.
+- Remplacé dans le code, les essais, le simulateur, les maquettes et les notes : nom, domaine, adresses
+  e-mail et téléphone de l'agence (agence fictive « Lumen », `lumen.example`, `+33 4 00 11 22 33`),
+  identifiant et serveur d'hébergement de l'exemple OVH, nom d'une personne (« Camille Martin »), noms de
+  clients et de marques (Kestrel, Surface, Humanité, Banque Exemple), emplacements du PC.
+- Captures et maquettes de `docs/` : gardées telles quelles (décision de l'utilisateur du 17/12) ; une centaine
+  montrent encore le site de l'agence, un portfolio et des logos de clients (recouvrir le texte par lecture
+  automatique laissait des mots, les photos et les logos).
+- `tools/etat-public.py` remplace par motif (lettre de lecteur, nom de machine, adresses e-mail) : plus
+  aucune valeur réelle écrite dans l'outil. Les noms réels utiles à la reprise restent dans la note de
+  passation du PC.
+- Gardé : le compte GitHub des commits dans `docs/CODE-SIGNING-POLICY.md` (rôles exigés pour la signature,
+  déjà visibles comme auteur des commits), l'organisation `matv-studio`.
+- En suspens : l'historique contient toujours les anciennes valeurs (réécriture écartée par l'utilisateur) ;
+  durcissement des flux GitHub (permissions du jeton, actions épinglées par empreinte) proposé, non décidé.

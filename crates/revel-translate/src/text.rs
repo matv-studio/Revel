@@ -871,15 +871,15 @@ mod tests {
     #[test]
     fn texte_simple_et_mots_gardes() {
         let mut t = Upper(Vec::new());
-        let keep = vec!["Alunites".to_string()];
+        let keep = vec!["Lumen".to_string()];
         let r = plain(
-            "  Alunites est à Lyon. Écrivez à contact@alunites.com ou https://alunites.com/contact/.",
+            "  Lumen est à Lyon. Écrivez à contact@lumen.example ou https://lumen.example/contact/.",
             &keep,
             &mut t,
         );
         assert_eq!(
             r,
-            "  Alunites EST À LYON. ÉCRIVEZ À contact@alunites.com OU https://alunites.com/contact/."
+            "  Lumen EST À LYON. ÉCRIVEZ À contact@lumen.example OU https://lumen.example/contact/."
         );
         assert_eq!(t.0, vec!["XQZ est à Lyon.", "Écrivez à XQZ ou XQY."]);
         assert_eq!(

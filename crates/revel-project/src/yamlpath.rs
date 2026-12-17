@@ -241,9 +241,9 @@ mod tests {
             "{t}"
         );
         // Objet intermédiaire créé.
-        let t = set_path(src, &p(&["social", "x"]), Some(&json!("@alunites"))).unwrap();
+        let t = set_path(src, &p(&["social", "x"]), Some(&json!("@lumen"))).unwrap();
         assert!(
-            t.ends_with("footer: oui\nsocial:\n  x: \"@alunites\"\n"),
+            t.ends_with("footer: oui\nsocial:\n  x: \"@lumen\"\n"),
             "{t}"
         );
         // Retrait (texte sur plusieurs lignes compris).

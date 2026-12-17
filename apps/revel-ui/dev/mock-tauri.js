@@ -9,7 +9,7 @@
     // `update=1` : une version plus récente est proposée (Réglages › Mises à jour).
     update: params.get("update") ? { enabled: true, available: { version: "1.0.5", notes: "Version d’essai de la simulation." } } : null,
     recents: params.get("empty") ? [] : [
-      { path: "C:\\Sites\\alunites-revel-lab", name: "Alunites", opened_at: "2026-10-13T14:02:11+00:00" },
+      { path: "C:\\Sites\\lumen-revel-lab", name: "Lumen", opened_at: "2026-10-13T14:02:11+00:00" },
       { path: "C:\\Sites\\atelier-lumen", name: "Atelier Lumen", opened_at: "2026-10-11T09:40:00+00:00" },
       { path: "C:\\Sites\\maison-oka", name: "Maison Oka", opened_at: "2026-10-02T17:12:00+00:00" },
     ],
@@ -18,7 +18,7 @@
   try { Object.assign(state, JSON.parse(sessionStorage.getItem("__revelBuild") || "{}")); } catch (_) {}
   const saveBuild = () => { try { sessionStorage.setItem("__revelBuild", JSON.stringify({ buildTools: state.buildTools, buildCache: state.buildCache })); } catch (_) {} };
   const site = {
-    path: "C:\\Sites\\alunites-revel-lab", name: "Alunites", base_url: "https://alunites.com",
+    path: "C:\\Sites\\lumen-revel-lab", name: "Lumen", base_url: "https://lumen.example",
     pages: 11, layouts: 4, components: 14,
     collections: [
       { id: "projets", folder: "src/content/projets", entries: 40 },
@@ -38,12 +38,12 @@
   let github = params.get("github") || null;
   const ghSites = [
     { repo: "matv-studio/atelier-lumiere", name: "atelier-lumiere", title: "Atelier Lumière", private: true, clone_url: "https://github.com/matv-studio/atelier-lumiere.git", html_url: "https://github.com/matv-studio/atelier-lumiere", description: null, pushed_at: "2026-10-25T09:12:00Z", size_kb: 18432, path: null },
-    { repo: "matv-studio/alunites-revel-lab", name: "alunites-revel-lab", title: "Alunites", private: false, clone_url: "https://github.com/matv-studio/alunites-revel-lab.git", html_url: "https://github.com/matv-studio/alunites-revel-lab", description: null, pushed_at: "2026-10-21T08:00:00Z", size_kb: 402000, path: null, local: true },
+    { repo: "matv-studio/lumen-revel-lab", name: "lumen-revel-lab", title: "Lumen", private: false, clone_url: "https://github.com/matv-studio/lumen-revel-lab.git", html_url: "https://github.com/matv-studio/lumen-revel-lab", description: null, pushed_at: "2026-10-21T08:00:00Z", size_kb: 402000, path: null, local: true },
   ];
-  const ghProfile = [{ id: "h2", name: "GitHub Pages", environment: "production", target: { kind: "github_pages", repo: "matv-studio/alunites-revel-lab", branch: "gh-pages", custom_domain: null } }, true];
+  const ghProfile = [{ id: "h2", name: "GitHub Pages", environment: "production", target: { kind: "github_pages", repo: "matv-studio/lumen-revel-lab", branch: "gh-pages", custom_domain: null } }, true];
   const recette = [{ id: "h1", name: "Recette OVH", environment: "staging", target: { kind: "sftp", host: "ftp.cluster000.hosting.ovh.net", port: 22, user: "monsite-deploy", remote_dir: "recette-v4k8/", known_host_key: null } }, true];
   // `hosts2=1` : site public et version de test ; `nosecret=1` : mot de passe du site public absent.
-  const publicHost = [{ id: "h0", name: "OVHcloud", environment: "production", site_url: "https://alunites.com", preset: "ovh", target: { kind: "sftp", host: "ftp.cluster031.hosting.ovh.net", port: 22, user: "alunitp", remote_dir: "www/", known_host_key: "x" } }, !params.get("nosecret")];
+  const publicHost = [{ id: "h0", name: "OVHcloud", environment: "production", site_url: "https://lumen.example", preset: "ovh", target: { kind: "sftp", host: "ftp.cluster099.hosting.ovh.net", port: 22, user: "lumenp", remote_dir: "www/", known_host_key: "x" } }, !params.get("nosecret")];
   const profiles = params.get("noprofiles") ? [] : params.get("ghprofile") ? [ghProfile] : params.get("hosts2") ? [publicHost, recette] : [recette];
   // Publications (5.1) : site public publié il y a 3 h, modifié depuis ; version de test jamais
   // publiée (`pubnever=1` : aucune publication).
@@ -58,7 +58,7 @@
   const previous = params.get("pubnever") ? {} : { h0: Date.now() - 27 * 3600_000 };
   const publishState = () => profiles.map(([p, ready]) => ({
     profile: p.id, name: p.name, environment: p.environment, ready,
-    url: p.site_url || (p.target.kind === "github_pages" ? "https://matv-studio.github.io/alunites-revel-lab/" : p.environment === "production" ? site.base_url : null),
+    url: p.site_url || (p.target.kind === "github_pages" ? "https://matv-studio.github.io/lumen-revel-lab/" : p.environment === "production" ? site.base_url : null),
     published_at: published[p.id] ?? null, previous_at: previous[p.id] ?? null, changes: published[p.id] ? (pendingChanges[p.id] || []) : [],
   }));
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -170,7 +170,7 @@
       }
       case "github_sync_all": {
         await wait(params.get("ghslow") ? 1500 : 200);
-        return { updated: [state.recents[0]?.name || "Alunites"], sent: [], waiting: params.get("ghwaiting") ? ["Atelier"] : [], failed: [] };
+        return { updated: [state.recents[0]?.name || "Lumen"], sent: [], waiting: params.get("ghwaiting") ? ["Atelier"] : [], failed: [] };
       }
       case "default_sites_dir": return state.settings.projects_dir || "C:\\Program Files\\Revel\\Projects";
       case "site_folder": return args.parent + "\\" + slug(args.name || "");
@@ -230,7 +230,7 @@
         if (!params.get("catalog")) throw { key: "error-template-catalog", args: [["detail", "404"]] };
         return [
           { id: "catalog:" + args.repo + "#atelier", name: "Atelier", category: "creative", description: "Portfolio d'atelier, galerie et contact", palette: ["#f4efe6", "#1d1b18", "#c8553d"], features: [], pages: 4, author: "matv-studio", license: "CC-BY-4.0", lang: "fr", size: 18400000 },
-          { id: "catalog:" + args.repo + "#bistrot", name: "Bistrot", category: "food", description: "Carte, réservations et horaires", palette: ["#fffaf0", "#2b2118", "#9c2f2f"], features: [], pages: 5, author: "Alunites", license: "CC0-1.0", lang: "fr", size: 9300000 },
+          { id: "catalog:" + args.repo + "#bistrot", name: "Bistrot", category: "food", description: "Carte, réservations et horaires", palette: ["#fffaf0", "#2b2118", "#9c2f2f"], features: [], pages: 5, author: "Lumen", license: "CC0-1.0", lang: "fr", size: 9300000 },
         ];
       }
       case "template_publish": return { url: "https://github.com/" + args.repo + "/pull/1", pull_request: true, files: 42, size: 12600000, too_large: [] };
@@ -412,7 +412,7 @@
         await wait(400);
         const gh = profiles.find(([p]) => p.id === args.profileId)?.[0].target.kind === "github_pages";
         const ko = params.get("domainko");
-        return { domain: args.domain, addresses: gh ? ["185.199.108.153", "185.199.109.153"] : ["213.186.33.5"],
+        return { domain: args.domain, addresses: gh ? ["185.199.108.153", "185.199.109.153"] : ["192.0.2.15"],
           expected: gh ? ["185.199.108.153", "185.199.109.153", "185.199.110.153", "185.199.111.153"] : [],
           https: !ko, http: true, serves_site: !ko, https_error: ko ? "certificate not valid for name" : null };
       }
@@ -452,9 +452,9 @@
         const pf = params.get("probefail");
         if (pf) throw pf === "timeout" ? { key: "error-sftp-timeout", args: [["host", `${t.host}:${t.port}`]] } : { key: "error-sftp-auth", args: [] };
         const folders = /o2switch/.test(t.host) ? ["public_html/", "www/"]
-          : /^\d/.test(t.host) ? ["domains/alunites.com/public_html/", "public_html/"]
-          : /infomaniak/.test(t.host) ? ["sites/alunites.com/"] : ["www/"];
-        return { server_key: `${t.host} ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOx`, fingerprint: "SHA256:/bPN11w+yMb4D7FWpnTAuPkibmBXY17S0Uw/rDzIJv8", folders, suggested: folders[0], domain: "alunites.com" };
+          : /^\d/.test(t.host) ? ["domains/lumen.example/public_html/", "public_html/"]
+          : /infomaniak/.test(t.host) ? ["sites/lumen.example/"] : ["www/"];
+        return { server_key: `${t.host} ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOx`, fingerprint: "SHA256:/bPN11w+yMb4D7FWpnTAuPkibmBXY17S0Uw/rDzIJv8", folders, suggested: folders[0], domain: "lumen.example" };
       }
       case "save_profile": {
         const p = { ...args.profile, id: args.profile.id || "h" + Date.now() };
@@ -471,7 +471,7 @@
       }
       case "open_preview": return "revel-preview://localhost/" + (args.page || "/").replace(/^\//, "");
       // Sans pont : page de démonstration.
-      case "preview_url": return "data:text/html;charset=utf-8," + encodeURIComponent('<!doctype html><title>Aperçu</title><body style="margin:0;font:16px system-ui;display:grid;place-items:center;height:100vh;background:#f4f1ea;color:#222"><h1>Alunites</h1></body>') + "#";
+      case "preview_url": return "data:text/html;charset=utf-8," + encodeURIComponent('<!doctype html><title>Aperçu</title><body style="margin:0;font:16px system-ui;display:grid;place-items:center;height:100vh;background:#f4f1ea;color:#222"><h1>Lumen</h1></body>') + "#";
       case "reveal_path": return null;
       case "edit_media": return [];
       case "media_online": return [];
@@ -481,7 +481,7 @@
       case "export_site": {
         const ch = args.onEvent;
         for (const [phase, done, total] of [["pages", 1, 1], ["copies", 1, 1], ["images", 2, 4], ["images", 4, 4]]) { await wait(120); ch.onmessage({ event: "progress", phase, done, total }); }
-        const out = args.parent + "\\alunites-" + args.environment;
+        const out = args.parent + "\\lumen-" + args.environment;
         ch.onmessage({ event: "finished", environment: args.environment, out_dir: out, generated: 71, copied: 442, images_produced: 12, images_cached: 380, images_failed: 0, seconds: 4.2, warnings: [] });
         return out;
       }
@@ -541,7 +541,7 @@
         if (params.get("ghprofile")) {
           for (let i = 0; i <= 4356; i += 1089) { await wait(30); ch.onmessage({ event: "preparing", done: i, total: 4356 }); }
           published[args.profileId] = Date.now(); delete pendingChanges[args.profileId];
-          ch.onmessage({ event: "finished", uploaded: 4356, deleted: 0, total_files: 4358, bytes: 751_000_000, dry_run: false, server_key: "", server_fingerprint: "", key_recorded: false, url: "https://matv-studio.github.io/alunites-revel-lab/", pages_enabled: true });
+          ch.onmessage({ event: "finished", uploaded: 4356, deleted: 0, total_files: 4358, bytes: 751_000_000, dry_run: false, server_key: "", server_fingerprint: "", key_recorded: false, url: "https://matv-studio.github.io/lumen-revel-lab/", pages_enabled: true });
           return null;
         }
         for (let i = 1; i <= 14; i++) { await wait(params.get("pubslow") ? 700 : 40); ch.onmessage({ event: "uploaded", done: i, total: 14 }); }

@@ -70,7 +70,7 @@ const setPanel = (page, name, html) => page.evaluate(([name, html]) => {
 const site = (await invoke('edit_open')).site;
 if (!site.components.some((c) => c.id === 'carte-marque')) {
   const component = { id: 'carte-marque', name: 'Carte de marque',
-    props: [{ name: 'titre', label: 'Titre', type: 'text', default: 'Alunites Studio' }, { name: 'texte', label: 'Texte', type: 'text', default: 'Films de marque et contenus pour les réseaux.' },
+    props: [{ name: 'titre', label: 'Titre', type: 'text', default: 'Lumen Studio' }, { name: 'texte', label: 'Texte', type: 'text', default: 'Films de marque et contenus pour les réseaux.' },
       { name: 'logo', label: 'Logo', type: 'image', default: '/assets/img/logo.svg' }, { name: 'lien', label: 'Lien', type: 'link', default: '/agence/' }, { name: 'badge', label: 'Badge', type: 'switch', default: 'true' }],
     body: [{ node: 'element', id: 'xcm00000', tag: 'article', attrs: [{ name: 'class', value: 'carte-marque' }, { name: 'style', value: 'margin:150px 24px 48px 48px;padding:28px;width:340px;display:inline-block;vertical-align:top;border:1px solid #3a3a3a;border-radius:14px' }], children: [
       { node: 'element', id: 'xcm00001', tag: 'h3', attrs: [], children: [{ node: 'out', expr: 'titre' }] },
@@ -85,13 +85,13 @@ const run = async (name, fn) => { if (only && !only.includes(name)) return; cons
 await run('a-composant', async ({ page, frameOf }) => {
   const card = page.frameLocator('iframe.canvas-frame').locator('.carte-marque').nth(1);
   await card.click(); await page.waitForSelector('.prop-row[data-prop="titre"] input');
-  await page.fill('.prop-row[data-prop="titre"] input', 'Alunites Films'); await page.keyboard.press('Tab'); await page.waitForTimeout(1200);
+  await page.fill('.prop-row[data-prop="titre"] input', 'Lumen Films'); await page.keyboard.press('Tab'); await page.waitForTimeout(1200);
   await page.evaluate(([I]) => {
     const g = document.querySelector('.content-settings .insp-group');
     const row = (label, inner, set) => `<div class="prop-row"><div class="field"><span class="label mq-sub"><span class="${set ? 'mq-set' : ''}">${label}</span>${set ? `<span style="color:var(--text-faint)">${I.reset}</span>` : ''}</span><span class="field-line">${inner}</span></div></div>`;
     g.innerHTML = `<p class="panel-title">Propriétés</p>
       <label class="field"><span class="label">Variante</span><div class="select"><select class="input"><option>Principale</option><option>Survol</option><option>Compacte</option></select></div></label>
-      ${row('Titre', '<input class="input" value="Alunites Films">', true)}
+      ${row('Titre', '<input class="input" value="Lumen Films">', true)}
       ${row('Texte', '<textarea class="input" rows="2" style="height:46px;resize:none;padding-top:5px" placeholder="Films de marque et contenus pour les réseaux."></textarea>')}
       ${row('Logo', `<span class="mq-thumb">${I.img}</span><span class="mq-fake">logo-films.svg</span>`, true)}
       ${row('Lien', `<span class="mq-fake">${I.page}<span>Agence</span><span class="end">${I.chev}</span></span>`)}
@@ -116,7 +116,7 @@ await run('b-texte-cms', async ({ page, frameOf }) => {
   const ro = (l, v) => `<div class="field"><span class="label mq-line">${dbs}${l}</span><span class="field-line"><span class="mq-fake" style="color:var(--text-muted);background:transparent">${v}</span><button class="icon-btn icon-btn--small" type="button">${I.pen}</button></span></div>`;
   const ov = (l, v) => `<div class="field"><span class="label mq-sub"><span class="mq-line">${dbs}<span class="mq-set">${l}</span></span><span style="color:var(--text-faint)">${I.reset}</span></span><span class="field-line"><input class="input" value="${v}"></span></div>`;
   await setPanel(page, null, `<div class="insp-group"><p class="panel-title">Contenu</p><span class="mq-fake" style="flex:none">${I.db}<span>Projets › 1,8 millions d’impressions…</span><span class="end">${I.chev}</span></span></div>
-    <div class="insp-group"><p class="panel-title">Champs CMS</p>${ro('Client', 'Caisse d’Épargne Rhône-Alpes')}${ov('Titre', 'Un rapport d’activité qui se lit')}${ro('Expertises', 'Identité & stratégie, Digital & activation')}
+    <div class="insp-group"><p class="panel-title">Champs CMS</p>${ro('Client', 'Banque Exemple')}${ov('Titre', 'Un rapport d’activité qui se lit')}${ro('Expertises', 'Identité & stratégie, Digital & activation')}
     <button class="btn btn--small" type="button" style="width:100%;justify-content:center">${I.db}<span>Modifier ce contenu dans le CMS</span></button></div>`);
   const txt = await frameOf().evaluate((s) => document.querySelector(s).textContent.trim().replace(/\s+/g, ' '), s);
   await mark(page, r, `${I.db.replace('width="16" height="16"', 'width="12" height="12"')} Projets <i>›</i> Titre`, 'var(--text-muted)');

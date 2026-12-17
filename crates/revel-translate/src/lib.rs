@@ -281,22 +281,26 @@ mod tests {
             return;
         };
         let e = Engine::new([PathBuf::from(root)]);
-        let keep = vec!["Alunites".to_string()];
+        let keep = vec!["Lumen".to_string()];
         let r = e
             .translate(
                 "fr",
                 "en",
                 &[
                     Item {
-                        text: "Alunites est une agence de communication à Lyon. Découvrez nos projets !".into(),
+                        text:
+                            "Lumen est une agence de communication à Lyon. Découvrez nos projets !"
+                                .into(),
                         format: Format::Plain,
                     },
                     Item {
-                        text: "<p>Une <strong>agence</strong> à <a href=\"/lyon/\">Lyon</a>.</p>".into(),
+                        text: "<p>Une <strong>agence</strong> à <a href=\"/lyon/\">Lyon</a>.</p>"
+                            .into(),
                         format: Format::Html,
                     },
                     Item {
-                        text: "## Nos projets\n\nUn **beau** texte avec [un lien](/projets/a/).".into(),
+                        text: "## Nos projets\n\nUn **beau** texte avec [un lien](/projets/a/)."
+                            .into(),
                         format: Format::Markdown,
                     },
                 ],
@@ -304,7 +308,7 @@ mod tests {
             )
             .unwrap();
         eprintln!("{r:#?}");
-        assert!(r[0].starts_with("Alunites"), "{}", r[0]);
+        assert!(r[0].starts_with("Lumen"), "{}", r[0]);
         assert!(
             r[1].contains("<strong>") && r[1].contains("href=\"/lyon/\""),
             "{}",

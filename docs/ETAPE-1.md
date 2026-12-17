@@ -1,6 +1,6 @@
 # Étape 1 — Ouvrir, construire et publier un site
 
-Objectif : depuis Revel installé, ouvrir le site cobaye Alunites, le générer sans Node, le prévisualiser,
+Objectif : depuis Revel installé, ouvrir le site cobaye Lumen, le générer sans Node, le prévisualiser,
 puis le publier par SFTP (OVH, recette) ou sur GitHub Pages, avec avertissements selon l'hébergeur.
 
 **Critère d'acceptation principal :** pour les pages du cobaye, le site généré par Revel est équivalent à celui
@@ -30,7 +30,7 @@ Chaque sous-étape = commits + étiquette `step-1.N`, pour revenir en arrière p
 |---|---|---|
 | 1.0 | **Commandes** (`revel-core`) : toute modification du modèle est une commande sérialisable, réversible ; base de l'annuler/rétablir et du futur serveur MCP | nouveau `revel-core` |
 | 1.1 | **Format de projet sur disque** : dossier de site (`site.revel.json`, `media/`, `content/`, cache `.revel/` ignoré par Git), brouillons locaux, liste des sites récents | `revel-model`, nouveau `revel-project` |
-| 1.2 | **Import du cobaye Alunites** (mode mixte, D-10) : pages, SEO, redirections du `.htaccess`, médias, CSS/JS | `revel-import` |
+| 1.2 | **Import du cobaye Lumen** (mode mixte, D-10) : pages, SEO, redirections du `.htaccess`, médias, CSS/JS | `revel-import` |
 | 1.3 | **Génération complète** : gabarits, CSS global, typographie française (espaces insécables, apostrophe), `sitemap.xml`, `robots.txt`, `feed.xml`, `.htaccess` généré depuis le modèle, mode recette (`noindex`, bandeau, pas d'Analytics) | `revel-render` |
 | 1.4 | **Images** : AVIF/WebP/JPEG, largeurs 480–2400, cache par empreinte (les images inchangées ne sont pas recalculées) | `revel-assets` |
 | 1.5 | **Aperçu local** : serveur HTTP intégré, aperçu dans une fenêtre de Revel, rechargement à chaque génération | `revel-app` |
@@ -66,4 +66,4 @@ Chaque sous-étape = commits + étiquette `step-1.N`, pour revenir en arrière p
 
 - Étape 1.7 : application OAuth « Revel » enregistrée sur matv-studio (fait le 13/10/2026).
 - Pour tester l'envoi SFTP réel : un dossier de recette distinct de `recette-v4k8/` (à créer chez OVH) et ses identifiants saisis par l'utilisateur dans Revel.
-- Pour GitHub Pages : `alunites-revel-lab` public (c'est le cas), Pages activé par l'utilisateur dans *Settings > Pages*.
+- Pour GitHub Pages : `lumen-revel-lab` public (c'est le cas), Pages activé par l'utilisateur dans *Settings > Pages*.

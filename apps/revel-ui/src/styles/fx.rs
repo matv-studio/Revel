@@ -1,4 +1,4 @@
-//! Réglages sans CSS ajoutés après la recréation du site Alunites (D-73) : colonnes d'une grille
+//! Réglages sans CSS ajoutés après la recréation du site Lumen (D-73) : colonnes d'une grille
 //! (largeurs une à une, colonnes automatiques), écart des lignes et des colonnes, place d'un
 //! élément dans une grille ou une pile, mélange, filtres, filtres d'arrière-plan,
 //! transformations et transitions.

@@ -911,8 +911,8 @@ mod tests {
             sep: " — ".into(),
         };
         assert_eq!(
-            TitleSetting::sample(&f, "Agence", "Alunites"),
-            "Alunites — Agence"
+            TitleSetting::sample(&f, "Agence", "Lumen"),
+            "Lumen — Agence"
         );
         let cmd = t.command(&s, &f).unwrap();
         crate::apply(&mut s, &cmd).unwrap();

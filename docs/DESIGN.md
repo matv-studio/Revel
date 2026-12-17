@@ -71,7 +71,7 @@ les valeurs techniques à comparer ou recopier (empreinte d'un serveur).
 ## Structure (`styles/shell.css`)
 
 ```
-  logo  Alunites ▾          ╭ Éditeur ╮  CMS   Localisation   Paramètres          Aperçu  Publier
+  logo  Lumen ▾          ╭ Éditeur ╮  CMS   Localisation   Paramètres          Aperçu  Publier
 ╭──────────────────────────╯         ╰──────────────────────────────────────────────────────────╮
 │ plateau : la vue choisie (éditeur, CMS, localisation, paramètres du site)                      │
 │ accueil : onglets « Sites » et « Réglages » (réglages de Revel)                                 │

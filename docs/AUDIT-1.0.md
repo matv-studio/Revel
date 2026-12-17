@@ -221,7 +221,7 @@ modification d'interface qui en découle passe par une maquette validée avant l
   seuil de « proche » et l'aperçu des regroupements avant validation.
 - **Templates** (décision de l'utilisateur, 23/11) : une seule source par template, convertie à la création
   du site selon le mode choisi. Chaque template sert d'essai de la conversion, ajustée au fur et à mesure.
-- Réglages « écrits en code » des blocs et des sites Alunites : vus après la discussion de l'audit (décision de
+- Réglages « écrits en code » des blocs et des sites Lumen : vus après la discussion de l'audit (décision de
   l'utilisateur).
 
 ### 10.2 Composant créé depuis une carte de liste (proposition)
@@ -357,10 +357,9 @@ de passe, fichiers `.env`, `.pem`, `.key`. **Aucun secret trouvé.** Seules vale
 du simulateur et des tests, noms de secrets cités sans valeur dans `release.yml`, identifiant public de
 l'application OAuth. Auteurs des commits : deux adresses « noreply » de GitHub.
 
-Hors secrets : `contact@alunites.com`, `site@alunites.com`, le domaine `alunites.com` et le numéro
-« +33 4 72 27 03 74 » servent d'exemples dans des tests, le simulateur et une info de l'interface
-(`inspector.rs:826`). À remplacer par des valeurs fictives s'il s'agit des vraies coordonnées.
-Décision de l'utilisateur (23/11) : ces coordonnées sont gardées (visibilité voulue pour Alunites).
+Hors secrets : `contact@lumen.example`, `site@lumen.example`, le domaine `lumen.example` et le numéro
+« +33 4 00 11 22 33 » servent d'exemples dans des tests, le simulateur et une info de l'interface
+(`inspector.rs:826`). Décision de l'utilisateur (23/11) : coordonnées gardées ; remplacées le 17/12/2026 par les exemples fictifs ci-dessus (D-248).
 
 Contrôle fait par expressions régulières ; gitleaks n'a pas pu être installé dans la session. Un passage de
 gitleaks ou de l'analyse de secrets de GitHub confirmerait.

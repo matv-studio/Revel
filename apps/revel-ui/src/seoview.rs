@@ -283,10 +283,13 @@ mod tests {
         );
         assert_eq!(full_title("", Some("Atelier")), "Atelier");
         assert_eq!(full_title("Contact", None), "Contact");
-        assert_eq!(breadcrumb("https://matv.app/"), "https://matv.app");
         assert_eq!(
-            breadcrumb("https://matv.app/projects/cera/"),
-            "https://matv.app › projects › cera"
+            breadcrumb("https://portfolio.example/"),
+            "https://portfolio.example"
+        );
+        assert_eq!(
+            breadcrumb("https://portfolio.example/projects/cera/"),
+            "https://portfolio.example › projects › cera"
         );
     }
 }

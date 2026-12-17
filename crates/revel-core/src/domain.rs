@@ -143,14 +143,14 @@ mod tests {
     #[test]
     fn domaines() {
         assert_eq!(
-            normalize_domain("https://www.Alunites.com/agence/").as_deref(),
-            Some("www.alunites.com")
+            normalize_domain("https://www.Lumen.example/agence/").as_deref(),
+            Some("www.lumen.example")
         );
         assert_eq!(
-            normalize_domain(" alunites.com. ").as_deref(),
-            Some("alunites.com")
+            normalize_domain(" lumen.example. ").as_deref(),
+            Some("lumen.example")
         );
-        assert_eq!(normalize_domain("alunites"), None);
+        assert_eq!(normalize_domain("lumen"), None);
         assert_eq!(normalize_domain("-a.com"), None);
         assert_eq!(normalize_domain("a_b.com"), None);
     }

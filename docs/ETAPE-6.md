@@ -142,7 +142,7 @@ Repères : effets Appear, Hover, Press, Loop, Text Effects, Scroll Speed et Scro
 
 ## Passe complète du 16/10/2026 (après 6.1)
 
-Demande de l'utilisateur, faite sur le site Alunites importé : éliminer les incohérences de l'application, et
+Demande de l'utilisateur, faite sur le site Lumen importé : éliminer les incohérences de l'application, et
 recréer le site depuis l'application seule pour prouver que les outils suffisent sans écrire de code.
 
 | Point | État |
@@ -170,11 +170,11 @@ recréer le site depuis l'application seule pour prouver que les outils suffisen
 | Texte mis en forme modifié d'un bloc, sur la page et dans le panneau (D-72) | Fait |
 | Grille, écarts, place d'un enfant, filtres, transformations, transitions, mélange, retour à la ligne (D-73) | Fait |
 | CMS : écriture des dates, texte avant et après une valeur, affichage selon un champ, image de fond reliée, liste sans le contenu affiché, liste d'un champ, dossiers de contenus proposés (D-73) | Fait |
-| Site Alunites entier recréé depuis l'application seule | Fait (18/10/2026) : terminé avec les outils de Revel pour assistants (MCP `insert_html`, commandes de l'éditeur) à partir des modèles et styles d'origine ; 10 pages, 4 gabarits, 13 composants, 5 collections, 438 éléments de style ; 66 pages comparées au site d'origine à 1280 et 375 px : 0,00 % d'écart (130 captures identiques au pixel près, 2 avec une image décodée à 8 niveaux sur 255 près) ; manques trouvés : flux RSS lu comme du HTML par `insert_html` (corrigé), pas de dossier de données pour un site créé dans Revel (données écrites dans les variables de page et les composants), tri des collections réglable seulement dans les boucles |
+| Site Lumen entier recréé depuis l'application seule | Fait (18/10/2026) : terminé avec les outils de Revel pour assistants (MCP `insert_html`, commandes de l'éditeur) à partir des modèles et styles d'origine ; 10 pages, 4 gabarits, 13 composants, 5 collections, 438 éléments de style ; 66 pages comparées au site d'origine à 1280 et 375 px : 0,00 % d'écart (130 captures identiques au pixel près, 2 avec une image décodée à 8 niveaux sur 255 près) ; manques trouvés : flux RSS lu comme du HTML par `insert_html` (corrigé), pas de dossier de données pour un site créé dans Revel (données écrites dans les variables de page et les composants), tri des collections réglable seulement dans les boucles |
 
-## Recréation complète d'Alunites (18/10/2026)
+## Recréation complète de Lumen (18/10/2026)
 
-Demande de l'utilisateur (17/10/2026) : finir la recréation du site Alunites, avec moins de 1 % de différence.
+Demande de l'utilisateur (17/10/2026) : finir la recréation du site Lumen, avec moins de 1 % de différence.
 La première partie (accueil, modèle d'un projet, en-tête, pied de page) avait été faite dans l'interface seule ;
 le reste a été fait avec les outils de Revel pour assistants (serveur MCP : `insert_html` dans une page, un
 gabarit ou un composant ; commandes de l'éditeur pour les règles de style, les pages, les gabarits, les composants
@@ -198,7 +198,7 @@ réécrits pour un site Revel sans dossier de données) et `build.mjs` (appels a
 | Listes déroulantes à la charte (filtre des médias et toutes les autres) | Fait (Chromium 135 et plus, WebView2) |
 | Composant non déplié dans les calques, ouvert dans son espace par un double-clic | Fait |
 | Disposition à la Webflow : Bloc, Flex, Grille, Masqué et autres affichages, alignement, écarts, grille par nombre de pistes, enfant de grille ou flex (D-78) | Fait |
-| Fichiers de la recréation d'Alunites remis en l'état | Fait |
+| Fichiers de la recréation de Lumen remis en l'état | Fait |
 | Ajouter : un clic n'ajoute rien, double-clic ajoute ; conteneur vide montré par son icône (50 px) | Fait |
 | Supprimer un site depuis l'accueil (corbeille du système) | Fait |
 | Barres de défilement fines | Fait |

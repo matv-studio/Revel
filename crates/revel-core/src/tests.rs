@@ -1326,8 +1326,8 @@ fn schema_modifie_dans_pages_cms_et_annule() {
     // Dossier qui a déjà des contenus (site existant repris) : leurs champs décrits en plus.
     std::fs::create_dir_all(site.join("contenus/clients")).unwrap();
     std::fs::write(
-        site.join("contenus/clients/volvo.md"),
-        "---\ntitle: Volvo\nslug: volvo\nlogo: /media/volvo.svg\nordre: 3\n---\n",
+        site.join("contenus/clients/kestrel.md"),
+        "---\ntitle: Kestrel\nslug: kestrel\nlogo: /media/kestrel.svg\nordre: 3\n---\n",
     )
     .unwrap();
     c.edit_apply(
@@ -3877,8 +3877,8 @@ fn origine_d_un_flux_vers_la_marque() {
     let site = sample_site(d.path(), &c);
     std::fs::create_dir_all(site.join("content/marques")).unwrap();
     std::fs::write(
-        site.join("content/marques/superficiel.md"),
-        "---\ntitle: Superficiel\nslug: superficiel\n---\n",
+        site.join("content/marques/surface.md"),
+        "---\ntitle: Surface\nslug: surface\n---\n",
     )
     .unwrap();
     std::fs::write(
@@ -3896,8 +3896,8 @@ fn origine_d_un_flux_vers_la_marque() {
             .push(serde_json::from_value(serde_json::json!({"id": id, "folder": folder})).unwrap());
     }
     assert_eq!(
-        super::reference_source(&p, "content/projets", "Superficiel"),
-        "superficiel"
+        super::reference_source(&p, "content/projets", "Surface"),
+        "surface"
     );
     assert_eq!(
         super::reference_source(&p, "content/projets", "Autre studio"),
@@ -3905,8 +3905,8 @@ fn origine_d_un_flux_vers_la_marque() {
     );
     // Champ qui n'est pas une référence : le nom tel quel.
     assert_eq!(
-        super::reference_source(&p, "content/marques", "Superficiel"),
-        "Superficiel"
+        super::reference_source(&p, "content/marques", "Surface"),
+        "Surface"
     );
 }
 

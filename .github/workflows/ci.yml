@@ -166,7 +166,7 @@ jobs:
           sudo -E env "PATH=$PATH" cargo test -p revel-core --no-default-features publication_par_le_coeur
 
   # Essais dans un navigateur sur des sites d'après les modèles de Revel (le site cobaye
-  # alunites-revel-lab n'existe plus, décision du 28/11/2026, D-205) : site de référence généré,
+  # lumen-revel-lab n'existe plus, décision du 28/11/2026, D-205) : site de référence généré,
   # import HTML de ce site, import WordPress, canevas de l'éditeur, site d'après un modèle, panneaux
   # et composants.
   e2e:

@@ -21,23 +21,24 @@ Produite par `tools/etat-public.py`, mise à jour en même temps que la note (r�
 
 """
 
+# Emplacements du PC (lettre de lecteur), nom de la machine et adresses e-mail : remplacés par motif, pour
+# qu'aucune valeur réelle ne soit écrite dans ce dépôt public.
 REPLACE = [
-    ("G:\\Softwares\\Revel", "<dossier Revel du PC>"),
-    ("C:\\MATV_LOCAL\\_Interne\\Revel", "<ancien dossier du PC>"),
-    ("(`shaddh-home`, Windows)", "(Windows)"),
-    ("jamais contact@alunites.com", "jamais l'adresse de l'agence"),
+    (r"[A-Z]:\\[^\s`)]*?\\Revel(?=[\\`\s)]|$)", "<dossier Revel du PC>"),
+    (r"\(`[\w.-]+`, Windows\)", "(Windows)"),
+    (r"[\w.+-]+@(?!users\.noreply\.github\.com|anthropic\.com)[\w-]+(\.[\w-]+)+", "<adresse e-mail>"),
 ]
 
 
 def main() -> None:
     src = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
     for a, b in REPLACE:
-        src = src.replace(a, b)
+        src = re.sub(a, b, src)
     src = re.sub(r"https://claude\.ai/code/session_\w+", "<adresse du chat>", src)
     src = re.sub(r"^# Revel — état du projet\n\n", "", src)
     out = pathlib.Path(__file__).resolve().parent.parent / "docs" / "ETAT.md"
     out.write_text(HEAD + src, encoding="utf-8")
-    left = re.findall(r"MATV_LOCAL|Softwares|shaddh|session_\w{10,}|contact@", HEAD + src)
+    left = re.findall(r"[A-Z]:\\\\|session_\w{10,}", HEAD + src)
     if left:
         sys.exit(f"reste à remplacer : {sorted(set(left))}")
     print(f"{out} écrit")

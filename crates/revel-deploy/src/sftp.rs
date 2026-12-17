@@ -1,6 +1,6 @@
 //! Publication par SFTP (port 22, transfert chiffré).
 //!
-//! Même fonctionnement que le script `deploy-sftp.sh` du site Alunites :
+//! Même fonctionnement que le script `deploy-sftp.sh` du site Lumen :
 //! 1. connexion, vérification de la clé du serveur (ou première connexion : clé retournée
 //!    pour être enregistrée) ;
 //! 2. lecture du manifeste précédent (`~/.deploy/<dossier>.manifest`) ;

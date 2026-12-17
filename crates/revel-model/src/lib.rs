@@ -35,7 +35,7 @@ pub struct Site {
     pub name: String,
     /// Langue par défaut du site publié (BCP 47, ex. `fr`).
     pub default_locale: String,
-    /// URL publique du site (ex. `https://alunites.com`).
+    /// URL publique du site (ex. `https://lumen.example`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub base_url: Option<String>,
     /// Autres langues du site (3.8, D-23) : adresses préfixées (`/en/…`), textes des pages
@@ -1770,7 +1770,7 @@ mod tests {
 
     #[test]
     fn aller_retour_json() {
-        let mut site = Site::new("Alunites", "fr");
+        let mut site = Site::new("Lumen", "fr");
         site.pages.push(Page {
             id: "accueil".into(),
             path: "/".into(),

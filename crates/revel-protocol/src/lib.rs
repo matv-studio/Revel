@@ -1108,7 +1108,7 @@ pub enum DeployEvent {
 /// domaine (résolveur du système), réponse en HTTPS, page d'accueil identique à celle publiée.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct DomainStatus {
-    /// Domaine vérifié (`alunites.com`).
+    /// Domaine vérifié (`lumen.example`).
     pub domain: String,
     /// Adresses IP trouvées (vide : le domaine ne pointe nulle part).
     pub addresses: Vec<String>,

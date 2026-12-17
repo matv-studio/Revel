@@ -42,7 +42,7 @@ fn site() -> Site {
     let mut s = Site::new("Test", "fr");
     s.data.insert(
         "site".into(),
-        json!({"title": "Alunites", "url": "https://alunites.com"}),
+        json!({"title": "Lumen", "url": "https://lumen.example"}),
     );
     s.settings = Settings {
         typography: Some("fr".into()),
@@ -185,7 +185,7 @@ fn site_complet() {
     assert!(file(&out, "robots.txt").starts_with("User-agent: *\nAllow: /\n"));
 
     let home = file(&out, "index.html");
-    assert!(home.contains("<title>Accueil | Alunites</title>"), "{home}");
+    assert!(home.contains("<title>Accueil | Lumen</title>"), "{home}");
     assert!(home.contains(r#"<body class="page-home">"#));
     assert!(home.contains(r#"<a href="/" aria-current="page">"#));
     assert!(home.contains(r#"<li class="i first"><a href="/project/b/">Projet B</a></li><li class="i"><a href="/project/a/">Projet &lt;A&gt;</a></li>"#), "{home}");
@@ -193,13 +193,13 @@ fn site_complet() {
 
     let a = file(&out, "project/a/index.html");
     assert!(a.contains(r#"<body class="page-entry">"#), "{a}");
-    assert!(a.contains("<title>Alunites</title>"));
+    assert!(a.contains("<title>Lumen</title>"));
     assert!(a.contains("<article><h1>Projet &lt;A&gt;</h1></article>"));
     assert!(a.contains(r#"<a href="/">Accueil</a>"#));
 
     let sm = file(&out, "sitemap.xml");
-    assert!(sm.contains("<loc>https://alunites.com/project/a/</loc>"));
-    assert!(sm.contains("<loc>https://alunites.com/</loc>"));
+    assert!(sm.contains("<loc>https://lumen.example/project/a/</loc>"));
+    assert!(sm.contains("<loc>https://lumen.example/</loc>"));
     assert!(!sm.contains("sitemap.xml"));
 }
 
@@ -289,10 +289,10 @@ fn rendu_pour_l_editeur() {
     // Sans les repères : la page générée, octet pour octet.
     assert_eq!(strip_editor_marks(&ed.html), file(&built, "index.html"));
     assert!(
-        ed.html.contains(">Accueil | Alunites</title>"),
+        ed.html.contains(">Accueil | Lumen</title>"),
         "pas de repère dans <title>"
     );
-    assert!(ed.html.contains(">Pas de repère Alunites</title>"));
+    assert!(ed.html.contains(">Pas de repère Lumen</title>"));
 
     let page = Owner::Page("index".into());
     let data = |path: &[Seg]| Binding {
@@ -634,7 +634,7 @@ fn proprietes_de_composant() {
     let out = build(&inp).unwrap();
     let home = file(&out, "index.html");
     assert!(
-        home.contains(r#"<article><h3>Sans titre</h3><a href="">Voir</a></article><article><h3>Projet</h3><a href="https://alunites.com">Voir</a></article><article><a href="/a/">Voir</a></article><i></i>"#),
+        home.contains(r#"<article><h3>Sans titre</h3><a href="">Voir</a></article><article><h3>Projet</h3><a href="https://lumen.example">Voir</a></article><article><a href="/a/">Voir</a></article><i></i>"#),
         "{home}"
     );
     assert!(
@@ -751,7 +751,7 @@ fn liste_de_collection() {
         q(None, Some(("date".to_string(), true)), Some(1)),
         q(Some(("data.une".to_string(), None)), None, None),
         q(
-            Some(("data.client".to_string(), Some("\"Volvo\"".to_string()))),
+            Some(("data.client".to_string(), Some("\"Kestrel\"".to_string()))),
             None,
             None,
         ),
@@ -768,7 +768,7 @@ fn liste_de_collection() {
         vec![
             entry(
                 "a",
-                json!({"slug": "a", "title": "Alpha", "date": "2026-01-02", "client": "Volvo"}),
+                json!({"slug": "a", "title": "Alpha", "date": "2026-01-02", "client": "Kestrel"}),
             ),
             entry(
                 "b",
@@ -1001,7 +1001,7 @@ fn langues_page_sous_un_dossier_copie() {
 #[test]
 fn langues() {
     let mut s = site();
-    s.base_url = Some("https://alunites.com".into());
+    s.base_url = Some("https://lumen.example".into());
     let mut en = revel_model::Locale::new("en");
     en.texts = [
         ("Accueil".to_string(), "Home".to_string()),
@@ -1041,7 +1041,7 @@ fn langues() {
     let mut inp = input(&s, entries);
     inp.locales = vec![LocaleInput {
         code: "en".into(),
-        data: [("site".to_string(), json!({"title": "Alunites EN"}))].into(),
+        data: [("site".to_string(), json!({"title": "Lumen EN"}))].into(),
         entries: vec![Entry {
             labels: Default::default(),
             folder: "content/en/projets".into(),
@@ -1069,13 +1069,13 @@ fn langues() {
         "langue en préparation (de) non publiée, plan du site seulement dans la langue principale"
     );
     let home = file(&out, "index.html");
-    assert!(home.contains(r#"<link rel="alternate" hreflang="fr" href="https://alunites.com/"><link rel="alternate" hreflang="en" href="https://alunites.com/en/"><link rel="alternate" hreflang="x-default" href="https://alunites.com/"></head>"#), "{home}");
-    assert!(home.contains("<title>Accueil | Alunites</title>"));
+    assert!(home.contains(r#"<link rel="alternate" hreflang="fr" href="https://lumen.example/"><link rel="alternate" hreflang="en" href="https://lumen.example/en/"><link rel="alternate" hreflang="x-default" href="https://lumen.example/"></head>"#), "{home}");
+    assert!(home.contains("<title>Accueil | Lumen</title>"));
     let en = file(&out, "en/index.html");
     assert!(en.starts_with("<!doctype html><html lang=\"en\">"), "{en}");
     // Textes traduits (titre de la page compris), données de la langue, typographie française
     // seulement en français.
-    assert!(en.contains("<title>Home | Alunites EN</title>"), "{en}");
+    assert!(en.contains("<title>Home | Lumen EN</title>"), "{en}");
     assert!(en.contains(r#"<a href="/en/">Home</a>"#), "{en}");
     assert!(en.contains("The agency: “yes”!"), "{en}");
     // Contenus : traduit (b), sinon celui de la langue principale (a) ; adresses préfixées.
@@ -1083,7 +1083,7 @@ fn langues() {
     assert!(file(&out, "en/project/a/index.html").contains("<h1>Projet &lt;A&gt;</h1>"));
     let l = file(&out, "en/langues/index.html");
     assert!(
-        l.contains(r#"<link rel="canonical" href="https://alunites.com/en/langues/">"#),
+        l.contains(r#"<link rel="canonical" href="https://lumen.example/en/langues/">"#),
         "{l}"
     );
     assert!(l.contains(r#"<a href="/langues/" hreflang="fr">Français</a><a href="/en/langues/" hreflang="en" aria-current="page">English</a><a href="/en/project/a/#x">a</a><a href="/media/f.pdf">f</a><p>en</p>"#), "{l}");
@@ -1114,7 +1114,7 @@ fn langues() {
 #[test]
 fn formulaires_du_site() {
     let mut s = site();
-    s.base_url = Some("https://alunites.com".into());
+    s.base_url = Some("https://lumen.example".into());
     s.pages[0].body.extend(parse(
         r#"<form class="formulaire" data-revel-form="contact"><input name="email" type="email"><button type="submit">Envoyer</button></form>"#,
     ));
@@ -1125,7 +1125,7 @@ fn formulaires_du_site() {
         "{:?}",
         out.warnings
     );
-    s.settings.forms.recipient = "contact@alunites.com".into();
+    s.settings.forms.recipient = "contact@lumen.example".into();
     let out = build(&input(&s, vec![])).unwrap();
     let home = file(&out, "index.html");
     assert!(
@@ -1135,8 +1135,8 @@ fn formulaires_du_site() {
     assert!(home.contains("website_url") && home.contains("document.addEventListener(\"submit\""));
     let php = file(&out, "revel-form.php");
     assert!(
-        php.contains("const RECIPIENT = 'contact@alunites.com';")
-            && php.contains("const FROM = 'site@alunites.com';")
+        php.contains("const RECIPIENT = 'contact@lumen.example';")
+            && php.contains("const FROM = 'site@lumen.example';")
     );
 }
 
@@ -1860,7 +1860,7 @@ fn proprietes_du_gabarit_et_reglages_tires_des_donnees() {
 #[test]
 fn plan_du_site_ecrit_a_la_main_devient_reglage() {
     let mut s = site();
-    s.base_url = Some("https://alunites.com".into());
+    s.base_url = Some("https://lumen.example".into());
     s.pages.retain(|p| p.path != "/sitemap.xml");
     s.pages.push(Page {
         id: "sitemap".into(),
@@ -1877,7 +1877,7 @@ fn plan_du_site_ecrit_a_la_main_devient_reglage() {
                 {"node": "text", "text": "\n  "},
                 {"node": "element", "tag": "url", "children": [
                     {"node": "text", "text": "\n    "},
-                    {"node": "element", "tag": "loc", "children": [{"node": "out", "expr": "p.url | absolute_url(\"https://alunites.com\")"}]},
+                    {"node": "element", "tag": "loc", "children": [{"node": "out", "expr": "p.url | absolute_url(\"https://lumen.example\")"}]},
                     {"node": "if", "cond": "p.data.date", "then": [
                         {"node": "element", "tag": "lastmod", "children": [{"node": "out", "expr": "p.date | iso_date"}]}]},
                     {"node": "text", "text": "\n  "}]}]},

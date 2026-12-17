@@ -972,8 +972,8 @@ mod tests {
     fn copie_locale_remplacee_par_le_flux() {
         let f = parse(RSS, None).unwrap();
         let existing = vec![Existing {
-            file: "maison-jardin-alunites".into(),
-            data: json!({ "title": "Maison & Jardin !", "source": "alunites", "blocs": [1] }),
+            file: "maison-jardin-lumen".into(),
+            data: json!({ "title": "Maison & Jardin !", "source": "lumen", "blocs": [1] }),
             body: "ancien".into(),
         }];
         let p = plan(&f, &existing, "nord");
@@ -982,7 +982,7 @@ mod tests {
             (1, 1, 1, 0)
         );
         let (file, data, _) = &p.update[0];
-        assert_eq!(file, "maison-jardin-alunites");
+        assert_eq!(file, "maison-jardin-lumen");
         assert_eq!(data["source"], "nord");
         assert!(data.get("guid").is_some() && data["blocs"] == json!([1]));
     }

@@ -8,8 +8,8 @@ use leptos::task::spawn_local;
 use revel_edit::Command;
 use revel_model::FeedSource;
 
-/// Adresse d'un flux complétée : `superficiel.film/works/rss.xml` →
-/// `https://superficiel.film/works/rss.xml` ; `//hote/…` → `https://hote/…`.
+/// Adresse d'un flux complétée : `surface.example/works/rss.xml` →
+/// `https://surface.example/works/rss.xml` ; `//hote/…` → `https://hote/…`.
 pub fn feed_url(u: &str) -> String {
     let u = u.trim();
     if u.is_empty() || u.contains("://") {
@@ -38,8 +38,8 @@ mod tests {
     fn adresse_de_flux_completee() {
         use super::feed_url;
         assert_eq!(
-            feed_url(" superficiel.film/works/rss.xml "),
-            "https://superficiel.film/works/rss.xml"
+            feed_url(" surface.example/works/rss.xml "),
+            "https://surface.example/works/rss.xml"
         );
         assert_eq!(feed_url("http://a.fr/rss"), "http://a.fr/rss");
         assert_eq!(feed_url("//a.fr/rss"), "https://a.fr/rss");

@@ -568,7 +568,7 @@ pub fn neighbor_expr(collection: &str, next: bool) -> String {
     format!("(collections.{collection} | {f}(page, true)).url")
 }
 
-/// Contenu choisi d'une propriété « Contenu » (`collections.marques | by_slug("alunites")`,
+/// Contenu choisi d'une propriété « Contenu » (`collections.marques | by_slug("lumen")`,
 /// D-174) : collection et identifiant.
 pub fn entry_slug(expr: &str) -> Option<(String, String)> {
     let e = expr.trim();

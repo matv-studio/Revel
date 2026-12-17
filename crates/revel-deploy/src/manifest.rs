@@ -1,7 +1,7 @@
 //! Manifeste de publication : empreinte SHA-1 de chaque fichier publié.
 //!
 //! Format identique à `sha1sum` (`<empreinte>  <chemin>`, trié par chemin, octet par octet),
-//! le même que le script `deploy-sftp.sh` du site Alunites : un serveur déjà publié par ce
+//! le même que le script `deploy-sftp.sh` du site Lumen : un serveur déjà publié par ce
 //! script est repris tel quel (seuls les fichiers modifiés sont renvoyés).
 
 use sha1::{Digest, Sha1};

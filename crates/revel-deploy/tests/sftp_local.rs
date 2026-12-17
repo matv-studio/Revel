@@ -123,8 +123,8 @@ async fn connexion_d_essai() {
     // Dossiers attendus seulement s'ils existent chez l'utilisateur d'essai.
     for (dir, rel) in [
         (
-            "domains/alunites.com/public_html",
-            "domains/alunites.com/public_html/",
+            "domains/lumen.example/public_html",
+            "domains/lumen.example/public_html/",
         ),
         ("www", "www/"),
         ("public_html", "public_html/"),

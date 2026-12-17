@@ -18,7 +18,7 @@ use std::sync::Mutex;
 
 mod encode;
 
-/// Largeurs par défaut (reprend le réglage du site Alunites).
+/// Largeurs par défaut (reprend le réglage du site Lumen).
 pub const DEFAULT_WIDTHS: &[u32] = &[480, 800, 1200, 1800, 2400];
 /// Largeur des images de partage (réseaux sociaux).
 pub const SHARE_WIDTH: u32 = 1200;

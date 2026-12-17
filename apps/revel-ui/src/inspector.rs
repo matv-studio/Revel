@@ -1205,7 +1205,7 @@ fn LinkTarget(
                 k => {
                     let (ph, prefix) = match k {
                         LinkKind::Email => ("nom@exemple.fr", "mailto:"),
-                        LinkKind::Phone => ("+33 4 72 27 03 74", "tel:"),
+                        LinkKind::Phone => ("+33 4 00 11 22 33", "tel:"),
                         _ => ("https://…", ""),
                     };
                     view! {

@@ -761,8 +761,8 @@ mod tests {
     #[test]
     fn adresse_github_pages() {
         assert_eq!(
-            default_pages_url("Matv-Studio", "alunites-revel-lab"),
-            "https://matv-studio.github.io/alunites-revel-lab/"
+            default_pages_url("Matv-Studio", "lumen-revel-lab"),
+            "https://matv-studio.github.io/lumen-revel-lab/"
         );
         assert_eq!(
             default_pages_url("matv-studio", "matv-studio.github.io"),

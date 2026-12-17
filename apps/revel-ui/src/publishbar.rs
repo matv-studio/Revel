@@ -14,7 +14,7 @@ use wasm_bindgen::JsCast;
 /// Relecture de l'état de publication (point des modifications non publiées).
 const POLL: std::time::Duration = std::time::Duration::from_secs(8);
 
-/// `https://alunites.com/` -> `alunites.com`.
+/// `https://lumen.example/` -> `lumen.example`.
 fn host_of(url: &str) -> String {
     let s = url.trim();
     let s = s.split_once("://").map(|(_, r)| r).unwrap_or(s);

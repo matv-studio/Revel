@@ -965,7 +965,7 @@ impl Core {
 
     /// Exporte le site : génération (`<site>/.revel/out/<env>`), puis copie des fichiers dans un
     /// nouveau dossier de `parent` nommé d'après le site et l'environnement
-    /// (`alunites-production`, suffixe si le dossier existe). Le résumé indique ce dossier.
+    /// (`lumen-production`, suffixe si le dossier existe). Le résumé indique ce dossier.
     pub fn export(
         &self,
         path: &Path,
@@ -1687,8 +1687,8 @@ fn summarize(p: &revel_project::Project) -> Result<SiteSummary> {
 }
 
 /// Origine d'un flux écrite dans les contenus (D-179) : quand le champ `source` de la collection
-/// est une référence à une autre collection (marques), le nom donné au flux (« Superficiel »)
-/// devient l'identifiant du contenu visé (`superficiel`), reconnu par son identifiant ou son
+/// est une référence à une autre collection (marques), le nom donné au flux (« Surface »)
+/// devient l'identifiant du contenu visé (`surface`), reconnu par son identifiant ou son
 /// titre ; sinon le nom tel quel.
 fn reference_source(p: &revel_project::Project, folder: &str, source: &str) -> String {
     let name = source.trim();

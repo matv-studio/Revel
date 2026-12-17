@@ -47,7 +47,7 @@ fois lus, des pages HTML, des feuilles de style et des fichiers.
 | 7.7 | Terminée (17/10/2026) : `revel_import::adapt` : apparitions Framer, interactions d'apparition Webflow, AOS → animations Revel (D-82) |
 | 7.8 | Terminée (17/10/2026) : quatre sites en ligne (deux Framer, un Webflow, un statique) et un export WordPress de référence ; écarts trouvés corrigés (section ci-dessous) |
 | 7.9 | Terminée (18/10/2026) : crate `revel-build` (recettes de 17 outils, téléchargement vérifié, construction, aperçu servi), panneau « Site à construire » (plan, « Construire avec Revel », « Importer le site publié », dossier produit, avancement par étape, journal copiable), Réglages › Outils de construction, commande `revel import-build` ; vérifié sur `deltea/p3r-pause-menu` : 0,0 % d'écart avec le site en ligne (D-88) |
-| 7.10 | Terminée (19/10/2026, version 0.6.4) : site cobaye d'Alunites importé d'Eleventy, 273 points dans le code avant la reconstruction (relevé de la 0.6.4), 0 après ; styles calculés et captures identiques (13 pages, 1280 et 375 px), fichiers du serveur identiques en recette ; outils ajoutés : fichiers du serveur modifiés comme texte, valeurs reliées des attributs et du style, écritures du site, listes de données en collections, composants dépliés, HTML assemblé en éléments (D-102) |
+| 7.10 | Terminée (19/10/2026, version 0.6.4) : site cobaye de Lumen importé d'Eleventy, 273 points dans le code avant la reconstruction (relevé de la 0.6.4), 0 après ; styles calculés et captures identiques (13 pages, 1280 et 375 px), fichiers du serveur identiques en recette ; outils ajoutés : fichiers du serveur modifiés comme texte, valeurs reliées des attributs et du style, écritures du site, listes de données en collections, composants dépliés, HTML assemblé en éléments (D-102) |
 
 ## Règles de l'import HTML statique (7.1)
 
@@ -75,8 +75,8 @@ fois lus, des pages HTML, des feuilles de style et des fichiers.
 
 | Site | Pages | Résultat |
 |---|---|---|
-| Site Alunites produit par Revel (HTML statique, 66 pages, 442 fichiers) | 66 | 66/66 pages équivalentes ; 2 gabarits (en-tête, navigation avec le lien de la page en cours, pied communs), 395 règles dans le panneau Styles, import en 0,2 s ; styles calculés et captures identiques sur 9 pages à 1280 et 375 px (`tools/compare-styles.mjs`, 52 760 styles, 0 écart), captures pleine page des 66 pages identiques sauf images chargées à des moments différents (même écart entre deux captures de l'original) |
-| Recréation d'Alunites produite par Revel | 64 | 64/64 pages équivalentes |
+| Site Lumen produit par Revel (HTML statique, 66 pages, 442 fichiers) | 66 | 66/66 pages équivalentes ; 2 gabarits (en-tête, navigation avec le lien de la page en cours, pied communs), 395 règles dans le panneau Styles, import en 0,2 s ; styles calculés et captures identiques sur 9 pages à 1280 et 375 px (`tools/compare-styles.mjs`, 52 760 styles, 0 écart), captures pleine page des 66 pages identiques sauf images chargées à des moments différents (même écart entre deux captures de l'original) |
+| Recréation de Lumen produite par Revel | 64 | 64/64 pages équivalentes |
 | Essais : pages à des profondeurs différentes, page sans navigation (404), feuilles propres à une page, scripts de fin de page, HTML peu soigné (balises non fermées, majuscules, entités) | 5 + 2 | Pages équivalentes à l'original (essais `html_import`, `depot_git_de_pages_html_importe`) |
 
 Vérification ajoutée à l'intégration continue (tâche « Équivalence avec Eleventy ») : le site produit par Revel
@@ -142,14 +142,14 @@ l’éditeur ». Captures des essais de l’éditeur : `import-*.png` (`tools/ed
 Sites lus à leur adresse par la commande de vérification (`crates/revel-import/examples/verifier.rs` : lecture,
 import, génération), puis pages capturées en ligne et sur le site produit par Revel (Chromium, mouvement réduit,
 1280 et 375 px, 7 000 px de haut au plus) ; part de pixels différents (`pixelmatch`, seuil 0,2). Captures et
-mesures remises dans `C:\MATV_LOCAL\_Interne\Revel\verification-import`.
+mesures remises dans `<ancien dossier du PC>\verification-import`.
 
 | Site | Lecture | Import | Pages comparées | Écart (1280 / 375 px) |
 |---|---|---|---|---|
 | portfr.framer.website (Framer) | 15 pages, 184 fichiers, 19 Mo, 2 s | 361 règles, 343 animations (apparitions et effets de texte) | accueil, profil, projet | 0,03 à 0,14 % / 0,11 à 0,39 % (badge « Made in Framer » retiré) |
 | zolt-portfolio.framer.website (Framer) | 6 pages, 173 fichiers, 15 Mo, 3 s | 871 règles, 7 animations | accueil, contact, étude de cas | 0,01 à 1,45 % / 0,02 à 1,28 % (bandeau défilant du moteur de Framer non repris) |
 | techstudio-template.webflow.io (Webflow, 12 pages lues sur 44) | 12 pages, 367 fichiers, 61 Mo, 7 s | 2 gabarits, 1 254 règles, 85 animations, 14 formulaires | accueil, à propos, projets | 0,04 à 0,85 % / 0,04 à 0,43 % (vidéo de fond, défilement continu laissé à Webflow) |
-| alunites.com (site statique, 15 pages lues, `Crawl-delay`) | 15 pages, 117 fichiers, 487 Mo, 95 s | 2 gabarits, 2 074 règles | accueil, article | 2,5 à 3,3 % / 5,2 à 9,3 % (bandeau des cookies affiché seulement sur le site en ligne, logos défilants, vidéos) |
+| lumen.example (site statique, 15 pages lues, `Crawl-delay`) | 15 pages, 117 fichiers, 487 Mo, 95 s | 2 gabarits, 2 074 règles | accueil, article | 2,5 à 3,3 % / 5,2 à 9,3 % (bandeau des cookies affiché seulement sur le site en ligne, logos défilants, vidéos) |
 | Données d'essai des thèmes WordPress (`themeunittestdata.wordpress.xml`) | fichier d'export, 58 articles, 23 pages | 79 pages produites, adresses d'origine (`/2013/01/10/…/`, `/greek/επίπεδο-2/`), menu repris ; codes courts `[gallery]`, `[audio]` signalés | accueil, article, page | sans original à comparer (thème non exporté) : vérifié à l'œil ; ajouté à l'intégration continue |
 
 Écarts trouvés par cette passe et corrigés :
@@ -167,7 +167,7 @@ mesures remises dans `C:\MATV_LOCAL\_Interne\Revel\verification-import`.
 - **données de composant prises pour un fichier** (attribut `data` hors `<object>`) ;
 - **interactions Webflow** : format des sites publiés (`.init(` suivi d'un retour à la ligne), effets prêts à
   l'emploi réglés dans l'interaction, animations des enfants laissées à Webflow ;
-- **`Crawl-delay`** respecté (alunites.com demande 10 s : pages une à une, pause de 2 s au plus) ;
+- **`Crawl-delay`** respecté (lumen.example demande 10 s : pages une à une, pause de 2 s au plus) ;
 - **adresse WordPress à barre doublée** (`//greek/…`) : chemin absolu une fois joint au dossier de sortie (écriture
   hors du site, refusée par l'intégration continue) → adresse normalisée et lettres accentuées en clair ; la
   génération refuse désormais tout chemin de page de cette forme.

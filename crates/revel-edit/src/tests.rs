@@ -2075,16 +2075,11 @@ fn traduction_automatique_a_relire() {
     let inv = apply(
         &mut s,
         &Command::SetNoTranslate {
-            terms: vec![
-                " Alunites ".into(),
-                "".into(),
-                "Alunites".into(),
-                "Wattr".into(),
-            ],
+            terms: vec![" Lumen ".into(), "".into(), "Lumen".into(), "Wattr".into()],
         },
     )
     .unwrap();
-    assert_eq!(s.settings.no_translate, vec!["Alunites", "Wattr"]);
+    assert_eq!(s.settings.no_translate, vec!["Lumen", "Wattr"]);
     apply(&mut s, &inv).unwrap();
     assert_eq!(json(&s), marked);
 }
@@ -2149,17 +2144,17 @@ fn reglages_du_site() {
     };
     let inv = apply(
         &mut s,
-        &info(" Alunites ", Some(" https://alunites.com/ "), "fr"),
+        &info(" Lumen ", Some(" https://lumen.example/ "), "fr"),
     )
     .unwrap();
-    assert_eq!(s.name, "Alunites");
-    assert_eq!(s.base_url.as_deref(), Some("https://alunites.com"));
+    assert_eq!(s.name, "Lumen");
+    assert_eq!(s.base_url.as_deref(), Some("https://lumen.example"));
     assert_eq!(s.settings.typography.as_deref(), Some("fr"));
     apply(&mut s, &inv).unwrap();
     assert_eq!(json(&s), before);
     // Refusés : nom vide, adresse sans http(s), langue déjà utilisée par une autre langue.
     assert!(apply(&mut s, &info(" ", None, "fr")).is_err());
-    assert!(apply(&mut s, &info("A", Some("alunites.com"), "fr")).is_err());
+    assert!(apply(&mut s, &info("A", Some("lumen.example"), "fr")).is_err());
     assert!(apply(&mut s, &info("A", None, "en")).is_err());
     assert!(apply(&mut s, &info("A", None, "x y")).is_err());
     assert_eq!(json(&s), before);

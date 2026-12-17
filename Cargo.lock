@@ -5400,7 +5400,7 @@ dependencies = [
 
 [[package]]
 name = "revel-app"
-version = "1.0.5"
+version = "1.0.6"
 dependencies = [
  "base64 0.22.1",
  "revel-core",
@@ -5421,7 +5421,7 @@ dependencies = [
 
 [[package]]
 name = "revel-assets"
-version = "1.0.5"
+version = "1.0.6"
 dependencies = [
  "base64 0.22.1",
  "blake3",
@@ -5441,7 +5441,7 @@ dependencies = [
 
 [[package]]
 name = "revel-build"
-version = "1.0.5"
+version = "1.0.6"
 dependencies = [
  "flate2",
  "semver",
@@ -5457,7 +5457,7 @@ dependencies = [
 
 [[package]]
 name = "revel-cli"
-version = "1.0.5"
+version = "1.0.6"
 dependencies = [
  "anyhow",
  "clap",
@@ -5478,11 +5478,11 @@ dependencies = [
 
 [[package]]
 name = "revel-cms"
-version = "1.0.5"
+version = "1.0.6"
 
 [[package]]
 name = "revel-core"
-version = "1.0.5"
+version = "1.0.6"
 dependencies = [
  "axum",
  "base64 0.22.1",
@@ -5517,7 +5517,7 @@ dependencies = [
 
 [[package]]
 name = "revel-deploy"
-version = "1.0.5"
+version = "1.0.6"
 dependencies = [
  "russh",
  "russh-sftp",
@@ -5530,11 +5530,11 @@ dependencies = [
 
 [[package]]
 name = "revel-dns"
-version = "1.0.5"
+version = "1.0.6"
 
 [[package]]
 name = "revel-edit"
-version = "1.0.5"
+version = "1.0.6"
 dependencies = [
  "revel-markup",
  "revel-model",
@@ -5546,7 +5546,7 @@ dependencies = [
 
 [[package]]
 name = "revel-git"
-version = "1.0.5"
+version = "1.0.6"
 dependencies = [
  "git2",
  "openssl-sys",
@@ -5559,7 +5559,7 @@ dependencies = [
 
 [[package]]
 name = "revel-i18n"
-version = "1.0.5"
+version = "1.0.6"
 dependencies = [
  "fluent-bundle",
  "unic-langid",
@@ -5567,7 +5567,7 @@ dependencies = [
 
 [[package]]
 name = "revel-import"
-version = "1.0.5"
+version = "1.0.6"
 dependencies = [
  "chrono",
  "dom_query",
@@ -5592,7 +5592,7 @@ dependencies = [
 
 [[package]]
 name = "revel-markup"
-version = "1.0.5"
+version = "1.0.6"
 dependencies = [
  "htmlize",
  "revel-model",
@@ -5602,7 +5602,7 @@ dependencies = [
 
 [[package]]
 name = "revel-mcp"
-version = "1.0.5"
+version = "1.0.6"
 dependencies = [
  "axum",
  "getrandom 0.3.4",
@@ -5623,7 +5623,7 @@ dependencies = [
 
 [[package]]
 name = "revel-model"
-version = "1.0.5"
+version = "1.0.6"
 dependencies = [
  "serde",
  "serde_json",
@@ -5632,7 +5632,7 @@ dependencies = [
 
 [[package]]
 name = "revel-project"
-version = "1.0.5"
+version = "1.0.6"
 dependencies = [
  "blake3",
  "chrono",
@@ -5650,7 +5650,7 @@ dependencies = [
 
 [[package]]
 name = "revel-protocol"
-version = "1.0.5"
+version = "1.0.6"
 dependencies = [
  "serde",
  "serde_json",
@@ -5658,7 +5658,7 @@ dependencies = [
 
 [[package]]
 name = "revel-render"
-version = "1.0.5"
+version = "1.0.6"
 dependencies = [
  "chrono",
  "minijinja",
@@ -5675,7 +5675,7 @@ dependencies = [
 
 [[package]]
 name = "revel-style"
-version = "1.0.5"
+version = "1.0.6"
 dependencies = [
  "revel-model",
  "thiserror 2.0.21",
@@ -5683,7 +5683,7 @@ dependencies = [
 
 [[package]]
 name = "revel-translate"
-version = "1.0.5"
+version = "1.0.6"
 dependencies = [
  "candle-core",
  "candle-nn",

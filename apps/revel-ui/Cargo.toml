@@ -3,7 +3,7 @@
 # le cœur.
 [package]
 name = "revel-ui"
-version = "1.0.5"
+version = "1.0.6"
 edition = "2024"
 publish = false
 license = "MIT"
